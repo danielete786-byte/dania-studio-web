@@ -1,0 +1,15 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "GTA seis ya funciona en una Xbox One de hace trece años... gracias a la nube."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "como", "gap": 0.3, "text": "Microsoft lo emite desde sus servidores con la versión de Series S, y Digital Foundry lo ha puesto a prueba."},
+  {"id": "datos", "gap": 0.3, "text": "El retraso es casi igual que jugando en la consola: solo nueve milisegundos más."},
+  {"id": "pega", "gap": 0.35, "text": "La pega: los fotogramas van a trompicones, y ya se lo han reportado a Microsoft."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Jugarías a GTA seis en la nube? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "GTA seis", "display": "GTA 6"},
+  {"spoken": "trece", "display": "13"},
+  {"spoken": "nueve", "display": "9"}
+ ]
+}
