@@ -111,8 +111,8 @@ const Datos: React.FC<SceneProps> = ({ dur, startMs }) => {
           El retraso
         </MaskLine>
       </div>
-      <Chip text="Casi como en la consola" delay={w("casi") - 4} color={C.white} size={40} style={{ left: 480, top: 262 }} />
-      <GtaFx name="v4-ms" from={Math.max(0, f9 - 24)} style={{ translate: `0 ${FX_Y.ms}px` }} />
+      <Chip text="Casi como en la consola" delay={w("casi") - 4} color={C.white} size={40} style={{ left: 80, top: 370 }} />
+      <GtaFx name="v4-ms" from={Math.max(0, f9 - 30)} style={{ translate: `0 ${FX_Y.ms}px` }} />
     </AbsoluteFill>
   );
 };
