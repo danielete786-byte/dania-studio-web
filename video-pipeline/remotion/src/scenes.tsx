@@ -26,7 +26,7 @@ const Hook: React.FC<SceneProps> = ({ dur, startMs }) => {
   const z = punch(frame, fps, fRec, 0.05);
   return (
     <AbsoluteFill style={{ scale: String(z) }}>
-      <Bg src="img/rdr2.jpg" dur={dur} dim={0.45} from={1.25} to={1.35} y={[220, 180]} />
+      <Bg src="img/rdr2.jpg" dur={dur} dim={0.45} from={1.42} to={1.5} y={[420, 390]} />
       <HookBadge label="ÚLTIMA HORA" date="29 NOV 2026" />
       <div style={{ position: "absolute", left: 80, top: 230 }}>
         <MaskLine delay={-9} size={104} shadow={C.ink}>
@@ -36,11 +36,11 @@ const Hook: React.FC<SceneProps> = ({ dur, startMs }) => {
           bate su récord
         </MaskLine>
       </div>
-      <div style={{ position: "absolute", left: 80, top: 520, display: "flex", alignItems: "center", gap: 22, scale: String(popSpring(frame, fps, fSteam - 4)), opacity: frame >= fSteam - 4 ? 1 : 0, transformOrigin: "left center" }}>
+      <div style={{ position: "absolute", left: 80, top: 580, display: "flex", alignItems: "center", gap: 22, scale: String(popSpring(frame, fps, fSteam - 4)), opacity: frame >= fSteam - 4 ? 1 : 0, transformOrigin: "left center" }}>
         <BrandLogo slug="steam" size={110} color={C.white} />
         <div style={{ fontFamily: FONT_HEAD, fontSize: 110, color: C.white, textShadow: `6px 6px 0 ${C.ink}` }}>EN STEAM</div>
       </div>
-      <Chip text="8 años después de salir" delay={f8 - 4} color={C.nv} textColor={C.white} size={46} style={{ left: 80, top: 690 }} />
+      <Chip text="8 años después de salir" delay={f8 - 4} color={C.nv} textColor={C.white} size={46} style={{ left: 80, top: 740 }} />
     </AbsoluteFill>
   );
 };
@@ -57,7 +57,7 @@ const Record: React.FC<SceneProps> = ({ dur, startMs }) => {
   const fPuertas = w("puertas");
   return (
     <AbsoluteFill>
-      <Bg src="img/rdr2.jpg" dur={dur} dim={0.72} from={1.35} to={1.45} y={[60, 20]} />
+      <Bg src="img/rdr2.jpg" dur={dur} dim={0.72} from={1.45} to={1.55} y={[400, 370]} />
       <Bar active={1} />
       <div style={{ position: "absolute", left: 80, top: 240, display: "flex", alignItems: "center", gap: 20, opacity: ramp(frame, 0, 6) }}>
         <BrandLogo slug="steam" size={80} color={C.white} />
@@ -102,9 +102,8 @@ const Motivo: React.FC<SceneProps> = ({ startMs }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("motivo", q, startMs);
-  const f75 = w("75");
   const fGta = w("gta");
-  const tag = softSpring(frame, fps, f75 - 6);
+  const tag = softSpring(frame, fps, w("rebaja") - 6);
   return (
     <AbsoluteFill style={{ backgroundColor: "#12060a" }}>
       <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 30%, #4a0f22 0%, #12060a 70%)" }} />
