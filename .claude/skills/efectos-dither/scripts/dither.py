@@ -18,6 +18,7 @@ Ejemplos:
     python3 dither.py foto.jpg retro.png --modo bayer --paleta gameboy --pixel 3 --matriz 8
     python3 dither.py producto.png pixel.png --modo pixel --pixel 8 --colores 12
     python3 dither.py foto.jpg marca.png --modo bayer --paleta marca --transparente "#FFFFFF"
+    python3 dither.py coche-negro.png ticket.png --modo floyd --paleta "#1C1D22,#ECECE6" --gamma 0.45
 
 Guarda en PNG (o WebP sin pérdida). JPG emborrona el patrón: evítalo.
 """
@@ -187,6 +188,8 @@ def main():
     ap.add_argument("--ancho", type=int, help="redimensiona la entrada a este ancho antes de procesar")
     ap.add_argument("--contraste", type=float, default=1.0)
     ap.add_argument("--brillo", type=float, default=1.0)
+    ap.add_argument("--gamma", type=float, default=1.0,
+                    help="<1 aclara los medios tonos sin quemar las luces (objetos oscuros: 0.4-0.6); >1 los oscurece")
     a = ap.parse_args()
 
     src = ImageOps.exif_transpose(Image.open(a.entrada)).convert("RGBA")
@@ -197,6 +200,7 @@ def main():
     crudo = src.convert("RGB")                       # colores sin mezclar con ningún fondo
     if a.contraste != 1: crudo = ImageEnhance.Contrast(crudo).enhance(a.contraste)
     if a.brillo != 1: crudo = ImageEnhance.Brightness(crudo).enhance(a.brillo)
+    if a.gamma != 1: crudo = crudo.point(lambda v: round(255 * (v / 255) ** a.gamma))
     if a.invertir: crudo = ImageOps.invert(crudo)
     rgba = Image.merge("RGBA", (*crudo.split(), alpha))
     # Sobre blanco: lo transparente cuenta como "sin tinta" en el semitono

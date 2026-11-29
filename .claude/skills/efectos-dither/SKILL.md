@@ -42,7 +42,7 @@ python3 $S foto.jpg salida.png --modo bayer --paleta marca --transparente "#FFFF
 - **Paletas**: `1bit`, `grises4`, `gameboy`, `sepia`, `marca` (azul marino, dorados, blanco), `marca-oscura`, o una lista `"#hex,#hex,…"`. Sin `--color-real`, la paleta se usa como una rampa de luminancia (de oscuro a claro), que es lo que da el aspecto clásico. Con `--color-real`, cada píxel toma el color más cercano de la paleta.
 - **`--pixel`** es el tamaño del píxel en la salida: el tramado se calcula a menor resolución y se amplía sin suavizar. Con 1 el patrón es tan fino que en pantallas retina casi no se ve; 2-3 es lo habitual en web.
 - **`--celda`** (halftone) es la separación entre puntos: 6-12 px se lee como textura, 16-30 px como gráfico.
-- `--contraste 1.3` antes de tramar suele mejorar fotos planas.
+- `--contraste 1.3` antes de tramar suele mejorar fotos planas. Con **objetos oscuros** (un coche negro, ropa oscura) el tramado sale casi negro: usa `--gamma 0.4-0.6`, que aclara los medios tonos sin quemar las luces como hace `--brillo`.
 - Respeta la transparencia de los PNG de entrada.
 - Guarda en **PNG o WebP** (el script usa WebP sin pérdida). JPG emborrona el patrón.
 

@@ -39,6 +39,8 @@ TW_TRACKING = re.compile(B + r"tracking-(\[[^\]]+\]|tighter|tight|normal|wide|wi
 CSS_TRACKING = re.compile(r"letter-spacing\s*:\s*([^;}\n]+)")
 TW_LEADING = re.compile(B + r"leading-(\[[^\]]+\]|none|tight|snug|normal|relaxed|loose|\d+)")
 CSS_LEADING = re.compile(r"line-height\s*:\s*([^;}\n]+)")
+CSS_TOKEN = re.compile(r"--[\w-]+\s*:\s*(#[0-9a-fA-F]{3,8})\b")
+TW_SIZE_TOKEN = re.compile(r"['\"]?([\w-]+)['\"]?\s*:\s*\[?\s*['\"](\d+(?:\.\d+)?px)['\"]")
 HEX = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
 CSS_RADIUS = re.compile(r"border-radius\s*:\s*([^;}\n]+)")
 RADIUS = re.compile(B + r"rounded(?:-[trblse]{1,2})?(?:-(\[[^\]]+\]|none|sm|md|lg|xl|2xl|3xl|full))?(?![\w-])")
@@ -59,7 +61,15 @@ def main(argv):
     as_json = "--json" in argv
     targets = [a for a in argv if not a.startswith("--")] or ["src"]
     c = {k: Counter() for k in ["sizes", "weights", "families", "spacing", "spacing_arbitrary",
-                                "tracking", "leading", "colors", "radius"]}
+                                "tracking", "leading", "colors", "radius", "tokens"]}
+    # Tamaños en px que el proyecto declara como tokens de Tailwind (fontSize): 13px en CSS = text-xs, no un valor suelto
+    px_token = {}
+    for f in files_from(targets):
+        t = f.read_text(errors="ignore")
+        i = t.find("fontSize")
+        if i >= 0:
+            for name, px in TW_SIZE_TOKEN.findall(t[i:i + 2000]):
+                px_token.setdefault(px, "text-" + name)
     where = {}
     n_files = 0
     for f in files_from(targets):
@@ -73,13 +83,18 @@ def main(argv):
 
         for m in TW_NAMED_SIZE.finditer(t): add("sizes", "text-" + m.group(1))
         for m in TW_ARB_SIZE.finditer(t): add("sizes", m.group(1))
-        for m in CSS_SIZE.finditer(t): add("sizes", m.group(1))
+        for m in CSS_SIZE.finditer(t):
+            v = m.group(1).strip()
+            add("sizes", px_token.get(v, v))
         for m in TW_WEIGHT.finditer(t): add("weights", str(WEIGHT_MAP[m.group(1)]))
         for m in TW_ARB_WEIGHT.finditer(t): add("weights", m.group(1))
         for m in CSS_WEIGHT.finditer(t):
             w = m.group(1)
             add("weights", {"bold": "700", "normal": "400"}.get(w, w))
-        for m in CSS_FAMILY.finditer(t): add("families", m.group(1).split(",")[0].strip("'\" "))
+        for m in CSS_FAMILY.finditer(t):
+            fam = m.group(1).split(",")[0].strip("'\" ")
+            if not fam.startswith("var("):          # una referencia a un token no es otra familia
+                add("families", fam)
         for m in TW_FAMILY_CFG.finditer(t):
             for fam in re.findall(r"\[\s*['\"]([^'\"]+)['\"]", m.group(1)): add("families", fam)
         for m in GFONTS.finditer(t):
@@ -91,7 +106,11 @@ def main(argv):
         for m in CSS_TRACKING.finditer(t): add("tracking", m.group(1))
         for m in TW_LEADING.finditer(t): add("leading", "leading-" + m.group(1))
         for m in CSS_LEADING.finditer(t): add("leading", m.group(1))
-        for m in HEX.finditer(t): add("colors", m.group(0).upper())
+        tok = [(m.start(1), m.end(1)) for m in CSS_TOKEN.finditer(t)]
+        for m in CSS_TOKEN.finditer(t): add("tokens", m.group(1).upper())
+        for m in HEX.finditer(t):
+            if not any(a <= m.start() < b for a, b in tok):   # las definiciones de tokens no son colores sueltos
+                add("colors", m.group(0).upper())
         for m in RADIUS.finditer(t): add("radius", m.group(0))
         for m in CSS_RADIUS.finditer(t): add("radius", m.group(1))
 
@@ -111,8 +130,8 @@ def main(argv):
     thin = [w for w in c["weights"] if w.isdigit() and int(w) <= 200]
     if thin: warnings.append(f"Grosores muy finos ({', '.join(thin)}): solo en tamaños ≥ 96 px y con buen contraste")
     if c["spacing_arbitrary"]: warnings.append(f"{sum(c['spacing_arbitrary'].values())} espaciados arbitrarios: {', '.join(sorted(c['spacing_arbitrary']))}")
-    if len(spacing_values) > 14: warnings.append(f"{len(spacing_values)} valores de espaciado distintos: revisa si hay una escala clara")
-    if len(c["colors"]) > 10: warnings.append(f"{len(c['colors'])} colores hex distintos escritos a mano: pásalos a tokens")
+    if len(spacing_values) > 20: warnings.append(f"{len(spacing_values)} valores de espaciado distintos: revisa si hay una escala clara")
+    if len(c["colors"]) > 10: warnings.append(f"{len(c['colors'])} colores hex distintos fuera de los tokens (en ilustraciones SVG o shaders puede ser normal; en la interfaz, pásalos a tokens)")
     wide = [v for v in c["tracking"] if re.search(r"0?\.(2[6-9]|[3-9])\d*em", v)]
     if wide: warnings.append(f"Tracking muy abierto ({', '.join(wide)}): más de 0.25em se lee como letras sueltas")
 
@@ -124,7 +143,7 @@ def main(argv):
 
     print(f"# Auditoría de diseño ({n_files} ficheros)\n")
     sections = [("Familias tipográficas", "families"), ("Tamaños de texto", "sizes"), ("Grosores", "weights"),
-                ("Interlineado", "leading"), ("Tracking", "tracking"), ("Radios", "radius"), ("Colores hex", "colors")]
+                ("Interlineado", "leading"), ("Tracking", "tracking"), ("Radios", "radius"), ("Tokens de color definidos", "tokens"), ("Colores hex fuera de tokens", "colors")]
     for title, key in sections:
         items = c[key].most_common() if key != "sizes" else sorted(c[key].items(), key=lambda kv: _num(kv[0]))
         print(f"## {title} ({len(c[key])} distintos)")

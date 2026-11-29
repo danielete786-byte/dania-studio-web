@@ -16,7 +16,7 @@ python3 .claude/skills/diseno-interfaces/scripts/auditar_diseno.py src index.htm
 python3 .claude/skills/diseno-interfaces/scripts/contraste.py "#B8862B" "#FFFFFF"   # texto sobre fondo
 ```
 
-`auditar_diseno.py` lista familias, grosores, tamaños de texto, espaciados, tracking, interlineados y colores, con cuántas veces aparece cada uno y avisos (demasiados tamaños, valores arbitrarios, grosores muy finos…). `contraste.py` da la relación WCAG de cualquier par de colores. Lee el informe y anota los 3-5 problemas principales antes de proponer nada.
+`auditar_diseno.py` lista familias, grosores, tamaños de texto, espaciados, tracking, interlineados y colores, con cuántas veces aparece cada uno y avisos (demasiados tamaños, valores arbitrarios, grosores muy finos…). Reconoce como tokens los tamaños en px declarados en el `fontSize` de `tailwind.config` y las variables CSS (`--color: #…`), así que solo avisa de lo que de verdad está fuera del sistema. `contraste.py` da la relación WCAG de cualquier par de colores. Lee el informe y anota los 3-5 problemas principales antes de proponer nada.
 
 ## 2. Definir el sistema (tokens)
 
@@ -41,7 +41,8 @@ Escríbelo en `tailwind.config.js` (`theme.extend`) o como variables CSS, nunca 
 
   6-8 tamaños en total. Si el audit encuentra 12, sobran 4.
 - **Interlineado**: párrafos 1.5-1.65; títulos 1.05-1.2; display 0.95-1.05.
-- **Tracking**: negativo en display (−0.02 a −0.04 em), 0 en texto, positivo solo en mayúsculas pequeñas (0.08-0.2 em). Más de 0.25 em se lee como letras sueltas.
+- **Tracking**: negativo en display (−0.02 a −0.04 em), 0 en texto, positivo solo en mayúsculas pequeñas (0.08-0.2 em). Más de 0.25 em se lee como letras sueltas. Usa **un único** tracking para todas las etiquetas en mayúsculas.
+- **Mayúsculas y unidades**: `text-transform: uppercase` convierte «µm» en «ΜM», que se lee «MM» (milímetros). Deja las unidades fuera del `span` en mayúsculas.
 - **Medida**: 45-75 caracteres por línea (`max-w-[60ch]` o `max-w-prose`). Títulos con `text-wrap: balance`, párrafos con `text-wrap: pretty`.
 
 ### Espaciado

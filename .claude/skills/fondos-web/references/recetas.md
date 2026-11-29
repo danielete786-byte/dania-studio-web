@@ -2,7 +2,7 @@
 
 No pesan nada en imágenes, se adaptan a cualquier tamaño y usan los colores exactos de la marca. Son clases para `src/index.css` (o un `<style>`). Hay dos tipos:
 
-- **Fondos de sección** (1, 2, 5, 6): se ponen en la propia sección.
+- **Fondos de sección** (1, 2, 5, 6): se ponen en la propia sección. No fijan `position`, para no pisar un `sticky` o `fixed`: la sección tiene que estar posicionada (`relative`, o `sticky` si es el escenario fijo de una historia de scroll).
 - **Capas** (3, 4, 7): van en un `div` vacío dentro de la sección. Así se pueden combinar sin pisarse y las máscaras no ocultan el contenido.
 
 ```html
@@ -36,7 +36,7 @@ Tres o cuatro manchas como máximo. Se mueven cambiando los `at x% y%`.
 ## 2. Aurora animada — fondo de sección
 
 ```css
-.fondo-aurora { position: relative; overflow: hidden; isolation: isolate; background: #0A1330; }
+.fondo-aurora { overflow: hidden; isolation: isolate; background: #0A1330; }   /* la sección debe estar posicionada */
 .fondo-aurora::before, .fondo-aurora::after {
   content: ''; position: absolute; z-index: -1; width: 55%; aspect-ratio: 1; border-radius: 50%;
   filter: blur(90px); opacity: .45; will-change: transform;
@@ -47,7 +47,7 @@ Tres o cuatro manchas como máximo. Se mueven cambiando los `at x% y%`.
 @keyframes aurora-b { to { transform: translate(-30%, -20%) scale(.9); } }
 @media (prefers-reduced-motion: reduce) { .fondo-aurora::before, .fondo-aurora::after { animation: none; } }
 ```
-Animaciones lentas (20 s o más): si se nota que se mueve, distrae. Las manchas se miden respecto a la sección, así que funcionan igual en una franja baja que en una sección a pantalla completa.
+La receta no fija `position` a propósito: pon tú `relative`, o `sticky` si es el escenario fijo de una historia de scroll. Si la receta lo fijara, pisaría el `sticky` de Tailwind según el orden del CSS. Animaciones lentas (20 s o más): si se nota que se mueve, distrae. Las manchas se miden respecto a la sección, así que funcionan igual en una franja baja que en una sección a pantalla completa.
 
 ## 3. Grano (ruido) — capa
 
@@ -81,7 +81,7 @@ La máscara es la clave: una rejilla sin desvanecer parece papel milimetrado. So
 ## 5. Foco que sigue al ratón — fondo de sección
 
 ```css
-.fondo-foco { position: relative; background: #0A1330; }
+.fondo-foco { background: #0A1330; }
 .fondo-foco::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 40%), rgb(242 201 76 / .16), transparent 60%);
@@ -99,7 +99,7 @@ Cielo, resplandor en el horizonte, montañas y reflejo en el agua:
 
 ```css
 .fondo-horizonte {
-  position: relative; overflow: hidden;
+  overflow: hidden;
   background:
     radial-gradient(80% 40% at 50% 62%, rgb(242 201 76 / .28), transparent 70%),
     linear-gradient(to bottom, #050916 0%, #0A1330 45%, #1C2A5A 62%, #0A1330 63%, #050916 100%);

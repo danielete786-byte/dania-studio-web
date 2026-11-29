@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" class="coche" role="img" aria-label="Coupé gran turismo de perfil">
+  <defs>
+    <linearGradient id="gPintura" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A4F5C"/>
+      <stop offset=".32" stop-color="#1B1D24"/>
+      <stop offset=".7" stop-color="#0E0F14"/>
+      <stop offset="1" stop-color="#050507"/>
+    </linearGradient>
+    <linearGradient id="gCristal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2C3442"/>
+      <stop offset=".55" stop-color="#0B0E14"/>
+      <stop offset="1" stop-color="#1A2230"/>
+    </linearGradient>
+    <radialGradient id="gLlanta" cx=".42" cy=".38" r=".7">
+      <stop offset="0" stop-color="#DDE1EA"/>
+      <stop offset=".55" stop-color="#8D93A1"/>
+      <stop offset="1" stop-color="#3B3F49"/>
+    </radialGradient>
+    <linearGradient id="gBrillo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gSuelo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="fPolvo" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="ruido"/>
+      <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 .52  0 0 0 0 .46  0 0 0 0 .38  0 0 0 1.6 -.45"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <path id="carroceria" d="M180 292 L112 292 C84 292 66 282 60 264 L56 238 C56 226 62 216 74 211 L96 205 C170 190 255 160 345 138 C400 125 455 118 515 119 C560 120 590 132 625 156 C648 172 668 188 690 197 C760 205 850 214 915 226 C945 232 962 244 966 262 L966 280 C966 290 958 296 946 296 L840 296 A68 68 0 1 0 710 296 L311 292 A68 68 0 1 0 180 292 Z"/>
+    <clipPath id="clipCarroceria"><use href="#carroceria"/></clipPath>
+    <clipPath id="clipPolvo"><rect class="polvo-rect" x="0" y="0" width="1100" height="360"/></clipPath>
+    <filter id="fHalo" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    <g id="rueda">
+      <circle r="58" fill="#0A0A0D" stroke="#1E1F26" stroke-width="3"/>
+      <circle r="51" fill="none" stroke="#17181E" stroke-width="2"/>
+      <circle r="42" fill="url(#gLlanta)"/>
+      <path class="pinza" d="M-30 -14 A33 33 0 0 1 -12 -31 L-9 -23 A25 25 0 0 0 -22 -10 Z" fill="#FF6FB5"/>
+      <g stroke="#E4E7EE" stroke-width="5" stroke-linecap="round">
+        <line x1="0" y1="-11" x2="0" y2="-39"/><line x1="0" y1="-11" x2="0" y2="-39" transform="rotate(36)"/>
+        <line x1="0" y1="-11" x2="0" y2="-39" transform="rotate(72)"/><line x1="0" y1="-11" x2="0" y2="-39" transform="rotate(108)"/>
+        <line x1="0" y1="-11" x2="0" y2="-39" transform="rotate(144)"/><line x1="0" y1="-11" x2="0" y2="-39" transform="rotate(180)"/>
+        <line x1="0" y1="-11" x2="0" y2="-39" transform="rotate(216)"/><line x1="0" y1="-11" x2="0" y2="-39" transform="rotate(252)"/>
+        <line x1="0" y1="-11" x2="0" y2="-39" transform="rotate(288)"/><line x1="0" y1="-11" x2="0" y2="-39" transform="rotate(324)"/>
+      </g>
+      <circle r="42" fill="none" stroke="#5B606C" stroke-width="2"/>
+      <circle r="10" fill="#2A2C33" stroke="#9EA3AF" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <ellipse class="sombra" cx="505" cy="330" rx="470" ry="22" fill="url(#gSuelo)"/>
+  <path d="M840 296 A68 68 0 1 0 710 296 Z M311 292 A68 68 0 1 0 180 292 Z" fill="#040405"/>
+  <use href="#rueda" x="245" y="282" class="rueda"/>
+  <use href="#rueda" x="775" y="282" class="rueda"/>
+
+  <g class="pintura">
+    <use href="#carroceria" fill="url(#gPintura)"/>
+    <g clip-path="url(#clipCarroceria)" class="reflejos">
+      <path d="M90 214 C300 206 560 213 925 232 L925 238 C560 220 300 213 90 221 Z" fill="#fff" opacity=".22"/>
+      <path d="M330 262 C480 256 620 258 712 262 L712 266 C620 262 480 261 330 267 Z" fill="#fff" opacity=".12"/>
+      <rect x="150" y="150" width="760" height="3" fill="#fff" opacity=".18" transform="skewY(4)"/>
+      <rect x="200" y="176" width="700" height="2" fill="#fff" opacity=".12" transform="skewY(3)"/>
+    </g>
+    <path d="M360 150 C410 136 460 130 512 131 C552 132 580 142 608 162 C622 172 630 180 634 186 L392 188 C370 188 350 176 360 150 Z" fill="url(#gCristal)" stroke="#2E3440" stroke-width="2"/>
+    <rect x="511" y="129" width="7" height="60" fill="#0B0C10"/>
+    <path d="M392 191 L636 189" stroke="#7C8190" stroke-width="2" opacity=".7"/>
+    <path d="M522 196 C524 238 524 268 520 290" fill="none" stroke="#000" stroke-width="2" opacity=".7"/>
+    <path d="M700 202 C694 234 694 262 700 290" fill="none" stroke="#000" stroke-width="2" opacity=".7"/>
+    <path d="M330 226 C360 221 410 223 440 231 L432 239 C400 233 360 233 334 237 Z" fill="#06070A"/>
+    <path d="M660 182 C672 176 690 178 694 188 L672 192 C664 192 658 188 660 182 Z" fill="#14161C" stroke="#2E3440" stroke-width="1.5"/>
+    <path class="faro" d="M900 226 C928 230 950 240 960 254 L930 252 C918 246 908 238 900 226 Z" fill="#CFE9FF"/>
+    <path d="M58 232 L97 214 L99 221 L61 241 Z" fill="#FF3B5C"/>
+  </g>
+
+  <g clip-path="url(#clipPolvo)"><g class="polvo" clip-path="url(#clipCarroceria)">
+    <use href="#carroceria" fill="#7A6E5F" opacity=".34"/>
+    <rect x="0" y="100" width="1000" height="210" filter="url(#fPolvo)" fill="#fff" opacity=".5"/>
+  </g></g>
+  <ellipse class="halo" cx="950" cy="246" rx="70" ry="22" fill="#CFE9FF" opacity="0" filter="url(#fHalo)"/>
+
+  <g class="espuma"></g>
+  <g class="agua"></g>
+
+  <g clip-path="url(#clipCarroceria)">
+    <rect class="brillo" x="-260" y="90" width="180" height="230" fill="url(#gBrillo)" transform="skewX(-22)"/>
+  </g>
+</svg>
