@@ -36,7 +36,7 @@ const Hook: React.FC<SceneProps> = ({ startMs }) => {
       <TechBackdrop />
       <HookBadge label="ÚLTIMA HORA" date="29 NOV 2026" />
       <div style={{ position: "absolute", left: 80, top: 230 }}>
-        <MaskLine delay={-9} size={124} color={C.nvLight} shadow={C.ink}>
+        <MaskLine delay={-9} size={110} color={C.nvLight} shadow={C.ink}>
           OpenAI contraataca
         </MaskLine>
         <MaskLine delay={-5} size={110} shadow={C.ink}>
@@ -99,7 +99,7 @@ const Contexto: React.FC<SceneProps> = ({ startMs }) => {
       {card(fJul - 8, 260, C.white, "JULIO 2026", <BrandLogo slug="apple" size={130} color={C.white} />, "Apple demanda a OpenAI")}
       <Chip text="Por su futuro dispositivo" delay={fDisp - 4} color={C.yellow} textColor={C.ink} size={40} style={{ left: 120, top: 520 }} />
       <div style={{ position: "absolute", left: 532, top: 610, width: 16, height: interpolate(frame, [fAhora - 6, fAhora + 4], [0, 120], clamp), background: C.nv, borderRadius: 8 }} />
-      {card(fAhora - 2, 740, C.nv, "27 NOV 2026", <OpenAIName size={56} />, "OpenAI contraataca")}
+      {card(fAhora - 2, 740, C.nv, "27 NOV 2026", <OpenAIName size={44} />, "Contrademanda a Apple")}
       <Chip text="Tribunal federal de California" delay={fTrib - 4} color={C.white} size={38} style={{ left: 120, top: 1000 }} />
     </AbsoluteFill>
   );
@@ -191,12 +191,24 @@ const Archivos: React.FC<SceneProps> = ({ startMs }) => {
   const frame = useCurrentFrame();
   const w = (q: string) => wordF("archivos", q, startMs);
   const fEmp = w("empleado");
+  const fVol = w("volvio");
   const f100 = w("100");
+  const walk = ramp(frame, fVol - 4, 14);
   return (
     <AbsoluteFill>
       <TechBackdrop />
       <Bar active={3} />
       <Chip text="Un empleado que volvió a Apple" delay={fEmp - 4} color={C.white} size={42} style={{ left: 80, top: 250 }} />
+      {/* persona (dibujo propio) que vuelve a Apple */}
+      <div style={{ position: "absolute", left: 120 + 380 * walk, top: 360, opacity: ramp(frame, fEmp - 2, 6) * (1 - ramp(frame, f100 - 16, 6)) }}>
+        <svg viewBox="0 0 100 160" width={110} height={176}>
+          <circle cx="50" cy="28" r="22" fill={C.nvLight} />
+          <path d="M 18 150 L 26 70 Q 50 56 74 70 L 82 150 Z" fill={C.nvLight} />
+        </svg>
+      </div>
+      <div style={{ position: "absolute", left: 760, top: 380, opacity: ramp(frame, fEmp - 2, 6) * (1 - ramp(frame, f100 - 16, 6)) }}>
+        <BrandLogo slug="apple" size={150} color={C.white} />
+      </div>
       {Array.from({ length: 12 }, (_, i) => {
         const at = f100 - 14 + i * 2;
         const t = interpolate(frame, [at, at + 24], [0, 1], clamp);
