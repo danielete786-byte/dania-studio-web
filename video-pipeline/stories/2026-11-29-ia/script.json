@@ -1,0 +1,14 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "OpenAI contraataca y demanda a Apple por robo de secretos."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "contexto", "gap": 0.3, "text": "Apple la demandó en julio por su futuro dispositivo, y ahora OpenAI responde en los tribunales."},
+  {"id": "fabricas", "gap": 0.3, "text": "Asegura que Apple presionó a fábricas que comparten: a una la obligó a hacer sus encargos solo de noche."},
+  {"id": "archivos", "gap": 0.3, "text": "Y que un empleado que volvió a Apple se llevó más de cien archivos confidenciales."},
+  {"id": "apple", "gap": 0.35, "text": "Apple lo niega y lo llama una distracción."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Crees que OpenAI tiene razón? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "cien", "display": "100"}
+ ]
+}
