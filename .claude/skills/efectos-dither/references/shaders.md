@@ -1,6 +1,8 @@
 # Efectos en vivo con shaders (three.js) y CSS
 
-Índice: 1 componente base · 2 halftone · 3 Bayer · 4 pixelado · 5 distorsión + aberración · 6 grano · 7 texturas CSS
+Índice: 1 componente base (three.js) · 1b base ligera sin three.js · 2 halftone · 3 Bayer · 4 pixelado · 5 distorsión + aberración · 6 grano · 7 texturas CSS
+
+**¿Cuál de las dos bases?** Si la página ya carga three.js (por ejemplo, para una escena 3D), usa la 1. Si no, usa la **1b**: pesa unos 4 KB frente a los ~450 KB de three.js, y para pintar un rectángulo con un shader no hace falta más. Los fragment shaders de las secciones 2-6 sirven para las dos.
 
 Todos los fragment shaders comparten la cabecera de la sección 1. Las texturas se dejan en su espacio de color por defecto (sin `colorSpace`) y el shader no hace conversión de color: así los colores pasan tal cual, sin lavarse ni oscurecerse.
 
@@ -90,6 +92,72 @@ const hex = (h: string) => new THREE.Vector3(
 ```
 
 Los tamaños van en píxeles reales del canvas: multiplícalos por `Math.min(devicePixelRatio, 2)` si los piensas en píxeles CSS. Con movimiento reducido el componente no anima: con vídeo, muestra mejor el poster como imagen.
+
+## 1b. Base ligera sin three.js (WebGL directo)
+
+```tsx
+import { useEffect, useRef } from 'react'
+
+type Valor = number | number[]
+type Props = { src: string; fragment: string; uniforms?: Record<string, Valor>; className?: string; alt: string }
+const VERT = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }'
+
+export default function EfectoShaderLigero({ src, fragment, uniforms = {}, className, alt }: Props) {
+  const host = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = host.current!, canvas = document.createElement('canvas')
+    canvas.style.cssText = 'width:100%;height:100%;display:block'
+    const gl = canvas.getContext('webgl', { antialias: false })
+    const respaldo = () => { el.innerHTML = `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover"/>` }
+    if (!gl) return respaldo()
+    const sh = (t: number, c: string) => { const s = gl.createShader(t)!; gl.shaderSource(s, c); gl.compileShader(s)
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader'); return s }
+    const prog = gl.createProgram()!
+    try { gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision highp float;\n' + fragment)); gl.linkProgram(prog) }
+    catch (e) { console.warn(e); return respaldo() }
+    gl.useProgram(prog); el.appendChild(canvas)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())                     // un triángulo que cubre todo
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    const pos = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(pos); gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0)
+    const set = (n: string, v: Valor) => { const l = gl.getUniformLocation(prog, n); if (!l) return
+      const a = typeof v === 'number' ? [v] : v
+      if (a.length === 1) gl.uniform1f(l, a[0]); else if (a.length === 2) gl.uniform2f(l, a[0], a[1])
+      else if (a.length === 3) gl.uniform3f(l, a[0], a[1], a[2]); else gl.uniform4f(l, a[0], a[1], a[2], a[3]) }
+    for (const [k, v] of Object.entries(uniforms)) set(k, v)
+    gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0); set('uImgRes', [16, 9])
+
+    let listo = false
+    const img = new Image()
+    img.onload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+      // Sin mipmaps y con CLAMP: así WebGL 1 acepta imágenes de cualquier tamaño
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
+      set('uImgRes', [img.width, img.height]); listo = true; dibujar(performance.now())
+    }
+    img.src = src
+
+    const dpr = Math.min(devicePixelRatio, 2), raton = [0.5, 0.5]
+    const dibujar = (t: number) => { if (!listo) return; set('uTime', t / 1000); set('uMouse', raton); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+    const resize = () => { canvas.width = Math.round(el.clientWidth * dpr); canvas.height = Math.round(el.clientHeight * dpr)
+      gl.viewport(0, 0, canvas.width, canvas.height); set('uRes', [canvas.width, canvas.height]); dibujar(performance.now()) }
+    const ro = new ResizeObserver(resize); ro.observe(el); resize()
+    const mover = (e: PointerEvent) => { const r = el.getBoundingClientRect()
+      raton[0] = (e.clientX - r.left) / r.width; raton[1] = 1 - (e.clientY - r.top) / r.height }
+    el.addEventListener('pointermove', mover)
+    let raf = 0, visible = true
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting }); io.observe(el)
+    const loop = (t: number) => { raf = requestAnimationFrame(loop); if (visible) dibujar(t) }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) raf = requestAnimationFrame(loop)
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); el.removeEventListener('pointermove', mover)
+      gl.getExtension('WEBGL_lose_context')?.loseContext(); el.innerHTML = '' }
+  }, [src, fragment])
+  return <div ref={host} className={className} role="img" aria-label={alt} />
+}
+```
+
+Los colores van como arrays 0-1: `const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)`, y se pasan así: `uniforms={{ uCell: 10, uInk: rgb('#D4A537') }}`. Aquí no hay gestión de color: el hex sale tal cual. El componente antepone `precision highp float;` al fragment, así que no la escribas en el shader. Las uniforms `uTex`, `uRes`, `uImgRes`, `uTime` y `uMouse` las rellena él.
 
 ## 2. Halftone
 

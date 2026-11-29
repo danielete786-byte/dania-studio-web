@@ -21,7 +21,7 @@ Son efectos que reducen una imagen a un patrón (puntos, píxeles, ruido) y le d
 ## 2. Elige cómo producirlo
 
 1. **Imagen estática** (por defecto): procesa la imagen una vez y sirve un PNG o WebP. Pesa poco y funciona en todas partes.
-2. **Efecto en vivo** (shader): si debe reaccionar al ratón o al scroll, aplicarse a un vídeo o animarse. Más vistoso, pero gasta GPU. Recetas en `references/shaders.md`.
+2. **Efecto en vivo** (shader): si debe reaccionar al ratón o al scroll, aplicarse a un vídeo o animarse. Más vistoso, pero gasta GPU. Recetas en `references/shaders.md`. Si la página no carga ya three.js, usa la base ligera (1b): ~4 KB frente a ~450 KB.
 3. **CSS** para texturas decorativas de puntos (fondos, máscaras): ver el final de `references/shaders.md`.
 
 ### Imagen estática: `scripts/dither.py`

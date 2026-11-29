@@ -17,7 +17,7 @@ No pesan nada en imágenes, se adaptan a cualquier tamaño y usan los colores ex
 .capa { position: absolute; inset: 0; pointer-events: none; }
 ```
 
-Índice: 1 malla de degradados · 2 aurora animada · 3 grano · 4 rejilla o puntos · 5 foco que sigue al ratón · 6 horizonte nocturno · 7 viñeta y velo
+Índice: 1 malla de degradados · 2 aurora animada · 3 grano · 4 rejilla o puntos · 5 foco que sigue al ratón · 6 horizonte nocturno · 7 viñeta y velo · 8 panel esmerilado
 
 ## 1. Malla de degradados (mesh) — fondo de sección
 
@@ -124,3 +124,18 @@ Para una foto real, usa una imagen (de Backgrounds Supply o propia) pasada por `
 .velo-izq { background: linear-gradient(90deg, rgb(10 19 48 / .75) 0%, rgb(10 19 48 / .35) 45%, transparent 70%); }
 ```
 La opacidad que necesita el velo la calcula `optimizar_fondo.py --texto … --zona …`.
+
+## 8. Panel esmerilado — sobre fondos vivos
+
+Si el fondo tiene que verse con todo su color (una foto vistosa, una textura de marca), no lo oscurezcas entero: pon el texto en un panel translúcido y deja la imagen viva alrededor.
+
+```css
+.panel-esmerilado {
+  background: color-mix(in srgb, #0E0F13 62%, transparent);      /* opacidad ≥ la que pide optimizar_fondo.py */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15);
+  border-radius: 28px;
+}
+```
+La opacidad del panel se calcula igual que la de un velo: `optimizar_fondo.py … --texto "#F6F4FA" --zona <zona del panel> --velo "#0E0F13"`. El desenfoque ayuda, pero no lo cuentes para el contraste, porque hay navegadores que no lo aplican.
+

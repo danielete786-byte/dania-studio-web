@@ -207,15 +207,17 @@ function Visita() {
         <source type="image/avif" sizes="100vw" srcSet={srcset('avif')} />
         <source type="image/webp" sizes="100vw" srcSet={srcset('webp')} />
         <img src={a('fondos/espuma-1280.jpg')} alt="" width={2560} height={1440} loading="lazy" decoding="async"
-          className="absolute inset-0 -z-20 h-full w-full object-cover" style={{ background: '#706B6F' }} />
+          className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ background: '#B7B0B6' }} />
       </picture>
-      {/* Velo calculado por optimizar_fondo.py (≥ 0.09 para texto normal); más denso en el centro, donde va el texto */}
-      <div className="capa -z-10" style={{ background: 'radial-gradient(ellipse 60% 70% at 50% 50%, rgb(14 15 19 / .55), rgb(14 15 19 / .12))' }} />
-      <div className="seccion canal mx-auto max-w-contenido text-center">
-        <h2 id="t-visita" className="ancho mx-auto max-w-[18ch] text-3xl">La espuma es de colores. El coche sale negro espejo.</h2>
-        <p className="mt-6 text-lg">{contacto.direccion}</p>
-        <p className="mt-1 tabular-nums text-perla">Teléfono {contacto.telefono} · {contacto.horario}</p>
-        <a href="#reservar" className="boton mt-10">Pedir cita</a>
+      {/* La espuma se ve viva alrededor; el texto va en un panel esmerilado. optimizar_fondo.py pide un velo
+          grafito ≥ 0.51 en esa zona para 4.5:1: el panel usa 0.62. */}
+      <div className="seccion canal mx-auto max-w-contenido">
+        <div className="panel-esmerilado mx-auto max-w-[46rem] rounded-[28px] px-6 py-12 text-center md:px-14 md:py-16">
+          <h2 id="t-visita" className="ancho mx-auto max-w-[18ch] text-3xl">La espuma es de colores. El coche sale negro espejo.</h2>
+          <p className="mt-6 text-lg">{contacto.direccion}</p>
+          <p className="mt-1 tabular-nums text-perla">Teléfono {contacto.telefono} · {contacto.horario}</p>
+          <a href="#reservar" className="boton mt-10">Pedir cita</a>
+        </div>
       </div>
     </section>
   )

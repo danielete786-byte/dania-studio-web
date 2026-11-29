@@ -22,7 +22,7 @@ export function Pieza() {
 }
 ```
 
-Índice: 1 entrada escalonada · 2 flotación · 3 parallax · 4 máscara · 5 texto · 6 scroll-scrub · 7 secuencia de fotogramas · 8 brillo · 9 trazo
+Índice: 1 entrada escalonada · 2 flotación · 3 parallax · 4 máscara · 5 texto · 6 scroll-scrub · 7 secuencia de fotogramas · 8 brillo · 9 trazo · 10 masas que se funden
 
 ---
 
@@ -126,6 +126,23 @@ gsap.to('.trazo', { strokeDashoffset: 0, ease: 'none',
   scrollTrigger: { trigger: root.current, start: 'top 75%', end: 'bottom 50%', scrub: 0.6 } })
 ```
 `pathLength={1}` evita tener que medir la longitud del trazo. En este repo, la línea de circuito de «Proceso» usa esta técnica.
+
+## 10. Masas que se funden (filtro «goo»)
+
+Espuma, líquido, humo, gotas que se unen: círculos SVG que, al tocarse, se funden en una sola masa. Se animan los círculos por separado (escala, posición) y el filtro los une.
+
+```html
+<filter id="goo" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="400" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>
+  <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/>
+</filter>
+<g filter="url(#goo)"> …círculos de colores planos… </g>
+<g> …burbujas pequeñas con degradado y brillo, sin filtro, para dar textura… </g>
+```
+- `stdDeviation` decide cuánto se funden (5-9), y los dos últimos números de la matriz, lo nítido del borde.
+- Masa con filtro debajo + detalles nítidos encima: sin la capa de detalle, la masa parece plastilina.
+- `filterUnits="userSpaceOnUse"` con una región ajustada: el filtro se recalcula en cada fotograma de la animación y una región enorme da tirones en móvil.
+- `color-interpolation-filters="sRGB"`: con el valor por defecto (linearRGB) los colores se mezclan más oscuros.
 
 ---
 

@@ -16,37 +16,48 @@ const techo = (x: number) => {
   return 262
 }
 const azar = (s: number) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
-const TONOS: Record<string, [string, string]> = {
-  rosa: ['#FFD3E9', '#FF6FB5'], azul: ['#CFF1FC', '#4CC9F0'], amarillo: ['#FFF0BF', '#FFD23F'], blanco: ['#FFFFFF', '#E4E2EE'],
+// [claro, base, crema]: crema es el color plano de la manta de espuma
+const TONOS: Record<string, [string, string, string]> = {
+  rosa: ['#FFD3E9', '#FF6FB5', '#FFB8DC'], azul: ['#CFF1FC', '#4CC9F0', '#AEE7FA'],
+  amarillo: ['#FFF0BF', '#FFD23F', '#FFE48A'], blanco: ['#FFFFFF', '#E4E2EE', '#F7F5FC'],
 }
 
 type Burbuja = { el: SVGCircleElement; x: number; y: number }
 
+// Espuma en dos capas: una manta cremosa (círculos grandes fundidos con el filtro «goo» del SVG)
+// y encima burbujas pequeñas con brillo, que dan la textura. Así se lee como espuma y no como bolas.
 function crearEspuma(svg: SVGSVGElement): Burbuja[] {
   const defs = svg.querySelector('defs')!
   for (const [k, [claro, base]] of Object.entries(TONOS)) {
     const g = document.createElementNS(NS, 'radialGradient')
     g.id = 'b-' + k
-    g.setAttribute('cx', '.38'); g.setAttribute('cy', '.34'); g.setAttribute('r', '.72')
-    g.innerHTML = `<stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${claro}"/><stop offset="1" stop-color="${base}"/>`
+    g.setAttribute('cx', '.36'); g.setAttribute('cy', '.32'); g.setAttribute('r', '.75')
+    g.innerHTML = `<stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${claro}"/><stop offset="1" stop-color="${base}" stop-opacity=".9"/>`
     defs.appendChild(g)
   }
-  const capa = svg.querySelector('.espuma')!
+  const manta = svg.querySelector('.espuma-manta')!, capa = svg.querySelector('.espuma-burbujas')!
   const rnd = azar(42), lista: Burbuja[] = []
   const zonas = ['rosa', 'azul', 'amarillo']
-  const datos = Array.from({ length: 190 }, () => {
+  const punto = (margen: number) => {
     const x = 64 + rnd() * 900, top = techo(x)
-    const y = top - 10 + rnd() * (284 - top) * 0.92
-    const r = 7 + Math.pow(rnd(), 1.9) * 27
+    const y = top - margen + rnd() * (282 - top) * 0.9
     const zona = Math.min(2, Math.max(0, Math.floor((x / 1000) * 3 + (rnd() - 0.5) * 0.9)))
-    return { x, y, r, color: rnd() < 0.14 ? 'blanco' : zonas[zona] }
-  }).sort((a, b) => b.r - a.r)                       // las pequeñas por delante
-  for (const d of datos) {
-    const c = document.createElementNS(NS, 'circle')
-    c.setAttribute('cx', d.x.toFixed(1)); c.setAttribute('cy', d.y.toFixed(1)); c.setAttribute('r', d.r.toFixed(1))
-    c.setAttribute('fill', `url(#b-${d.color})`); c.setAttribute('stroke', 'rgba(255,255,255,.5)'); c.setAttribute('stroke-width', '.8')
-    capa.appendChild(c); lista.push({ el: c, x: d.x, y: d.y })
+    return { x, y, color: rnd() < 0.14 ? 'blanco' : zonas[zona] }
   }
+  const circulo = (padre: Element, x: number, y: number, r: number, attrs: Record<string, string>) => {
+    const c = document.createElementNS(NS, 'circle')
+    c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', r.toFixed(1))
+    for (const [k, v] of Object.entries(attrs)) c.setAttribute(k, v)
+    padre.appendChild(c); lista.push({ el: c, x, y })
+  }
+  for (let i = 0; i < 90; i++) {
+    const p = punto(4)
+    circulo(manta, p.x, p.y, 16 + rnd() * 20, { fill: TONOS[p.color][2] })
+  }
+  const burbujas = Array.from({ length: 260 }, () => ({ ...punto(14), r: 2.5 + Math.pow(rnd(), 2.2) * 15 }))
+    .sort((a, b) => b.r - a.r)                       // las pequeñas por delante
+  for (const b of burbujas)
+    circulo(capa, b.x, b.y, b.r, { fill: `url(#b-${b.color})`, stroke: 'rgba(255,255,255,.65)', 'stroke-width': '.6' })
   // Lámina de agua del aclarado
   const agua = svg.querySelector('.agua')!
   agua.innerHTML = `<g class="lamina" opacity="0">${Array.from({ length: 16 }, (_, k) =>
@@ -83,7 +94,8 @@ export default function Hero() {
     const q = (s: string) => svg.querySelector(s)!
     if (reducido) {                                   // estado final, sin movimiento
       gsap.set(burbujas.map(b => b.el), { scale: 0 }); gsap.set(q('.polvo-rect'), { attr: { x: 1100 } })
-      gsap.set(q('.halo'), { opacity: 0.85 }); setPaso(3)
+      gsap.set(q('.halo'), { opacity: 0.85 }); gsap.set(q('.reflejo-led'), { opacity: 0.5 })
+      gsap.set(q('.reflejo-suelo'), { opacity: 0.2 }); setPaso(3)
       return
     }
     let actual = 0
@@ -106,8 +118,11 @@ export default function Hero() {
         .fromTo(q('.polvo-rect'), { attr: { x: 0 } }, { attr: { x: 1100 }, duration: 0.3 }, 0.48)
       burbujas.forEach(b => tl.to(b.el, { y: '+=60', scale: 0, opacity: 0, duration: 0.05, ease: 'power2.in' },
         0.47 + ((b.x + 40) / 1120) * 0.3))
-      // 3. Brillo que recorre la pintura y halo del faro
-      tl.fromTo(q('.brillo'), { attr: { x: -260 } }, { attr: { x: 1150 }, duration: 0.14, ease: 'power1.inOut' }, 0.8)
+      // 3. Pintura limpia = espejo: aparece el techo LED reflejado, el suelo refleja el coche,
+      //    pasa el brillo y se enciende el faro
+      tl.fromTo(q('.reflejo-led'), { opacity: 0 }, { opacity: 0.5, duration: 0.12 }, 0.74)
+        .fromTo(q('.reflejo-suelo'), { opacity: 0.08 }, { opacity: 0.2, duration: 0.12 }, 0.74)
+        .fromTo(q('.brillo'), { attr: { x: -260 } }, { attr: { x: 1150 }, duration: 0.14, ease: 'power1.inOut' }, 0.8)
         .fromTo(q('.halo'), { opacity: 0 }, { opacity: 0.85, duration: 0.06 }, 0.88)
         .to({}, { duration: 0.04 })
     }, seccion)
@@ -125,8 +140,9 @@ export default function Hero() {
             Triple espuma.<br />Brillo de <span className="font-serif font-normal italic tracking-normal" style={{ fontStretch: '100%' }}>espejo</span>.
           </h1>
           <p className="parrafo mt-6 max-w-[34ch] text-lg text-niebla">Lavado a mano en cuatro fases para coches que no pasan por un túnel. Baja para verlo.</p>
-          {/* El coche ocupa el alto que dejan libre el titular y los pasos (alto = 0.36 × ancho) */}
-          <div ref={lienzo} className="pointer-events-none mt-auto self-center" style={{ width: 'min(100%, 1020px, calc((100svh - 570px) * 2.7))' }}
+          {/* El coche ocupa el alto que dejan libre el titular y los pasos (alto = 0.42 × ancho, con el reflejo).
+              En móvil sobresale un poco del margen para ganar tamaño; el reflejo del suelo pasa por debajo de los pasos. */}
+          <div ref={lienzo} className="pointer-events-none mt-auto self-center" style={{ width: 'min(calc(100% + 40px), 1020px, calc((100svh - 490px) * 2.4))', marginBottom: 'calc(min(100%, 1020px) * -0.055)' }}
             dangerouslySetInnerHTML={{ __html: cocheSvg }} />
         </div>
         <ol className="canal relative mx-auto grid w-full max-w-contenido grid-cols-4 gap-3 pb-8 pt-4 md:gap-6">

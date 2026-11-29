@@ -35,7 +35,7 @@ python3 $O fondo.jpg public/fondos/hero --tinte "#0A1330" --fuerza 0.35 --oscure
 
 - Genera anchos 640/1280/1920/2560 (nunca amplía) en AVIF, WebP y JPG. Un original de 6K suele bajar de 20-30 MB a menos de 300 KB por tamaño.
 - **Ajuste a la marca**: `--duotono` recolorea por luminancia con 2-3 colores (el más radical: la imagen queda en la paleta); `--tinte` + `--fuerza` lo hace de forma más sutil; también `--oscurecer`, `--saturacion` y `--desenfoque` (un fondo desenfocado deja protagonismo al texto).
-- **Legibilidad**: con `--texto` (color del texto) y `--zona` (dónde irá, en fracciones `x0,y0,x1,y1`) mide el contraste en el 5 % más desfavorable de esa zona y calcula la opacidad mínima del velo para cumplir 4.5:1 (texto normal) y 3:1 (titulares). Aplica ese velo solo en la zona del texto (receta 7), no en toda la imagen.
+- **Legibilidad**: con `--texto` (color del texto) y `--zona` (dónde irá, en fracciones `x0,y0,x1,y1`) mide el contraste en el 5 % más desfavorable de esa zona y calcula la opacidad mínima del velo para cumplir 4.5:1 (texto normal) y 3:1 (titulares). Aplica ese velo solo en la zona del texto (receta 7), no en toda la imagen. Si el fondo debe verse vivo y el velo necesario es alto (más de 0.4), mejor un panel esmerilado detrás del texto (receta 8), con `--velo` igual al color del panel.
 - Imprime un `<picture>` y un CSS listos para pegar, el color medio (para pintar el fondo mientras carga) y un placeholder diminuto en base64.
 - Respeta la transparencia de los PNG (sirve también para maquetas exportadas).
 

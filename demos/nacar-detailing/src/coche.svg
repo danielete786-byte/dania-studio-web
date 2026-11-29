@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" class="coche" role="img" aria-label="Coupé gran turismo de perfil">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" class="coche" role="img" aria-label="Coupé gran turismo de perfil">
   <defs>
     <linearGradient id="gPintura" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#4A4F5C"/>
@@ -49,9 +49,26 @@
       <circle r="42" fill="none" stroke="#5B606C" stroke-width="2"/>
       <circle r="10" fill="#2A2C33" stroke="#9EA3AF" stroke-width="2"/>
     </g>
+    <pattern id="hexRefl" width="34.64" height="60" patternUnits="userSpaceOnUse" patternTransform="scale(1 .42) skewX(-10)">
+      <path d="M17.3 0.0 L34.6 10.0 L34.6 30.0 L17.3 40.0 L0.0 30.0 L0.0 10.0 Z M0.0 30.0 L17.3 40.0 L17.3 60.0 L0.0 70.0 L-17.3 60.0 L-17.3 40.0 Z M34.6 30.0 L52.0 40.0 L52.0 60.0 L34.6 70.0 L17.3 60.0 L17.3 40.0 Z M0.0 -30.0 L17.3 -20.0 L17.3 0.0 L0.0 10.0 L-17.3 0.0 L-17.3 -20.0 Z M34.6 -30.0 L52.0 -20.0 L52.0 0.0 L34.6 10.0 L17.3 0.0 L17.3 -20.0 Z" fill="none" stroke="#fff" stroke-width="2.4"/>
+    </pattern>
+    <linearGradient id="gReflMask" gradientUnits="userSpaceOnUse" x1="0" y1="112" x2="0" y2="236">
+      <stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <mask id="mRefl" maskUnits="userSpaceOnUse" x="0" y="100" width="1000" height="150"><rect x="0" y="100" width="1000" height="150" fill="url(#gReflMask)"/></mask>
+    <linearGradient id="gSueloMask" gradientUnits="userSpaceOnUse" x1="0" y1="338" x2="0" y2="412">
+      <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <mask id="mSuelo" maskUnits="userSpaceOnUse" x="0" y="330" width="1000" height="90"><rect x="0" y="330" width="1000" height="90" fill="url(#gSueloMask)"/></mask>
+    <filter id="fEspuma" filterUnits="userSpaceOnUse" x="0" y="30" width="1000" height="320" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>
+      <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/>
+    </filter>
   </defs>
 
+  <g class="reflejo-suelo" opacity=".08" mask="url(#mSuelo)"><use href="#cocheEntero" transform="translate(0 680) scale(1 -1)"/></g>
   <ellipse class="sombra" cx="505" cy="330" rx="470" ry="22" fill="url(#gSuelo)"/>
+  <g id="cocheEntero">
   <path d="M840 296 A68 68 0 1 0 710 296 Z M311 292 A68 68 0 1 0 180 292 Z" fill="#040405"/>
   <use href="#rueda" x="245" y="282" class="rueda"/>
   <use href="#rueda" x="775" y="282" class="rueda"/>
@@ -74,6 +91,10 @@
     <path class="faro" d="M900 226 C928 230 950 240 960 254 L930 252 C918 246 908 238 900 226 Z" fill="#CFE9FF"/>
     <path d="M58 232 L97 214 L99 221 L61 241 Z" fill="#FF3B5C"/>
   </g>
+  </g>
+  <g class="reflejo-led" clip-path="url(#clipCarroceria)" opacity="0">
+    <rect x="0" y="100" width="1000" height="150" fill="url(#hexRefl)" mask="url(#mRefl)"/>
+  </g>
 
   <g clip-path="url(#clipPolvo)"><g class="polvo" clip-path="url(#clipCarroceria)">
     <use href="#carroceria" fill="#7A6E5F" opacity=".34"/>
@@ -81,7 +102,7 @@
   </g></g>
   <ellipse class="halo" cx="950" cy="246" rx="70" ry="22" fill="#CFE9FF" opacity="0" filter="url(#fHalo)"/>
 
-  <g class="espuma"></g>
+  <g class="espuma"><g class="espuma-manta" filter="url(#fEspuma)"></g><g class="espuma-burbujas"></g></g>
   <g class="agua"></g>
 
   <g clip-path="url(#clipCarroceria)">
