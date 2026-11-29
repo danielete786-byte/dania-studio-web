@@ -1,0 +1,18 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "Red Dead Redemption dos bate su récord de jugadores en Steam, ocho años después de salir."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "record", "gap": 0.3, "text": "Más de ciento cinco mil personas jugando a la vez. Su anterior récord, de febrero de dos mil veinticinco, se quedó a las puertas de los cien mil."},
+  {"id": "motivo", "gap": 0.35, "text": "¿El motivo? Una rebaja del setenta y cinco por ciento, y según la prensa, el tirón de GTA seis."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Has vuelto a jugarlo? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "Redemption dos", "display": "Redemption 2"},
+  {"spoken": "ocho", "display": "8"},
+  {"spoken": "ciento cinco mil", "display": "105.000"},
+  {"spoken": "dos mil veinticinco", "display": "2025"},
+  {"spoken": "cien mil", "display": "100.000"},
+  {"spoken": "setenta y cinco por ciento", "display": "75%"},
+  {"spoken": "GTA seis", "display": "GTA 6"}
+ ]
+}
