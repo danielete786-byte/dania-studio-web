@@ -36,7 +36,7 @@ Locución masculina en español con energía, subtítulos palabra a palabra e im
 | Pieza | Origen | Licencia |
 |---|---|---|
 | Fotos del batido (`public/fotos/cafeteria-…`, `ficha-…`) | Aportadas por el cliente | Del cliente |
-| Clips de chocolate, espresso, nata, granos, mezcla y cortina | [Mixkit](https://mixkit.co) (IDs en `scripts/descargar_clips.sh`) | Mixkit Stock Video Free License: uso comercial sin atribución; no se suben al repo |
+| Clips de onzas de chocolate, granos, batidora, espresso, nata y cortina | [Mixkit](https://mixkit.co) (IDs en `scripts/descargar_clips.sh`) | Mixkit Stock Video Free License: uso comercial sin atribución; no se suben al repo |
 | Voz (`public/audio/voz.wav`) | [Piper](https://github.com/OHF-Voice/piper1-gpl), voz `es_ES-davefx-medium` | Conjunto de datos CC0 |
 | Tiempos de cada palabra (`src/real/voz.json`) | faster-whisper `small`, alineado con el guion | — |
 | Música y efectos | `scripts/sonido.py` (`COMPASES=9` → 18 s) | Propios |
@@ -50,3 +50,9 @@ chocolate al setenta por ciento. Arriba, un espresso doble. Y encima, nata monta
 Doble Fondo, por solo cuatro cincuenta. ¡Pídelo bien frío!». Voz: `piper -m es_ES-davefx-medium.onnx --length-scale 0.8
 --noise-scale 0.8 --noise-w-scale 0.9 --sentence-silence 0.1`, más ecualización y compresión de locución con ffmpeg.
 La voz queda 15 dB por encima de la música (20 dB en la banda del habla).
+
+**Reglas de nitidez** (la primera versión tenía planos borrosos porque se ampliaban demasiado):
+- Las fotos (2730×1536) nunca pasan de 1,45× (`ZOOM_MAX` en `src/real/Real.tsx`).
+- El vídeo de archivo (1920×1080) nunca se amplía: va recortado a resolución nativa en paneles (pantalla partida 1080×960,
+  panel de ingredientes 1080×860) o reducido en tarjetas. Ver `scripts/preparar_clips.py`.
+- Comprobación: varianza del laplaciano por plano; todos los planos por encima de 60.

@@ -12,25 +12,23 @@ from PIL import Image
 src, dst = Path(sys.argv[1]), Path(sys.argv[2])
 dst.mkdir(parents=True, exist_ok=True)
 
-# nombre: (archivo, inicio s, duración s, centro x del recorte en el original 1920 px, velocidad)
+# Regla: el vídeo de archivo NUNCA se amplía. Se recorta a su resolución nativa (1 px de origen = 1 px de pantalla)
+# en paneles: mitades de 1080×960 para la pantalla partida, 1080×860 para el panel de ingredientes, y 16:9 para tarjetas.
+# nombre: (archivo, inicio s, duración s, x, y, ancho, alto, escala final o None)
 CLIPS = {
-    'chocolate': ('41112-1080.mp4', 2.0, 3.0, 960, 1.0),       # chocolate cayendo en cascada
-    'espresso': ('88007-1080.mp4', 34.0, 3.0, 860, 1.0),       # espresso llenando un vaso
-    'nata': ('3581-1080.mp4', 4.2, 3.0, 980, 1.0),             # nata montada sobre el café
-    'granos': ('4982-1080.mp4', 2.5, 2.5, 960, 1.0),           # granos de café cayendo
-    'remolino': ('207-1080.mp4', 1.0, 2.0, 960, 1.4),          # nube de crema en el café (algo acelerada)
-    'mezcla': ('100248-720.mp4', 8.0, 3.0, 470, 1.0),          # leche cayendo en café (720p: se usa pequeña)
+    'mitad-chocolate': ('41117-1080.mp4', 3.0, 2.0, 420, 60, 1080, 960, None),     # onzas de chocolate cayendo
+    'mitad-granos': ('4982-1080.mp4', 2.5, 2.0, 420, 60, 1080, 960, None),        # granos de café cayendo
+    'tarjeta-batidora': ('50530-1080.mp4', 1.0, 2.0, 0, 0, 1920, 1080, '1080:608'),  # batido de chocolate en la batidora (reducido)
+    'panel-chocolate': ('41117-1080.mp4', 6.0, 3.0, 420, 110, 1080, 860, None),
+    'panel-espresso': ('88007-1080.mp4', 34.0, 2.2, 380, 120, 1080, 860, None),
+    'panel-nata': ('3581-1080.mp4', 4.2, 2.4, 420, 180, 1080, 860, None),
 }
 
-for nombre, (archivo, ini, dur, cx, vel) in CLIPS.items():
-    ancho_src = 1280 if archivo.endswith('720.mp4') else 1920
-    alto_src = 720 if ancho_src == 1280 else 1080
-    w = round(alto_src * 9 / 16 / 2) * 2
-    x = max(0, min(ancho_src - w, cx - w // 2))
-    vf = f"setpts=PTS/{vel},crop={w}:{alto_src}:{x}:0,scale=1080:1920:flags=lanczos,fps=30,format=yuv420p"
+for nombre, (archivo, ini, dur, x, y, w, h, escala) in CLIPS.items():
+    vf = f"crop={w}:{h}:{x}:{y}" + (f",scale={escala}:flags=lanczos" if escala else "") + ",fps=30,format=yuv420p"
     out = dst / f'{nombre}.mp4'
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(ini), '-t', str(dur * vel), '-i', str(src / archivo),
-                    '-vf', vf, '-an', '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-movflags', '+faststart', str(out)], check=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(ini), '-t', str(dur), '-i', str(src / archivo),
+                    '-vf', vf, '-an', '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-movflags', '+faststart', str(out)], check=True)
     print(out, f'{out.stat().st_size / 1e6:.1f} MB')
 
 # Chorro de chocolate sobre croma → 20 fotogramas con alfa (del 7 % al 100 % de cobertura)
