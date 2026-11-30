@@ -72,8 +72,8 @@ const Hook: React.FC<SceneProps> = ({ startMs }) => {
           DE YENES
         </div>
       </div>
-      <Chip text="≈ 630.000 dólares" delay={f100 + 14} color={C.white} size={40} style={{ left: 80, top: 910 }} />
-      <Stamp text="Para las empresas de IA" delay={fEmp - 2} color={JP_RED} size={84} rotate={-5} style={{ left: 110, top: 1030 }} />
+      <Chip text="≈ 630.000 dólares" delay={f100 + 14} color={C.white} size={40} style={{ left: 80, top: 985 }} />
+      <Stamp text="Para las empresas de IA" delay={fEmp - 2} color={JP_RED} size={84} rotate={-5} style={{ left: 110, top: 1085 }} />
     </AbsoluteFill>
   );
 };
