@@ -1,0 +1,14 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "Japón prepara multas de hasta cien millones de yenes para las empresas de IA que no cumplan."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "que", "gap": 0.3, "text": "El gobierno quiere poder inspeccionar a las empresas de IA más avanzadas, y obligarlas a frenar ciberataques y a reportar incidentes."},
+  {"id": "quien", "gap": 0.3, "text": "Y afectaría también a las extranjeras, como OpenAI, Google, Anthropic o DeepSeek."},
+  {"id": "cuando", "gap": 0.35, "text": "De momento es un borrador, y se debatiría en dos mil veintisiete."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Te parece bien multar a las empresas de IA? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "cien millones de yenes", "display": "100 millones de yenes"},
+  {"spoken": "dos mil veintisiete", "display": "2027"}
+ ]
+}
