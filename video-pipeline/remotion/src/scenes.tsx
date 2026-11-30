@@ -41,10 +41,14 @@ const Hook: React.FC<SceneProps> = ({ dur, startMs }) => {
           recibe su 2º parche
         </MaskLine>
       </div>
-      <GtaFx name="v6-arreglos" from={Math.max(0, f100 - 24)} style={{ translate: `0 ${FX_Y.arreglos}px` }} />
+      <GtaFx name="v6-arreglos" from={Math.max(0, f100 - 24)} style={{ translate: `0 ${FX_Y.arreglos}px`, opacity: 1 - ramp(frame, fTruco - 10, 6) }} />
       {frame >= fTruco - 4 ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1150, display: "flex", justifyContent: "center", scale: String(popSpring(frame, fps, fTruco - 4)) }}>
-          <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: C.white, background: C.red, padding: "10px 26px", borderRadius: 999 }}>¿FIN DEL TRUCO DE LOS 60 FPS?</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 680, display: "flex", flexDirection: "column", alignItems: "center", gap: 30, scale: String(popSpring(frame, fps, fTruco - 4)) }}>
+          <div style={{ position: "relative", fontFamily: FONT_HEAD, fontSize: 240, lineHeight: 1, color: C.white, textShadow: `10px 10px 0 ${C.ink}` }}>
+            60 FPS
+            <div style={{ position: "absolute", left: -20, right: -20, top: "50%", height: 22, background: C.red, rotate: "-8deg", borderRadius: 11, scale: `${ramp(frame, fTruco + 4, 8)} 1`, transformOrigin: "left center" }} />
+          </div>
+          <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: C.white, background: C.red, padding: "10px 28px", borderRadius: 999 }}>¿FIN DEL TRUCO EN XBOX?</div>
         </div>
       ) : null}
     </AbsoluteFill>
