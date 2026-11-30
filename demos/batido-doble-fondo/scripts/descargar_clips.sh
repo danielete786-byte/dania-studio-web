@@ -8,3 +8,12 @@ for p in 41117/41117-1080 50530/50530-1080 88007/88007-1080 3581/3581-1080 4982/
   curl -sSL -o "${p##*/}.mp4" "https://assets.mixkit.co/videos/$p.mp4"
 done
 ls -la
+
+# Audio del anuncio (Mixkit): música «Cherry on Top» (983, Mixkit Stock Music Free License)
+# y efectos (Mixkit Sound Effects Free License). Tampoco se suben: se mezclan con scripts/mezcla.py.
+cd .. && mkdir -p mixkit-audio && cd mixkit-audio
+curl -sSL -o 983.mp3 "https://assets.mixkit.co/music/983/983.mp3"
+for id in 1490 1492 2834 138 3005 3207; do
+  curl -sSL -o "sfx-$id.wav" "https://assets.mixkit.co/active_storage/sfx/$id/$id.wav"
+done
+ls -la

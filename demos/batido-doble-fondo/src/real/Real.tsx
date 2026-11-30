@@ -4,7 +4,7 @@ import { C, POP, clamp, display, muelle, texto, tramo } from '../tema'
 import voz from './voz.json'
 
 // Anuncio con imágenes reales: fotos del cliente (public/fotos) + clips de Mixkit con «Free License» (public/clips)
-// + voz masculina en español (Piper, davefx) con subtítulos palabra a palabra (tiempos de Whisper).
+// + voz masculina en español (Chatterbox multilingüe, MIT) con subtítulos palabra a palabra (tiempos de Whisper).
 //
 // Reglas de nitidez (aprendidas de la versión anterior, que tenía planos borrosos):
 //  · Las fotos (2730×1536) nunca se amplían más de ZOOM_MAX.
@@ -13,12 +13,14 @@ type Palabra = { text: string; startMs: number; endMs: number }
 const P = voz as Palabra[]
 const FPS = 30
 const fr = (ms: number) => Math.round((ms / 1000) * FPS)
-export const DURACION_REAL = 510
+export const DURACION_REAL = fr(P[41].endMs) + 27         // la voz termina y queda ~0,9 s de cierre
 const ZOOM_MAX = 1.45
 
+// Cortes calculados desde los tiempos de cada palabra de la voz: si cambia la locución, el montaje la sigue.
+const t = (i: number) => fr(P[i].startMs)
 const E = {
-  gancho: [0, 41], batidora: [41, 86], cortina: [66, 86], revela: [86, 138], capas: [138, 335],
-  frio: [335, 346], cremoso: [346, 359], intenso: [359, 388], packshot: [388, 456], cta: [456, 510],
+  gancho: [0, t(3)], batidora: [t(3), t(9)], cortina: [t(9) - 20, t(9)], revela: [t(9), t(13)], capas: [t(13), t(29)],
+  frio: [t(29), t(30)], cremoso: [t(30), t(31)], intenso: [t(31), t(33)], packshot: [t(33), t(39)], cta: [t(39), DURACION_REAL],
 } as const
 
 const FOTO_CAFE = { src: 'fotos/cafeteria-doble-fondo.png', w: 2730, h: 1536 }
@@ -237,18 +239,13 @@ function Acabado() {
   </>)
 }
 
-const SFX: [string, number, number][] = [
-  ['whoosh.wav', 62, 0.5], ['whoosh.wav', 132, 0.3], ['chorro.wav', fr(P[19].startMs), 0.3], ['hielo.wav', 335, 0.6],
-  ['plop-1.wav', 346, 0.35], ['plop-4.wav', 359, 0.35], ['pegatina.wav', fr(P[37].startMs), 0.75], ['whoosh.wav', 450, 0.35],
-]
 const tramoDe = (k: keyof typeof E) => ({ from: E[k][0], durationInFrames: E[k][1] - E[k][0] })
 
 export function DobleFondoReal() {
   return (
     <AbsoluteFill style={{ background: C.espresso }}>
-      <Audio src={staticFile('audio/voz.wav')} volume={1} />
-      <Audio src={staticFile('audio/musica-9c.wav')} volume={(f) => interpolate(f, [0, 470, DURACION_REAL - 1], [0.2, 0.2, 0], clamp)} />
-      {SFX.map(([a, desde, vol], i) => <Sequence key={i} from={desde} durationInFrames={60} layout="none"><Audio src={staticFile(`audio/${a}`)} volume={vol} /></Sequence>)}
+      {/* Voz (Chatterbox) + música «Cherry on Top» con ducking + efectos de Mixkit, masterizado a -14 LUFS: scripts/mezcla.py */}
+      <Audio src={staticFile('audio/mezcla-anuncio.wav')} />
 
       <Sequence {...tramoDe('gancho')} name="¿Chocolate o café?"><Gancho /></Sequence>
       <Sequence {...tramoDe('batidora')} name="¿Y por qué no los dos?"><Batidora /></Sequence>
