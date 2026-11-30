@@ -145,7 +145,16 @@ export function Vaso({ e, ancho = 600 }: { e: EstadoVaso; ancho?: number }) {
         const p = e.chorro.progreso, grosor = 30 * Math.sin(Math.PI * Math.min(1, p * 1.25))
         const arriba = p > 0.8 ? -400 + (p - 0.8) / 0.2 * 1100 : -400
         const abajo = Math.min(p < 0.15 ? -400 + (p / 0.15) * 1400 : 1000, (e.cafe > 0 ? yCafe : yChoco) + 6)
-        return arriba < abajo ? <rect x={300 - grosor / 2 + Math.sin(e.fase * 0.5) * 2} y={arriba} width={Math.max(0, grosor)} height={abajo - arriba} rx={grosor / 2} fill={e.chorro.color} /> : null
+        const sup = e.cafe > 0 ? yCafe : yChoco
+        return (<g>
+          {arriba < abajo && <rect x={300 - grosor / 2 + Math.sin(e.fase * 0.5) * 2} y={arriba} width={Math.max(0, grosor)} height={abajo - arriba} rx={grosor / 2} fill={e.chorro.color} />}
+          {/* Salpicaduras: gotas en parábola donde el chorro toca el líquido */}
+          {p > 0.14 && p < 0.85 && Array.from({ length: 8 }, (_, k) => {
+            const t = ((e.fase + k * 3.7) % 11) / 11, lado = k % 2 ? 1 : -1, alto = 75 + ((k * 17) % 60)
+            return <circle key={k} cx={300 + lado * (10 + ((k * 7) % 20)) * t * 3} cy={sup - alto * 4 * t * (1 - t)} r={7.5 - t * 4}
+              fill={e.chorro!.color} opacity={1 - t * 0.4} />
+          })}
+        </g>)
       })()}
 
       {/* Nata: masa fundida con «goo» + sirope dibujándose + cacao en semitono */}
