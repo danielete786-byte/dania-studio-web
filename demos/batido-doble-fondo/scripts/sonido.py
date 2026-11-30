@@ -10,7 +10,9 @@ import numpy as np
 SR = 48000
 BPM = 120
 PULSO = 60 / BPM                 # 0,5 s = 15 fotogramas a 30 fps
-DUR = 16.0                       # 8 compases de 4/4
+import os
+COMPASES = int(os.environ.get('COMPASES', 8))   # 8 compases = 16 s (bucle del vídeo); 9 = 18 s (anuncio con voz)
+DUR = COMPASES * 4 * PULSO
 rng = np.random.default_rng(7)
 
 
@@ -65,8 +67,8 @@ def musica():
     acordes = [  # 2 compases por acorde: Fmaj7 · Em7 · Dm7 · Cmaj7 (progresión lo-fi clásica)
         [53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]]
     raices = [41, 40, 38, 36]
-    for c in range(8):
-        a, r = acordes[c // 2], raices[c // 2]
+    for c in range(COMPASES):
+        a, r = acordes[(c // 2) % 4], raices[(c // 2) % 4]
         ini = c * 4 * PULSO
         for golpe, vel in ((0, 1.0), (1.5, 0.55), (2.5, 0.7)):           # síncopa típica de lo-fi
             for m in a + [a[-1] + 12]:                                    # voz alta para que brille en el móvil
@@ -77,7 +79,7 @@ def musica():
             poner(mix, b, ini + golpe * PULSO, 0.17)
     # Batería: entra en el compás 2, justo en «Los dos.» (fotograma 60)
     bombo = lambda: (lambda t: np.sin(2 * np.pi * np.cumsum(45 + 95 * np.exp(-t * 28)) / SR) * np.exp(-t * 8))(np.arange(int(.4 * SR)) / SR)
-    for c in range(1, 8):
+    for c in range(1, COMPASES):
         ini = c * 4 * PULSO
         for golpe in (0, 2.5):
             poner(mix, bombo(), ini + golpe * PULSO, 0.85 if (c == 1 and golpe == 0) else 0.6)
@@ -165,7 +167,7 @@ def latigo(d=0.22):
 
 if __name__ == '__main__':
     out = Path(sys.argv[1] if len(sys.argv) > 1 else 'public/audio'); out.mkdir(parents=True, exist_ok=True)
-    guardar(out / 'musica.wav', musica(), 0.7)
+    guardar(out / ('musica.wav' if COMPASES == 8 else f'musica-{COMPASES}c.wav'), musica(), 0.7)
     guardar(out / 'whoosh.wav', whoosh())
     guardar(out / 'chorro.wav', chorro())
     for i, (a, b) in enumerate([(520, 170), (600, 190), (470, 160), (660, 210), (560, 180), (700, 230)]):

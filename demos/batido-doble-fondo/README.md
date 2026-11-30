@@ -28,3 +28,25 @@ El primer compás suena filtrado y la batería entra en «Los dos.». Los efecto
 pegatina) se sintetizan en `scripts/sonido.py`, sin bancos de sonido ni licencias de terceros.
 La mezcla está pensada para el altavoz del móvil: el bajo lleva armónicos para oírse aunque el altavoz no dé graves.
 La versión web de `entrega/` va sin sonido a propósito: es un bucle de fondo con autoplay silenciado.
+
+## Anuncio con imágenes reales y voz (`DobleFondoReal`, 17 s)
+
+Locución masculina en español con energía, subtítulos palabra a palabra e imágenes reales.
+
+| Pieza | Origen | Licencia |
+|---|---|---|
+| Fotos del batido (`public/fotos/cafeteria-…`, `ficha-…`) | Aportadas por el cliente | Del cliente |
+| Clips de chocolate, espresso, nata, granos, mezcla y cortina | [Mixkit](https://mixkit.co) (IDs en `scripts/descargar_clips.sh`) | Mixkit Stock Video Free License: uso comercial sin atribución; no se suben al repo |
+| Voz (`public/audio/voz.wav`) | [Piper](https://github.com/OHF-Voice/piper1-gpl), voz `es_ES-davefx-medium` | Conjunto de datos CC0 |
+| Tiempos de cada palabra (`src/real/voz.json`) | faster-whisper `small`, alineado con el guion | — |
+| Música y efectos | `scripts/sonido.py` (`COMPASES=9` → 18 s) | Propios |
+
+    bash scripts/descargar_clips.sh && python3 scripts/preparar_clips.py origen/mixkit public/clips
+    REMOTION_CHROME=… npx remotion render src/index.ts DobleFondoReal out/render-real.mp4 --crf=18 --audio-bitrate=192k
+    bash scripts/masterizar.sh out/render-real.mp4 out/doble-fondo-anuncio.mp4
+
+Guion (`origen/voz/guion.txt` al regenerarlo): «¿Chocolate o café? ¿Y por qué no los dos? Te presento Doble Fondo. Abajo,
+chocolate al setenta por ciento. Arriba, un espresso doble. Y encima, nata montada con cacao. ¡Frío, cremoso e intenso!
+Doble Fondo, por solo cuatro cincuenta. ¡Pídelo bien frío!». Voz: `piper -m es_ES-davefx-medium.onnx --length-scale 0.8
+--noise-scale 0.8 --noise-w-scale 0.9 --sentence-silence 0.1`, más ecualización y compresión de locución con ffmpeg.
+La voz queda 15 dB por encima de la música (20 dB en la banda del habla).
