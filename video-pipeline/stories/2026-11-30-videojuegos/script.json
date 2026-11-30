@@ -1,0 +1,15 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "GTA seis recibe su segundo parche: más de cien arreglos, y parece el fin del truco de los sesenta efe pe ese en Xbox."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "fixes", "gap": 0.3, "text": "Corrige misiones que se quedaban bloqueadas, el clima que se atascaba, pantallas en negro y un montón de cuelgues."},
+  {"id": "xbox", "gap": 0.35, "text": "Y en Xbox arregla la tasa de fotogramas al reanudar el juego: justo el fallo que algunos usaban para pasar de treinta."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Has notado la mejora? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "GTA seis", "display": "GTA 6"},
+  {"spoken": "cien", "display": "100"},
+  {"spoken": "sesenta efe pe ese", "display": "60 fps"},
+  {"spoken": "treinta", "display": "30"}
+ ]
+}
