@@ -23,11 +23,11 @@ const E = {
   frio: [t(29), t(30)], cremoso: [t(30), t(31)], intenso: [t(31), t(33)], packshot: [t(33), t(39)], cta: [t(39), DURACION_REAL],
 } as const
 
-const FOTO_CAFE = { src: 'fotos/cafeteria-doble-fondo.png', w: 2730, h: 1536 }
+export const FOTO_CAFE = { src: 'fotos/cafeteria-doble-fondo.png', w: 2730, h: 1536 }
 const FOTO_FICHA = { src: 'fotos/ficha-doble-fondo.png', w: 2730, h: 1536 }
 
 /** Encuadra una foto: `foco` (px de la foto) al centro, `zoom` = px de pantalla por px de foto (tope ZOOM_MAX). Sin bordes vacíos. */
-function Foto({ foto, foco, zoom, desenfoque = 0, estilo }: { foto: typeof FOTO_CAFE; foco: [number, number]; zoom: number; desenfoque?: number; estilo?: React.CSSProperties }) {
+export function Foto({ foto, foco, zoom, desenfoque = 0, estilo }: { foto: typeof FOTO_CAFE; foco: [number, number]; zoom: number; desenfoque?: number; estilo?: React.CSSProperties }) {
   const z = Math.min(ZOOM_MAX, zoom), W = foto.w * z, H = foto.h * z
   const left = Math.min(0, Math.max(1080 - W, 540 - foco[0] * z)), top = Math.min(0, Math.max(1920 - H, 960 - foco[1] * z))
   return <Img src={staticFile(foto.src)} style={{ position: 'absolute', left, top, width: W, height: H, maxWidth: 'none',
@@ -47,7 +47,7 @@ function Golpe({ children, fuerza = 0.07 }: { children: React.ReactNode; fuerza?
   return <AbsoluteFill style={{ scale: String(1 + fuerza * (1 - muelle(f, fps)) + f * 0.001) }}>{children}</AbsoluteFill>
 }
 
-const grande = (tam: number, color: string = C.crema): React.CSSProperties => ({
+export const grande = (tam: number, color: string = C.crema): React.CSSProperties => ({
   fontFamily: display, fontWeight: 800, fontSize: tam, lineHeight: 1.02, letterSpacing: '-0.02em', color,
   WebkitTextStroke: `${Math.round(tam / 14)}px ${C.espresso}`, paintOrder: 'stroke fill', textShadow: '0 10px 40px rgb(26 15 11 / .55)',
 })
