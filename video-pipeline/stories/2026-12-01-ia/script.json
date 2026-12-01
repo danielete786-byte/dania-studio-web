@@ -1,0 +1,13 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "Anthropic, la creadora de Claude, retrasa su próxima IA y pide leyes para frenar la carrera."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "que", "gap": 0.3, "text": "Su jefe, Dario Amodei, aplaza al menos seis semanas el entrenamiento, para reforzar la seguridad."},
+  {"id": "leyes", "gap": 0.3, "text": "Y propone que el gobierno pueda bloquear modelos inseguros, y esperar meses antes de que una IA ayude a crear la siguiente."},
+  {"id": "openai", "gap": 0.35, "text": "Horas después, OpenAI pidió límites a cuánto puede superar una IA a los humanos."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Hay que frenar la IA? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "seis", "display": "6"}
+ ]
+}
