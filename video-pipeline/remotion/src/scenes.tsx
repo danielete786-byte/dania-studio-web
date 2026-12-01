@@ -1,28 +1,64 @@
 /**
- * HISTORIA: «Anthropic retrasa su próximo modelo y pide leyes para frenar la carrera de la IA; OpenAI propone límites» (IA · 1 dic 2026).
- * Ensayo de Dario Amodei (30 nov): preentrenamiento aplazado de noviembre a enero (≥6 semanas); propuesta de ley con bloqueo de
- * modelos sin salvaguardas y espera de 60-90 días antes de usar un modelo para crear el siguiente. OpenAI (Altman y Brockman): límites
- * compartidos a cuánto puede superar la superinteligencia a los humanos, sin mecanismo para aplicarlos.
- * Fuentes: CNN, TechCrunch, Axios, Bloomberg, Forbes, The Next Web.
- * Logos: Anthropic y Claude (simple-icons). OpenAI no está en simple-icons: va en texto.
+ * HISTORIA: «Level-5 anuncia un nuevo Profesor Layton ambientado en Japón: Tsukiyomi no Kaguyahime» (Videojuegos · 1 dic 2026).
+ * Anunciado en el directo de «El profesor Layton y el Nuevo Mundo a Vapor» (sale el 10 dic). Sin fecha ni plataformas.
+ * Fuentes: Kotaku, Push Square, My Nintendo News, CGMagazine, Power Up Gaming.
+ * Sin logos (Level-5 no está en simple-icons) ni arte oficial en hosts permitidos: todo el arte es dibujo propio (sin personajes).
  */
 import React from "react";
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { Chip, MaskLine, Stamp, punch, useShake } from "./components";
-import { C, clamp, FONT_BODY, FONT_HEAD, popSpring, ramp, softSpring, wordF } from "./lib";
-import { BrandLogo, HookBadge, Lema, NewsBar, Poll, SceneDef, SceneProps, TechBackdrop } from "./news";
+import { AbsoluteFill, interpolate, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { Chip, MaskLine, punch } from "./components";
+import { C, FONT_BODY, FONT_HEAD, popSpring, ramp, softSpring, wordF } from "./lib";
+import { HookBadge, Lema, NewsBar, Poll, SceneDef, SceneProps } from "./news";
 
 const DATE = "1 DIC";
-const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="NOTICIA IA" date={DATE} />;
-const HUE = "#1f120c";
+const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="VIDEOJUEGOS" date={DATE} />;
+const MOON = "#FFF3C4";
 
-// ---------- botón de pausa (dibujo propio) ----------
-const PauseButton: React.FC<{ size: number; glow: number }> = ({ size, glow }) => (
-  <div style={{ width: size, height: size, borderRadius: size / 2, background: C.nv, display: "flex", alignItems: "center", justifyContent: "center", gap: size * 0.1, boxShadow: `0 0 ${80 * glow}px ${C.nv}` }}>
-    <div style={{ width: size * 0.14, height: size * 0.42, borderRadius: 8, background: C.white }} />
-    <div style={{ width: size * 0.14, height: size * 0.42, borderRadius: 8, background: C.white }} />
-  </div>
+// ---------- cielo nocturno japonés: luna, estrellas, bambú (dibujo propio) ----------
+const NightSky: React.FC<{ moonY?: number; moonR?: number; bamboo?: boolean }> = ({ moonY = 520, moonR = 170, bamboo = true }) => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, #0a0820 0%, #1b1240 55%, #2a1440 100%)" }}>
+      <svg width={1080} height={1920} style={{ position: "absolute" }}>
+        <defs>
+          <radialGradient id="moonglow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0.55" stopColor={MOON} stopOpacity="0.35" />
+            <stop offset="1" stopColor={MOON} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {Array.from({ length: 110 }, (_, i) => (
+          <circle key={i} cx={random(`sx${i}`) * 1080} cy={random(`sy${i}`) * 1300} r={random(`sr${i}`) * 2 + 0.6} fill="#fff" opacity={0.25 + 0.6 * Math.abs(Math.sin(frame / 22 + i))} />
+        ))}
+        <circle cx={760} cy={moonY} r={moonR * 2} fill="url(#moonglow)" />
+        <circle cx={760} cy={moonY} r={moonR} fill={MOON} />
+        <circle cx={720} cy={moonY - 40} r={moonR * 0.16} fill="#efe0a8" opacity={0.6} />
+        <circle cx={800} cy={moonY + 50} r={moonR * 0.1} fill="#efe0a8" opacity={0.6} />
+        {/* montaña */}
+        <path d="M 0 1560 L 300 1260 L 420 1330 L 560 1200 L 1080 1560 L 1080 1920 L 0 1920 Z" fill="#120b26" />
+        {bamboo &&
+          [40, 120, 960, 1030].map((x, i) => (
+            <g key={x} transform={`rotate(${Math.sin(frame / 30 + i) * 1.5} ${x} 1920)`}>
+              <rect x={x} y={600 + i * 60} width={30} height={1400} fill="#1f5a3a" />
+              {Array.from({ length: 8 }, (_, k) => (
+                <rect key={k} x={x - 2} y={680 + i * 60 + k * 160} width={34} height={8} fill="#164430" />
+              ))}
+              <path d={`M ${x + 30} ${760 + i * 60} q 60 -20 90 10 q -50 0 -90 -10 Z`} fill="#2d7a4f" />
+            </g>
+          ))}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- chistera (dibujo propio, genérica) ----------
+const TopHat: React.FC<{ w: number }> = ({ w }) => (
+  <svg viewBox="0 0 200 150" width={w} height={w * 0.75}>
+    <ellipse cx="100" cy="128" rx="96" ry="18" fill="#2a1a12" />
+    <rect x="45" y="20" width="110" height="108" rx="10" fill="#3a2418" />
+    <rect x="45" y="96" width="110" height="18" fill={C.nv} />
+    <ellipse cx="100" cy="20" rx="55" ry="10" fill="#4a3022" />
+  </svg>
 );
 
 // =====================================================================
@@ -32,189 +68,169 @@ const Hook: React.FC<SceneProps> = ({ startMs }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("hook", q, startMs);
-  const fClaude = w("claude");
-  const fRetrasa = w("retrasa");
-  const fLeyes = w("leyes");
-  const sh = useShake(fRetrasa, 8, 12);
-  const z = punch(frame, fps, fRetrasa, 0.05);
+  const fPrim = w("primera");
+  const fJapon = w("japon");
+  const fLev = w("level-5");
+  const z = punch(frame, fps, fJapon, 0.05);
+  const hat = softSpring(frame, fps, fJapon - 4);
   return (
-    <AbsoluteFill style={{ scale: String(z), translate: `${sh.x}px ${sh.y}px` }}>
-      <TechBackdrop hue={HUE} />
+    <AbsoluteFill style={{ scale: String(z) }}>
+      <NightSky moonY={980} moonR={190} />
       <HookBadge label="ÚLTIMA HORA" date="1 DIC 2026" />
-      <div style={{ position: "absolute", left: 80, top: 240, display: "flex", alignItems: "center", gap: 28 }}>
-        <BrandLogo slug="anthropic" size={120} color={C.white} />
-        <MaskLine delay={-9} size={140} shadow={C.ink}>
-          Anthropic
+      <div style={{ position: "absolute", left: 80, top: 230 }}>
+        <MaskLine delay={-9} size={110} shadow={C.ink}>
+          El profesor Layton
+        </MaskLine>
+        <MaskLine delay={-5} size={110} shadow={C.ink}>
+          viaja a
+        </MaskLine>
+        <MaskLine delay={fJapon - 6} size={190} color={C.nvLight} shadow={C.ink}>
+          JAPÓN
         </MaskLine>
       </div>
-      <div style={{ position: "absolute", left: 80, top: 420, display: "flex", alignItems: "center", gap: 16, opacity: ramp(frame, fClaude - 4, 6) }}>
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 38, color: "#cfc6bf" }}>la creadora de</div>
-        <BrandLogo slug="claude" size={56} />
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 38, color: C.white }}>Claude</div>
+      <Chip text="Por primera vez" delay={fPrim - 4} color={C.yellow} textColor={C.ink} size={44} style={{ left: 560, top: 380 }} />
+      <div style={{ position: "absolute", left: 640, top: 830, rotate: `${interpolate(hat, [0, 1], [-30, -8])}deg`, translate: `0 ${interpolate(hat, [0, 1], [-300, 0])}px`, opacity: hat }}>
+        <TopHat w={240} />
       </div>
-      <div style={{ position: "absolute", left: 80, top: 520 }}>
-        <MaskLine delay={fRetrasa - 6} size={100} color={C.nvLight} shadow={C.ink}>
-          retrasa su próxima IA
-        </MaskLine>
-      </div>
-      <div style={{ position: "absolute", left: 540 - 140, top: 720, scale: String(popSpring(frame, fps, fRetrasa)), opacity: frame >= fRetrasa ? 1 : 0 }}>
-        <PauseButton size={280} glow={ramp(frame, fRetrasa, 10)} />
-      </div>
-      <Stamp text="Y pide leyes" delay={fLeyes - 2} color={C.red} size={100} rotate={-6} style={{ left: 280, top: 1060 }} />
+      <Chip text="Nuevo juego de Level-5" delay={fLev - 4} color={C.white} size={42} style={{ left: 80, top: 1150 }} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 3. QUÉ: ≥6 semanas, de noviembre a enero
+// 3. EL TÍTULO
 // =====================================================================
-const Que: React.FC<SceneProps> = ({ startMs }) => {
+const Titulo: React.FC<SceneProps> = ({ startMs }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("que", q, startMs);
-  const fDario = w("dario");
-  const f6 = w("6");
-  const fSeg = w("seguridad");
-  const move = ramp(frame, f6 - 4, 14);
-  const card = (label: string, color: string, crossed: number) => (
-    <div style={{ width: 360, height: 260, borderRadius: 26, overflow: "hidden", background: C.white, position: "relative" }}>
-      <div style={{ height: 80, background: color, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 52, color: C.white }}>{label}</div>
-      <div style={{ height: 180, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: C.ink, textAlign: "center", padding: "0 20px" }}>Entrenamiento del próximo modelo</div>
-      <div style={{ position: "absolute", left: -10, right: -10, top: "52%", height: 16, background: C.red, rotate: "-12deg", scale: `${crossed} 1`, transformOrigin: "left center" }} />
-    </div>
-  );
+  const w = (q: string) => wordF("titulo", q, startMs);
+  const fTsu = w("tsukiyomi");
+  const fPrin = w("princesa");
   return (
     <AbsoluteFill>
-      <TechBackdrop hue={HUE} />
+      <NightSky moonY={640} moonR={260} bamboo />
       <Bar active={1} />
-      <div style={{ position: "absolute", left: 80, top: 240, opacity: ramp(frame, fDario - 4, 6) }}>
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 36, color: C.nvLight, letterSpacing: "0.06em" }}>DARIO AMODEI · CEO DE ANTHROPIC</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 260, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 36, color: C.nvLight, letterSpacing: "0.1em", opacity: ramp(frame, 0, 6) }}>
+        TÍTULO EN JAPONÉS
       </div>
-      <div style={{ position: "absolute", left: 80, top: 330, scale: String(softSpring(frame, fps, 0)) }}>{card("NOVIEMBRE", "#555", move)}</div>
-      <svg width={160} height={80} style={{ position: "absolute", left: 460, top: 420, opacity: move }}>
-        <path d="M 10 40 L 130 40 M 100 12 L 140 40 L 100 68" fill="none" stroke={C.nvLight} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <div style={{ position: "absolute", left: 640, top: 330, scale: String(interpolate(move, [0, 1], [0.6, 1])), opacity: move }}>{card("ENERO", C.nv, 0)}</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 660, textAlign: "center", scale: String(popSpring(frame, fps, f6 - 2)), opacity: frame >= f6 - 2 ? 1 : 0 }}>
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 44, color: C.white }}>AL MENOS</div>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 180, lineHeight: 1, color: C.yellow, textShadow: `10px 10px 0 ${C.ink}`, whiteSpace: "nowrap" }}>+6 SEMANAS</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 900, textAlign: "center", scale: String(popSpring(frame, fps, fTsu - 4)), opacity: frame >= fTsu - 4 ? 1 : 0 }}>
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 120, lineHeight: 1.05, color: C.white, textShadow: `0 0 30px ${MOON}, 6px 6px 0 ${C.ink}` }}>TSUKIYOMI NO</div>
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 150, lineHeight: 1.05, color: C.nvLight, textShadow: `6px 6px 0 ${C.ink}` }}>KAGUYAHIME</div>
       </div>
-      <Chip text="Para reforzar la seguridad" delay={fSeg - 6} color={C.green} textColor={C.ink} size={44} style={{ left: 220, top: 1010 }} />
+      <Chip text="≈ La princesa Kaguya de la luna" delay={fPrin - 6} color={C.yellow} textColor={C.ink} size={42} style={{ left: 170, top: 1170 }} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------- pieza de puzle (dibujo propio) ----------
+const Piece: React.FC<{ color: string; motif: string }> = ({ color, motif }) => (
+  <svg viewBox="0 0 200 200" width={230} height={230}>
+    <path d="M 20 40 L 80 40 Q 80 10 100 10 Q 120 10 120 40 L 180 40 L 180 90 Q 210 90 210 110 Q 210 130 180 130 L 180 190 L 20 190 Z" fill={color} stroke="#fff" strokeWidth="5" />
+    {motif === "torii" && (
+      <g fill="#b3242c">
+        <rect x="55" y="80" width="90" height="12" rx="4" />
+        <rect x="62" y="100" width="76" height="8" />
+        <rect x="70" y="92" width="10" height="80" />
+        <rect x="120" y="92" width="10" height="80" />
+      </g>
+    )}
+    {motif === "abanico" && <path d="M 100 170 L 45 95 A 70 70 0 0 1 155 95 Z" fill="#b3242c" stroke="#fff" strokeWidth="3" />}
+    {motif === "ola" && <path d="M 40 150 Q 70 80 110 110 Q 90 120 100 135 Q 130 100 160 150 Z" fill="#1c4d8c" />}
+    {motif === "luna" && <circle cx="100" cy="115" r="42" fill={MOON} />}
+  </svg>
+);
+
+// =====================================================================
+// 4. PUZLES CON CULTURA JAPONESA
+// =====================================================================
+const Puzles: React.FC<SceneProps> = ({ startMs }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const w = (q: string) => wordF("puzles", q, startMs);
+  const fHino = w("akihiro");
+  const fPuz = w("puzles");
+  const fCult = w("cultura");
+  const pieces = [
+    { m: "torii", c: "#f3e3c3" },
+    { m: "abanico", c: "#f6d1dc" },
+    { m: "ola", c: "#d6e6f5" },
+    { m: "luna", c: "#2b2250" },
+  ];
+  return (
+    <AbsoluteFill>
+      <NightSky moonY={300} moonR={120} bamboo={false} />
+      <Bar active={2} />
+      <div style={{ position: "absolute", left: 80, top: 240, opacity: ramp(frame, fHino - 4, 6) }}>
+        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: C.nvLight, letterSpacing: "0.06em" }}>AKIHIRO HINO · JEFE DE LEVEL-5</div>
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 100, color: C.white, lineHeight: 1.05, marginTop: 8 }}>PROMETE...</div>
+      </div>
+      <div style={{ position: "absolute", left: 80, right: 80, top: 480, display: "grid", gridTemplateColumns: "1fr 1fr", justifyItems: "center", rowGap: 20 }}>
+        {pieces.map((p, i) => {
+          const at = fPuz - 4 + i * 5;
+          const sp = popSpring(frame, fps, at);
+          return (
+            <div key={p.m} style={{ scale: String(interpolate(sp, [0, 1], [0.3, 1])), rotate: `${interpolate(sp, [0, 1], [30 - i * 15, 0])}deg`, opacity: frame >= at ? 1 : 0 }}>
+              <Piece color={p.c} motif={p.m} />
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1060, display: "flex", justifyContent: "center", scale: String(popSpring(frame, fps, fCult - 4)), opacity: frame >= fCult - 4 ? 1 : 0 }}>
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 76, color: C.ink, background: C.yellow, padding: "4px 30px", borderRadius: 16, rotate: "-3deg" }}>PUZLES CON CULTURA JAPONESA</div>
+      </div>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 4. LEYES: bloquear modelos inseguros · esperar meses
+// 5. TRILOGÍA · sin fecha ni plataformas
 // =====================================================================
-const Leyes: React.FC<SceneProps> = ({ startMs }) => {
+const Trilogia: React.FC<SceneProps> = ({ startMs }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("leyes", q, startMs);
-  const fBloq = w("bloquear");
-  const fEsp = w("esperar");
-  const sand = interpolate(frame, [fEsp, fEsp + 60], [0, 1], clamp);
-  const box = (at: number, top: number, color: string, icon: React.ReactNode, title: string, sub: string) => (
-    <div
-      style={{
-        position: "absolute",
-        left: 80,
-        right: 80,
-        top,
-        height: 300,
-        borderRadius: 28,
-        background: "rgba(20,12,8,0.9)",
-        border: `5px solid ${color}`,
-        display: "flex",
-        alignItems: "center",
-        gap: 34,
-        padding: "0 40px",
-        scale: String(popSpring(frame, fps, at - 4)),
-        opacity: frame >= at - 4 ? 1 : 0,
-      }}
-    >
-      {icon}
-      <div>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 78, color: C.white, lineHeight: 1.02 }}>{title}</div>
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 32, color, marginTop: 10 }}>{sub}</div>
-      </div>
-    </div>
-  );
+  const w = (q: string) => wordF("trilogia", q, startMs);
+  const fTri = w("trilogia");
+  const f10 = w("10");
+  const fFecha = w("fecha");
+  const cards = [
+    { t: "NUEVO MUNDO A VAPOR", s: "10 DIC 2026", c: C.nv, at: f10 - 4 },
+    { t: "PRINCESA KAGUYA", s: "SIN FECHA", c: C.yellow, at: fTri },
+    { t: "???", s: "", c: "#6a5f8a", at: fTri + 6 },
+  ];
   return (
     <AbsoluteFill>
-      <TechBackdrop hue={HUE} />
-      <Bar active={2} />
+      <NightSky moonY={260} moonR={90} bamboo={false} />
+      <Bar active={3} />
       <div style={{ position: "absolute", left: 80, top: 240 }}>
-        <MaskLine delay={0} size={92} shadow={C.ink}>
-          Lo que pide a EE. UU.
+        <MaskLine delay={0} size={100} shadow={C.ink}>
+          Nueva trilogía
         </MaskLine>
       </div>
-      {box(
-        fBloq,
-        400,
-        C.red,
-        <svg viewBox="0 0 100 100" width={150} height={150}>
-          <circle cx="50" cy="50" r="40" fill="none" stroke={C.red} strokeWidth="12" />
-          <line x1="22" y1="78" x2="78" y2="22" stroke={C.red} strokeWidth="12" strokeLinecap="round" />
-        </svg>,
-        "BLOQUEAR MODELOS INSEGUROS",
-        "con agencias del gobierno",
-      )}
-      {box(
-        fEsp,
-        740,
-        C.yellow,
-        <svg viewBox="0 0 100 140" width={110} height={154}>
-          <rect x="10" y="4" width="80" height="10" rx="4" fill={C.yellow} />
-          <rect x="10" y="126" width="80" height="10" rx="4" fill={C.yellow} />
-          <path d="M 18 14 L 82 14 L 56 70 L 82 126 L 18 126 L 44 70 Z" fill="none" stroke="#f3e9d8" strokeWidth="5" />
-          <path d={`M ${26 + 22 * sand} ${16 + 50 * sand} L ${74 - 22 * sand} ${16 + 50 * sand} L 50 68 Z`} fill={C.yellow} />
-          <path d={`M 50 72 L ${50 + 28 * sand} 124 L ${50 - 28 * sand} 124 Z`} fill={C.yellow} />
-        </svg>,
-        "ESPERAR 60-90 DÍAS",
-        "antes de que una IA cree la siguiente",
-      )}
-    </AbsoluteFill>
-  );
-};
-
-// =====================================================================
-// 5. OPENAI: límites a la superinteligencia
-// =====================================================================
-const OpenAIScene: React.FC<SceneProps> = ({ startMs }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("openai", q, startMs);
-  const fOai = w("openai");
-  const fLim = w("limites");
-  const fHum = w("humanos");
-  const ai = interpolate(frame, [fLim - 4, fHum], [0.25, 0.78], clamp);
-  return (
-    <AbsoluteFill>
-      <TechBackdrop hue={HUE} />
-      <Bar active={3} />
-      <Chip text="Horas después" delay={0} color={C.white} size={42} style={{ left: 80, top: 250 }} />
-      <div style={{ position: "absolute", left: 80, right: 80, top: 360, height: 200, borderRadius: 28, background: "rgba(20,12,8,0.9)", border: `5px solid ${C.white}`, display: "flex", alignItems: "center", justifyContent: "center", scale: String(popSpring(frame, fps, fOai - 4)), opacity: frame >= fOai - 4 ? 1 : 0 }}>
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 110, color: C.white, letterSpacing: "-0.02em" }}>OpenAI</div>
-      </div>
-      <div style={{ position: "absolute", left: 80, right: 80, top: 600, fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.05, color: C.white, opacity: ramp(frame, fLim - 4, 6) }}>LÍMITES A LA SUPERINTELIGENCIA</div>
-      {/* barras IA vs humanos con tope (dibujo propio) */}
-      <div style={{ position: "absolute", left: 80, right: 80, top: 810, height: 320, opacity: ramp(frame, fLim - 2, 6) }}>
-        {[
-          { t: "HUMANOS", v: 0.5, c: "#8fa3bf" },
-          { t: "IA", v: ai, c: C.nv },
-        ].map((b, i) => (
-          <div key={b.t} style={{ position: "absolute", left: 0, top: i * 150, width: "100%" }}>
-            <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: C.white, marginBottom: 10 }}>{b.t}</div>
-            <div style={{ height: 70, borderRadius: 14, background: "rgba(255,255,255,0.08)" }}>
-              <div style={{ width: `${b.v * 100}%`, height: "100%", borderRadius: 14, background: b.c }} />
-            </div>
-          </div>
-        ))}
-        <div style={{ position: "absolute", left: "80%", top: 30, width: 8, height: 290, background: C.red, borderRadius: 4 }} />
-        <div style={{ position: "absolute", left: "70%", top: -14, fontFamily: FONT_BODY, fontWeight: 900, fontSize: 30, color: C.red }}>TOPE</div>
-      </div>
-      <Chip text="Sin decir cómo aplicarlos" delay={fHum + 4} color={C.yellow} textColor={C.ink} size={40} style={{ left: 220, top: 1150 }} />
+      {cards.map((c, i) => (
+        <div
+          key={c.t}
+          style={{
+            position: "absolute",
+            left: 80,
+            right: 80,
+            top: 420 + i * 200,
+            height: 170,
+            borderRadius: 24,
+            background: "rgba(10,8,30,0.9)",
+            border: `5px solid ${c.c}`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "0 36px",
+            scale: String(popSpring(frame, fps, c.at)),
+            opacity: frame >= c.at ? 1 : 0,
+          }}
+        >
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 70, color: C.white }}>{c.t}</div>
+          <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: c.c }}>{c.s}</div>
+        </div>
+      ))}
+      <Chip text="Sin fecha ni plataformas" delay={fFecha - 4} color={C.red} textColor={C.white} size={46} style={{ left: 220, top: 1060 }} />
     </AbsoluteFill>
   );
 };
@@ -223,7 +239,7 @@ const OpenAIScene: React.FC<SceneProps> = ({ startMs }) => {
 // 6. CIERRE
 // =====================================================================
 const Cierre: React.FC<SceneProps> = (p) => (
-  <Poll {...p} segId="cierre" line1="¿Hay que" line2="frenar la IA?" size1={170} size2={140} footer="Fuentes: CNN · TechCrunch · Axios · Bloomberg" bar={<Bar active={4} />} />
+  <Poll {...p} segId="cierre" line1="¿Lo" line2="jugarías?" size1={170} size2={170} footer="Fuentes: Kotaku · Push Square · My Nintendo News · CGMagazine" bar={<Bar active={4} />} />
 );
 
 // =====================================================================
@@ -231,29 +247,23 @@ const Cierre: React.FC<SceneProps> = (p) => (
 // =====================================================================
 export const Thumbnail: React.FC = () => (
   <AbsoluteFill>
-    <TechBackdrop hue={HUE} />
+    <NightSky moonY={1080} moonR={240} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center" }}>
       <div style={{ display: "inline-block", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 44, color: C.white, background: C.red, padding: "10px 26px", borderRadius: 10, letterSpacing: "0.08em" }}>
         ● ÚLTIMA HORA
       </div>
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 26, marginTop: 26 }}>
-        <BrandLogo slug="anthropic" size={150} color={C.white} />
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 170, lineHeight: 1, color: C.white, textShadow: `8px 8px 0 ${C.ink}` }}>ANTHROPIC</div>
-      </div>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 200, lineHeight: 1.0, color: C.nvLight, marginTop: 20, textShadow: `0 0 50px ${C.nv}, 10px 10px 0 ${C.ink}` }}>FRENA</div>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 110, lineHeight: 1.05, color: C.white, textShadow: `6px 6px 0 ${C.ink}` }}>SU PRÓXIMA IA</div>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 130, lineHeight: 1.05, color: C.white, marginTop: 26, textShadow: `8px 8px 0 ${C.ink}` }}>PROFESOR LAYTON</div>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 250, lineHeight: 1.0, color: C.nvLight, textShadow: `0 0 50px ${C.nv}, 10px 10px 0 ${C.ink}` }}>EN JAPÓN</div>
+      <div style={{ display: "inline-block", marginTop: 20, fontFamily: FONT_HEAD, fontSize: 90, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 30px", borderRadius: 16, rotate: "-3deg" }}>NUEVO JUEGO</div>
     </div>
-    <div style={{ position: "absolute", left: 540 - 130, top: 1010 }}>
-      <PauseButton size={260} glow={1} />
+    <div style={{ position: "absolute", left: 120, top: 1000, rotate: "-10deg" }}>
+      <TopHat w={300} />
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1320, display: "flex", justifyContent: "center", rotate: "-4deg" }}>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 96, color: C.ink, background: C.yellow, padding: "4px 36px", borderRadius: 16 }}>Y PIDE LEYES</div>
-    </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1490, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: C.white }}>
-      + OPENAI PROPONE LÍMITES
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1440, textAlign: "center" }}>
+      <div style={{ display: "inline-block", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 42, color: C.white, background: "rgba(10,8,30,0.85)", padding: "10px 26px", borderRadius: 999, border: `3px solid ${MOON}` }}>LA PRINCESA KAGUYA DE LA LUNA</div>
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1620, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: C.white, opacity: 0.9 }}>
-      NOTICIA IA · TE LO CUENTO EN 1 MINUTO
+      VIDEOJUEGOS · TE LO CUENTO EN 1 MINUTO
     </div>
   </AbsoluteFill>
 );
@@ -261,9 +271,9 @@ export const Thumbnail: React.FC = () => (
 export const SCENES: SceneDef[] = [
   { key: "hook", firstSeg: "hook", C: Hook },
   { key: "lema", firstSeg: "lema", C: Lema, flash: C.nv },
-  { key: "que", firstSeg: "que", C: Que, flash: C.nvLight },
-  { key: "leyes", firstSeg: "leyes", C: Leyes, flash: C.red },
-  { key: "openai", firstSeg: "openai", C: OpenAIScene, flash: C.white },
+  { key: "titulo", firstSeg: "titulo", C: Titulo, flash: MOON },
+  { key: "puzles", firstSeg: "puzles", C: Puzles, flash: C.nv },
+  { key: "trilogia", firstSeg: "trilogia", C: Trilogia, flash: C.nvLight },
   { key: "cierre", firstSeg: "cierre", C: Cierre, flash: C.nv },
 ];
 
@@ -278,14 +288,14 @@ export const SfxCues: React.FC = () => {
   return (
     <>
       <Sfx at={0} src="whoosh" volume={0.45} />
-      <Sfx at={at("hook", "retrasa")} src="impact" volume={0.55} />
-      <Sfx at={at("hook", "leyes") - 2} src="impact" volume={0.45} />
+      <Sfx at={at("hook", "japon") - 4} src="impact" volume={0.5} />
       <Sfx at={at("lema", "menos")} src="ding" volume={0.4} />
-      <Sfx at={at("que", "6") - 4} src="whoosh" volume={0.35} />
-      <Sfx at={at("que", "6") - 2} src="pop" volume={0.45} />
-      <Sfx at={at("leyes", "bloquear") - 4} src="pop" volume={0.4} />
-      <Sfx at={at("leyes", "esperar") - 4} src="pop" volume={0.4} />
-      <Sfx at={at("openai", "openai") - 4} src="whoosh" volume={0.35} />
+      <Sfx at={at("titulo", "tsukiyomi") - 4} src="riser" volume={0.3} />
+      <Sfx at={at("puzles", "puzles") - 4} src="pop" volume={0.35} />
+      <Sfx at={at("puzles", "puzles") + 6} src="pop" volume={0.35} />
+      <Sfx at={at("puzles", "puzles") + 16} src="pop" volume={0.35} />
+      <Sfx at={at("trilogia", "10") - 4} src="ding" volume={0.4} />
+      <Sfx at={at("trilogia", "fecha") - 4} src="impact" volume={0.4} />
       <Sfx at={at("cierre", "comentarios")} src="pop" volume={0.5} />
     </>
   );

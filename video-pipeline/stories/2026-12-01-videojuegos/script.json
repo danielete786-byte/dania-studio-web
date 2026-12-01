@@ -1,0 +1,14 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "El profesor Layton viaja por primera vez a Japón: Level Five anuncia un nuevo juego."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "titulo", "gap": 0.3, "text": "Se llama, en japonés, Tsukiyomi no Kaguyahime: algo así como la princesa Kaguya de la luna."},
+  {"id": "puzles", "gap": 0.3, "text": "Akihiro Hino, el jefe del estudio, promete puzles inspirados en la cultura japonesa."},
+  {"id": "trilogia", "gap": 0.35, "text": "Forma parte de una nueva trilogía, que empieza el diez de diciembre con el Nuevo Mundo a Vapor. Aún no tiene fecha ni plataformas."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Lo jugarías? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "Level Five", "display": "Level-5"},
+  {"spoken": "diez de diciembre", "display": "10 de diciembre"}
+ ]
+}
