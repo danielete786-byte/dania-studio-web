@@ -16,7 +16,7 @@ const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={activ
 const MOON = "#FFF3C4";
 
 // ---------- cielo nocturno japonés: luna, estrellas, bambú (dibujo propio) ----------
-const NightSky: React.FC<{ moonY?: number; moonR?: number; bamboo?: boolean }> = ({ moonY = 520, moonR = 170, bamboo = true }) => {
+const NightSky: React.FC<{ moonX?: number; moonY?: number; moonR?: number; bamboo?: boolean }> = ({ moonX = 760, moonY = 520, moonR = 170, bamboo = true }) => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: "linear-gradient(180deg, #0a0820 0%, #1b1240 55%, #2a1440 100%)" }}>
@@ -30,10 +30,10 @@ const NightSky: React.FC<{ moonY?: number; moonR?: number; bamboo?: boolean }> =
         {Array.from({ length: 110 }, (_, i) => (
           <circle key={i} cx={random(`sx${i}`) * 1080} cy={random(`sy${i}`) * 1300} r={random(`sr${i}`) * 2 + 0.6} fill="#fff" opacity={0.25 + 0.6 * Math.abs(Math.sin(frame / 22 + i))} />
         ))}
-        <circle cx={760} cy={moonY} r={moonR * 2} fill="url(#moonglow)" />
-        <circle cx={760} cy={moonY} r={moonR} fill={MOON} />
-        <circle cx={720} cy={moonY - 40} r={moonR * 0.16} fill="#efe0a8" opacity={0.6} />
-        <circle cx={800} cy={moonY + 50} r={moonR * 0.1} fill="#efe0a8" opacity={0.6} />
+        <circle cx={moonX} cy={moonY} r={moonR * 2} fill="url(#moonglow)" />
+        <circle cx={moonX} cy={moonY} r={moonR} fill={MOON} />
+        <circle cx={moonX - 40} cy={moonY - 40} r={moonR * 0.16} fill="#efe0a8" opacity={0.6} />
+        <circle cx={moonX + 40} cy={moonY + 50} r={moonR * 0.1} fill="#efe0a8" opacity={0.6} />
         {/* montaña */}
         <path d="M 0 1560 L 300 1260 L 420 1330 L 560 1200 L 1080 1560 L 1080 1920 L 0 1920 Z" fill="#120b26" />
         {bamboo &&
@@ -158,7 +158,7 @@ const Puzles: React.FC<SceneProps> = ({ startMs }) => {
   ];
   return (
     <AbsoluteFill>
-      <NightSky moonY={300} moonR={120} bamboo={false} />
+      <NightSky moonX={900} moonY={1215} moonR={70} bamboo={false} />
       <Bar active={2} />
       <div style={{ position: "absolute", left: 80, top: 240, opacity: ramp(frame, fHino - 4, 6) }}>
         <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: C.nvLight, letterSpacing: "0.06em" }}>AKIHIRO HINO · JEFE DE LEVEL-5</div>
@@ -166,7 +166,7 @@ const Puzles: React.FC<SceneProps> = ({ startMs }) => {
       </div>
       <div style={{ position: "absolute", left: 80, right: 80, top: 480, display: "grid", gridTemplateColumns: "1fr 1fr", justifyItems: "center", rowGap: 20 }}>
         {pieces.map((p, i) => {
-          const at = fPuz - 4 + i * 5;
+          const at = Math.min(fPuz - 4, fHino + 12) + i * 8;
           const sp = popSpring(frame, fps, at);
           return (
             <div key={p.m} style={{ scale: String(interpolate(sp, [0, 1], [0.3, 1])), rotate: `${interpolate(sp, [0, 1], [30 - i * 15, 0])}deg`, opacity: frame >= at ? 1 : 0 }}>
@@ -199,7 +199,7 @@ const Trilogia: React.FC<SceneProps> = ({ startMs }) => {
   ];
   return (
     <AbsoluteFill>
-      <NightSky moonY={260} moonR={90} bamboo={false} />
+      <NightSky moonX={900} moonY={1215} moonR={70} bamboo={false} />
       <Bar active={3} />
       <div style={{ position: "absolute", left: 80, top: 240 }}>
         <MaskLine delay={0} size={100} shadow={C.ink}>
