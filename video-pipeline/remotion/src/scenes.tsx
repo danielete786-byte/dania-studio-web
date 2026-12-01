@@ -53,7 +53,7 @@ const Hook: React.FC<SceneProps> = ({ startMs }) => {
         <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 38, color: C.white }}>Claude</div>
       </div>
       <div style={{ position: "absolute", left: 80, top: 520 }}>
-        <MaskLine delay={fRetrasa - 6} size={120} color={C.nvLight} shadow={C.ink}>
+        <MaskLine delay={fRetrasa - 6} size={100} color={C.nvLight} shadow={C.ink}>
           retrasa su próxima IA
         </MaskLine>
       </div>
@@ -97,7 +97,7 @@ const Que: React.FC<SceneProps> = ({ startMs }) => {
       <div style={{ position: "absolute", left: 640, top: 330, scale: String(interpolate(move, [0, 1], [0.6, 1])), opacity: move }}>{card("ENERO", C.nv, 0)}</div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 660, textAlign: "center", scale: String(popSpring(frame, fps, f6 - 2)), opacity: frame >= f6 - 2 ? 1 : 0 }}>
         <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 44, color: C.white }}>AL MENOS</div>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 230, lineHeight: 1, color: C.yellow, textShadow: `10px 10px 0 ${C.ink}` }}>+6 SEMANAS</div>
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 180, lineHeight: 1, color: C.yellow, textShadow: `10px 10px 0 ${C.ink}`, whiteSpace: "nowrap" }}>+6 SEMANAS</div>
       </div>
       <Chip text="Para reforzar la seguridad" delay={fSeg - 6} color={C.green} textColor={C.ink} size={44} style={{ left: 220, top: 1010 }} />
     </AbsoluteFill>
@@ -197,9 +197,9 @@ const OpenAIScene: React.FC<SceneProps> = ({ startMs }) => {
       <div style={{ position: "absolute", left: 80, right: 80, top: 360, height: 200, borderRadius: 28, background: "rgba(20,12,8,0.9)", border: `5px solid ${C.white}`, display: "flex", alignItems: "center", justifyContent: "center", scale: String(popSpring(frame, fps, fOai - 4)), opacity: frame >= fOai - 4 ? 1 : 0 }}>
         <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 110, color: C.white, letterSpacing: "-0.02em" }}>OpenAI</div>
       </div>
-      <div style={{ position: "absolute", left: 80, top: 610, fontFamily: FONT_HEAD, fontSize: 84, color: C.white, opacity: ramp(frame, fLim - 4, 6) }}>LÍMITES A LA SUPERINTELIGENCIA</div>
+      <div style={{ position: "absolute", left: 80, right: 80, top: 600, fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.05, color: C.white, opacity: ramp(frame, fLim - 4, 6) }}>LÍMITES A LA SUPERINTELIGENCIA</div>
       {/* barras IA vs humanos con tope (dibujo propio) */}
-      <div style={{ position: "absolute", left: 80, right: 80, top: 740, height: 360, opacity: ramp(frame, fLim - 2, 6) }}>
+      <div style={{ position: "absolute", left: 80, right: 80, top: 810, height: 320, opacity: ramp(frame, fLim - 2, 6) }}>
         {[
           { t: "HUMANOS", v: 0.5, c: "#8fa3bf" },
           { t: "IA", v: ai, c: C.nv },
@@ -214,7 +214,7 @@ const OpenAIScene: React.FC<SceneProps> = ({ startMs }) => {
         <div style={{ position: "absolute", left: "80%", top: 30, width: 8, height: 290, background: C.red, borderRadius: 4 }} />
         <div style={{ position: "absolute", left: "70%", top: -14, fontFamily: FONT_BODY, fontWeight: 900, fontSize: 30, color: C.red }}>TOPE</div>
       </div>
-      <Chip text="Sin decir cómo aplicarlos" delay={fHum + 4} color={C.yellow} textColor={C.ink} size={40} style={{ left: 220, top: 1130 }} />
+      <Chip text="Sin decir cómo aplicarlos" delay={fHum + 4} color={C.yellow} textColor={C.ink} size={40} style={{ left: 220, top: 1150 }} />
     </AbsoluteFill>
   );
 };
