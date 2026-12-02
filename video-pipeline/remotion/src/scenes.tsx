@@ -1,310 +1,161 @@
 /**
- * HISTORIA: «Nvidia y SpaceX presentan Kyber Galaxy, el ordenador de IA para los centros de datos en órbita» (IA · 2 dic 2026).
- * Presentado el 1 dic en la GTC de Washington: versión espacial del rack Vera Rubin NVL72 (72 GPU Rubin + 36 CPU Vera),
- * un tercio del tamaño, resistente a la radiación, refrigeración líquida con radiadores desplegables. Para los satélites Starmind.
- * Lanzamientos previstos en 2027 según la prensa (Nvidia no dio fecha en su anuncio escrito).
- * Fuentes: Space.com, TechRepublic, Yahoo Finance, MLQ.ai.
+ * HISTORIA: «"Grand Theft Auto VI: The Album", primera banda sonora de videojuego nº 1 en el Billboard 200» (Videojuegos · 2 dic 2026).
+ * Lista del 5 dic 2026 (publicada el 30 nov): 165.000 unidades en su primera semana (Luminate). 34 canciones (edición estándar).
+ * Ninguna banda sonora de videojuego había entrado antes ni en el top 20.
+ * Fondos: arte oficial de rockstargames.com. Efectos GTA: public/fx/v7-*.webm (gta-fx).
+ * Fuentes: Billboard, Game Rant, Wccftech, The Loadout.
  */
 import React from "react";
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, interpolate, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { Chip, MaskLine, punch, useShake } from "./components";
-import { C, clamp, FONT_BODY, FONT_HEAD, popSpring, ramp, softSpring, wordF } from "./lib";
-import { BrandLogo, Counter, HookBadge, Lema, NewsBar, Poll, SceneDef, SceneProps } from "./news";
+import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { Bg, Chip, MaskLine, punch } from "./components";
+import { C, FONT_BODY, FONT_HEAD, popSpring, ramp, softSpring, wordF } from "./lib";
+import { BrandLogo, GtaFx, HookBadge, Lema, NewsBar, Poll, SceneDef, SceneProps } from "./news";
 
 const DATE = "2 DIC";
-const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="NOTICIA IA" date={DATE} />;
+const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={3} label="VIDEOJUEGOS" date={DATE} />;
+const FX_Y = { numero1: 520, unidades: 40 };
 
-// ---------- espacio: estrellas + Tierra + órbitas con satélites (dibujo propio) ----------
-const Space: React.FC<{ sats?: number; earthY?: number; density?: number }> = ({ sats = 60, earthY = 1750, density = 1 }) => {
-  const frame = useCurrentFrame();
-  return (
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 100%, #0a2a55 0%, #030712 60%)" }}>
-      <svg width={1080} height={1920} style={{ position: "absolute" }}>
-        <defs>
-          <radialGradient id="earth" cx="0.5" cy="0.35" r="0.65">
-            <stop offset="0" stopColor="#2f7fd8" />
-            <stop offset="0.6" stopColor="#0d3b7a" />
-            <stop offset="1" stopColor="#04152e" />
-          </radialGradient>
-        </defs>
-        {Array.from({ length: 140 }, (_, i) => (
-          <circle key={i} cx={random(`sx${i}`) * 1080} cy={random(`sy${i}`) * 1920} r={random(`sr${i}`) * 2 + 0.5} fill="#fff" opacity={0.3 + 0.6 * Math.abs(Math.sin(frame / 20 + i))} />
-        ))}
-        {/* atmósfera + Tierra */}
-        <circle cx={540} cy={earthY + 900} r={1260} fill="#3aa0ff" opacity={0.18} />
-        <circle cx={540} cy={earthY + 900} r={1220} fill="url(#earth)" />
-        {/* órbitas */}
-        {[0, 1, 2].map((k) => (
-          <ellipse key={k} cx={540} cy={earthY - 120 + k * 40} rx={620 + k * 120} ry={260 + k * 60} fill="none" stroke="#5CC2FF" strokeOpacity={0.18} strokeWidth={2} />
-        ))}
-        {Array.from({ length: Math.round(sats * density) }, (_, i) => {
-          const k = i % 3;
-          const a = random(`a${i}`) * Math.PI * 2 + frame * (0.006 + k * 0.002) * (i % 2 ? 1 : -1);
-          const x = 540 + Math.cos(a) * (620 + k * 120);
-          const y = earthY - 120 + k * 40 + Math.sin(a) * (260 + k * 60);
-          const front = Math.sin(a) > -0.2;
-          return <circle key={i} cx={x} cy={y} r={front ? 5 : 3} fill={front ? C.nvLight : "#9ccfff"} opacity={front ? 1 : 0.5} />;
-        })}
-      </svg>
-    </AbsoluteFill>
-  );
-};
-
-// ---------- logo real de SpaceX + nombre ----------
-const SpacexMark: React.FC<{ size: number; style?: React.CSSProperties }> = ({ size, style }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: size * -0.04, ...style }}>
-    <BrandLogo slug="spacex" size={size} color={C.white} />
-    <div style={{ fontFamily: FONT_HEAD, fontSize: size * 0.46, color: C.white, letterSpacing: "0.04em", lineHeight: 1 }}>SPACEX</div>
-  </div>
-);
-
-// ---------- satélite (dibujo propio) ----------
-const Satellite: React.FC<{ w: number; glow?: number }> = ({ w, glow = 0 }) => (
-  <svg viewBox="0 0 400 200" width={w} height={w / 2} style={{ filter: glow ? `drop-shadow(0 0 ${30 * glow}px ${C.nv})` : undefined }}>
-    {[0, 1].map((s) => (
-      <g key={s} transform={`translate(${s ? 250 : 10} 50)`}>
-        <rect width="140" height="100" rx="6" fill="#123a6b" stroke="#5CC2FF" strokeWidth="4" />
-        {Array.from({ length: 4 }, (_, i) => (
-          <line key={i} x1={28 * (i + 1)} y1="0" x2={28 * (i + 1)} y2="100" stroke="#5CC2FF" strokeOpacity="0.6" strokeWidth="2" />
-        ))}
-        <line x1="0" y1="50" x2="140" y2="50" stroke="#5CC2FF" strokeOpacity="0.6" strokeWidth="2" />
-      </g>
+// ---------- disco de vinilo (dibujo propio) ----------
+const Vinyl: React.FC<{ size: number; spin: number }> = ({ size, spin }) => (
+  <svg viewBox="0 0 200 200" width={size} height={size} style={{ rotate: `${spin}deg` }}>
+    <circle cx="100" cy="100" r="98" fill="#0d0d10" />
+    {[86, 74, 62, 50].map((r) => (
+      <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="#25252c" strokeWidth="2" />
     ))}
-    <rect x="150" y="62" width="100" height="76" rx="12" fill="#e6eefc" />
-    <rect x="172" y="80" width="56" height="40" rx="6" fill="#0b1530" />
-    <text x="200" y="108" textAnchor="middle" fontFamily="Anton" fontSize="24" fill={C.nvLight}>
-      IA
+    <circle cx="100" cy="100" r="36" fill={C.nv} />
+    <path d="M 100 64 A 36 36 0 0 1 136 100 L 100 100 Z" fill={C.yellow} opacity="0.9" />
+    <text x="100" y="106" textAnchor="middle" fontFamily="Anton" fontSize="20" fill="#fff">
+      VI
     </text>
-    <line x1="200" y1="62" x2="200" y2="30" stroke="#e6eefc" strokeWidth="6" />
-    <circle cx="200" cy="26" r="8" fill={C.yellow} />
-  </svg>
-);
-const Rack72: React.FC<{ w: number; lit: number }> = ({ w, lit }) => (
-  <svg viewBox="0 0 300 600" width={w} height={w * 2}>
-    <rect x="10" y="6" width="280" height="588" rx="18" fill="#101410" stroke={C.nv} strokeWidth="6" />
-    {Array.from({ length: 18 }, (_, r) => (
-      <g key={r} transform={`translate(30 ${26 + r * 31})`}>
-        <rect width="240" height="24" rx="5" fill="#1a1f19" />
-        {[0, 1, 2, 3].map((k) => {
-          const n = r * 4 + k;
-          return <rect key={k} x={14 + k * 56} y="5" width="44" height="14" rx="3" fill={n < lit ? C.nvLight : "#2c3529"} />;
-        })}
-      </g>
-    ))}
-  </svg>
-);
-
-// ---------- radiador desplegable (dibujo propio) ----------
-const Radiator: React.FC<{ w: number; open: number }> = ({ w, open }) => (
-  <svg viewBox="0 0 400 220" width={w} height={(w * 220) / 400}>
-    <rect x="150" y="60" width="100" height="100" rx="14" fill="#e6eefc" />
-    <rect x="168" y="80" width="64" height="60" rx="6" fill="#0b1530" />
-    {[-1, 1].map((s) => (
-      <g key={s} transform={`translate(${s < 0 ? 150 : 250} 110) scale(${s * open} 1)`}>
-        {[0, 1, 2].map((k) => (
-          <rect key={k} x={6 + k * 46} y={-70} width={40} height={140} rx="4" fill="#cfd8e6" stroke="#8fa3bf" strokeWidth="3" />
-        ))}
-      </g>
-    ))}
+    <circle cx="100" cy="100" r="4" fill="#0d0d10" />
+    <path d="M 40 50 A 70 70 0 0 1 80 28" fill="none" stroke="#fff" strokeOpacity="0.18" strokeWidth="6" strokeLinecap="round" />
   </svg>
 );
 
 // =====================================================================
-// 1. GANCHO
+// 1. GANCHO: primera banda sonora de videojuego nº 1
 // =====================================================================
-const Hook: React.FC<SceneProps> = ({ startMs }) => {
+const Hook: React.FC<SceneProps> = ({ dur, startMs }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("hook", q, startMs);
-  const fSpx = w("spacex");
-  const fCer = w("cerebro");
-  const fEsp = w("espacio");
-  const z = punch(frame, fps, fEsp, 0.05);
+  const fBanda = w("banda");
+  const fNum = w("numero");
+  const fGta = w("gta");
+  const z = punch(frame, fps, fGta, 0.05);
   return (
     <AbsoluteFill style={{ scale: String(z) }}>
-      <Space sats={80} earthY={1800} />
+      <Bg src="img/keyart.jpg" dur={dur} dim={0.55} from={1.1} to={1.25} y={[0, -40]} />
       <HookBadge label="ÚLTIMA HORA" date="2 DIC 2026" />
-      <div style={{ position: "absolute", left: 80, top: 240, display: "flex", alignItems: "center", gap: 26 }}>
-        <div style={{ scale: String(popSpring(frame, fps, -6)) }}>
-          <BrandLogo slug="nvidia" size={120} />
-        </div>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 90, color: C.white, opacity: ramp(frame, fSpx - 6, 6) }}>×</div>
-        <div style={{ scale: String(popSpring(frame, fps, fSpx - 4)), opacity: frame >= fSpx - 4 ? 1 : 0 }}>
-          <SpacexMark size={150} />
-        </div>
-      </div>
-      <div style={{ position: "absolute", left: 80, top: 420 }}>
-        <MaskLine delay={-6} size={100} shadow={C.ink}>
-          presentan el cerebro
+      <div style={{ position: "absolute", left: 80, top: 230 }}>
+        <MaskLine delay={-9} size={110} color={C.yellow} shadow={C.ink}>
+          Por primera vez
         </MaskLine>
-        <MaskLine delay={fCer} size={100} shadow={C.ink}>
-          de la IA en el
-        </MaskLine>
-        <MaskLine delay={fEsp - 6} size={170} color={C.nvLight} shadow={C.ink}>
-          ESPACIO
+        <MaskLine delay={-5} size={110} shadow={C.ink}>
+          en la historia
         </MaskLine>
       </div>
-      <div style={{ position: "absolute", left: 540 - 260, top: 950, rotate: `${Math.sin(frame / 20) * 4}deg`, scale: String(softSpring(frame, fps, 0)) }}>
-        <Satellite w={520} glow={ramp(frame, fEsp, 10)} />
+      <Chip text="La banda sonora de un videojuego" delay={fBanda - 4} color={C.white} size={40} style={{ left: 80, top: 520 }} />
+      <GtaFx name="v7-numero1" from={Math.max(0, fNum - 40)} style={{ translate: `0 ${FX_Y.numero1}px` }} />
+      <div style={{ position: "absolute", left: 80, top: 1080, display: "flex", alignItems: "center", gap: 24, scale: String(popSpring(frame, fps, fGta - 4)), opacity: frame >= fGta - 4 ? 1 : 0, transformOrigin: "left center" }}>
+        <BrandLogo slug="rockstargames" size={110} />
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 90, color: C.white, textShadow: `6px 6px 0 ${C.ink}` }}>GTA VI: THE ALBUM</div>
       </div>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 3. KYBER GALAXY: 72 GPU Rubin · un tercio del tamaño
+// 3. DATOS: Billboard 200 · 165.000 unidades
 // =====================================================================
-const Que: React.FC<SceneProps> = ({ startMs }) => {
+const Datos: React.FC<SceneProps> = ({ dur, startMs }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("que", q, startMs);
-  const fKy = w("kyber");
-  const f72 = w("72");
-  const fPeq = w("pequeno");
-  const lit = Math.round(interpolate(frame, [f72 - 6, f72 + 14], [0, 72], clamp));
-  const shrink = ramp(frame, fPeq - 6, 14);
+  const w = (q: string) => wordF("datos", q, startMs);
+  const fBill = w("billboard");
+  const f165 = w("165");
   return (
     <AbsoluteFill>
-      <Space sats={40} earthY={2000} />
+      <Bg src="img/poster.jpg" dur={dur} dim={0.7} from={1.1} to={1.22} />
       <Bar active={1} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 240, textAlign: "center", scale: String(popSpring(frame, fps, fKy - 4)), opacity: frame >= fKy - 4 ? 1 : 0 }}>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 150, lineHeight: 1, color: C.nvLight, textShadow: `0 0 40px ${C.nv}, 8px 8px 0 ${C.ink}` }}>KYBER GALAXY</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 260, display: "flex", justifyContent: "center", alignItems: "center", gap: 30, scale: String(popSpring(frame, fps, fBill - 4)), opacity: frame >= fBill - 4 ? 1 : 0 }}>
+        <BrandLogo slug="billboard" size={300} color={C.white} />
       </div>
-      {/* rack terrestre (fantasma) vs rack espacial */}
-      <div style={{ position: "absolute", left: 90, top: 440, opacity: 0.35 * shrink }}>
-        <Rack72 w={260} lit={0} />
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 28, color: "#9fb3cc", textAlign: "center", marginTop: 6 }}>EN TIERRA</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 470, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 90, color: C.nvLight, opacity: ramp(frame, fBill, 6), textShadow: `6px 6px 0 ${C.ink}` }}>
+        Nº 1 · BILLBOARD 200
       </div>
-      <div style={{ position: "absolute", left: interpolate(shrink, [0, 1], [90, 390]), top: interpolate(shrink, [0, 1], [440, 700]), scale: String(interpolate(shrink, [0, 1], [1, 0.58])), transformOrigin: "left top" }}>
-        <Rack72 w={260} lit={lit} />
-      </div>
-      <div style={{ position: "absolute", left: 600, top: 470, opacity: frame >= f72 - 6 ? 1 : 0 }}>
-        <Counter from={0} to={72} start={f72 - 6} dur={20} format={(v) => String(Math.round(v))} color={C.white} size={200} style={{ position: "relative" }} />
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 64, color: C.nvLight, lineHeight: 1 }}>GPU RUBIN</div>
-      </div>
-      <Chip text="1/3 del tamaño" delay={fPeq - 2} color={C.yellow} textColor={C.ink} size={44} style={{ left: 560, top: 860 }} />
+      <GtaFx name="v7-unidades" from={Math.max(0, f165 - 20)} style={{ translate: `0 ${FX_Y.unidades}px` }} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 4. RETOS: radiación y radiadores
+// 4. DETALLE: 34 canciones · ningún juego en el top 20
 // =====================================================================
-const Retos: React.FC<SceneProps> = ({ startMs }) => {
+const Detalle: React.FC<SceneProps> = ({ dur, startMs }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("retos", q, startMs);
-  const fRad = w("radiacion");
-  const fRadi = w("radiadores");
-  const fProb = w("problemas");
-  const open = ramp(frame, fRadi - 2, 16);
-  const sh = useShake(fRad, 8, 10);
-  return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <Space sats={30} earthY={2000} />
-      <Bar active={2} />
-      {[
-        { at: fRad, t: "AGUANTA LA RADIACIÓN", s: "y se recupera de errores", c: C.yellow, icon: "☢" },
-        { at: fRadi, t: "RADIADORES DESPLEGABLES", s: "refrigeración líquida", c: C.cyan, icon: "❄" },
-      ].map((b, i) => (
-        <div
-          key={b.t}
-          style={{
-            position: "absolute",
-            left: 80,
-            right: 80,
-            top: 260 + i * 230,
-            height: 200,
-            borderRadius: 26,
-            border: `5px solid ${b.c}`,
-            background: "rgba(3,7,18,0.88)",
-            display: "flex",
-            alignItems: "center",
-            gap: 30,
-            padding: "0 36px",
-            scale: String(popSpring(frame, fps, b.at - 3)),
-            opacity: frame >= b.at - 3 ? 1 : 0,
-          }}
-        >
-          <div style={{ width: 120, height: 120, borderRadius: 60, background: b.c, color: C.ink, fontSize: 76, display: "flex", alignItems: "center", justifyContent: "center" }}>{b.icon}</div>
-          <div>
-            <div style={{ fontFamily: FONT_HEAD, fontSize: 66, color: C.white, lineHeight: 1 }}>{b.t}</div>
-            <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 32, color: b.c, marginTop: 8 }}>{b.s}</div>
-          </div>
-        </div>
-      ))}
-      <div style={{ position: "absolute", left: 540 - 300, top: 760, opacity: ramp(frame, fRadi - 6, 6) }}>
-        <Radiator w={600} open={open} />
-      </div>
-      <Chip text="Los 2 grandes retos en órbita" delay={fProb - 4} color={C.white} size={40} style={{ left: 220, top: 1130 }} />
-    </AbsoluteFill>
-  );
-};
-
-// =====================================================================
-// 5. CUÁNDO: satélites Starmind · 2027
-// =====================================================================
-const Cuando: React.FC<SceneProps> = ({ startMs }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("cuando", q, startMs);
-  const fStar = w("starmind");
-  const f27 = w("2027");
+  const w = (q: string) => wordF("detalle", q, startMs);
+  const f34 = w("34");
+  const fNing = w("ningun");
+  const fTop = w("top");
+  const disc = softSpring(frame, fps, 0);
   return (
     <AbsoluteFill>
-      <Space sats={110} earthY={1650} density={interpolate(frame, [0, fStar + 20], [0.3, 1], clamp)} />
-      <Bar active={3} />
-      <div style={{ position: "absolute", left: 80, top: 240 }}>
-        <MaskLine delay={0} size={92} shadow={C.ink}>
-          Irá en los satélites
-        </MaskLine>
-        <MaskLine delay={fStar - 6} size={160} color={C.nvLight} shadow={C.ink}>
-          STARMIND
-        </MaskLine>
+      <Bg src="img/skyline.jpg" dur={dur} dim={0.7} from={1.05} to={1.18} />
+      <Bar active={2} />
+      <div style={{ position: "absolute", left: 540 - 260, top: 280, translate: `${interpolate(disc, [0, 1], [-600, 0])}px 0` }}>
+        <Vinyl size={520} spin={frame * 3} />
       </div>
-      <div style={{ position: "absolute", left: 80, top: 640, scale: String(popSpring(frame, fps, f27 - 6)), opacity: frame >= f27 - 6 ? 1 : 0, transformOrigin: "left center" }}>
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: C.white }}>PRIMEROS LANZAMIENTOS</div>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 220, lineHeight: 1, color: C.yellow, textShadow: `10px 10px 0 ${C.ink}` }}>2027</div>
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 30, color: "#9fb3cc" }}>previstos, según la prensa</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 820, textAlign: "center", scale: String(popSpring(frame, fps, f34 - 4)), opacity: frame >= f34 - 4 ? 1 : 0 }}>
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 150, lineHeight: 1, color: C.white, textShadow: `8px 8px 0 ${C.ink}` }}>
+          <span style={{ color: C.yellow }}>34</span> CANCIONES
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 80, right: 80, top: 1010, padding: "18px 26px", borderRadius: 20, background: "rgba(10,6,14,0.88)", borderLeft: `10px solid ${C.nv}`, opacity: ramp(frame, fNing - 4, 6) }}>
+        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 38, color: C.white, lineHeight: 1.25 }}>
+          Ningún disco de videojuego había llegado ni al <span style={{ color: C.nvLight, opacity: frame >= fTop - 2 ? 1 : 0.3 }}>TOP 20</span>
+        </div>
       </div>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 6. CIERRE
+// 5. CIERRE
 // =====================================================================
 const Cierre: React.FC<SceneProps> = (p) => (
-  <Poll {...p} segId="cierre" line1="¿Crees que" line2="funcionará?" size1={150} size2={150} footer="Fuentes: Space.com · TechRepublic · Yahoo Finance · MLQ.ai" bar={<Bar active={4} />} />
+  <Poll {...p} segId="cierre" line1="¿Lo has" line2="escuchado?" size1={170} size2={150} footer="Fuentes: Billboard · Game Rant · Wccftech · The Loadout" bar={<Bar active={3} />} />
 );
 
 // =====================================================================
 // MINIATURA (portada TikTok 1080×1920; zona clave y 240-1680)
 // =====================================================================
 export const Thumbnail: React.FC = () => (
-  <AbsoluteFill>
-    <Space sats={120} earthY={1700} />
+  <AbsoluteFill style={{ backgroundColor: C.ink }}>
+    <Img src={staticFile("img/keyart.jpg")} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", scale: "1.15" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(5,8,20,0.85) 0%, rgba(5,8,20,0.45) 40%, rgba(5,8,20,0.85) 66%, rgba(5,8,20,0.95) 100%)" }} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center" }}>
       <div style={{ display: "inline-block", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 44, color: C.white, background: C.red, padding: "10px 26px", borderRadius: 10, letterSpacing: "0.08em" }}>
         ● ÚLTIMA HORA
       </div>
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 24, marginTop: 30 }}>
-        <BrandLogo slug="nvidia" size={130} />
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 90, color: C.white }}>×</div>
-        <SpacexMark size={160} />
-      </div>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 180, lineHeight: 1.0, color: C.nvLight, marginTop: 20, textShadow: `0 0 50px ${C.nv}, 10px 10px 0 ${C.ink}` }}>IA EN ÓRBITA</div>
-      <div style={{ display: "inline-block", marginTop: 20, fontFamily: FONT_HEAD, fontSize: 96, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 30px", borderRadius: 16, rotate: "-3deg" }}>KYBER GALAXY</div>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 250, lineHeight: 1.0, color: C.nvLight, marginTop: 20, textShadow: `0 0 50px ${C.nv}, 10px 10px 0 ${C.ink}` }}>GTA 6</div>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 130, lineHeight: 1.05, color: C.white, textShadow: `8px 8px 0 ${C.ink}` }}>SU MÚSICA, Nº 1</div>
     </div>
-    <div style={{ position: "absolute", left: 540 - 270, top: 1010, rotate: "-6deg" }}>
-      <Satellite w={540} glow={1} />
+    <div style={{ position: "absolute", left: 90, top: 900 }}>
+      <Vinyl size={380} spin={20} />
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1330, textAlign: "center" }}>
-      <div style={{ display: "inline-block", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: C.white, background: C.nv, padding: "10px 28px", borderRadius: 999 }}>72 GPU · PARA STARMIND</div>
+    <div style={{ position: "absolute", left: 520, top: 940, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 20 }}>
+      <BrandLogo slug="billboard" size={260} color={C.white} />
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 110, lineHeight: 1, color: C.yellow, textShadow: `6px 6px 0 ${C.ink}` }}>165.000</div>
+      <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 36, color: C.white }}>UNIDADES EN 1 SEMANA</div>
+    </div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1450, textAlign: "center" }}>
+      <div style={{ display: "inline-block", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: C.ink, background: C.nvLight, padding: "10px 26px", borderRadius: 999 }}>1ª BANDA SONORA DE JUEGO EN LOGRARLO</div>
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1620, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: C.white, opacity: 0.9 }}>
-      NOTICIA IA · TE LO CUENTO EN 1 MINUTO
+      VIDEOJUEGOS · TE LO CUENTO EN 1 MINUTO
     </div>
   </AbsoluteFill>
 );
@@ -312,9 +163,8 @@ export const Thumbnail: React.FC = () => (
 export const SCENES: SceneDef[] = [
   { key: "hook", firstSeg: "hook", C: Hook },
   { key: "lema", firstSeg: "lema", C: Lema, flash: C.nv },
-  { key: "que", firstSeg: "que", C: Que, flash: C.nvLight },
-  { key: "retos", firstSeg: "retos", C: Retos, flash: C.nv },
-  { key: "cuando", firstSeg: "cuando", C: Cuando, flash: C.nvLight },
+  { key: "datos", firstSeg: "datos", C: Datos, flash: C.nvLight },
+  { key: "detalle", firstSeg: "detalle", C: Detalle, flash: C.nv },
   { key: "cierre", firstSeg: "cierre", C: Cierre, flash: C.nv },
 ];
 
@@ -328,16 +178,13 @@ export const SfxCues: React.FC = () => {
   const at = (segId: string, q: string, n = 0) => wordF(segId, q, 0, n);
   return (
     <>
-      <Sfx at={0} src="whoosh" volume={0.45} />
-      <Sfx at={at("hook", "spacex") - 4} src="pop" volume={0.4} />
-      <Sfx at={at("hook", "espacio") - 4} src="impact" volume={0.5} />
+      <Sfx at={0} src="impact" volume={0.5} />
+      <Sfx at={at("hook", "banda") - 4} src="pop" volume={0.35} />
+      <Sfx at={at("hook", "numero") - 40 + 46} src="cash" volume={0.5} />
       <Sfx at={at("lema", "menos")} src="ding" volume={0.4} />
-      <Sfx at={at("que", "kyber") - 4} src="impact" volume={0.45} />
-      <Sfx at={at("que", "72") - 6} src="riser" volume={0.3} />
-      <Sfx at={at("que", "pequeno") - 4} src="whoosh_down" volume={0.35} />
-      <Sfx at={at("retos", "radiacion") - 2} src="glitch" volume={0.35} />
-      <Sfx at={at("retos", "radiadores") - 2} src="whoosh" volume={0.35} />
-      <Sfx at={at("cuando", "2027") - 6} src="ding" volume={0.4} />
+      <Sfx at={at("datos", "billboard") - 4} src="pop" volume={0.4} />
+      <Sfx at={at("datos", "165") - 20} src="riser" volume={0.3} />
+      <Sfx at={at("detalle", "34") - 4} src="pop" volume={0.4} />
       <Sfx at={at("cierre", "comentarios")} src="pop" volume={0.5} />
     </>
   );

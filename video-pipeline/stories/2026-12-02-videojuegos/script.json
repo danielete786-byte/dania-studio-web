@@ -1,0 +1,17 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "Por primera vez en la historia, la banda sonora de un videojuego es número uno en Estados Unidos: la de GTA seis."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "datos", "gap": 0.3, "text": "El álbum de GTA seis debuta en lo más alto del Billboard doscientos, con ciento sesenta y cinco mil unidades en su primera semana."},
+  {"id": "detalle", "gap": 0.35, "text": "Son treinta y cuatro canciones, y ningún disco de un videojuego había llegado antes ni al top veinte."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Lo has escuchado? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "GTA seis", "display": "GTA 6"},
+  {"spoken": "Billboard doscientos", "display": "Billboard 200"},
+  {"spoken": "ciento sesenta y cinco mil", "display": "165.000"},
+  {"spoken": "treinta y cuatro", "display": "34"},
+  {"spoken": "top veinte", "display": "top 20"},
+  {"spoken": "número uno", "display": "número 1"}
+ ]
+}
