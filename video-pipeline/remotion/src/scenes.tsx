@@ -145,7 +145,7 @@ const Hook: React.FC<SceneProps> = ({ startMs }) => {
           ESPACIO
         </MaskLine>
       </div>
-      <div style={{ position: "absolute", left: 540 - 260, top: 950, rotate: `${Math.sin(frame / 20) * 4}deg`, scale: String(softSpring(frame, fps, fEsp - 8)) }}>
+      <div style={{ position: "absolute", left: 540 - 260, top: 950, rotate: `${Math.sin(frame / 20) * 4}deg`, scale: String(softSpring(frame, fps, 0)) }}>
         <Satellite w={520} glow={ramp(frame, fEsp, 10)} />
       </div>
     </AbsoluteFill>
@@ -183,7 +183,7 @@ const Que: React.FC<SceneProps> = ({ startMs }) => {
         <Counter from={0} to={72} start={f72 - 6} dur={20} format={(v) => String(Math.round(v))} color={C.white} size={200} style={{ position: "relative" }} />
         <div style={{ fontFamily: FONT_HEAD, fontSize: 64, color: C.nvLight, lineHeight: 1 }}>GPU RUBIN</div>
       </div>
-      <Chip text="1/3 del tamaño" delay={fPeq - 2} color={C.yellow} textColor={C.ink} size={48} style={{ left: 620, top: 860 }} />
+      <Chip text="1/3 del tamaño" delay={fPeq - 2} color={C.yellow} textColor={C.ink} size={44} style={{ left: 560, top: 860 }} />
     </AbsoluteFill>
   );
 };
