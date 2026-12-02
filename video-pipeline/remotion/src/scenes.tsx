@@ -79,10 +79,10 @@ const Datos: React.FC<SceneProps> = ({ dur, startMs }) => {
     <AbsoluteFill>
       <Bg src="img/poster.jpg" dur={dur} dim={0.7} from={1.1} to={1.22} />
       <Bar active={1} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 260, display: "flex", justifyContent: "center", alignItems: "center", gap: 30, scale: String(popSpring(frame, fps, fBill - 4)), opacity: frame >= fBill - 4 ? 1 : 0 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 260, display: "flex", justifyContent: "center", alignItems: "center", gap: 30, scale: String(popSpring(frame, fps, 0)) }}>
         <BrandLogo slug="billboard" size={300} color={C.white} />
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 470, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 90, color: C.nvLight, opacity: ramp(frame, fBill, 6), textShadow: `6px 6px 0 ${C.ink}` }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 470, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 90, color: C.nvLight, opacity: ramp(frame, Math.min(8, fBill), 6), textShadow: `6px 6px 0 ${C.ink}` }}>
         Nº 1 · BILLBOARD 200
       </div>
       <GtaFx name="v7-unidades" from={Math.max(0, f165 - 20)} style={{ translate: `0 ${FX_Y.unidades}px` }} />
