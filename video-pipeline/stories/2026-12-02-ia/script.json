@@ -1,0 +1,15 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "Nvidia y SpaceX presentan el cerebro de sus centros de datos en el espacio."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "que", "gap": 0.3, "text": "Se llama Káiber Gálaxi: setenta y dos chips Rubin en un rack preparado para el espacio, y tres veces más pequeño."},
+  {"id": "retos", "gap": 0.3, "text": "Aguanta la radiación y se enfría con radiadores desplegables: justo los dos grandes problemas en órbita."},
+  {"id": "cuando", "gap": 0.35, "text": "Irá en los satélites Starmind, y los primeros lanzamientos se esperan en dos mil veintisiete."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Crees que funcionará? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "Káiber Gálaxi", "display": "Kyber Galaxy"},
+  {"spoken": "setenta y dos", "display": "72"},
+  {"spoken": "dos mil veintisiete", "display": "2027"}
+ ]
+}
