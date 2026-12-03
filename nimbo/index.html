@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NIMBO · Construimos por encima de las nubes</title>
+  <meta name="description" content="NIMBO diseña y construye rascacielos futuristas: torres que producen su propia energía, giran para esquivar el viento y se encienden como un faro sobre la ciudad." />
+  <meta name="theme-color" content="#0a1030" />
+  <meta property="og:title" content="NIMBO · Construimos por encima de las nubes" />
+  <meta property="og:description" content="Rascacielos futuristas. Torre Hélice: 612 m, 148 plantas y un giro de 180°." />
+  <meta property="og:image" content="/nimbo/img/og.jpg" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1030'/%3E%3Cellipse cx='32' cy='17' rx='15' ry='5' fill='none' stroke='%23ffc46b' stroke-width='3'/%3E%3Cpath d='M28 56V26l4-4 4 4v30z' fill='%239ff3ff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,100..900&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <img id="poster" class="poster" src="/nimbo/img/hero-poster.webp" alt="Torre Hélice iluminada al anochecer sobre la ciudad" hidden />
+
+  <div id="loader" role="status" aria-live="polite">
+    <svg class="ld-mark" viewBox="0 0 120 120" aria-hidden="true">
+      <ellipse class="ld-halo" cx="60" cy="34" rx="34" ry="10" />
+      <path class="ld-tower" d="M54 104V44l6-6 6 6v60z" />
+    </svg>
+    <p class="ld-name">NIMBO</p>
+    <p class="ld-msg"><span id="ld-pct">0</span> % · Encendiendo la torre</p>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="NIMBO, inicio">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="11" rx="12" ry="3.6" /><path d="M17.5 36V17l2.5-2.5 2.5 2.5v19z" /></svg>
+      <span>NIMBO</span>
+    </a>
+    <nav aria-label="Principal">
+      <a href="#historia">La torre</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#disena">Diseña tu torre</a>
+    </nav>
+    <a class="nav-cta" href="#contacto">Hablemos</a>
+  </header>
+
+  <aside class="hud" id="hud" aria-hidden="true">
+    <div class="hud-scale"><i class="hud-mark" id="hud-mark"></i></div>
+    <div class="hud-read">
+      <span class="hud-floor"><small>P</small><b id="hud-floor">000</b></span>
+      <span class="hud-alt" id="hud-alt">+0 m</span>
+    </div>
+  </aside>
+
+  <main id="top">
+    <!-- ============================================================ THE TOWER STORY -->
+    <section id="historia" class="story" aria-label="Torre Hélice, la obra insignia de NIMBO">
+      <div class="stage">
+
+        <div class="beat pos-hero" data-in="0" data-out="0.06" data-hero>
+          <h1 class="display hero-title"><span class="ln"><span>Construimos</span></span> <span class="ln"><span>por encima</span></span> <span class="ln"><span>de las nubes.</span></span></h1>
+          <p class="lede">NIMBO diseña y levanta rascacielos que producen su propia energía, giran para esquivar el viento y se encienden como un faro sobre la ciudad.</p>
+          <p class="cue"><i></i>Desliza para subir</p>
+        </div>
+
+        <div class="beat pos-tl" data-in="0.085" data-out="0.15">
+          <p class="num">612<small>m</small></p>
+          <p class="body">148 plantas. Torre Hélice, nuestra obra insignia, gira 180° de la base a la corona.</p>
+        </div>
+
+        <div class="beat pos-mr" data-in="0.155" data-out="0.215">
+          <h2 class="title">El viento no encuentra dónde agarrarse.</h2>
+          <p class="body">Cada planta gira 1,2° sobre la anterior. Esa torsión rompe los remolinos que sacuden a los rascacielos rectos y reduce un 24 % la carga lateral.</p>
+        </div>
+
+        <div class="beat pos-bl" data-in="0.22" data-out="0.285">
+          <h2 class="title">Tres hélices de luz.</h2>
+          <p class="body">Recorren las esquinas de arriba abajo. De noche dibujan la torre en el cielo; de día ventilan los patios interiores.</p>
+        </div>
+
+        <div class="beat pos-c" data-in="0.3" data-out="0.37">
+          <p class="mega">Planta 87</p>
+          <p class="body center">Pasa. Te enseñamos una oficina.</p>
+        </div>
+
+        <div class="beat pos-bl wide" data-in="0.415" data-out="0.47">
+          <h2 class="title">360 metros sobre la ciudad.</h2>
+          <p class="body">Luz natural en tres fachadas, aire renovado cada veinte minutos y el edificio entero a la vista en la pantalla.</p>
+        </div>
+
+        <div class="spot" data-spot="screen" data-in="0.405" data-out="0.455">
+          <b>Gemelo digital</b><span>La torre en directo: energía, viento y ocupación de cada planta.</span>
+        </div>
+        <div class="spot" data-spot="green" data-in="0.45" data-out="0.5">
+          <b>Jardín vertical</b><span>1.200 plantas que filtran y humedecen el aire.</span>
+        </div>
+        <div class="spot" data-spot="lounge" data-in="0.49" data-out="0.535">
+          <b>Zona de descanso</b><span>Sofás frente a la ciudad, a la altura de las nubes bajas.</span>
+        </div>
+        <div class="spot" data-spot="holo" data-in="0.53" data-out="0.585">
+          <b>Maqueta de luz</b><span>Presentamos cada proyecto como un holograma sobre la mesa.</span>
+        </div>
+        <div class="spot" data-spot="windows" data-in="0.545" data-out="0.585">
+          <b>Vidrio electrocrómico</b><span>Se oscurece solo cuando el sol aprieta.</span>
+        </div>
+
+        <div class="beat pos-tr" data-in="0.625" data-out="0.69">
+          <h2 class="title">Mírala desde todos los lados.</h2>
+          <p class="body">Ninguna fachada es igual a otra: la torsión cambia la luz de cada planta a cada hora del día.</p>
+        </div>
+
+        <div class="beat pos-bl" data-in="0.66" data-out="0.715">
+          <p class="num">100<small>%</small></p>
+          <p class="body">renovable. Vidrio fotovoltaico en 38.000 m² de fachada y turbinas eólicas en la corona.</p>
+        </div>
+
+        <div class="beat pos-tl" data-in="0.73" data-out="0.8">
+          <h2 class="title">Por dentro, ingeniería.</h2>
+          <p class="body">Un núcleo de hormigón de ultra alta resistencia, una malla de acero en diagonal y un péndulo de 900 toneladas que frena las oscilaciones.</p>
+        </div>
+        <div class="tag" data-tag="core" data-in="0.745" data-out="0.8">Núcleo de hormigón UHPC</div>
+        <div class="tag" data-tag="diagrid" data-in="0.755" data-out="0.8">Diagrid de acero</div>
+        <div class="tag" data-tag="tmd" data-in="0.765" data-out="0.8">Amortiguador de 900 t</div>
+        <div class="tag" data-tag="slab" data-in="0.775" data-out="0.8">Forjados mixtos</div>
+
+        <div class="beat pos-br" data-in="0.81" data-out="0.885">
+          <h2 class="title">Construcción robotizada.</h2>
+          <p class="body">Brazos autónomos montan una planta cada tres días, de día y de noche, sin andamios.</p>
+        </div>
+
+        <div class="beat pos-finale" data-in="0.948" data-out="1.01">
+          <p class="display finale"><span class="ln"><span>Por encima</span></span> <span class="ln"><span>de las nubes.</span></span></p>
+          <p class="body">Torre Hélice se entrega en 2031.</p>
+        </div>
+
+        <div class="progress" aria-hidden="true"><i id="story-bar"></i></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ PROJECTS -->
+    <section id="proyectos" class="projects" aria-labelledby="proj-title">
+      <div class="proj-head">
+        <h2 id="proj-title" class="section-title">Otros cielos que estamos levantando.</h2>
+        <p class="body">Cada proyecto empieza con una pregunta: ¿qué necesita esta ciudad que todavía no existe?</p>
+      </div>
+
+      <article class="proj" data-floor="074" data-alt="+320 m">
+        <figure class="proj-fig">
+          <picture><img src="/nimbo/img/prisma.webp" alt="Torre Prisma: rascacielos facetado de vidrio dicroico que refleja el amanecer en tonos rosados y azules" loading="lazy" decoding="async" width="3200" height="1800" /></picture>
+          <span class="door l"></span><span class="door r"></span>
+        </figure>
+        <div class="proj-text">
+          <h3>Torre Prisma</h3>
+          <p class="where">Valencia, 2029</p>
+          <p class="body">Vidrio dicroico en cada faceta: la torre cambia de color según el ángulo del sol, del rosa al turquesa.</p>
+          <dl><div><dt>Altura</dt><dd>320 m</dd></div><div><dt>Plantas</dt><dd>74</dd></div></dl>
+        </div>
+      </article>
+
+      <article class="proj alt" data-floor="118" data-alt="+505 m">
+        <figure class="proj-fig">
+          <picture><img src="/nimbo/img/aguja.webp" alt="Aguja Solar: torre esbelta con aletas fotovoltaicas doradas al atardecer en el desierto" loading="lazy" decoding="async" width="3200" height="1800" /></picture>
+          <span class="door l"></span><span class="door r"></span>
+        </figure>
+        <div class="proj-text">
+          <h3>Aguja Solar</h3>
+          <p class="where">Dubái, 2030</p>
+          <p class="body">Aletas fotovoltaicas que siguen al sol como girasoles. Produce un 140 % de la energía que consume.</p>
+          <dl><div><dt>Altura</dt><dd>505 m</dd></div><div><dt>Plantas</dt><dd>118</dd></div></dl>
+        </div>
+      </article>
+
+      <article class="proj" data-floor="096" data-alt="+410 m">
+        <figure class="proj-fig">
+          <picture><img src="/nimbo/img/anillos.webp" alt="Torre Anillos: plantas en forma de anillo iluminadas en violeta y cian sobre la ciudad de noche" loading="lazy" decoding="async" width="3200" height="1800" /></picture>
+          <span class="door l"></span><span class="door r"></span>
+        </figure>
+        <div class="proj-text">
+          <h3>Anillos</h3>
+          <p class="where">Singapur, 2032</p>
+          <p class="body">Plantas en forma de anillo con jardines suspendidos entre ellas. El aire sube por el centro como por una chimenea.</p>
+          <dl><div><dt>Altura</dt><dd>410 m</dd></div><div><dt>Plantas</dt><dd>96</dd></div></dl>
+        </div>
+      </article>
+
+      <article class="proj alt" data-floor="082" data-alt="+352 m">
+        <figure class="proj-fig">
+          <picture><img src="/nimbo/img/gemelas.webp" alt="Gemelas del Puerto: dos torres unidas por puentes de cristal iluminados, reflejadas en el agua al anochecer" loading="lazy" decoding="async" width="3200" height="1800" /></picture>
+          <span class="door l"></span><span class="door r"></span>
+        </figure>
+        <div class="proj-text">
+          <h3>Gemelas del Puerto</h3>
+          <p class="where">Barcelona, 2033</p>
+          <p class="body">Dos torres unidas por tres puentes de cristal a 120, 210 y 300 metros. Se cruza de una a otra sobre el mar.</p>
+          <dl><div><dt>Altura</dt><dd>352 m</dd></div><div><dt>Plantas</dt><dd>82</dd></div></dl>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================ CONFIGURATOR -->
+    <section id="disena" class="config" aria-labelledby="cfg-title">
+      <div class="cfg-panel">
+        <h2 id="cfg-title" class="section-title">Diseña tu torre.</h2>
+        <p class="body">Mueve los controles: es el mismo modelo con el que empezamos cada boceto.</p>
+        <form class="cfg-form" id="cfg" onsubmit="return false">
+          <label><span>Plantas <output id="o-floors">120</output></span><input type="range" id="c-floors" min="60" max="180" step="1" value="120" /></label>
+          <label><span>Giro total <output id="o-twist">180°</output></span><input type="range" id="c-twist" min="0" max="360" step="5" value="180" /></label>
+          <label><span>Estrechamiento <output id="o-taper">42 %</output></span><input type="range" id="c-taper" min="0" max="60" step="1" value="42" /></label>
+          <label><span>Esquinas <output id="o-lobes">3</output></span><input type="range" id="c-lobes" min="3" max="6" step="1" value="3" /></label>
+          <fieldset><legend>Luz</legend>
+            <div class="swatches" role="radiogroup">
+              <button type="button" role="radio" aria-checked="true" data-led="hielo" style="--c:#7ef4ff">Hielo</button>
+              <button type="button" role="radio" aria-checked="false" data-led="aurora" style="--c:#7dff9e">Aurora</button>
+              <button type="button" role="radio" aria-checked="false" data-led="ambar" style="--c:#ffb35c">Ámbar</button>
+              <button type="button" role="radio" aria-checked="false" data-led="magenta" style="--c:#ff5fa8">Magenta</button>
+            </div>
+          </fieldset>
+        </form>
+        <dl class="cfg-out">
+          <div><dt>Altura</dt><dd id="r-height">498 m</dd></div>
+          <div><dt>Superficie</dt><dd id="r-area">312.000 m²</dd></div>
+          <div><dt>Giro por planta</dt><dd id="r-step">1,5°</dd></div>
+        </dl>
+        <a class="btn" id="cfg-send" href="#contacto">Quiero esta torre</a>
+      </div>
+      <p class="cfg-hint">Arrastra para girarla</p>
+    </section>
+
+    <!-- ============================================================ CONTACT -->
+    <section id="contacto" class="contact" aria-labelledby="ct-title">
+      <h2 id="ct-title" class="display contact-title">Hablemos de altura.</h2>
+      <p class="body center">Cuéntanos dónde quieres construir. En 48 horas te enviamos un primer estudio de viabilidad.</p>
+      <p class="body center ct-tower" id="ct-tower" aria-live="polite" hidden></p>
+      <div class="contact-actions">
+        <a class="btn" id="mail" href="mailto:hola@nimbo.example?subject=Quiero%20construir%20con%20NIMBO">Escríbenos</a>
+        <span class="mail-addr">hola@nimbo.example</span>
+      </div>
+      <ul class="offices" aria-label="Oficinas">
+        <li>Madrid</li><li>Dubái</li><li>Singapur</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>© 2026 NIMBO Construcciones Verticales</p>
+    <p>Marca ficticia. Concepto web de DanIA Studio.</p>
+  </footer>
+
+  <script type="module" src="/src/nimbo/main.ts"></script>
+</body>
+</html>

@@ -2,3 +2,7 @@ node_modules
 dist
 shots
 *.log
+tools/nimbo-render/out
+tools/nimbo-render/tex
+tools/nimbo-render/.venv
+__pycache__
