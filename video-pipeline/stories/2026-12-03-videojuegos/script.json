@@ -1,0 +1,16 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "Áiron Man por fin vuela: Electronic Arts enseña el primer tráiler de su juego de Marvel."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "que", "gap": 0.3, "text": "Es una aventura para un jugador, con mundo abierto, mucho vuelo y combates por aire y tierra."},
+  {"id": "cuando", "gap": 0.3, "text": "Llegará en dos mil veintisiete a PlayStation cinco, Xbox Series y PC."},
+  {"id": "direct", "gap": 0.35, "text": "Y el veinte de enero habrá un directo para enseñar el combate, el vuelo y las armaduras."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Lo jugarás? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "Áiron Man", "display": "Iron Man"},
+  {"spoken": "dos mil veintisiete", "display": "2027"},
+  {"spoken": "PlayStation cinco", "display": "PlayStation 5"},
+  {"spoken": "veinte de enero", "display": "20 de enero"}
+ ]
+}
