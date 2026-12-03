@@ -1,20 +1,68 @@
 {
  "segments": [
-  {"id": "hook", "gap": 0.3, "text": "El exjefe científico de Google, Yef Din, levanta mil doscientos millones de dólares en la primera ronda de su nueva empresa de IA."},
-  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
-  {"id": "que", "gap": 0.3, "text": "Se llama Discóveri Lup, y quiere que agentes de IA automaticen la investigación científica."},
-  {"id": "quien", "gap": 0.3, "text": "Invierten Álfabet, Cosla y más de doscientos nombres, como Yéfri Hínton o Yan Lecún."},
-  {"id": "plan", "gap": 0.35, "text": "Primero mejorará su propia IA, y luego irá a por energía limpia, fármacos y nuevos materiales."},
-  {"id": "cierre", "gap": 0.0, "text": "¿Crees que la IA hará ciencia sola? Te leo en comentarios."}
+  {
+   "id": "hook",
+   "gap": 0.3,
+   "text": "El exjefe científico de Google, Yef Din, levanta mil doscientos millones de dólares en la primera ronda de su nueva empresa de IA."
+  },
+  {
+   "id": "lema",
+   "gap": 0.35,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "que",
+   "gap": 0.3,
+   "text": "Se llama Discóveri Lup, y quiere que agentes de IA automaticen la investigación científica."
+  },
+  {
+   "id": "quien",
+   "gap": 0.3,
+   "text": "Entre sus inversores están Álfabet, Cosla y más de doscientos nombres, como Yéfri Hínton o Yan Lecún."
+  },
+  {
+   "id": "plan",
+   "gap": 0.35,
+   "text": "Primero mejorará su propia IA, y luego irá a por energía limpia, fármacos y nuevos materiales."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Crees que la IA hará ciencia sola? Te leo en comentarios."
+  }
  ],
  "display": [
-  {"spoken": "Yef Din", "display": "Jeff Dean"},
-  {"spoken": "mil doscientos millones de dólares", "display": "1.200 millones de dólares"},
-  {"spoken": "Discóveri Lup", "display": "Discovery Loop"},
-  {"spoken": "Álfabet", "display": "Alphabet"},
-  {"spoken": "Cosla", "display": "Khosla"},
-  {"spoken": "doscientos", "display": "200"},
-  {"spoken": "Yéfri Hínton", "display": "Geoffrey Hinton"},
-  {"spoken": "Yan Lecún", "display": "Yann LeCun"}
+  {
+   "spoken": "Yef Din",
+   "display": "Jeff Dean"
+  },
+  {
+   "spoken": "mil doscientos millones de dólares",
+   "display": "1.200 millones de dólares"
+  },
+  {
+   "spoken": "Discóveri Lup",
+   "display": "Discovery Loop"
+  },
+  {
+   "spoken": "Álfabet",
+   "display": "Alphabet"
+  },
+  {
+   "spoken": "Cosla",
+   "display": "Khosla"
+  },
+  {
+   "spoken": "doscientos",
+   "display": "200"
+  },
+  {
+   "spoken": "Yéfri Hínton",
+   "display": "Geoffrey Hinton"
+  },
+  {
+   "spoken": "Yan Lecún",
+   "display": "Yann LeCun"
+  }
  ]
 }

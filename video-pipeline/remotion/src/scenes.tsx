@@ -104,7 +104,7 @@ const Que: React.FC<SceneProps> = ({ startMs }) => {
       <div style={{ position: "absolute", left: 540 - 380, top: 410 }}>
         <Loop size={760} reveal={ramp(frame, fAg - 6, 30)} />
       </div>
-      <Chip text="Investigación científica automática" delay={fInv - 4} color={C.yellow} textColor={C.ink} size={40} style={{ left: 170, top: 1180 }} />
+      <Chip text="Investigación científica automática" delay={fInv - 4} color={C.yellow} textColor={C.ink} size={36} style={{ left: 130, top: 1180 }} />
     </AbsoluteFill>
   );
 };
@@ -160,8 +160,8 @@ const Quien: React.FC<SceneProps> = ({ startMs }) => {
           +200 <span style={{ fontSize: 70 }}>NOMBRES</span>
         </div>
       </div>
-      <Chip text="Geoffrey Hinton" delay={fHin - 4} color={C.nv} textColor={C.white} size={46} style={{ left: 110, top: 820 }} />
-      <Chip text="Yann LeCun" delay={fLec - 4} color={C.nv} textColor={C.white} size={46} style={{ left: 560, top: 820 }} />
+      <Chip text="Geoffrey Hinton" delay={fHin - 4} color={C.nv} textColor={C.white} size={40} style={{ left: 80, top: 820 }} />
+      <Chip text="Yann LeCun" delay={fLec - 4} color={C.nv} textColor={C.white} size={40} style={{ left: 600, top: 820 }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 930, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 30, color: "#9fb3cc", opacity: ramp(frame, fLec + 6, 6) }}>
         dos "padrinos" de la IA
       </div>
