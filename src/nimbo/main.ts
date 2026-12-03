@@ -167,7 +167,7 @@ function frame() {
     if (mode === 'config') config.leave()
     if (next === 'config') config.enter()
     mode = next
-    hud.root.classList.toggle('off', mode === 'config')
+    hud.root.classList.toggle('off', mode !== 'story')
     nav.classList.toggle('solid', mode !== 'story')
   }
   if (mode === 'off') return

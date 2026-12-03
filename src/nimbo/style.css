@@ -64,7 +64,7 @@ img { display: block; max-width: 100%; }
 /* ---------------------------------------------------------------- elevator HUD */
 .hud { position: fixed; z-index: 30; right: var(--gutter); top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 14px;
   pointer-events: none; transition: opacity .6s; }
-.hud.off { opacity: 0; }
+.hud.off { opacity: 0 !important; }   /* beats the inline opacity left by the intro tween */
 .hud-scale { position: relative; width: 1px; height: 38vh; background: linear-gradient(var(--linea), var(--linea)) center / 1px 100% no-repeat; }
 .hud-scale::before { content: ''; position: absolute; left: -4px; width: 9px; top: 0; bottom: 0;
   background: repeating-linear-gradient(to top, var(--papel-3) 0 1px, transparent 1px 10%); opacity: .7; }
@@ -91,7 +91,7 @@ img { display: block; max-width: 100%; }
 .pos-br { right: calc(var(--gutter) + 110px); bottom: clamp(48px, 10vh, 110px); }
 .pos-c { left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; max-width: 92vw; }
 .pos-finale { left: var(--gutter); top: clamp(110px, 19vh, 220px); max-width: min(60rem, 92vw); }
-.pos-c .body, .center { margin-left: auto; margin-right: auto; text-align: center; }
+.pos-c .body, .body.center, .center { margin-left: auto; margin-right: auto; text-align: center; }
 
 .display { font-family: var(--display); font-optical-sizing: auto; font-weight: 300; letter-spacing: -.005em; line-height: .84; margin: 0; }
 .hero-title { font-size: clamp(64px, 10.6vw, 190px); font-weight: 250; }
