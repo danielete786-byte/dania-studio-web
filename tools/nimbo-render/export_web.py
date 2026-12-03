@@ -31,11 +31,11 @@ if os.path.exists(os.path.join(src, 'interior_8k.png')):
 # project gallery, 3200 x 1800
 for name in ('prisma', 'aguja', 'anillos', 'gemelas'):
     if os.path.exists(os.path.join(src, f'{name}.png')):
-        save(rgb(f'{name}.png'), f'{name}.webp', quality=88, method=6)
+        save(rgb(f'{name}.png'), f'{name}.webp', quality=92, method=6)
 
 # Torre Hélice: poster for browsers without WebGL, and the social preview card
 if os.path.exists(os.path.join(src, 'helice.png')):
     hero = rgb('helice.png')
-    save(width(hero, 2400), 'hero-poster.webp', quality=86, method=6)
+    save(width(hero, 2400), 'hero-poster.webp', quality=90, method=6)
     card = width(hero, 1200)   # 1200 x 675: keep the spire, trim the street level
     save(card.crop((0, 0, 1200, 630)), 'og.jpg', quality=88, optimize=True, progressive=True)
