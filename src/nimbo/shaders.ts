@@ -160,14 +160,15 @@ export function ledMaterial() {
     fog: true,
     uniforms: { ...fogU, ...U, uBoost: { value: 1 } },
     vertexShader: /* glsl */`
-      varying vec2 vUv;
+      varying vec2 vUv; varying float vDist;
       #include <fog_pars_vertex>
       void main(){ vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
+      vDist = -mvPosition.z;
       #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */`
       uniform float uTime, uLed, uBoost, uXray; uniform vec3 uLedA, uLedB;
-      varying vec2 vUv;
+      varying vec2 vUv; varying float vDist;
       #include <common>
       #include <fog_pars_fragment>
       void main(){
@@ -176,7 +177,8 @@ export function ledMaterial() {
         float lit = smoothstep(frontPos, frontPos - 0.06, s);
         float pulse = pow(0.5 + 0.5 * sin((s * 16.0 - uTime * 0.9) * 6.2831), 10.0);
         vec3 c = mix(uLedA, uLedB, smoothstep(0.62, 0.98, s));
-        float I = (2.6 + 7.0 * pulse) * lit * uBoost;
+        // seen from a few metres away the strips would bloom into white walls: dim them up close
+        float I = (2.6 + 7.0 * pulse) * lit * uBoost * mix(0.28, 1.0, smoothstep(20.0, 200.0, vDist));
         float spark = exp(-abs(s - frontPos) * 90.0) * step(uLed, 0.999) * step(0.001, uLed);
         vec3 col = c * I + vec3(1.0, 0.95, 0.9) * spark * 16.0;
         col = mix(col, vec3(0.3, 0.85, 1.0) * 1.4, uXray * 0.6);
