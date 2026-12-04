@@ -1,0 +1,22 @@
+{
+  "segments": [
+    {"id": "hook",   "gap": 0.3,  "text": "Google ya prepara Yéminai cinco: su jefe dice que será mucho mejor que Yéminai cuatro."},
+    {"id": "lema",   "gap": 0.4,  "text": "Te lo cuento en menos de un minuto."},
+    {"id": "pichai", "gap": 0.35, "text": "Lo contó Sundar Pichái en un pódcast: sus pruebas internas apuntan a que superará a Yéminai cuatro Árgon."},
+    {"id": "redes",  "gap": 0.35, "text": "Además, investigadores de Google DeepMind ya lo han dejado caer en redes."},
+    {"id": "rsi",    "gap": 0.35, "text": "Y el jefe de DeepMind asegura que su propia IA ya les ayuda a mejorar la siguiente."},
+    {"id": "fecha",  "gap": 0.4,  "text": "Eso sí: no hay fecha, ni precio, ni nada oficial todavía."},
+    {"id": "cierre", "gap": 0.0,  "text": "¿Crees que Yéminai cinco le ganará a ChatGPT? Te leo en comentarios."}
+  ],
+  "display": [
+    {"spoken": "Yéminai", "display": "Gemini"},
+    {"spoken": "Yemínai", "display": "Gemini"},
+    {"spoken": "Yeminai", "display": "Gemini"},
+    {"spoken": "Jeminai", "display": "Gemini"},
+    {"spoken": "Pichái", "display": "Pichai"},
+    {"spoken": "Árgon", "display": "Argon"},
+    {"spoken": "Argón", "display": "Argon"},
+    {"spoken": "cinco", "display": "5"},
+    {"spoken": "cuatro", "display": "4"}
+  ]
+}
