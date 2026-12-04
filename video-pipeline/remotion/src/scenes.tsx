@@ -122,9 +122,9 @@ const Cross: React.FC<SceneProps> = ({ startMs }) => {
   const w = (q: string) => wordF("cross", q, startMs);
   const fCru = w("cruzado");
   const nodes = [
-    { at: w("playstation"), x: 140, y: 980, node: <BrandLogo slug="playstation" size={110} color={C.white} />, label: "PS5" },
+    { at: w("playstation"), x: 215, y: 980, node: <BrandLogo slug="playstation" size={110} color={C.white} />, label: "PS5" },
     { at: w("xbox"), x: 540, y: 1060, node: <div style={{ fontFamily: FONT_HEAD, fontSize: 70, color: C.white }}>XBOX</div>, label: "SERIES" },
-    { at: w("pc"), x: 940, y: 980, node: <div style={{ fontFamily: FONT_HEAD, fontSize: 90, color: C.white }}>PC</div>, label: "" },
+    { at: w("pc"), x: 865, y: 980, node: <div style={{ fontFamily: FONT_HEAD, fontSize: 90, color: C.white }}>PC</div>, label: "" },
   ];
   return (
     <AbsoluteFill>
@@ -144,7 +144,7 @@ const Cross: React.FC<SceneProps> = ({ startMs }) => {
         <Handheld w={360} screen={<div style={{ fontFamily: FONT_HEAD, fontSize: 40, color: C.white }}>SWITCH 2</div>} />
       </div>
       {nodes.map((n, i) => (
-        <div key={i} style={{ position: "absolute", left: n.x - 120, top: n.y - 90, width: 240, height: 180, borderRadius: 24, background: "rgba(10,4,8,0.85)", border: `4px solid ${C.nv}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, scale: String(popSpring(frame, fps, n.at - 3)), opacity: frame >= n.at - 3 ? 1 : 0 }}>
+        <div key={i} style={{ position: "absolute", left: n.x - 110, top: n.y - 90, width: 220, height: 180, borderRadius: 24, background: "rgba(10,4,8,0.85)", border: `4px solid ${C.nv}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, scale: String(popSpring(frame, fps, n.at - 3)), opacity: frame >= n.at - 3 ? 1 : 0 }}>
           {n.node}
           {n.label ? <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 26, color: AMBER }}>{n.label}</div> : null}
         </div>
