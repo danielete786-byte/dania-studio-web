@@ -10,7 +10,18 @@ import { MaskLine, TopBar } from "./components";
 import { C, clamp, EASE_IN, EASE_MOVE, FONT_BODY, FONT_HEAD, popSpring, ramp, wordF } from "./lib";
 
 export type SceneProps = { dur: number; startMs: number };
-export type SceneDef = { key: string; firstSeg: string; C: React.FC<SceneProps>; flash?: string };
+export type SceneDef = {
+  key: string;
+  firstSeg: string;
+  C: React.FC<SceneProps>;
+  flash?: string;
+  /** Entrada propia (p. ej. un zarpazo). Si existe, sustituye al zoom + desenfoque por defecto. */
+  Enter?: React.FC<{ children: React.ReactNode }>;
+  /** Fotogramas que la escena ANTERIOR sigue viva por debajo mientras entra esta (transición con solape). */
+  overlap?: number;
+  /** Sonido de la transición (sfx/<nombre>.wav); null = ninguno (p. ej. si lo pone SfxCues). Por defecto whoosh alterno. */
+  sfx?: string | null;
+};
 export const MONO = "'DejaVu Sans Mono', 'Liberation Mono', monospace";
 
 // ---------- fondo tecnológico: rejilla + pistas de circuito con pulsos ----------

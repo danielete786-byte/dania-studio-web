@@ -246,6 +246,113 @@ def cash(d=0.9):
     return norm(a + 0.5 * coins, 0.7)
 
 
+# ---------------------------------------------------------------- SFX cinemáticos
+def slash(d=0.38):
+    """Zarpazo: ráfaga de aire muy rápida que baja de agudo a medio + un «shing» metálico corto."""
+    tt = t(d)
+    x = rng.standard_normal(len(tt))
+    out = np.zeros_like(x)
+    blocks = 30
+    L = len(x) // blocks
+    for i in range(blocks):
+        p = i / blocks
+        fc = 9000 * (1 - p) ** 2 + 700
+        seg = bp(x[i * L:(i + 1) * L + 200], fc * 0.5, min(fc * 1.8, 20000))
+        out[i * L:i * L + len(seg[:L])] = seg[:L]
+    e = env_ad(len(tt), 0.012, 9)
+    ring = np.zeros(len(tt))
+    for r, g in [(1, 1), (1.51, 0.6), (2.37, 0.35)]:
+        ring += g * np.sin(2 * np.pi * 3100 * r * tt) * np.exp(-tt * 22)
+    return norm(out * e + 0.18 * ring, 0.9)
+
+
+def boom(d=2.2):
+    """Golpe de tráiler: caída de sub + racimo grave de sierras con filtro que se cierra + cola de reverb."""
+    tt = t(d)
+    f = 28 + 60 * np.exp(-tt * 5)
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_ad(len(tt), 0.004, 3)
+    br = np.zeros(len(tt))
+    for m, g in [(33, 1.0), (40, 0.7), (45, 0.6), (52, 0.35)]:
+        for dt in (-0.004, 0.0, 0.005):
+            br += g * saw(note(m), tt, dt)
+    cut = 3200 * np.exp(-tt * 2.2) + 180
+    blocks = 40
+    L = len(br) // blocks
+    fb = np.zeros_like(br)
+    for i in range(blocks):
+        seg = lp(br[i * L:(i + 1) * L + 400], cut[min(len(cut) - 1, i * L)], 2)
+        fb[i * L:i * L + len(seg[:L])] = seg[:L]
+    fb *= env_ad(len(tt), 0.02, 2.6)
+    crack = lp(rng.standard_normal(len(tt)), 5000) * env_ad(len(tt), 0.001, 40)
+    x = 1.0 * sub + 0.35 * np.tanh(1.6 * fb) + 0.35 * crack
+    return norm(simple_reverb(x, 0.55, 0.7), 0.95)
+
+
+def roar(d=1.5):
+    """Rugido sintético: gruñido grave (sierra con vibrato irregular + ruido) por formantes que bajan."""
+    tt = t(d)
+    wob = 1 + 0.06 * np.sin(2 * np.pi * 7 * tt) + 0.04 * lp(rng.standard_normal(len(tt)), 30) * 8
+    f0 = (95 - 30 * (tt / d)) * wob
+    ph = np.cumsum(f0) / SR
+    src = 2 * (ph - np.floor(ph + 0.5))
+    noise = rng.standard_normal(len(tt))
+    am = 0.6 + 0.4 * np.abs(lp(rng.standard_normal(len(tt)), 45) * 10).clip(0, 1)
+    x = (0.8 * src + 0.5 * noise) * am
+    out = np.zeros_like(x)
+    blocks = 30
+    L = len(x) // blocks
+    for i in range(blocks):
+        p = i / blocks
+        f1 = 650 - 300 * p
+        f2 = 1500 - 500 * p
+        seg = x[i * L:(i + 1) * L + 300]
+        y = bp(seg, f1 * 0.7, f1 * 1.4) + 0.6 * bp(seg, f2 * 0.8, f2 * 1.25) + 0.5 * lp(seg, 220)
+        out[i * L:i * L + len(y[:L])] = y[:L]
+    e = np.minimum(1, tt / 0.09) * np.exp(-np.maximum(0, tt - 0.5) * 3.2)
+    return norm(simple_reverb(np.tanh(2.2 * out * e), 0.45, 0.6), 0.9)
+
+
+def lock(d=0.42):
+    """Confirmación de interfaz (jugador unido): dos tonos ascendentes + golpe suave."""
+    tt = t(d)
+    x = np.zeros(len(tt))
+    for s0, f in [(0.0, 880), (0.07, 1318.5)]:
+        i = int(s0 * SR)
+        n = len(tt) - i
+        tl = np.arange(n) / SR
+        x[i:] += (np.sin(2 * np.pi * f * tl) + 0.3 * np.sin(2 * np.pi * 2 * f * tl)) * np.exp(-tl * 14)
+    th = np.sin(2 * np.pi * (60 + 80 * np.exp(-tt * 40)) * tt) * env_ad(len(tt), 0.002, 18)
+    return norm(0.6 * x + 0.5 * th, 0.7)
+
+
+def stamp(d=0.6):
+    """Sello: golpe seco grave + chasquido."""
+    tt = t(d)
+    th = np.sin(2 * np.pi * np.cumsum(50 + 120 * np.exp(-tt * 35)) / SR) * env_ad(len(tt), 0.001, 10)
+    cr = bp(rng.standard_normal(len(tt)), 1200, 7000) * env_ad(len(tt), 0.0005, 60)
+    return norm(simple_reverb(th + 0.6 * cr, 0.25), 0.9)
+
+
+def tick(d=0.05):
+    tt = t(d)
+    return norm(hp(rng.standard_normal(len(tt)), 3000) * env_ad(len(tt), 0.0003, 50), 0.5)
+
+
+def shimmer(d=1.0):
+    """Brillo (destello que recorre un título)."""
+    tt = t(d)
+    x = np.zeros(len(tt))
+    for k in range(14):
+        s0 = rng.uniform(0, 0.45)
+        f = rng.uniform(2500, 7000)
+        i = int(s0 * SR)
+        n = len(tt) - i
+        tl = np.arange(n) / SR
+        x[i:] += np.sin(2 * np.pi * f * tl) * np.exp(-tl * 9) * rng.uniform(0.3, 1)
+    e = np.sin(np.pi * np.minimum(1, tt / d)) ** 0.5
+    return norm(simple_reverb(x * e, 0.5), 0.45)
+
+
 if __name__ == "__main__":
     out = sys.argv[1]
     dur = float(sys.argv[2])
@@ -253,6 +360,8 @@ if __name__ == "__main__":
     sf.write(f"{out}/music.wav", music(dur), SR)
     for name, fn in [("whoosh", lambda: whoosh(0.55, True)), ("whoosh_down", lambda: whoosh(0.5, False)),
                      ("impact", impact), ("riser", riser), ("pop", pop), ("ding", ding),
-                     ("glitch", glitch), ("shutter", shutter), ("cash", cash)]:
+                     ("glitch", glitch), ("shutter", shutter), ("cash", cash),
+                     ("slash", slash), ("boom", boom), ("roar", roar), ("lock", lock), ("stamp", stamp),
+                     ("tick", tick), ("shimmer", shimmer)]:
         sf.write(f"{out}/{name}.wav", fn(), SR)
     print("ok")

@@ -2,6 +2,7 @@
  * Composición genérica: monta las escenas de scenes.tsx sobre la línea de tiempo
  * de la voz (src/data/timeline.json), con subtítulos, grano, música y SFX.
  * NO hace falta tocar este archivo: cada historia se escribe en scenes.tsx.
+ * Transiciones con solape: en SceneDef, `Enter` (envoltorio de entrada) + `overlap` (fotogramas que la escena anterior sigue debajo).
  */
 import React from "react";
 import { Audio } from "@remotion/media";
@@ -40,10 +41,16 @@ export const Main: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
       {scenes.map((s, i) => (
-        <Sequence key={s.key} from={s.from} durationInFrames={s.dur} premountFor={30}>
-          <SceneWrap first={i === 0}>
-            <s.C dur={s.dur} startMs={s.startMs} />
-          </SceneWrap>
+        <Sequence key={s.key} from={s.from} durationInFrames={s.dur + (scenes[i + 1]?.overlap ?? 0)} premountFor={30}>
+          {s.Enter && i > 0 ? (
+            <s.Enter>
+              <s.C dur={s.dur} startMs={s.startMs} />
+            </s.Enter>
+          ) : (
+            <SceneWrap first={i === 0}>
+              <s.C dur={s.dur} startMs={s.startMs} />
+            </SceneWrap>
+          )}
           {s.flash ? (
             <Sequence durationInFrames={10} layout="none">
               <Flash color={s.flash} />
@@ -55,11 +62,13 @@ export const Main: React.FC = () => {
       <Grain />
       <Audio src={staticFile("voice.wav")} volume={1} />
       <Audio src={staticFile("sfx/music.wav")} volume={(f) => interpolate(f, [0, 8, voiceEndF, voiceEndF + 12], [0.3, 0.12, 0.12, 0.28], clamp)} />
-      {scenes.slice(1).map((s, i) => (
-        <Sequence key={s.key} from={Math.max(0, s.from - 6)} durationInFrames={60} layout="none">
-          <Audio src={staticFile(`sfx/${i % 2 ? "whoosh_down" : "whoosh"}.wav`)} volume={0.45} />
-        </Sequence>
-      ))}
+      {scenes.slice(1).map((s, i) =>
+        s.sfx === null ? null : (
+          <Sequence key={s.key} from={Math.max(0, s.from - 6)} durationInFrames={60} layout="none">
+            <Audio src={staticFile(`sfx/${s.sfx ?? (i % 2 ? "whoosh_down" : "whoosh")}.wav`)} volume={0.45} />
+          </Sequence>
+        ),
+      )}
       <SfxCues />
     </AbsoluteFill>
   );
