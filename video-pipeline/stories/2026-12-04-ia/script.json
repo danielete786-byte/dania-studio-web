@@ -1,0 +1,13 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "Jensen Huang admite ante el Senado de Estados Unidos que se están pasando de contrabando ordenadores con chips de Nvidia."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "giro", "gap": 0.3, "text": "Es un giro: antes lo negaba. Ahora dice que la cadena de suministro es enorme y tiene fugas."},
+  {"id": "warren", "gap": 0.3, "text": "La senadora Elizabeth Warren le acusó de engañar una y otra vez al público y a los inversores."},
+  {"id": "alice", "gap": 0.35, "text": "Y sobre Ális Huang, la fundadora de Megaspeed, asegura que nunca le dio información confidencial."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Le crees? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "Ális Huang", "display": "Alice Huang"}
+ ]
+}
