@@ -1,0 +1,14 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "Monster Hunter Wilds ya está en Nintendo Switch dos: sale hoy."},
+  {"id": "lema", "gap": 0.35, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "cross", "gap": 0.3, "text": "Y llega con juego cruzado: podrás cazar con amigos de PlayStation, Xbox y PC."},
+  {"id": "local", "gap": 0.3, "text": "Además, permite jugar en local con otras consolas cerca."},
+  {"id": "capcom", "gap": 0.35, "text": "Es parte del plan de Capcom para llevar más juegos a Switch dos, como tres remakes de Resident Evil."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Lo vas a jugar en Switch dos? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "Switch dos", "display": "Switch 2"},
+  {"spoken": "tres", "display": "3"}
+ ]
+}
