@@ -73,13 +73,13 @@ const Hook: React.FC<SceneProps> = ({ startMs }) => {
           admite que hay
         </MaskLine>
       </div>
-      <div style={{ position: "absolute", left: 540 - 230, top: 620, opacity: ramp(frame, fSen - 6, 8), scale: String(softSpring(frame, fps, fSen - 6)) }}>
+      <div style={{ position: "absolute", left: 540 - 230, top: 570, opacity: ramp(frame, fSen - 6, 8), scale: String(softSpring(frame, fps, fSen - 6)) }}>
         <Dome w={460} />
         <div style={{ textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 36, color: C.white, marginTop: 8 }}>ANTE EL SENADO DE EE. UU.</div>
       </div>
-      <Stamp text="Contrabando" delay={fCon - 2} color={C.red} size={120} rotate={-7} style={{ left: 180, top: 980 }} />
-      <div style={{ position: "absolute", right: 60, top: 1110, opacity: ramp(frame, fChips - 6, 6) }}>
-        <Crate w={260} open={ramp(frame, fChips - 4, 12)} />
+      <Stamp text="Contrabando" delay={fCon - 2} color={C.red} size={110} rotate={-7} style={{ left: 120, top: 1010 }} />
+      <div style={{ position: "absolute", right: 40, top: 1080, opacity: ramp(frame, fChips - 6, 6) }}>
+        <Crate w={220} open={ramp(frame, fChips - 4, 12)} />
       </div>
     </AbsoluteFill>
   );
@@ -153,8 +153,8 @@ const Warren: React.FC<SceneProps> = ({ startMs }) => {
           Le acusó de <span style={{ color: C.yellow, opacity: frame >= fEng - 2 ? 1 : 0.25 }}>engañar</span> una y otra vez
         </div>
       </div>
-      <Chip text="Al público" delay={w("publico") - 4} color={C.white} size={46} style={{ left: 120, top: 960 }} />
-      <Chip text="A los inversores" delay={fInv - 4} color={C.yellow} textColor={C.ink} size={46} style={{ left: 440, top: 960 }} />
+      <Chip text="Al público" delay={w("publico") - 4} color={C.white} size={42} style={{ left: 80, top: 960 }} />
+      <Chip text="A los inversores" delay={fInv - 4} color={C.yellow} textColor={C.ink} size={42} style={{ left: 480, top: 960 }} />
     </AbsoluteFill>
   );
 };
