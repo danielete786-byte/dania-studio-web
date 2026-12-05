@@ -320,8 +320,9 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
   const fAno = w("ano") - 2;
   const fDos = w("dos") - 3;
   const fMes = w("meses") - 1;
+  const fPanel = fNov + 10;
   const count = interpolate(frame, [f50, f50 + 20], [0, 50000], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
-  const draw = lerp(frame, fDos - 6, fMes + 4, 0, 1, EASE_MOVE);
+  const draw = lerp(frame, f50, fDos, 0, 1, Easing.bezier(0.4, 0, 0.6, 1));
   const goal = lerp(frame, fMes, fMes + 12, 0, 1, EASE_MOVE);
   const sh = useShake(fMes + 2, 8, 12);
   const MONTHS = ["SEP", "OCT", "NOV"];
@@ -341,7 +342,7 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
         AL AÑO (APROX.) · RITMO DE NOVIEMBRE
       </div>
       {/* línea plana: mismo ritmo que hace dos meses; objetivo interno por encima (sin cifra oficial) */}
-      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, opacity: frame >= fDos - 6 ? 1 : 0 }}>
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, opacity: frame >= fPanel ? 1 : 0, scale: String(popSpring(frame, fps, fPanel)) }}>
         <defs>
           <filter id="ia5flatGlow" x="-20%" y="-50%" width="140%" height="200%">
             <feGaussianBlur stdDeviation="10" />
@@ -359,7 +360,7 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
         <line x1={CH.x1 - 40} y1={CH.yGoal + 10} x2={CH.x1 - 40} y2={CH.yLine - 14} stroke={RED} strokeWidth={6} opacity={goal} strokeDasharray="10 8" />
       </svg>
       {MONTHS.map((m, i) => (
-        <div key={m} style={{ position: "absolute", left: CH.x0 + ((CH.x1 - CH.x0) * i) / 2 - 60, width: 120, top: CH.yLine + 30, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 48, color: "#fff", opacity: frame >= fDos - 6 ? 1 : 0 }}>
+        <div key={m} style={{ position: "absolute", left: CH.x0 + ((CH.x1 - CH.x0) * i) / 2 - 60, width: 120, top: CH.yLine + 30, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 48, color: "#fff", opacity: frame >= fPanel ? 1 : 0 }}>
           {m}
         </div>
       ))}
@@ -370,7 +371,7 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
           <div style={{ fontFamily: FONT_HEAD, fontSize: 64, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 28px 2px", borderRadius: 12, rotate: "-2deg", boxShadow: `0 8px 0 ${C.ink}` }}>= IGUAL QUE HACE 2 MESES</div>
         </Slam>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1150, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 24, color: "rgba(255,255,255,0.72)", opacity: frame >= fDos ? 1 : 0 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1150, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 24, color: "rgba(255,255,255,0.72)", opacity: frame >= fPanel ? 1 : 0 }}>
         Gráfico ilustrativo · cifras del Wall Street Journal
       </div>
       <Sparks at={fMes} x={540} y={680} n={26} seed="dm" speed={22} />
@@ -381,7 +382,7 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
 // =====================================================================
 // 4. LA BOLSA — la gráfica se desploma: Nvidia hasta −7 % y otras empresas de IA, más de −10 %
 // =====================================================================
-const CRASH = "M 80 640 L 180 600 L 260 630 L 340 560 L 420 590 L 500 520 L 560 700 L 640 660 L 720 860 L 800 820 L 880 1010 L 1000 1120";
+const CRASH = "M 80 470 L 180 440 L 260 462 L 340 410 L 420 432 L 500 400 L 560 520 L 640 492 L 720 610 L 800 585 L 880 680 L 1000 700";
 const TickerCard: React.FC<{ at: number; y: number; logo?: React.ReactNode; name: string; drop: string; fDrop: number }> = ({ at, y, logo, name, drop, fDrop }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -428,7 +429,8 @@ const Bolsa: React.FC<SceneProps> = ({ startMs, dur }) => {
   const f7 = w("7") - 1;
   const fEmp = w("empresas") - 3;
   const f10 = w("10") - 1;
-  const draw = lerp(frame, fBolsa, f7 + 4, 0, 1, Easing.bezier(0.5, 0, 0.75, 0.6));
+  const EC = Easing.bezier(0.5, 0, 0.75, 0.6);
+  const draw = frame < f7 + 2 ? lerp(frame, fBolsa, f7 + 2, 0, 0.55, EC) : lerp(frame, f7 + 2, f10 + 2, 0.55, 1, EC);
   const shA = useShake(f7, 10, 18);
   const shB = useShake(f10, 10, 18);
   const red = Math.max(frame >= f7 ? interpolate(frame, [f7, f7 + 10], [0.35, 0], clamp) : 0, frame >= f10 ? interpolate(frame, [f10, f10 + 10], [0.35, 0], clamp) : 0);
@@ -501,7 +503,8 @@ const Miedo: React.FC<SceneProps> = ({ startMs, dur }) => {
   const fCentros = w("centros") - 2;
   const fMucho = w("mucho") - 2;
   const fIng = w("ingresa") - 2;
-  const fCom = w("comentado") - 4;
+  const fOai = w("openai") - 2;
+  const fCom = w("comentado") - 1;
   const racks = [0, 1, 2, 3, 4, 5].map((i) => fCentros + i * 3);
   // la balanza se inclina hacia el gasto (izquierda abajo) en «mucho»
   const tilt = spring({ frame: frame - fMucho, fps, config: { damping: 9, stiffness: 80 } });
@@ -559,9 +562,11 @@ const Miedo: React.FC<SceneProps> = ({ startMs, dur }) => {
       </div>
       <div style={{ position: "absolute", left: rx - 150, width: 300, top: ry + 214, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 50, color: C.yellow, opacity: frame >= fIng ? 1 : 0 }}>INGRESOS</div>
       <Sparks at={fMucho + 4} x={lx} y={ly + 150} n={26} seed="mi" speed={22} />
-      <Pill at={fCom} style={{ position: "absolute", left: 0, right: 0, top: 1180 }} size={36} bg="rgba(20,20,30,0.85)" border="rgba(255,255,255,0.6)">
-        OPENAI NO LO HA COMENTADO
-      </Pill>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1180, scale: String(punch(frame, fps, fCom, 0.14)) }}>
+        <Pill at={fOai} size={36} bg="rgba(20,20,30,0.85)" border={frame >= fCom ? RED_L : "rgba(255,255,255,0.6)"}>
+          OPENAI NO LO HA COMENTADO
+        </Pill>
+      </div>
     </AbsoluteFill>
   );
 };
@@ -767,7 +772,9 @@ export const SfxCues: React.FC = () => {
       {[0, 4, 8, 12, 16].map((k) => (
         <Sfx key={k} at={at("dato", "50") - 2 + k} src="tick" volume={0.25} />
       ))}
-      <Sfx at={at("dato", "dos") - 3} src="whoosh" volume={0.28} />
+      <Sfx at={at("dato", "noviembre") + 8} src="whoosh" volume={0.26} />
+      <Sfx at={Math.round((at("dato", "50") + at("dato", "dos")) / 2)} src="pop" volume={0.26} />
+      <Sfx at={at("dato", "dos")} src="pop" volume={0.28} />
       <Sfx at={at("dato", "meses") - 1} src="stamp" volume={0.42} />
       <Sfx at={at("bolsa", "bolsa") - 3} src="whoosh_down" volume={0.35} />
       <Sfx at={at("bolsa", "nvidia") - 3} src="whoosh" volume={0.3} />
@@ -780,7 +787,8 @@ export const SfxCues: React.FC = () => {
       ))}
       <Sfx at={at("miedo", "mucho") - 2} src="boom" volume={0.35} />
       <Sfx at={at("miedo", "ingresa") - 2} src="cash" volume={0.3} />
-      <Sfx at={at("miedo", "comentado") - 4} src="pop" volume={0.32} />
+      <Sfx at={at("miedo", "openai") - 2} src="pop" volume={0.32} />
+      <Sfx at={at("miedo", "comentado") - 1} src="stamp" volume={0.36} />
       <Sfx at={at("cierre", "estallar") - 2} src="glitch" volume={0.25} />
       <Sfx at={at("cierre", "burbuja") + 14} src="lock" volume={0.4} />
       <Sfx at={at("cierre", "te") - 2} src="impact" volume={0.35} />
