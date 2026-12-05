@@ -6,5 +6,6 @@ set -euo pipefail
 cd "$(dirname "$0")/remotion"
 rm -f out/s-*.png
 for f in "$@"; do npx remotion still "${COMP:-Noticia}" "out/s-$(printf %04d "$f").png" --frame="$f" --scale=0.33 --log=error; done
-ffmpeg -loglevel error -y $(for f in out/s-*.png; do echo -n "-i $f "; done) -filter_complex "hstack=inputs=$#" out/sheet.jpg
+if [ $# -eq 1 ]; then ffmpeg -loglevel error -y -i out/s-*.png out/sheet.jpg
+else ffmpeg -loglevel error -y $(for f in out/s-*.png; do echo -n "-i $f "; done) -filter_complex "hstack=inputs=$#" out/sheet.jpg; fi
 echo "remotion/out/sheet.jpg"

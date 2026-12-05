@@ -16,6 +16,7 @@
     "@iconify-json/logos": "^1.2.21",
     "@iconify-json/mdi": "^1.2.3",
     "@lobehub/icons-static-svg": "^1.107.0",
+    "@react-three/fiber": "9.8.2",
     "@remotion/captions": "4.0.545",
     "@remotion/cli": "4.0.545",
     "@remotion/effects": "4.0.545",
@@ -25,11 +26,14 @@
     "@remotion/media": "4.0.545",
     "@remotion/rough-notation": "4.0.545",
     "@remotion/shapes": "4.0.545",
+    "@remotion/three": "4.0.545",
     "@remotion/transitions": "4.0.545",
+    "@types/three": "0.187.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.545",
-    "simple-icons": "^16.38.1"
+    "simple-icons": "^16.38.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@remotion/eslint-config-flat": "4.0.545",

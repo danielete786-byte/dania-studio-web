@@ -2,6 +2,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { FPS } from "./lib";
 import { FxPreview } from "./FxPreview";
+import { MODELS_FRAMES, ModelsPreview } from "./ModelsPreview";
 import { PREVIEW_FRAMES, TransPreview } from "./TransPreview";
 import { Thumbnail } from "./scenes";
 import { Main, TOTAL_FRAMES } from "./Video";
@@ -15,6 +16,8 @@ export const RemotionRoot: React.FC = () => {
       {/* Vista previa de un efecto GTA de public/fx/ (props: {"name":"wanted"}) */}
       {/* Muestrario de transiciones tematizadas (transitions.tsx) */}
       <Composition id="Transiciones" component={TransPreview} durationInFrames={PREVIEW_FRAMES} fps={FPS} width={1080} height={1920} />
+      {/* Muestrario de los modelos 3D tematizados (models3d.tsx) */}
+      <Composition id="Modelos3D" component={ModelsPreview} durationInFrames={MODELS_FRAMES} fps={FPS} width={1080} height={1920} />
       <Composition id="FxPreview" component={FxPreview} durationInFrames={300} fps={FPS} width={1080} height={1920} defaultProps={{ name: "wanted" }} />
     </>
   );

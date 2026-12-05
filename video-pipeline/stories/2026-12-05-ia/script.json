@@ -1,8 +1,58 @@
-{"segments":[
- {"id":"hook","gap":0.3,"text":"OpenAI se estanca: según el Wall Street Journal, ingresa un veinte por ciento menos de lo previsto."},
- {"id":"lema","gap":0.4,"text":"Te lo cuento en menos de un minuto."},
- {"id":"dato","gap":0.35,"text":"Cerró noviembre a un ritmo de unos cincuenta mil millones de dólares al año, como hace dos meses."},
- {"id":"bolsa","gap":0.35,"text":"Y la bolsa lo notó: Nvidia llegó a caer un siete por ciento y otras empresas de IA, más de un diez."},
- {"id":"miedo","gap":0.35,"text":"El miedo: que gaste en centros de datos mucho más de lo que ingresa. OpenAI no lo ha comentado."},
- {"id":"cierre","gap":0.0,"text":"¿Está a punto de estallar la burbuja de la IA? Te leo en comentarios."}],
- "display":[{"spoken":"veinte por ciento","display":"20%"},{"spoken":"cincuenta mil millones de dólares","display":"50.000 millones de dólares"},{"spoken":"siete por ciento","display":"7%"},{"spoken":"diez","display":"10%"}]}
+{
+  "segments": [
+    {
+      "id": "hook",
+      "gap": 0.3,
+      "text": "OpenAI se estanca: según el Wall Street Journal, ingresa un veinte por ciento menos de lo previsto."
+    },
+    {
+      "id": "lema",
+      "gap": 0.4,
+      "text": "Te lo cuento en menos de un minuto."
+    },
+    {
+      "id": "dato",
+      "gap": 0.35,
+      "text": "Cerró noviembre a un ritmo de unos cincuenta mil millones de dólares al año, como hace dos meses."
+    },
+    {
+      "id": "bolsa",
+      "gap": 0.35,
+      "text": "Y la bolsa lo notó: Nvidia llegó a caer un siete por ciento y otras empresas de IA, más de un diez."
+    },
+    {
+      "id": "miedo",
+      "gap": 0.35,
+      "text": "El miedo: que gaste en centros de datos mucho más de lo que ingresa. OpenAI no lo ha comentado."
+    },
+    {
+      "id": "cierre",
+      "gap": 0.0,
+      "text": "¿Está a punto de estallar la burbuja de la IA? Te leo en comentarios."
+    }
+  ],
+  "display": [
+    {
+      "spoken": "veinte por ciento",
+      "display": "20%"
+    },
+    {
+      "spoken": "cincuenta mil millones de dólares",
+      "display": "50.000 millones de dólares"
+    },
+    {
+      "spoken": "siete por ciento",
+      "display": "7%"
+    },
+    {
+      "spoken": "diez",
+      "display": "10%"
+    }
+  ],
+  "imagenes": {
+    "skyline": "aerial view of a vast futuristic metropolis at night, glass skyscrapers glowing cold blue, light rain, low glowing clouds, one tall dark monolithic tower in the center with a soft white light on top, long exposure city lights, wide angle",
+    "datacenter": "vast futuristic AI supercomputer hall at night, endless symmetrical rows of black server racks with glowing blue and violet lights, polished reflective floor, volumetric fog and light beams, a brilliant glowing core of white light at the vanishing point, wide angle",
+    "trading": "dark empty stock exchange trading floor at night, rows of large curved monitors glowing with red falling candlestick charts, red and blue light reflecting on a polished black floor, volumetric haze, wide angle",
+    "obra": "colossal new data center under construction at night, giant steel framework and concrete walls, tower cranes with blue work lights, welding sparks, wet ground with puddles reflecting the lights, thick fog, wide angle"
+  }
+}

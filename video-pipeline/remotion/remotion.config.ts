@@ -12,3 +12,5 @@ Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);
 Config.setBrowserExecutable("/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell");
+// WebGL por software (no hay GPU): lo necesitan los modelos 3D de models3d.tsx (@remotion/three)
+Config.setChromiumOpenGlRenderer("swangle");

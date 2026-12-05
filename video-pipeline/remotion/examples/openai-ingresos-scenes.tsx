@@ -11,6 +11,10 @@
  * ingresos que se queda corta con flechas ▼ en vez de arañazos, contador, caída en bolsa, balanza del gasto,
  * burbuja que tiembla y dos efectos gta-fx en español (tarjeta «SEGÚN EL WSJ» y misión «CUADRAR LAS CUENTAS»).
  * Logos reales con BrandLogo (node src/tools/logos.mjs openai nvidia): símbolo de OpenAI y ojo de Nvidia.
+ * v3 (5 dic, «modelos en 3D tematizados … con imágenes en ultra HD hiperrealistas»): 4 fotos generadas con IA en local
+ * (./img.sh: skyline, datacenter, trading, obra; 2160×3840 con parallax 2.5D, photo.tsx) como mundo de cada escena y
+ * modelos 3D (models3d.tsx): logo de OpenAI en cromo, pilas de monedas con la pila del objetivo en rojo, barras que se
+ * hunden y una burbuja iridiscente que tiembla.
  */
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
@@ -19,7 +23,11 @@ import { MaskLine, punch, useShake } from "./components";
 import { Embers, GREEN, lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, Starburst, TEAR, WhiteFlash } from "./fx";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, popSpring, wordF } from "./lib";
 import { BrandLogo, GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
+import { Bubble3D, Coins3D, Hero3D, Logo3D, project3D, Stage3D, V3, Bars3D } from "./models3d";
+import { AiImageNote, Glint, UhdPhoto } from "./photo";
 import { ArrowMark, Glitchy, makeEnter, TRANS_SFX } from "./transitions";
+
+const IMG = "2026-12-05-ia"; // fotos de ./img.sh stories/2026-12-05-ia (prompts en script.json → "imagenes")
 
 const DATE = "5 DIC";
 const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="NOTICIA IA" date={DATE} />;
@@ -213,7 +221,7 @@ const RevenueBar: React.FC<{ fIn: number; fEst: number; f20: number }> = ({ fIn,
   );
 };
 
-const Hook: React.FC<SceneProps> = ({ startMs }) => {
+const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("hook", q, startMs, n);
@@ -228,14 +236,23 @@ const Hook: React.FC<SceneProps> = ({ startMs }) => {
     <AbsoluteFill style={{ background: "#01030b" }}>
       <AbsoluteFill style={{ scale: String(z), translate: `${shA.x + shB.x}px ${shA.y + shB.y}px` }}>
         <Open>
-          <City dark={0.22} pan={1.2} />
+          <UhdPhoto dir={IMG} name="skyline" dur={dur} zoom={[1.1, 1.24]} par={[-34, 30]} dim={0.3} tint={BLUE} />
+          <Embers n={22} seed="hk" size={0.7} opacity={0.55} speed={0.7} palette={COOL} />
+          <Glint at={fEst + 2} />
         </Open>
+        <AiImageNote top={118} align="right" />
         <RevenueBar fIn={3} fEst={fEst} f20={f20} />
         <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center" }}>
           <Slam at={-5} from={1.7} dur={8}>
             <Glitchy at={fEst} dur={12}>
               <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-                <BrandLogo slug="openai" size={164} style={{ filter: `drop-shadow(0 0 22px ${BLUE})` }} />
+                <div style={{ position: "relative", width: 176, height: 176, flex: "none" }}>
+                  <Stage3D width={260} height={260} left={-42} top={-42} fov={24} fade={0} accent={BLUE} light={ICE}>
+                    <Hero3D at={-8} spin={0} sway={0.55} flips={[fEst - 2]} float={0} turn={-1.2}>
+                      <Logo3D slug="openai" size={3.7} />
+                    </Hero3D>
+                  </Stage3D>
+                </div>
                 <MetalText text="OPENAI" size={196} top="#FFFFFF" mid="#D7E9FF" bot="#6FA8FF" shineAt={24} split={split * 0.5} glow={BLUE} />
               </div>
             </Glitchy>
@@ -330,7 +347,8 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
 // =====================================================================
 // 3. EL DATO — contador hasta ~50.000 M$ al año y línea plana SEP → NOV, lejos del objetivo
 // =====================================================================
-const CH = { x0: 170, x1: 910, yLine: 1010, yGoal: 820 };
+const COIN = { top: 700, height: 440, width: 1080, fov: 26, camera: [0, 1.05, 9] as V3, spacing: 2.6 };
+const GOAL_LBL = project3D([COIN.spacing, 12.5 * 0.16, 0], COIN);
 const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -342,13 +360,13 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
   const fMes = w("meses") - 1;
   const fPanel = fNov + 10;
   const count = interpolate(frame, [f50, f50 + 20], [0, 50000], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
-  const draw = lerp(frame, f50, fDos, 0, 1, Easing.bezier(0.4, 0, 0.6, 1));
   const goal = lerp(frame, fMes, fMes + 12, 0, 1, EASE_MOVE);
   const sh = useShake(fMes + 2, 8, 12);
   const MONTHS = ["SEP", "OCT", "NOV"];
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <City dark={0.3} pan={0.8} chart={0.6} />
+      <UhdPhoto dir={IMG} name="datacenter" dur={dur} zoom={[1.06, 1.2]} par={[24, -24]} dim={0.4} tint={BLUE} />
+      <AiImageNote top={192} />
       <Bar active={1} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center", opacity: frame >= fNov ? 1 : 0, scale: String(popSpring(frame, fps, fNov)) }}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 14, fontFamily: FONT_BODY, fontWeight: 900, fontSize: 36, color: "#fff", background: BLUE, padding: "8px 26px", borderRadius: 999, letterSpacing: "0.06em" }}>
@@ -364,32 +382,27 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 500, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: ICE, opacity: frame >= fAno ? 1 : 0, scale: String(popSpring(frame, fps, fAno)) }}>
         AL AÑO (APROX.) · RITMO DE NOVIEMBRE
       </div>
-      {/* línea plana: mismo ritmo que hace dos meses; objetivo interno por encima (sin cifra oficial) */}
-      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, opacity: frame >= fPanel ? 1 : 0, scale: String(popSpring(frame, fps, fPanel)) }}>
-        <defs>
-          <filter id="ia5flatGlow" x="-20%" y="-50%" width="140%" height="200%">
-            <feGaussianBlur stdDeviation="10" />
-          </filter>
-        </defs>
-        <rect x={CH.x0 - 60} y={700} width={CH.x1 - CH.x0 + 120} height={430} rx={28} fill="rgba(3,8,26,0.7)" stroke="rgba(156,201,255,0.35)" strokeWidth={3} />
-        <line x1={CH.x0} y1={CH.yGoal} x2={CH.x0 + (CH.x1 - CH.x0) * goal} y2={CH.yGoal} stroke="#fff" strokeWidth={5} strokeDasharray="16 10" />
-        <path d={`M ${CH.x0} ${CH.yLine} L ${CH.x1} ${CH.yLine}`} stroke={BLUE} strokeWidth={22} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} filter="url(#ia5flatGlow)" opacity={0.8} />
-        <path d={`M ${CH.x0} ${CH.yLine} L ${CH.x1} ${CH.yLine}`} stroke={ICE} strokeWidth={9} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} />
-        {MONTHS.map((m, i) => {
-          const x = CH.x0 + ((CH.x1 - CH.x0) * i) / 2;
-          const on = draw >= i / 2 - 0.001;
-          return <circle key={m} cx={x} cy={CH.yLine} r={on ? 16 : 0} fill="#fff" stroke={BLUE} strokeWidth={6} />;
-        })}
-        <line x1={CH.x1 - 40} y1={CH.yGoal + 10} x2={CH.x1 - 40} y2={CH.yLine - 14} stroke={RED} strokeWidth={6} opacity={goal} strokeDasharray="10 8" />
-      </svg>
-      {MONTHS.map((m, i) => (
-        <div key={m} style={{ position: "absolute", left: CH.x0 + ((CH.x1 - CH.x0) * i) / 2 - 60, width: 120, top: CH.yLine + 30, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 48, color: "#fff", opacity: frame >= fPanel ? 1 : 0 }}>
-          {m}
-        </div>
-      ))}
-      <div style={{ position: "absolute", left: CH.x0, top: CH.yGoal - 58, fontFamily: FONT_BODY, fontWeight: 900, fontSize: 30, color: "#fff", opacity: goal }}>OBJETIVO INTERNO</div>
-      <div style={{ position: "absolute", left: CH.x1 - 210, top: (CH.yGoal + CH.yLine) / 2 - 40, fontFamily: FONT_HEAD, fontSize: 64, color: RED_L, opacity: goal, textShadow: `0 0 20px ${RED}` }}>−20%</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 640, display: "flex", justifyContent: "center" }}>
+      {/* pilas de monedas 3D: mismo ritmo que hace dos meses; la pila fantasma roja es el objetivo interno (sin cifra oficial) */}
+      <div style={{ position: "absolute", left: 100, width: 880, top: 700, height: 440, borderRadius: 28, background: "rgba(3,8,26,0.62)", border: "3px solid rgba(156,201,255,0.35)", opacity: frame >= fPanel ? 1 : 0, scale: String(popSpring(frame, fps, fPanel)) }} />
+      <Stage3D top={COIN.top} height={COIN.height} fov={COIN.fov} camera={COIN.camera} fade={0} accent={BLUE} light={ICE}>
+        <Hero3D at={fPanel} spin={0} float={0} turn={0}>
+          <Coins3D at={f50} stacks={[10, 10, 10]} ghost={[0, 0, 12.5]} ghostAt={fMes} stagger={Math.max(0.5, (fDos - f50) / 30)} spacing={COIN.spacing} />
+        </Hero3D>
+      </Stage3D>
+      {MONTHS.map((m, i) => {
+        const q = project3D([(i - 1) * COIN.spacing, -0.2, 0], COIN);
+        return (
+          <div key={m} style={{ position: "absolute", left: q.x - 60, width: 120, top: COIN.top + q.y, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 48, color: "#fff", opacity: frame >= fPanel ? 1 : 0, textShadow: "0 4px 12px #000" }}>
+            {m}
+          </div>
+        );
+      })}
+      {/* etiqueta del objetivo centrada sobre la pila fantasma (sin pisar la pila de octubre) */}
+      <div style={{ position: "absolute", left: GOAL_LBL.x - 180, width: 360, top: COIN.top + GOAL_LBL.y - 112, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 27, color: "#fff", opacity: goal, textShadow: "0 3px 10px #000" }}>
+        OBJETIVO INTERNO
+      </div>
+      <div style={{ position: "absolute", left: GOAL_LBL.x - 100, width: 200, top: COIN.top + GOAL_LBL.y - 80, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 64, lineHeight: 1.1, color: RED_L, opacity: goal, scale: String(interpolate(goal, [0, 1], [1.4, 1])), textShadow: `0 0 20px ${RED}` }}>−20%</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 610, display: "flex", justifyContent: "center" }}>
         <Slam at={fMes} from={2.6} dur={5} rotate={-8}>
           <div style={{ fontFamily: FONT_HEAD, fontSize: 64, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 28px 2px", borderRadius: 12, rotate: "-2deg", boxShadow: `0 8px 0 ${C.ink}` }}>= IGUAL QUE HACE 2 MESES</div>
         </Slam>
@@ -405,7 +418,6 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
 // =====================================================================
 // 4. LA BOLSA — la gráfica se desploma: Nvidia hasta −7 % y otras empresas de IA, más de −10 %
 // =====================================================================
-const CRASH = "M 80 470 L 180 440 L 260 462 L 340 410 L 420 432 L 500 400 L 560 520 L 640 492 L 720 610 L 800 585 L 880 680 L 1000 700";
 const TickerCard: React.FC<{ at: number; y: number; logo?: React.ReactNode; name: string; drop: string; fDrop: number }> = ({ at, y, logo, name, drop, fDrop }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -443,6 +455,7 @@ const TickerCard: React.FC<{ at: number; y: number; logo?: React.ReactNode; name
   );
 };
 
+const BARS_MID = [0.66, 0.62, 0.58, 0.53, 0.49, 0.45];
 const Bolsa: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -452,29 +465,37 @@ const Bolsa: React.FC<SceneProps> = ({ startMs, dur }) => {
   const f7 = w("7") - 1;
   const fEmp = w("empresas") - 3;
   const f10 = w("10") - 1;
-  const EC = Easing.bezier(0.5, 0, 0.75, 0.6);
-  const draw = frame < f7 + 2 ? lerp(frame, fBolsa, f7 + 2, 0, 0.55, EC) : lerp(frame, f7 + 2, f10 + 2, 0.55, 1, EC);
   const shA = useShake(f7, 10, 18);
   const shB = useShake(f10, 10, 18);
   const red = Math.max(frame >= f7 ? interpolate(frame, [f7, f7 + 10], [0.35, 0], clamp) : 0, frame >= f10 ? interpolate(frame, [f10, f10 + 10], [0.35, 0], clamp) : 0);
   return (
     <AbsoluteFill style={{ translate: `${shA.x + shB.x}px ${shA.y + shB.y}px`, scale: String(punch(frame, fps, f7, 0.04)) }}>
-      <City dark={0.3} pan={1} chart={0} />
+      <UhdPhoto dir={IMG} name="trading" dur={dur} zoom={[1.05, 1.16]} par={[-26, 26]} dim={0.42} tint={RED} />
+      <AiImageNote top={192} />
       <Bar active={2} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 248, textAlign: "center" }}>
         <MaskLine delay={1} size={112} shadow={C.ink}>
           La bolsa lo notó
         </MaskLine>
       </div>
-      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
-        <defs>
-          <filter id="ia5crashGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="12" />
-          </filter>
-        </defs>
-        <path d={CRASH} fill="none" stroke={RED} strokeWidth={30} strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} filter="url(#ia5crashGlow)" opacity={0.75} />
-        <path d={CRASH} fill="none" stroke={RED_L} strokeWidth={11} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} />
-      </svg>
+      {/* barras 3D que se hunden una tras otra (de «7 %» a «más de un 10 %») con flecha roja */}
+      <Stage3D top={372} height={352} fov={28} camera={[0, 3.1, 9.2]} lookAt={[0, 1.0, 0]} fade={6} accent={RED} light={RED_L} exposure={0.72}>
+        <Hero3D at={fBolsa} spin={0} float={0} turn={-0.8} rotation={[0, -0.52, 0]}>
+          {/* dos caídas con la voz: «un 7%» (cascada) y «más de un 10%» (se hunden más); la flecha baja con ellas */}
+          <Bars3D
+            at={frame >= f10 - 2 ? f10 - 2 : f7 - 4}
+            stagger={frame >= f10 - 2 ? 2 : 3}
+            from={frame >= f10 - 2 ? BARS_MID : [0.8, 0.86, 0.82, 0.88, 0.84, 0.9]}
+            values={frame >= f10 - 2 ? [0.5, 0.42, 0.34, 0.27, 0.2, 0.13] : BARS_MID}
+            arrowAt={f7 + 22}
+            color={RED}
+            maxH={2.5}
+            gap={1.3}
+            barW={0.9}
+            arrow="down"
+          />
+        </Hero3D>
+      </Stage3D>
       <TickerCard at={fNv} y={720} fDrop={f7} name="NVIDIA" drop="7%" logo={<BrandLogo slug="nvidia" size={84} color="#76B900" />} />
       <TickerCard
         at={fEmp}
@@ -543,7 +564,8 @@ const Miedo: React.FC<SceneProps> = ({ startMs, dur }) => {
   const sh = useShake(fMucho + 4, 8, 12);
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <City dark={0.3} pan={0.9} chart={0.5} />
+      <UhdPhoto dir={IMG} name="obra" dur={dur} zoom={[1.04, 1.16]} par={[28, -20]} dim={0.45} tint={BLUE} />
+      <AiImageNote top={192} />
       <Bar active={3} />
       {/* misión GTA traducida: «NUEVA MISIÓN · CUADRAR LAS CUENTAS» */}
       <GtaFx name="ia5-mision" from={fMiedo} style={{ translate: "0 -120px" }} />
@@ -602,32 +624,6 @@ const Miedo: React.FC<SceneProps> = ({ startMs, dur }) => {
 // =====================================================================
 // 6. CIERRE — ¿va a estallar la burbuja de la IA? + toque en «SÍ»
 // =====================================================================
-const Bubble: React.FC<{ fEst: number }> = ({ fEst }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const wob = frame >= fEst ? Math.sin(frame / 1.6) * interpolate(frame, [fEst, fEst + 30], [0.05, 0.012], clamp) : Math.sin(frame / 8) * 0.012;
-  const s = popSpring(frame, fps, 2);
-  return (
-    <div style={{ position: "absolute", left: 540 - 170, top: 560, width: 340, height: 340, scale: `${s * (1 + wob)} ${s * (1 - wob)}` }}>
-      <svg width={340} height={340} viewBox="0 0 340 340">
-        <defs>
-          <radialGradient id="ia5bub" cx="0.38" cy="0.32" r="0.75">
-            <stop offset="0" stopColor="#FFFFFF" stopOpacity={0.55} />
-            <stop offset="0.35" stopColor="#9CC9FF" stopOpacity={0.18} />
-            <stop offset="0.8" stopColor="#0B84F3" stopOpacity={0.22} />
-            <stop offset="1" stopColor="#CFE6FF" stopOpacity={0.75} />
-          </radialGradient>
-        </defs>
-        <circle cx={170} cy={170} r={160} fill="url(#ia5bub)" stroke="#CFE6FF" strokeWidth={4} />
-        <ellipse cx={118} cy={104} rx={46} ry={26} fill="#fff" opacity={0.6} transform="rotate(-30 118 104)" />
-        <text x={170} y={210} textAnchor="middle" fontFamily={FONT_HEAD} fontSize={120} fill="#fff" style={{ filter: `drop-shadow(0 0 18px ${BLUE})` }}>
-          IA
-        </text>
-      </svg>
-    </div>
-  );
-};
-
 const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -643,7 +639,8 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const sh = useShake(fTe, 8, 12);
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <City dark={0.3} pan={0.8} />
+      <UhdPhoto dir={IMG} name="skyline" dur={dur} zoom={[1.22, 1.32]} par={[22, -22]} pan={[0, -40]} dim={0.42} tint={BLUE} />
+      <AiImageNote top={192} />
       <Bar active={4} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center" }}>
         <MaskLine delay={0} size={118} shadow={C.ink}>
@@ -653,7 +650,13 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
           la burbuja de la IA?
         </MaskLine>
       </div>
-      <Bubble fEst={fEst} />
+      {/* «IA» detrás de la película de la burbuja 3D, que tiembla más desde «estallar» */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 640, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 150, lineHeight: 1, color: "#fff", textShadow: `0 0 30px ${BLUE}`, scale: String(popSpring(frame, fps, 4)) }}>IA</div>
+      <Stage3D top={530} height={380} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={ICE}>
+        <Hero3D at={2} spin={0} float={0.06} turn={0}>
+          <Bubble3D at={0} radius={2.25} tension={frame >= fEst ? interpolate(frame, [fEst, fEst + 8], [0.3, 1.3], clamp) : 0.3} accent={ICE} />
+        </Hero3D>
+      </Stage3D>
       <div style={{ position: "absolute", left: 120, right: 120, top: 905, display: "flex", gap: 40, justifyContent: "center" }}>
         {[
           { t: "SÍ", c: BLUE },
@@ -740,11 +743,17 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
 // =====================================================================
 export const Thumbnail: React.FC = () => (
   <AbsoluteFill style={{ background: "#01030b" }}>
-    <City dark={0.12} pan={0} trails={false} />
+    <UhdPhoto dir={IMG} name="skyline" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.18} tint={BLUE} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
       <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 30 }}>
-        <BrandLogo slug="openai" size={190} style={{ filter: `drop-shadow(0 0 26px ${BLUE})` }} />
+        <div style={{ position: "relative", width: 200, height: 200, flex: "none" }}>
+          <Stage3D width={290} height={290} left={-45} top={-45} fov={24} fade={0} accent={BLUE} light={ICE}>
+            <Hero3D at={-60} spin={0} float={0} rotation={[0.12, -0.42, 0]}>
+              <Logo3D slug="openai" size={3.7} />
+            </Hero3D>
+          </Stage3D>
+        </div>
         <MetalText text="OPENAI" size={230} top="#FFFFFF" mid="#D7E9FF" bot="#6FA8FF" shineAt={-100} glow={BLUE} />
       </div>
       <div style={{ marginTop: 6, fontFamily: FONT_HEAD, fontSize: 150, lineHeight: 1.08, color: C.ink, background: C.yellow, padding: "0 46px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)` }}>
@@ -766,6 +775,7 @@ export const Thumbnail: React.FC = () => (
     <div style={{ position: "absolute", left: 0, right: 0, top: 1600, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", opacity: 0.8 }}>
       NOTICIA IA · EN MENOS DE 1 MINUTO
     </div>
+    <AiImageNote top={1662} text="IMAGEN DE FONDO GENERADA CON IA" />
   </AbsoluteFill>
 );
 

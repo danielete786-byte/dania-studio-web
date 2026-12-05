@@ -14,16 +14,19 @@ Dos categorías diarias:
 ## Estructura
 
 ```
-setup.sh      instala Python (Qwen3-TTS + Whisper), descarga modelos y hace npm ci  (~10-15 min, idempotente)
+setup.sh      instala Python (Qwen3-TTS + Whisper), descarga modelos (también los de imagen, ~7 GB) y hace npm ci (~20 min, idempotente)
 voice.sh      locución 2 tomas/frase -> mejor toma -> voz masterizada + tiempos por palabra + música
+img.sh        fotos hiperrealistas generadas con IA en ULTRA HD (2160×3840) + mapa de profundidad (imagegen/gen.py)
 still.sh      hoja de contacto de fotogramas para revisar (remotion/out/sheet.jpg)
 render.sh     render final + audio a -14 LUFS + subtítulos .srt
 tts/          gen.py, assemble.py, numwords.py, fix_timeline.py, audio_fx.py, make_srt.py, voice/ref.wav
+imagegen/     gen.py (RealVisXL V5 Lightning + Real-ESRGAN x4 + Depth Anything V2, en CPU), detext.py (borra textos inventados)
 remotion/     plantilla: src/scenes.tsx (la historia), src/news.tsx (piezas comunes y BrandLogo), src/fx.tsx (kit del estilo v2),
-              src/transitions.tsx (cortes y marcas de cada tema), src/tools/logos.mjs + src/data/logos.json (logos reales),
+              src/transitions.tsx (cortes y marcas de cada tema), src/models3d.tsx (modelos 3D tematizados, Three.js),
+              src/photo.tsx (fotos UHD con parallax 2.5D), src/tools/logos.mjs + src/data/logos.json (logos reales),
               src/theme.ts (color)
 remotion/examples/   escenas de vídeos ya hechos; modelos del estilo v2: mh-wilds-switch2-v2-scenes.tsx (estructura)
-              y openai-ingresos-scenes.tsx (tematizado: transiciones de bolsa y logos reales)
+              y openai-ingresos-scenes.tsx (tematizado: transiciones de bolsa, logos reales, modelos 3D y fotos UHD)
 stories/      una carpeta por vídeo (no se suben a git, salvo el ejemplo)
 ```
 
@@ -66,6 +69,15 @@ Reglas:
 - Nombres extranjeros que la voz pueda pronunciar mal: escríbelos como suenan («Juang») y corrígelos en `display`.
 - Evita siglas que suenan raras en voz alta (mejor «jefe» o «consejero delegado» que «CEO»).
 - Español de España, tono cercano y directo.
+- **Fotos UHD**: añade al mismo `script.json` la clave `"imagenes"` con 3-4 prompts en inglés (escenarios u objetos del
+  tema de la noticia, con la luz del color de acento; **sin personas reales, logotipos ni textos**) y lanza `./img.sh` en
+  segundo plano mientras haces la voz (ver [Modelos 3D y fotos UHD](#modelos-3d-y-fotos-uhd-obligatorio-en-todos-los-vídeos)):
+  ```json
+  "imagenes": {
+    "datacenter": "vast futuristic AI supercomputer hall at night, endless rows of black server racks with glowing blue lights, …",
+    "obra": "colossal new data center under construction at night, steel framework, tower cranes with blue work lights, …"
+  }
+  ```
 
 ### 3. Voz
 ```bash
@@ -85,6 +97,7 @@ Revisa la salida: cada toma muestra `sim` (fidelidad según Whisper) y la transc
 - Y `components.tsx`: `MaskLine` (titulares), `Chip`, `Stamp` (sellos), `Hand`, `punch`, `useShake`; `art.tsx`: ilustraciones SVG.
 - **Sigue el [Estilo v2](#estilo-v2-obligatorio-en-todos-los-vídeos), tematizado según la noticia**: copia la estructura de `remotion/examples/mh-wilds-switch2-v2-scenes.tsx` (ejemplo tematizado: `remotion/examples/openai-ingresos-scenes.tsx`) y usa los kits `fx.tsx` (`MetalText`, `Slam`, `Shockwave`, `Sparks`, `Embers`, `Sfx`…) y `transitions.tsx` (el corte y las marcas de impacto de cada tema).
 - Sincroniza todo con la voz: `wordF("<idBloque>", "palabra", startMs)` devuelve el fotograma de esa palabra dentro de la escena.
+- **Fotos UHD y modelos 3D en todos los vídeos** (sección [Modelos 3D y fotos UHD](#modelos-3d-y-fotos-uhd-obligatorio-en-todos-los-vídeos)): `<UhdPhoto>` como mundo de las escenas y 2-3 modelos de `models3d.tsx` (el logo real en 3D en el gancho y en la miniatura + el modelo del tema).
 
 Reglas de diseño:
 - Lienzo 1080×1920. Márgenes laterales 80 px. Arriba: barra en y≈110; el contenido va de y≈230 a **y≈1250**.
@@ -103,7 +116,7 @@ Reglas de diseño:
 ```bash
 ./still.sh 0 60 150 300 450 600 750 900      # elige fotogramas de cada escena y de los momentos clave
 ```
-Incluye cada corte entre escenas (fotogramas `sceneF(id)` −1, +4, +8 y +14) y el último fotograma. Para ver a mitad de corte las 7 transiciones del kit: `COMP=Transiciones ./still.sh 26 66 106 146 186 226 266` (glitch, bars, pixel, scan, iris, warp, slash). Abre `remotion/out/sheet.jpg` (herramienta Read) y corrige: texto que se sale, solapes, cosas tapadas por los subtítulos, escenas vacías demasiado tiempo.
+Incluye cada corte entre escenas (fotogramas `sceneF(id)` −1, +4, +8 y +14) y el último fotograma. Para ver a mitad de corte las 7 transiciones del kit: `COMP=Transiciones ./still.sh 26 66 106 146 186 226 266` (glitch, bars, pixel, scan, iris, warp, slash). Para ver los 15 modelos 3D: `COMP=Modelos3D ./still.sh 30 75 120 165 210 255 300 345` y `390 435 480 525 570 615 660`. Abre `remotion/out/sheet.jpg` (herramienta Read) y corrige: texto que se sale, solapes, cosas tapadas por los subtítulos, escenas vacías demasiado tiempo.
 
 ### 6. Render
 ```bash
@@ -148,6 +161,32 @@ Desde el 4 dic 2026 **todos los vídeos (IA y videojuegos)** siguen el estilo de
 9. **Miniatura a juego**: el mismo mundo + el **logo real** + titular `MetalText` con la marca del tema (`ArrowMark`, `TargetMark`, `CircleMark`, `PixelBurst`…; `SlashMark` solo en acción o monstruos) + el objeto protagonista + cinta amarilla con el dato + chip.
 10. **Cero datos inventados para lucir un efecto**: si no hay cifra, el contador muestra «+» o un icono; la fecha de un sello es la del comunicado; sin logo en ningún paquete (`logos.mjs` avisa con ✗) → nombre escrito.
 11. **Revisión y archivo**: hojas de contacto de cada escena y de cada corte antes de `./render.sh`; después copia el `scenes.tsx` final a `remotion/examples/<slug>-scenes.tsx` y súbelo con el guion.
+12. **Fotos hiperrealistas en ULTRA HD y modelos 3D tematizados** en todos los vídeos (sección siguiente).
+
+## Modelos 3D y fotos UHD (obligatorio en todos los vídeos)
+
+Desde el 5 dic 2026: *«quiero que cree modelos en 3D tematizados también con imágenes creadas en ultra HD hiperrealistas y que ello también esté en el vídeo»*. Ejemplo completo: `remotion/examples/openai-ingresos-scenes.tsx` (v3).
+
+**Fotos hiperrealistas en ULTRA HD** (`./img.sh`, todo en local y en CPU):
+1. Prompts en `script.json` → `"imagenes"` (ver paso 2): 3-4 escenarios u objetos del tema, sin personas reales, logotipos ni textos (la IA los inventa mal; los logos reales van con `BrandLogo`/`Logo3D`).
+2. `./img.sh stories/<carpeta> > /tmp/img.log 2>&1 &` en segundo plano: RealVisXL V5 Lightning genera cada imagen (~1,5-2 min), Real-ESRGAN la escala a **2160×3840** y Depth Anything V2 saca su mapa de profundidad (~1 min). La primera vez tras arrancar el contenedor el modelo tarda ~7 min en cargar del disco. Resultado: `remotion/public/img/<carpeta>/<nombre>.jpg` y `<nombre>_depth.png` (no se suben a git) y una hoja de revisión en `remotion/out/img-sheet.jpg` (mírala con Read). Otra tirada de una sola: `./img.sh stories/<carpeta> obra --seed 40`. Si sale un texto o logo inventado: `imagegen/detext.py`.
+3. En las escenas, como mundo: `<UhdPhoto dir="<carpeta>" name="datacenter" dur={dur} tint={BLUE} />` (zoom lento + **parallax 2.5D** con el mapa de profundidad; `dim` oscurece para que el texto se lea), `<Glint at={…} />` para un destello y siempre el aviso `<AiImageNote top={192} />` («IMÁGENES GENERADAS CON IA»).
+
+**Modelos 3D tematizados** (`remotion/src/models3d.tsx`, Three.js con `@remotion/three`; procedurales, sin descargas): lienzo transparente `<Stage3D top height camera fov accent light>` encima de la foto, y dentro cada modelo envuelto en `<Hero3D at spin float>` (entrada con muelle, giro y flotación; para logos usa `sway={0.5}` en vez de `spin`, así nunca queda de canto, y `flips={[fotograma]}` para una vuelta completa en un golpe de la voz). Al menos 2-3 por vídeo, sincronizados con la voz:
+
+| Tema | Modelos |
+|---|---|
+| Cualquiera | `Logo3D slug` (el **logo real extruido**: cromo si es monocromo, sus colores si no), `PhotoCard3D` (una foto UHD u oficial en una tarjeta de cristal), `Bubble3D` (burbuja iridiscente) |
+| IA, chips, software | `Chip3D` (se enciende; admite `logo`), `NeuralCore3D`, `Server3D` (pasillo de centro de datos) |
+| Bolsa, dinero, despidos | `Coins3D` (pilas que caen moneda a moneda; `ghost` = pila objetivo en rojo), `Bars3D` (barras que crecen o se hunden con flecha; `arrowAt` = cuándo se dibuja; para dos caídas, cambia `from`/`values` en la segunda palabra) |
+| Videojuegos | `Gamepad3D` (mando genérico, botones que se pulsan), `Trophy3D` (premios, récords) |
+| Filtraciones, seguridad | `Padlock3D` (candado que se abre en `open`) |
+| Cine, tráileres | `Clapper3D` (claqueta que golpea en `clap`) |
+| Espacio | `Rocket3D` (despega en `launch`), `Planet3D` |
+
+- El logo real en 3D va en el gancho (junto al titular) y en la miniatura; el modelo del tema, en la escena del dato o de la consecuencia.
+- Para colocar etiquetas 2D bajo un modelo (meses bajo cada pila, etc.), `project3D([x, y, z], { width, height, fov, camera })` da la posición en píxeles (cámara de frente, sin `lookAt`).
+- Render: WebGL por software (`remotion.config.ts` → `setChromiumOpenGlRenderer("swangle")`). Un fotograma con 3D tarda algo más: usa lienzos del tamaño justo. Muestrario: composición `Modelos3D`.
 
 ## Efectos estilo GTA (en todos los vídeos)
 
