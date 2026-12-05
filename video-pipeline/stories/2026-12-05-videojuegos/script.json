@@ -1,0 +1,24 @@
+{
+  "segments": [
+    {"id": "hook", "gap": 0.3, "text": "Dréik es el Capitán Equis de Fórtnait, y hoy da un concierto en directo para cerrar el capítulo siete."},
+    {"id": "lema", "gap": 0.4, "text": "Te lo cuento en menos de un minuto."},
+    {"id": "quien", "gap": 0.35, "text": "Epic lo ha confirmado: el rapero es la estrella del gran evento final."},
+    {"id": "hora", "gap": 0.35, "text": "Empieza a las ocho de la tarde, hora peninsular, y hay que entrar antes: se abre a las siete y veinte."},
+    {"id": "premio", "gap": 0.4, "text": "Y solo por estar dentro te llevas una pantalla de carga y un traje dorado del Capitán, al azar."},
+    {"id": "cierre", "gap": 0.0, "text": "¿Vas a estar en el concierto? Te leo en comentarios."}
+  ],
+  "display": [
+    {"spoken": "Dréik", "display": "Drake"},
+    {"spoken": "Capitán Equis", "display": "Capitán X"},
+    {"spoken": "Fórtnait", "display": "Fortnite"},
+    {"spoken": "capítulo siete", "display": "capítulo 7"},
+    {"spoken": "ocho de la tarde", "display": "20:00"},
+    {"spoken": "siete y veinte", "display": "19:20"}
+  ],
+  "imagenes": {
+    "escenario": "colossal futuristic open-air concert stage at night on a tropical island, giant glowing LED screens in magenta and purple, laser beams cutting through thick smoke, pyrotechnic sparks, empty stage, epic scale, wide angle",
+    "isla": "aerial view of a vibrant stylized tropical island at dusk surrounded by a swirling purple storm wall, glowing magenta sky, dramatic clouds, small villages and forests, cinematic",
+    "reloj": "giant ornate golden clock face cracking apart and floating in a stormy night sky, glowing magenta shards flying, time vortex, dramatic volumetric light",
+    "tesoro": "golden treasure chest overflowing with glowing gold coins inside a dark cave, magenta rim light, sparkling particles in the air, shallow depth of field"
+  }
+}

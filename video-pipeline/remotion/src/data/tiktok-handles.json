@@ -11,5 +11,12 @@
  "wsj": {
   "handle": "@wallstreetjournal",
   "fuente": "anuncio del WSJ al abrir su TikTok en oct. 2022 (Editor & Publisher: «follow @wallstreetjournal on TikTok»)"
+ },
+ "fortnite": {
+  "handle": "@fortnite",
+  "fuente": "epicgames.com/help, «How do I know whether a Fortnite promotion is an official Fortnite promotion?» (TikTok: @Fortnite)"
+ },
+ "_no_mencionar": {
+  "drake": "sin cuenta oficial de TikTok confirmada (su representante lo negó en 2022, Page Six)"
  }
 }
