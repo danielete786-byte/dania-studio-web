@@ -19,8 +19,11 @@ voice.sh      locución 2 tomas/frase -> mejor toma -> voz masterizada + tiempos
 still.sh      hoja de contacto de fotogramas para revisar (remotion/out/sheet.jpg)
 render.sh     render final + audio a -14 LUFS + subtítulos .srt
 tts/          gen.py, assemble.py, numwords.py, fix_timeline.py, audio_fx.py, make_srt.py, voice/ref.wav
-remotion/     plantilla: src/scenes.tsx (la historia), src/news.tsx (piezas comunes), src/fx.tsx (kit del estilo v2), src/theme.ts (color)
-remotion/examples/   escenas de vídeos ya hechos; el modelo del estilo v2 es mh-wilds-switch2-v2-scenes.tsx
+remotion/     plantilla: src/scenes.tsx (la historia), src/news.tsx (piezas comunes y BrandLogo), src/fx.tsx (kit del estilo v2),
+              src/transitions.tsx (cortes y marcas de cada tema), src/tools/logos.mjs + src/data/logos.json (logos reales),
+              src/theme.ts (color)
+remotion/examples/   escenas de vídeos ya hechos; modelos del estilo v2: mh-wilds-switch2-v2-scenes.tsx (estructura)
+              y openai-ingresos-scenes.tsx (tematizado: transiciones de bolsa y logos reales)
 stories/      una carpeta por vídeo (no se suben a git, salvo el ejemplo)
 ```
 
@@ -80,7 +83,7 @@ Revisa la salida: cada toma muestra `sim` (fidelidad según Whisper) y la transc
 - Reescribe `scenes.tsx`: **una escena por bloque del guion**, exporta `SCENES` (orden y `firstSeg` = id del bloque), `SfxCues` y **`Thumbnail`** (la miniatura).
 - Reutiliza `news.tsx`: `TechBackdrop`, `NewsBar`, `HookBadge` («ÚLTIMA HORA»), `Lema` (cronómetro, úsalo tal cual), `Poll` (cierre Sí/No), `Counter`, `CodeWindow`.
 - Y `components.tsx`: `MaskLine` (titulares), `Chip`, `Stamp` (sellos), `Hand`, `punch`, `useShake`; `art.tsx`: ilustraciones SVG.
-- **Sigue el [Estilo v2](#estilo-v2-obligatorio-en-todos-los-vídeos)**: copia la estructura de `remotion/examples/mh-wilds-switch2-v2-scenes.tsx` y usa el kit `fx.tsx` (cortes entre escenas, `MetalText`, `Slam`, `Shockwave`, `Sparks`, `Embers`, `Sfx`…).
+- **Sigue el [Estilo v2](#estilo-v2-obligatorio-en-todos-los-vídeos), tematizado según la noticia**: copia la estructura de `remotion/examples/mh-wilds-switch2-v2-scenes.tsx` (ejemplo tematizado: `remotion/examples/openai-ingresos-scenes.tsx`) y usa los kits `fx.tsx` (`MetalText`, `Slam`, `Shockwave`, `Sparks`, `Embers`, `Sfx`…) y `transitions.tsx` (el corte y las marcas de impacto de cada tema).
 - Sincroniza todo con la voz: `wordF("<idBloque>", "palabra", startMs)` devuelve el fotograma de esa palabra dentro de la escena.
 
 Reglas de diseño:
@@ -89,18 +92,18 @@ Reglas de diseño:
 - Titulares en Anton: cada letra ocupa ~0,5 × tamaño → una línea de 120 px admite ~15 caracteres. Parte las líneas largas.
 - Un elemento protagonista por escena; algo pasa cada 1-2 s (entra, se une, se voltea, se sella, tiembla), siempre con su efecto de sonido.
 - Primer fotograma con texto ya visible (gancho inmediato).
-- **Logos reales**: usa `BrandLogo` de `news.tsx` (`<BrandLogo slug="spotify" size={120} />`), que tira del paquete `simple-icons`. Solo para identificar a las empresas de la noticia: sin deformarlos ni sugerir patrocinio. Si la marca no está en el paquete (p. ej. Xbox, Nintendo, OpenAI, Microsoft, Amazon, Capcom), `BrandLogo` muestra el nombre escrito. Comprueba el slug con `node -e 'const si=require("simple-icons");console.log(Object.values(si).find(i=>i.slug==="SLUG"))'`.
+- **Logos reales, siempre**: desde `remotion/`, `node src/tools/logos.mjs openai nvidia xbox …` busca cada marca en 5 paquetes instalados con `npm ci` (iconify `logos`, `simple-icons`, `lobehub`, CoreUI `cib` y `mdi`) y la guarda en `src/data/logos.json`; después `<BrandLogo slug="openai" size={120} />` de `news.tsx` la pinta (los logos negros, en blanco o en el `color` que le pases). Cubre casi todo: OpenAI, Anthropic, Claude, Gemini, Google, Copilot, Microsoft, Meta, Mistral, xAI, DeepSeek, Perplexity, Nvidia, AMD, Intel, Apple, Amazon, Xbox, Nintendo, Switch, PlayStation, Steam, Epic, Sega, Ubisoft, EA, Activision, Square Enix, Konami, Rockstar… `--buscar <marca>` lista los candidatos y `slug=fuente:nombre` fuerza uno (p. ej. `nvidia=logos:nvidia` para el logotipo con letras). Si ninguna fuente lo tiene (Capcom, Bandai Namco, The Wall Street Journal), el script avisa con ✗ y `BrandLogo` escribe el nombre. Ponlos en el gancho, en las etiquetas de dato y en la miniatura, solo para identificar a las empresas de la noticia: sin deformarlos ni sugerir patrocinio.
 - **Imágenes reales**: siempre que la empresa protagonista tenga imágenes oficiales de prensa en un host permitido del entorno (Rockstar, Nintendo, Capcom, Take-Two, The Game Awards…), úsalas con `Bg` (en `remotion/public/img/`, no se suben a git) integradas en el mundo del estilo v2 (en una pantalla, una carta o una capa con parallax), no como fondo plano, y cita la fuente en el cierre. Nunca fotos de medios de comunicación ni capturas de otras webs o vídeos.
 - Citas de redes sociales: como cita traducida y atribuida, **nunca imitando la interfaz** de la red social.
 - Gráficos aproximados: indícalo en pantalla («gráfico ilustrativo»).
 
-**Miniatura (`Thumbnail`)**: portada estática 1080×1920 para TikTok. Titular enorme de 2 palabras (Anton 250-300 px), la cifra o dato más llamativo, la ilustración protagonista y una etiqueta «ÚLTIMA HORA». Todo lo importante dentro de la franja central **y 240-1680** (en el perfil de TikTok la portada se recorta a 3:4). Sin animaciones (es un solo fotograma). Modelo: `Thumbnail` en `remotion/examples/mh-wilds-switch2-v2-scenes.tsx` (mundo + titular `MetalText` con `SlashMark` + objeto protagonista + cinta amarilla con el dato + chip).
+**Miniatura (`Thumbnail`)**: portada estática 1080×1920 para TikTok. Titular enorme de 2 palabras (Anton 250-300 px), la cifra o dato más llamativo, la ilustración protagonista y una etiqueta «ÚLTIMA HORA». Todo lo importante dentro de la franja central **y 240-1680** (en el perfil de TikTok la portada se recorta a 3:4). Sin animaciones (es un solo fotograma). Modelos: `Thumbnail` en `remotion/examples/openai-ingresos-scenes.tsx` (mundo + logo real + titular `MetalText` + la marca del tema, aquí `ArrowMark` ▼ detrás del «−20 %» + cinta con el dato) y en `remotion/examples/mh-wilds-switch2-v2-scenes.tsx` (con `SlashMark`, solo para noticias de acción o monstruos).
 
 ### 5. Revisar antes de renderizar
 ```bash
 ./still.sh 0 60 150 300 450 600 750 900      # elige fotogramas de cada escena y de los momentos clave
 ```
-Incluye cada corte entre escenas (fotogramas `sceneF(id)` −1, +4, +8 y +14) y el último fotograma. Abre `remotion/out/sheet.jpg` (herramienta Read) y corrige: texto que se sale, solapes, cosas tapadas por los subtítulos, escenas vacías demasiado tiempo.
+Incluye cada corte entre escenas (fotogramas `sceneF(id)` −1, +4, +8 y +14) y el último fotograma. Para ver a mitad de corte las 7 transiciones del kit: `COMP=Transiciones ./still.sh 26 66 106 146 186 226 266` (glitch, bars, pixel, scan, iris, warp, slash). Abre `remotion/out/sheet.jpg` (herramienta Read) y corrige: texto que se sale, solapes, cosas tapadas por los subtítulos, escenas vacías demasiado tiempo.
 
 ### 6. Render
 ```bash
@@ -120,18 +123,30 @@ No hagas commit de los vídeos ni de `stories/`.
 
 ## Estilo v2 (obligatorio en todos los vídeos)
 
-Desde el 4 dic 2026 **todos los vídeos (IA y videojuegos)** siguen el estilo del de Monster Hunter Wilds, que el usuario aprobó: *«así están durísimos los vídeos, mantén esta forma de hacerlos»*. Modelo completo: `remotion/examples/mh-wilds-switch2-v2-scenes.tsx`. Efectos genéricos: `remotion/src/fx.tsx` (toman el color de acento de `theme.ts`: el corte es rosa en videojuegos y azul en IA, donde se lee como un corte láser). Producción: ~30 min.
+Desde el 4 dic 2026 **todos los vídeos (IA y videojuegos)** siguen el estilo del de Monster Hunter Wilds, que el usuario aprobó: *«así están durísimos los vídeos, mantén esta forma de hacerlos»*. Desde el 5 dic, además, **tematizado según la noticia y con logos reales**: *«que no tengan siempre las garras esas o arañazos, que sean tematizados según la noticia, los logos reales y eso»*. Estructura: `remotion/examples/mh-wilds-switch2-v2-scenes.tsx`; ejemplo tematizado (IA + bolsa): `remotion/examples/openai-ingresos-scenes.tsx`. Efectos genéricos: `remotion/src/fx.tsx`; cortes y marcas de cada tema: `remotion/src/transitions.tsx` (todo toma el color de acento de `theme.ts` o el que le pases). Producción: ~30 min.
 
 1. **Mundo propio con profundidad, nunca un fondo plano.** Dibuja en SVG un escenario del tema de la noticia y muévelo en parallax: 3-4 capas (`ridge` para siluetas) desplazadas a 0,08 / 0,2 / 0,45 / 0,9 × fotograma, una luz (sol o foco con rayos `repeating-conic-gradient` + máscara radial), partículas (`Embers`, con `palette` en el color de la categoría) y una capa oscura que cambia por escena (`dark`) para que el texto se lea. Ideas: atardecer salvaje para un juego de caza; ciudad de neón, centro de datos o circuito para IA; estadio, galaxia, carretera…
-2. **Gancho que rompe la pantalla (0-4 s).** Titular ya visible en el fotograma 0 (`Slam` con `at` negativo): la pantalla se rasga (`tearClip` + `SlashStrokes`) y el titular cae en `MetalText`. En la palabra clave: `Shockwave` + `Sparks` + `WhiteFlash` + `useShake`/`punch` + separación cromática (`split`). Luego, un objeto protagonista animado que cuenta la noticia (la consola que se enciende, instala el juego y muestra «¡A CAZAR!») y un remate con `Starburst` + `Slam` («¡SALE HOY!»).
+2. **Gancho que rompe la pantalla (0-4 s).** Titular ya visible en el fotograma 0 (`Slam` con `at` negativo): la pantalla se abre con la transición del tema (`const Open = makeEnter(tipo, 1, color, light, -3)` fuera del componente y `<Open><Mundo /></Open>`) y el titular cae en `MetalText` con el **logo real** al lado (`BrandLogo`). En la palabra clave: `Shockwave` + `Sparks` + `WhiteFlash` + `useShake`/`punch` + separación cromática (`split`) o `Glitchy`, y la marca de impacto del tema (`ArrowMark`, `TargetMark`, `CircleMark`, `PixelBurst`). Luego, un objeto protagonista animado que cuenta la noticia (la consola que se enciende, instala el juego y muestra «¡A CAZAR!»; la barra de ingresos que se queda corta frente al objetivo) y un remate con `Starburst` + `Slam` («¡SALE HOY!»). La pantalla rasgada con garras (`tearClip` + `SlashStrokes`) queda solo para noticias de acción, monstruos, terror o peleas.
 3. **Lema**: el mundo oscurecido, `SpeedLines`, un cronómetro con brillo y «MENOS DE 1 MINUTO» con `Slam` y chispas.
-4. **Corte entre TODAS las escenas**: en `SCENES`, desde la 2.ª escena, `Enter: makeSlashEnter(±1)` alternando la dirección, `overlap: TEAR` y `sfx: null`; el sonido `slash` va en `SfxCues` en `sceneF(id) - 1`.
+4. **Corte TEMATIZADO entre TODAS las escenas** (`remotion/src/transitions.tsx`): declara fuera de los componentes `const enterUp = makeEnter(tipo, 1, color, light)` (y otra con `-1` para alternar); en `SCENES`, desde la 2.ª escena, `Enter: enterUp`, `overlap: TEAR` y `sfx: null`, y en `SfxCues` el sonido del tipo: `<Sfx at={sceneF(id) - 1} src={TRANS_SFX[tipo]} volume={0.5} />`. El tipo sale de la noticia; si tiene dos caras se combinan dos (en `openai-ingresos-scenes.tsx`, `glitch` en la apertura y `bars` en los cortes, que suben o caen según lo que cuenta cada escena).
+
+   | Noticia | `tipo` | Qué se ve | Marcas de impacto | Sonido (`TRANS_SFX`) |
+   |---|---|---|---|---|
+   | IA, software, chips, ciberseguridad | `glitch` | bandas desplazadas, barras RGB y scanlines | `Glitchy`, `TargetMark` | `glitch` |
+   | Bolsa, dinero, ingresos, ventas, despidos | `bars` | columnas de gráfico con velas; `1`: la línea sube (verde), `-1`: cae (rojo) | `ArrowMark` ▼▲, `CircleMark` | `bars` |
+   | Videojuegos y consolas | `pixel` | la escena entra en bloques de píxeles con cuadros encendidos | `PixelBurst`, `TargetMark` | `blip` |
+   | Filtraciones, rumores, retrasos, informes, demandas | `scan` | una línea de escáner barre la pantalla | `CircleMark` | `scan` |
+   | Cine, series, tráileres, vídeo o imagen generativa | `iris` | diafragma hexagonal de cámara | `CircleMark` | `shutter` |
+   | Espacio, ciencia ficción, robots, velocidad | `warp` | túnel circular con líneas de velocidad y destello | `TargetMark` | `warp` |
+   | Acción, monstruos, terror, peleas | `slash` | garras y arañazos (`makeSlashEnter`, `tearClip`, `SlashStrokes`) | `SlashMark` | `slash` |
+
+   Las garras (`slash`) ya **no** son el corte por defecto: solo cuando la noticia va de eso.
 5. **Una metáfora visual por escena**, sincronizada palabra a palabra con `wordF`: una sala que se llena (4/4), un radar que encuentra dispositivos, cartas que se voltean, una ruta que se dibuja, un contador… Algo pasa cada 1-2 s, siempre con su sonido.
 6. **2 efectos gta-fx traducidos al español en cada vídeo** (sección siguiente): un título de misión o rótulo en el dato principal (`45-objective-line` variant 1 «NUEVA MISIÓN · …», `11-news-chyron`, `26-stat-counter`) y el sello `40-leak-stamp` sobre la afirmación oficial («CONFIRMADO · Fuente: <quién> · <fecha real del comunicado>»; «RUMOR» si lo es). Acortados a 2,3-5 s y sin tapar los subtítulos ni el protagonista.
 7. **Cierre interactivo**: la pregunta con `MaskLine`, botones SÍ/NO con un toque animado que pulsa uno (onda + chispas + check), «TE LEO EN COMENTARIOS» con `Slam`, `CommentBubble` con burbujas y las fuentes al pie (y≈1236).
-8. **Sonido en cada evento** con `Sfx`: `boom`, `slash`, `roar`, `impact`, `whoosh`, `pop`, `ding`, `lock`, `stamp`, `shimmer`, `tick` (sintetizados por `tts/audio_fx.py`), a volumen 0,25-0,5: siempre por debajo de la voz.
-9. **Miniatura a juego**: el mismo mundo + titular `MetalText` con `SlashMark` + el objeto protagonista + cinta amarilla con el dato + chip.
-10. **Cero datos inventados para lucir un efecto**: si no hay cifra, el contador muestra «+» o un icono; la fecha de un sello es la del comunicado; sin logo en simple-icons → nombre escrito.
+8. **Sonido en cada evento** con `Sfx`: `boom`, `impact`, `whoosh`, `pop`, `ding`, `lock`, `stamp`, `shimmer`, `tick`, `cash`, `riser`, los de las transiciones (`glitch`, `bars`, `blip`, `scan`, `shutter`, `warp`, `slash`) y `roar` para monstruos (sintetizados por `tts/audio_fx.py`), a volumen 0,25-0,5: siempre por debajo de la voz.
+9. **Miniatura a juego**: el mismo mundo + el **logo real** + titular `MetalText` con la marca del tema (`ArrowMark`, `TargetMark`, `CircleMark`, `PixelBurst`…; `SlashMark` solo en acción o monstruos) + el objeto protagonista + cinta amarilla con el dato + chip.
+10. **Cero datos inventados para lucir un efecto**: si no hay cifra, el contador muestra «+» o un icono; la fecha de un sello es la del comunicado; sin logo en ningún paquete (`logos.mjs` avisa con ✗) → nombre escrito.
 11. **Revisión y archivo**: hojas de contacto de cada escena y de cada corte antes de `./render.sh`; después copia el `scenes.tsx` final a `remotion/examples/<slug>-scenes.tsx` y súbelo con el guion.
 
 ## Efectos estilo GTA (en todos los vídeos)

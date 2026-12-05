@@ -6,18 +6,20 @@
  * - Las acciones de IA cayeron ese día: Nvidia llegó a caer ~7 % (también pesó el retraso de su informe 10-Q) y CoreWeave,
  *   Nebius o IREN, más de un 10 %. Preocupa que el gasto en computación de OpenAI supere a sus ingresos.
  *
- * Estilo v2: ciudad financiera de neón dibujada (parallax, luz, partículas y un gráfico rojo que cae en el cielo),
- * cortes láser entre escenas, barra de ingresos que se queda corta, contador, caída en bolsa, balanza del gasto,
+ * Estilo v2 tematizado (bolsa + IA): ciudad financiera de neón dibujada (parallax, luz, partículas y un gráfico rojo que cae
+ * en el cielo), apertura con glitch digital (IA) y cortes con velas de bolsa que suben o caen (transitions.tsx), barra de
+ * ingresos que se queda corta con flechas ▼ en vez de arañazos, contador, caída en bolsa, balanza del gasto,
  * burbuja que tiembla y dos efectos gta-fx en español (tarjeta «SEGÚN EL WSJ» y misión «CUADRAR LAS CUENTAS»).
- * Sin logo de OpenAI (no está en simple-icons): su nombre escrito. Logo real de Nvidia con BrandLogo.
+ * Logos reales con BrandLogo (node src/tools/logos.mjs openai nvidia): símbolo de OpenAI y ojo de Nvidia.
  */
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { CommentBubble } from "./art";
 import { MaskLine, punch, useShake } from "./components";
-import { Embers, GREEN, lerp, makeSlashEnter, MetalText, sceneF, Sfx, Shockwave, Slam, SlashMark, SlashStrokes, Sparks, SpeedLines, Starburst, TEAR, tearClip, WhiteFlash } from "./fx";
+import { Embers, GREEN, lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, Starburst, TEAR, WhiteFlash } from "./fx";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, popSpring, wordF } from "./lib";
 import { BrandLogo, GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
+import { ArrowMark, Glitchy, makeEnter, TRANS_SFX } from "./transitions";
 
 const DATE = "5 DIC";
 const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="NOTICIA IA" date={DATE} />;
@@ -27,8 +29,10 @@ const RED = "#FF3B4E";
 const RED_L = "#FF8A95";
 const COOL: [string, string, string] = ["#FFFFFF", "#9CC9FF", "#0B84F3"];
 
-const enterA = makeSlashEnter(1);
-const enterB = makeSlashEnter(-1);
+// transiciones del tema: velas de bolsa que suben (escenas neutras) o caen en rojo (bolsa y miedo); apertura con glitch de IA
+const enterUp = makeEnter("bars", 1, BLUE, ICE);
+const enterDown = makeEnter("bars", -1, BLUE, ICE);
+const Open = makeEnter("glitch", 1, BLUE, ICE, -3);
 
 // =====================================================================
 // MUNDO: distrito financiero de neón de noche (parallax), resplandor, rayos, estelas de coches,
@@ -223,14 +227,18 @@ const Hook: React.FC<SceneProps> = ({ startMs }) => {
   return (
     <AbsoluteFill style={{ background: "#01030b" }}>
       <AbsoluteFill style={{ scale: String(z), translate: `${shA.x + shB.x}px ${shA.y + shB.y}px` }}>
-        <AbsoluteFill style={{ clipPath: tearClip(frame, 1, -3, 17) }}>
+        <Open>
           <City dark={0.22} pan={1.2} />
-        </AbsoluteFill>
-        <SlashStrokes dir={1} start={-3} />
+        </Open>
         <RevenueBar fIn={3} fEst={fEst} f20={f20} />
         <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center" }}>
           <Slam at={-5} from={1.7} dur={8}>
-            <MetalText text="OPENAI" size={196} top="#FFFFFF" mid="#D7E9FF" bot="#6FA8FF" shineAt={24} split={split * 0.5} glow={BLUE} />
+            <Glitchy at={fEst} dur={12}>
+              <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
+                <BrandLogo slug="openai" size={164} style={{ filter: `drop-shadow(0 0 22px ${BLUE})` }} />
+                <MetalText text="OPENAI" size={196} top="#FFFFFF" mid="#D7E9FF" bot="#6FA8FF" shineAt={24} split={split * 0.5} glow={BLUE} />
+              </div>
+            </Glitchy>
           </Slam>
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 452, display: "flex", justifyContent: "center" }}>
@@ -249,7 +257,7 @@ const Hook: React.FC<SceneProps> = ({ startMs }) => {
         <Shockwave at={f20} x={GAP_X} y={1160} color={RED} />
         <div style={{ position: "absolute", left: GAP_X - 190, width: 380, top: 1072, display: "flex", justifyContent: "center" }}>
           <div style={{ position: "relative" }}>
-            <SlashMark at={f20 - 2} size={300} color={RED} light={RED_L} style={{ left: "50%", top: "50%", marginLeft: -150, marginTop: -150 }} />
+            <ArrowMark at={f20 - 2} size={300} style={{ left: "50%", top: "50%", marginLeft: -150, marginTop: -150 }} />
             <Slam at={f20} from={3} dur={6} rotate={-6}>
               <MetalText text="−20%" size={150} top="#FFFFFF" mid={RED_L} bot={RED} shineAt={f20 + 12} split={split} glow={RED} />
             </Slam>
@@ -343,7 +351,10 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
       <City dark={0.3} pan={0.8} chart={0.6} />
       <Bar active={1} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center", opacity: frame >= fNov ? 1 : 0, scale: String(popSpring(frame, fps, fNov)) }}>
-        <div style={{ display: "inline-block", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 36, color: "#fff", background: BLUE, padding: "8px 26px", borderRadius: 999, letterSpacing: "0.06em" }}>NOVIEMBRE</div>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 14, fontFamily: FONT_BODY, fontWeight: 900, fontSize: 36, color: "#fff", background: BLUE, padding: "8px 26px", borderRadius: 999, letterSpacing: "0.06em" }}>
+          <BrandLogo slug="openai" size={38} />
+          OPENAI · NOVIEMBRE
+        </div>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 322, display: "flex", justifyContent: "center", opacity: frame >= f50 ? 1 : 0 }}>
         <Slam at={f50} from={1.8} dur={6}>
@@ -578,7 +589,10 @@ const Miedo: React.FC<SceneProps> = ({ startMs, dur }) => {
       <Sparks at={fMucho + 4} x={lx} y={ly + 150} n={26} seed="mi" speed={22} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 1196, scale: String(punch(frame, fps, fCom, 0.14)) }}>
         <Pill at={fOai} size={36} bg="rgba(20,20,30,0.85)" border={frame >= fCom ? RED_L : "rgba(255,255,255,0.6)"}>
-          OPENAI NO LO HA COMENTADO
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
+            <BrandLogo slug="openai" size={38} />
+            OPENAI NO LO HA COMENTADO
+          </span>
         </Pill>
       </div>
     </AbsoluteFill>
@@ -729,14 +743,15 @@ export const Thumbnail: React.FC = () => (
     <City dark={0.12} pan={0} trails={false} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
-      <div style={{ marginTop: 26 }}>
+      <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 30 }}>
+        <BrandLogo slug="openai" size={190} style={{ filter: `drop-shadow(0 0 26px ${BLUE})` }} />
         <MetalText text="OPENAI" size={230} top="#FFFFFF" mid="#D7E9FF" bot="#6FA8FF" shineAt={-100} glow={BLUE} />
       </div>
       <div style={{ marginTop: 6, fontFamily: FONT_HEAD, fontSize: 150, lineHeight: 1.08, color: C.ink, background: C.yellow, padding: "0 46px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)` }}>
         SE ESTANCA
       </div>
       <div style={{ position: "relative", marginTop: 40 }}>
-        <SlashMark at={-40} size={560} rest={0.85} color={RED} light={RED_L} style={{ left: "50%", top: "50%", marginLeft: -280, marginTop: -280 }} />
+        <ArrowMark at={-40} size={540} rest={0.9} style={{ left: "50%", top: "50%", marginLeft: -270, marginTop: -270 }} />
         <MetalText text="−20%" size={330} top="#FFFFFF" mid={RED_L} bot={RED} shineAt={-100} glow={RED} />
       </div>
     </div>
@@ -756,29 +771,30 @@ export const Thumbnail: React.FC = () => (
 
 export const SCENES: SceneDef[] = [
   { key: "hook", firstSeg: "hook", C: Hook },
-  { key: "lema", firstSeg: "lema", C: Lema, Enter: enterB, overlap: TEAR, sfx: null },
-  { key: "dato", firstSeg: "dato", C: Dato, Enter: enterA, overlap: TEAR, sfx: null },
-  { key: "bolsa", firstSeg: "bolsa", C: Bolsa, Enter: enterB, overlap: TEAR, sfx: null },
-  { key: "miedo", firstSeg: "miedo", C: Miedo, Enter: enterA, overlap: TEAR, sfx: null },
-  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: enterB, overlap: TEAR, sfx: null },
+  { key: "lema", firstSeg: "lema", C: Lema, Enter: enterUp, overlap: TEAR, sfx: null },
+  { key: "dato", firstSeg: "dato", C: Dato, Enter: enterUp, overlap: TEAR, sfx: null },
+  { key: "bolsa", firstSeg: "bolsa", C: Bolsa, Enter: enterDown, overlap: TEAR, sfx: null },
+  { key: "miedo", firstSeg: "miedo", C: Miedo, Enter: enterDown, overlap: TEAR, sfx: null },
+  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: enterUp, overlap: TEAR, sfx: null },
 ];
 
 export const SfxCues: React.FC = () => {
   const at = (segId: string, q: string, n = 0) => wordF(segId, q, 0, n);
   return (
     <>
-      {/* gancho: corte láser + golpe, «SE ESTANCA», tarjeta del WSJ, barra y «−20%» */}
+      {/* gancho: glitch de IA + golpe, «SE ESTANCA», tarjeta del WSJ, barra y «−20%» */}
       <Sfx at={0} src="boom" volume={0.45} />
-      <Sfx at={0} src="slash" volume={0.5} />
+      <Sfx at={0} src={TRANS_SFX.glitch} volume={0.45} />
+      <Sfx at={at("hook", "estanca")} src="glitch" volume={0.22} />
       <Sfx at={at("hook", "estanca") - 1} src="stamp" volume={0.42} />
       <Sfx at={at("hook", "segun") - 1} src="whoosh" volume={0.3} />
       <Sfx at={at("hook", "segun") + 9} src="stamp" volume={0.4} />
       <Sfx at={at("hook", "20") - 4} src="riser" volume={0.25} />
       <Sfx at={at("hook", "20") - 1} src="impact" volume={0.45} />
       <Sfx at={at("hook", "20") + 4} src="glitch" volume={0.25} />
-      {/* corte en cada cambio de escena */}
+      {/* corte en cada cambio de escena: velas de bolsa */}
       {["lema", "dato", "bolsa", "miedo", "cierre"].map((id) => (
-        <Sfx key={id} at={sceneF(id) - 1} src="slash" volume={0.5} />
+        <Sfx key={id} at={sceneF(id) - 1} src={TRANS_SFX.bars} volume={0.5} />
       ))}
       <Sfx at={at("lema", "menos") - 2} src="stamp" volume={0.45} />
       <Sfx at={at("lema", "minuto")} src="ding" volume={0.28} />

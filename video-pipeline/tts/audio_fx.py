@@ -353,6 +353,52 @@ def shimmer(d=1.0):
     return norm(simple_reverb(x * e, 0.5), 0.45)
 
 
+# ---------------------------------------------------------------- SFX de transiciones tematizadas
+def blip(d=0.34):
+    """8 bits: arpegio de onda cuadrada que sube (transición de píxeles, vídeos de videojuegos)."""
+    tt = t(d)
+    x = np.zeros(len(tt))
+    step = 0.05
+    for k, m in enumerate([72, 76, 79, 84]):
+        i = int(k * step * SR)
+        n = min(int(step * SR * 1.8), len(tt) - i)
+        tl = np.arange(n) / SR
+        x[i:i + n] += 0.5 * np.sign(np.sin(2 * np.pi * note(m) * tl)) * np.exp(-tl * 16)
+    return norm(lp(x, 9000), 0.5)
+
+
+def scan(d=0.5):
+    """Barrido de escáner digital: tono que sube con zumbido (transición «scan» y «glitch» suave)."""
+    tt = t(d)
+    f = 300 + 2600 * (tt / d) ** 1.4
+    ph = np.cumsum(f) / SR
+    x = 0.6 * np.sin(2 * np.pi * ph) + 0.25 * np.sign(np.sin(np.pi * ph))
+    am = 0.7 + 0.3 * np.sign(np.sin(2 * np.pi * 40 * tt))
+    e = np.sin(np.pi * np.minimum(1, tt / d)) ** 0.7
+    return norm(bp(x * am * e, 200, 8000), 0.45)
+
+
+def bars(d=0.45):
+    """Barras de bolsa que suben: ráfaga de ticks ascendentes sobre un whoosh suave."""
+    tt = t(d)
+    x = 0.45 * whoosh(d, True)[: len(tt)]
+    for k in range(8):
+        i = int((0.03 + k * 0.045) * SR)
+        n = min(int(0.03 * SR), len(tt) - i)
+        tl = np.arange(n) / SR
+        x[i:i + n] += 0.5 * np.sin(2 * np.pi * (900 + k * 180) * tl) * np.exp(-tl * 60)
+    return norm(x, 0.6)
+
+
+def warp(d=0.8):
+    """Salto al hiperespacio: whoosh que sube + brillo agudo (transición «warp», espacio y ciencia)."""
+    tt = t(d)
+    f = 120 + 1800 * (tt / d) ** 2.5
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * (tt / d) ** 1.5
+    x = 0.6 * whoosh(d, True)[: len(tt)] + 0.35 * tone
+    return norm(simple_reverb(x, 0.35), 0.75)
+
+
 if __name__ == "__main__":
     out = sys.argv[1]
     dur = float(sys.argv[2])
@@ -362,6 +408,7 @@ if __name__ == "__main__":
                      ("impact", impact), ("riser", riser), ("pop", pop), ("ding", ding),
                      ("glitch", glitch), ("shutter", shutter), ("cash", cash),
                      ("slash", slash), ("boom", boom), ("roar", roar), ("lock", lock), ("stamp", stamp),
-                     ("tick", tick), ("shimmer", shimmer)]:
+                     ("tick", tick), ("shimmer", shimmer),
+                     ("blip", blip), ("scan", scan), ("bars", bars), ("warp", warp)]:
         sf.write(f"{out}/{name}.wav", fn(), SR)
     print("ok")

@@ -5,11 +5,18 @@
  * Piezas genéricas (sin marcas ni personajes) que toman por defecto el color de acento de la categoría
  * (C.nv / C.nvLight, definidos en theme.ts). Receta completa: sección «Estilo v2» de video-pipeline/README.md.
  * Ejemplo de uso de todo el kit: remotion/examples/mh-wilds-switch2-v2-scenes.tsx.
+ * Desde el 5 dic los cortes y las marcas van TEMATIZADOS según la noticia (transitions.tsx); ejemplo sin garras:
+ * remotion/examples/openai-ingresos-scenes.tsx.
  *
- *   Transición   makeSlashEnter(±1) con TEAR  → en SCENES: { Enter, overlap: TEAR, sfx: null } + Sfx "slash" en sceneF(id) - 1
- *   Apertura     tearClip(frame, dir, start, dur) como clipPath + <SlashStrokes dir start />
+ *   Transición   makeEnter(tipo, ±1, color, light) de transitions.tsx (glitch, bars, pixel, scan, iris, warp) con TEAR
+ *                → en SCENES: { Enter, overlap: TEAR, sfx: null } + Sfx TRANS_SFX[tipo] en sceneF(id) - 1.
+ *                Las garras de este archivo (makeSlashEnter(±1), sonido "slash") SOLO en noticias de acción, monstruos,
+ *                terror o peleas.
+ *   Apertura     makeEnter(tipo, 1, color, light, -3) envolviendo el mundo del gancho;
+ *                con garras: tearClip(frame, dir, start, dur) como clipPath + <SlashStrokes dir start />
  *   Texto        MetalText (degradado metálico + brillo + separación cromática) · Slam (cae con «fantasmas») · Letters
- *   Impacto      Shockwave · Sparks · Starburst · WhiteFlash · SlashMark (3 cortes que se dibujan) · SpeedLines
+ *   Impacto      Shockwave · Sparks · Starburst · WhiteFlash · SpeedLines · SlashMark (3 cortes; solo acción/monstruos)
+ *                + marcas por tema en transitions.tsx: ArrowMark · CircleMark · TargetMark · PixelBurst · Glitchy
  *   Ambiente     Embers (brasas / partículas; `palette` para otros colores) · ridge (siluetas para capas en parallax)
  *   Sonido       Sfx (un .wav de public/sfx en un fotograma) · sceneF(id) (primer fotograma de la escena del bloque id)
  */
@@ -31,7 +38,8 @@ export const lerp = (f: number, a: number, b: number, from: number, to: number, 
 const useSvgId = (prefix: string) => prefix + useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
 // =====================================================================
-// CORTE / ZARPAZO: 3 franjas diagonales que rasgan la pantalla (transición entre escenas y apertura)
+// CORTE / ZARPAZO: 3 franjas diagonales que rasgan la pantalla (solo noticias de acción o monstruos;
+// para el resto, las transiciones tematizadas de transitions.tsx)
 // =====================================================================
 type V2 = [number, number];
 const slashAxes = (dir: 1 | -1) => {

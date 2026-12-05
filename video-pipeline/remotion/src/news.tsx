@@ -4,7 +4,8 @@
  */
 import React from "react";
 import * as SI from "simple-icons";
-import { AbsoluteFill, interpolate, OffthreadVideo, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, OffthreadVideo, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import LOGOS from "./data/logos.json";
 import { CommentBubble } from "./art";
 import { MaskLine, TopBar } from "./components";
 import { C, clamp, EASE_IN, EASE_MOVE, FONT_BODY, FONT_HEAD, popSpring, ramp, wordF } from "./lib";
@@ -249,9 +250,16 @@ export const CodeWindow: React.FC<{ lines: { t: string; c?: string }[]; start: n
   );
 };
 
-// ---------- logos reales de marcas (paquete simple-icons, CC0; las marcas son de sus dueños) ----------
+// ---------- logos reales de marcas (las marcas son de sus dueños) ----------
 // Úsalos solo para IDENTIFICAR a la empresa de la noticia: sin deformarlos, recolorearlos de forma rara
-// ni sugerir patrocinio. Si una marca no está en el paquete, se muestra su nombre escrito.
+// ni sugerir patrocinio. Antes de usar una marca, búscala con `node src/tools/logos.mjs <slug…>` (desde remotion/):
+// la guarda en src/data/logos.json desde iconify «logos» (a color), simple-icons, lobehub, CoreUI Brands o MDI.
+// Orden en BrandLogo: logos.json → simple-icons → nombre escrito (solo si no existe en ningún paquete).
+type LogoEntry = { svg: string; w: number; h: number; mono: boolean; hex?: string; source: string };
+const LOGO_DB = LOGOS as unknown as Record<string, LogoEntry>;
+const svgUri = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+/** Ancho/alto del logo (los logos a color no siempre son cuadrados). */
+export const logoAspect = (slug: string) => (LOGO_DB[slug] ? LOGO_DB[slug].w / LOGO_DB[slug].h : 1);
 type SiIcon = { slug: string; title: string; hex: string; path: string };
 const ICONS: SiIcon[] = (Object.values(SI) as unknown[]).filter((x): x is SiIcon => !!x && typeof x === "object" && "slug" in (x as object) && "path" in (x as object));
 export const brandIcon = (slug: string) => ICONS.find((i) => i.slug === slug);
@@ -259,7 +267,22 @@ const isDark = (hex: string) => {
   const n = parseInt(hex, 16);
   return ((n >> 16) & 255) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 < 60;
 };
-export const BrandLogo: React.FC<{ slug: string; size: number; color?: string; style?: React.CSSProperties }> = ({ slug, size, color, style }) => {
+/**
+ * Logo real de la marca, `size` = alto en px. Los logos a color se pintan tal cual; los de una tinta (o si pasas
+ * `color` / `mono`) se pintan con `color`, con el color de la marca si es claro, o en blanco.
+ */
+export const BrandLogo: React.FC<{ slug: string; size: number; color?: string; mono?: boolean; style?: React.CSSProperties }> = ({ slug, size, color, mono, style }) => {
+  const e = LOGO_DB[slug];
+  if (e) {
+    const width = (size * e.w) / e.h;
+    const uri = svgUri(e.svg);
+    if (e.mono || mono || color) {
+      const fill = color ?? (e.hex && !isDark(e.hex) ? `#${e.hex}` : "#FFFFFF");
+      const mask = `url("${uri}") center / contain no-repeat`;
+      return <div role="img" aria-label={slug} style={{ width, height: size, flex: "none", background: fill, WebkitMask: mask, mask, ...style }} />;
+    }
+    return <Img src={uri} alt={slug} style={{ width, height: size, flex: "none", ...style }} />;
+  }
   const icon = brandIcon(slug);
   if (!icon)
     return <div style={{ fontFamily: FONT_HEAD, fontSize: size * 0.5, color: color ?? C.white, lineHeight: 1, ...style }}>{slug.toUpperCase()}</div>;
