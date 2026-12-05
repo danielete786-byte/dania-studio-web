@@ -1,0 +1,15 @@
+{
+ "_nota": "Cuentas oficiales de TikTok COMPROBADAS para las menciones de las descripciones. Añade solo las confirmadas en la web o el centro de ayuda oficial de la empresa, o en el anuncio del propio medio, e indica dónde. Si no se puede confirmar, no se menciona.",
+ "openai": {
+  "handle": "@openai",
+  "fuente": "help.openai.com, «Verifying communications from OpenAI» (lista @OpenAI y @ChatGPT en TikTok)"
+ },
+ "chatgpt": {
+  "handle": "@chatgpt",
+  "fuente": "help.openai.com, «Verifying communications from OpenAI»"
+ },
+ "wsj": {
+  "handle": "@wallstreetjournal",
+  "fuente": "anuncio del WSJ al abrir su TikTok en oct. 2022 (Editor & Publisher: «follow @wallstreetjournal on TikTok»)"
+ }
+}

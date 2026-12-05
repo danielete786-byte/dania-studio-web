@@ -127,7 +127,10 @@ Deja `stories/<carpeta>/<Nombre>.mp4`, `.srt` y `<Nombre>-miniatura.jpg`. Compru
 ### 7. Entregar (no se publica nada automáticamente)
 Con **SendUserFile** (status `proactive`) envía el `.mp4`, el `.srt` y la **miniatura** `.jpg`. En el mensaje, en español:
 1. La noticia en 2-3 líneas + **fuentes con enlace**.
-2. **TikTok**: título, descripción y 6-10 hashtags.
+2. **Descripción para TikTok, siempre y lista para copiar** (5 dic: *«siempre con 5 hashtags, título y las menciones necesarias»*), en dos bloques de código:
+   - **Título** (≤ 70 caracteres).
+   - **Descripción**: la noticia en 2-3 frases fieles al vídeo + la pregunta del cierre + «Te leo en comentarios 👇»; luego las **menciones necesarias** (cuenta oficial de TikTok de la empresa o marca protagonista y del medio fuente) y al final **exactamente 5 hashtags** (empresa, tema, sector y formato).
+   - Solo se mencionan cuentas **comprobadas**: las de `remotion/src/data/tiktok-handles.json`; si falta una, confírmala en la web o el centro de ayuda oficial de la empresa (o en el anuncio del propio medio) y añádela al archivo. Si no se puede confirmar, no se menciona y se avisa.
 3. **X**: un texto de ≤ 280 caracteres con 2-3 hashtags.
 4. Recordatorio: «Añade la canción de tendencia desde la app de TikTok y activa la etiqueta *Contenido generado por IA*».
 5. Cualquier duda sobre la noticia (dato sin confirmar, cifra que cambia rápido).
