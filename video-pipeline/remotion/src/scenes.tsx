@@ -44,7 +44,7 @@ const city = (seed: string, n: number, x0: number, step: number, hMin: number, h
 const FAR_B = city("far", 34, -320, 80, 170, 430, 56, 104);
 const MID_B = city("mid", 24, -320, 112, 280, 660, 86, 150);
 const NEAR_B = city("near", 15, -320, 180, 420, 860, 140, 210);
-const GLOW = { x: 540, y: 1010 };
+const GLOW = { x: 540, y: 900 };
 // gráfico «de bolsa» en el cielo: sube y se desploma (decorado, sin cifras)
 const SKY_CHART = "M -40 520 L 90 470 L 180 500 L 280 420 L 360 450 L 450 380 L 540 410 L 610 560 L 690 520 L 770 680 L 850 650 L 930 820 L 1120 900";
 
@@ -61,13 +61,13 @@ const Towers: React.FC<{ b: Bld[]; base: number; fill: string; win: string; spir
   </g>
 );
 
-const City: React.FC<{ dark?: number; pan?: number; rays?: number; chart?: number }> = ({ dark = 0.3, pan = 1, rays = 1, chart = 1 }) => {
+const City: React.FC<{ dark?: number; pan?: number; rays?: number; chart?: number; trails?: boolean }> = ({ dark = 0.3, pan = 1, rays = 1, chart = 1, trails = true }) => {
   const frame = useCurrentFrame();
   const px = (k: number) => `translate(${(-frame * pan * k).toFixed(1)} 0)`;
   const rayMask = `radial-gradient(circle at ${GLOW.x}px ${GLOW.y}px, #000 0%, rgba(0,0,0,0.6) 30%, transparent 66%)`;
   const pulse = 0.75 + 0.25 * Math.sin(frame / 7);
   return (
-    <AbsoluteFill style={{ overflow: "hidden", background: "linear-gradient(180deg, #01030b 0%, #040b24 22%, #071a4a 44%, #0b3a8c 56%, #1d6fd8 62%, #0a2a66 70%, #040b1f 84%, #02040c 100%)" }}>
+    <AbsoluteFill style={{ overflow: "hidden", background: "linear-gradient(180deg, #01030b 0%, #051233 18%, #0a2a6e 32%, #1758c4 40%, #3a95ff 46%, #1450b0 54%, #08204f 66%, #030817 82%, #02040c 100%)" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
         <defs>
           <pattern id="cityWinFar" width={14} height={22} patternUnits="userSpaceOnUse">
@@ -113,12 +113,24 @@ const City: React.FC<{ dark?: number; pan?: number; rays?: number; chart?: numbe
         <g transform={px(0.2)}>
           <Towers b={MID_B} base={1390} fill="#061232" win="cityWinMid" spire />
         </g>
+        <defs>
+          <linearGradient id="cityBeam" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stopColor="#BFE3FF" stopOpacity={0.5} />
+            <stop offset="0.65" stopColor="#5CC2FF" stopOpacity={0.1} />
+            <stop offset="1" stopColor="#5CC2FF" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        {[0, 1].map((k) => {
+          const bx = k ? 850 : 230;
+          const a = (k ? -1 : 1) * (16 + 12 * Math.sin(frame / 32 + k * 2.1));
+          return <polygon key={k} points={`${bx - 10},1400 ${bx + 10},1400 ${bx + 170},0 ${bx - 170},0`} fill="url(#cityBeam)" transform={`rotate(${a.toFixed(2)} ${bx} 1400)`} />;
+        })}
         <g transform={px(0.45)}>
           <Towers b={NEAR_B} base={1470} fill="#030a1f" win="cityWinNear" />
         </g>
         <g transform={px(0.9)}>
           <rect x={-400} y={1470} width={3000} height={500} fill="#02050f" />
-          {Array.from({ length: 12 }, (_, i) => {
+          {(trails ? Array.from({ length: 12 }) : []).map((_, i) => {
             const dir = i % 2 ? 1 : -1;
             const x = dir > 0 ? ((i * 260 + frame * 26) % 2600) - 600 : 2000 - ((i * 260 + frame * 30) % 2600);
             const y = 1510 + (i % 4) * 34;
@@ -328,7 +340,7 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
   const MONTHS = ["SEP", "OCT", "NOV"];
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <City dark={0.5} pan={0.8} chart={0.6} />
+      <City dark={0.3} pan={0.8} chart={0.6} />
       <Bar active={1} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center", opacity: frame >= fNov ? 1 : 0, scale: String(popSpring(frame, fps, fNov)) }}>
         <div style={{ display: "inline-block", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 36, color: "#fff", background: BLUE, padding: "8px 26px", borderRadius: 999, letterSpacing: "0.06em" }}>NOVIEMBRE</div>
@@ -436,7 +448,7 @@ const Bolsa: React.FC<SceneProps> = ({ startMs, dur }) => {
   const red = Math.max(frame >= f7 ? interpolate(frame, [f7, f7 + 10], [0.35, 0], clamp) : 0, frame >= f10 ? interpolate(frame, [f10, f10 + 10], [0.35, 0], clamp) : 0);
   return (
     <AbsoluteFill style={{ translate: `${shA.x + shB.x}px ${shA.y + shB.y}px`, scale: String(punch(frame, fps, f7, 0.04)) }}>
-      <City dark={0.45} pan={1} chart={0} />
+      <City dark={0.3} pan={1} chart={0} />
       <Bar active={2} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 248, textAlign: "center" }}>
         <MaskLine delay={1} size={112} shadow={C.ink}>
@@ -520,10 +532,11 @@ const Miedo: React.FC<SceneProps> = ({ startMs, dur }) => {
   const sh = useShake(fMucho + 4, 8, 12);
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <City dark={0.5} pan={0.9} chart={0.5} />
+      <City dark={0.3} pan={0.9} chart={0.5} />
       <Bar active={3} />
       {/* misión GTA traducida: «NUEVA MISIÓN · CUADRAR LAS CUENTAS» */}
       <GtaFx name="ia5-mision" from={fMiedo} style={{ translate: "0 -120px" }} />
+      <div style={{ position: "absolute", inset: 0, scale: "1.1", transformOrigin: "540px 800px" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, opacity: frame >= fGaste - 4 ? 1 : 0, scale: String(popSpring(frame, fps, fGaste - 4)) }}>
         <defs>
           <linearGradient id="ia5beam" x1="0" x2="1">
@@ -561,8 +574,9 @@ const Miedo: React.FC<SceneProps> = ({ startMs, dur }) => {
         CENTROS DE DATOS
       </div>
       <div style={{ position: "absolute", left: rx - 150, width: 300, top: ry + 214, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 50, color: C.yellow, opacity: frame >= fIng ? 1 : 0 }}>INGRESOS</div>
+      </div>
       <Sparks at={fMucho + 4} x={lx} y={ly + 150} n={26} seed="mi" speed={22} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1180, scale: String(punch(frame, fps, fCom, 0.14)) }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1196, scale: String(punch(frame, fps, fCom, 0.14)) }}>
         <Pill at={fOai} size={36} bg="rgba(20,20,30,0.85)" border={frame >= fCom ? RED_L : "rgba(255,255,255,0.6)"}>
           OPENAI NO LO HA COMENTADO
         </Pill>
@@ -610,12 +624,12 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const fCom = w("comentarios");
   const fTap = fBur + 16;
   const tx = lerp(frame, fBur - 2, fTap - 2, 960, 330, EASE_MOVE);
-  const ty = lerp(frame, fBur - 2, fTap - 2, 1250, 1010, EASE_MOVE);
+  const ty = lerp(frame, fBur - 2, fTap - 2, 1250, 990, EASE_MOVE);
   const press = interpolate(frame, [fTap - 2, fTap, fTap + 3, fTap + 9], [1, 0.86, 1.08, 1], clamp);
   const sh = useShake(fTe, 8, 12);
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <City dark={0.5} pan={0.8} />
+      <City dark={0.3} pan={0.8} />
       <Bar active={4} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center" }}>
         <MaskLine delay={0} size={118} shadow={C.ink}>
@@ -626,7 +640,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
         </MaskLine>
       </div>
       <Bubble fEst={fEst} />
-      <div style={{ position: "absolute", left: 120, right: 120, top: 920, display: "flex", gap: 40, justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: 120, right: 120, top: 905, display: "flex", gap: 40, justifyContent: "center" }}>
         {[
           { t: "SÍ", c: BLUE },
           { t: "NO", c: RED },
@@ -660,8 +674,8 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
           </div>
         ))}
       </div>
-      <Shockwave at={fTap} x={330} y={1005} color={ICE} max={300} width={20} />
-      <Sparks at={fTap} x={330} y={1005} n={22} seed="c5t" speed={20} dur={16} colors={["#FFFFFF", ICE, BLUE, "#CFE6FF"]} />
+      <Shockwave at={fTap} x={330} y={990} color={ICE} max={300} width={20} />
+      <Sparks at={fTap} x={330} y={990} n={22} seed="c5t" speed={20} dur={16} colors={["#FFFFFF", ICE, BLUE, "#CFE6FF"]} />
       {frame >= fBur - 2 && frame < fTap + 16 ? (
         <div
           style={{
@@ -671,8 +685,9 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
             width: 76,
             height: 76,
             borderRadius: 38,
-            background: "rgba(255,255,255,0.9)",
-            border: `6px solid ${C.ink}`,
+            background: "rgba(255,255,255,0.28)",
+            border: "6px solid #fff",
+            boxShadow: `0 0 0 4px ${C.ink}`,
             scale: String(frame >= fTap - 2 && frame < fTap + 4 ? 0.8 : 1),
             opacity: interpolate(frame, [fTap + 8, fTap + 16], [1, 0], clamp),
           }}
@@ -685,7 +700,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
           </div>
         </Slam>
       </div>
-      <div style={{ position: "absolute", left: 830, top: 1040, scale: String(frame >= fCom - 2 ? popSpring(frame, fps, fCom - 2) : 0), rotate: `${Math.sin(frame / 5) * 5}deg` }}>
+      <div style={{ position: "absolute", left: 930, top: 1100, scale: String(frame >= fCom - 2 ? popSpring(frame, fps, fCom - 2) : 0), rotate: `${Math.sin(frame / 5) * 5}deg` }}>
         <CommentBubble w={130} />
       </div>
       {[0, 1, 2].map((k) => {
@@ -711,7 +726,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
 // =====================================================================
 export const Thumbnail: React.FC = () => (
   <AbsoluteFill style={{ background: "#01030b" }}>
-    <City dark={0.16} pan={0} />
+    <City dark={0.12} pan={0} trails={false} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
       <div style={{ marginTop: 26 }}>
