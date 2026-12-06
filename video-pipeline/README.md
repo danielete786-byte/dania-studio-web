@@ -155,6 +155,8 @@ publicación tras haberse compartido y buscado»*, con sus consejos *«Cómo cre
 - **Que se pueda buscar**: el nombre del juego, la marca o la persona + lo que ha pasado, en el título (≤ 70 caracteres),
   en la primera frase de la descripción y en la voz (de ella salen los subtítulos).
 - **Que se comparta**: cierre con una pregunta concreta, fácil de contestar.
+- Ejemplo: `remotion/examples/fortnite-drake-record-scenes.tsx` (escena «LO ÚTIL» con el dato práctico y escena «MI
+  OPINIÓN» con su tarjeta, entre la noticia y el cierre).
 
 ## Estilo v2 (obligatorio en todos los vídeos)
 
