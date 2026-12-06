@@ -1,0 +1,28 @@
+{
+  "segments": [
+    {"id": "hook", "gap": 0.3, "text": "GTA seis llega a De Guéim Auórds como el juego con más nominaciones."},
+    {"id": "lema", "gap": 0.4, "text": "Te lo cuento en menos de un minuto."},
+    {"id": "cifra", "gap": 0.35, "text": "Opta a ocho premios, incluido juego del año, y su música sonará en directo esa noche."},
+    {"id": "soul", "gap": 0.35, "text": "Además, Yef Kíli promete estrenar una tecnología que cambiará tu futuro. Su imagen solo dice: Sóul."},
+    {"id": "util", "gap": 0.35, "text": "Lo útil: en España es la madrugada del jueves diez al viernes, a la una y media, gratis en Yutúb y Tuích."},
+    {"id": "opinion", "gap": 0.4, "text": "Mi opinión: prometer que cambiará tu futuro es mucho prometer."},
+    {"id": "cierre", "gap": 0.0, "text": "¿Qué crees que será Sóul? Te leo en comentarios."}
+  ],
+  "display": [
+    {"spoken": "GTA seis", "display": "GTA 6"},
+    {"spoken": "De Guéim Auórds", "display": "The Game Awards"},
+    {"spoken": "Yef Kíli", "display": "Geoff Keighley"},
+    {"spoken": "Sóul", "display": "Soul"},
+    {"spoken": "Yutúb", "display": "YouTube"},
+    {"spoken": "Tuích", "display": "Twitch"},
+    {"spoken": "ocho", "display": "8"},
+    {"spoken": "jueves diez", "display": "jueves 10"},
+    {"spoken": "una y media", "display": "1:30"}
+  ],
+  "imagenes": {
+    "gala": "grand empty awards ceremony theater at night seen from the audience, huge stage with giant blank glowing LED screens in magenta and pink, golden spotlight beams cutting through haze, rows of empty red velvet seats, golden confetti floating in the air, no people, epic wide angle, cinematic",
+    "orbe": "mysterious glowing translucent orb of pink and violet light floating above a dark reflective floor in a vast black futuristic void, thin luminous energy filaments swirling around it, volumetric haze, cinematic, ultra detailed",
+    "neon": "tropical beach boulevard at night with tall palm trees, glowing pink and violet neon light reflected on wet asphalt, art deco buildings with blank facades, a retro sports car parked by the curb, no signs, cinematic wide shot",
+    "salon": "cozy dark living room late at night lit only by the glow of a large wall television showing abstract pink light, a game controller and a mug on a coffee table, city lights through the window, pink and violet ambient light, cinematic, shallow depth of field"
+  }
+}

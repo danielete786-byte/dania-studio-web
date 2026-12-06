@@ -22,7 +22,9 @@
   "epicgames": "sin comprobar (5 dic. 2026)",
   "euronews": "su página «Follow us» no enlaza ninguna cuenta de TikTok (6 dic. 2026)",
   "billboard": "sin comprobar: su web no enlaza la cuenta en lo consultado (6 dic. 2026)",
-  "complex": "sin comprobar (6 dic. 2026)"
+  "complex": "sin comprobar (6 dic. 2026)",
+  "thegameawards": "sin comprobar: thegameawards.com no se pudo cargar desde aquí (403, 6 dic. 2026)",
+  "geoffkeighley": "sin comprobar (6 dic. 2026)"
  },
  "ap": {
   "handle": "@apnews",
@@ -31,5 +33,9 @@
  "variety": {
   "handle": "@varietymagazine",
   "fuente": "variety.com, «Variety's 'Actors on Actors' Scores 35 Million TikTok Views» (2022), artículo del propio medio que enlaza su cuenta tiktok.com/@varietymagazine"
+ },
+ "rockstargames": {
+  "handle": "@rockstargames",
+  "fuente": "rockstargames.com, enlace a tiktok.com/@rockstargames en el pie de la web oficial (comprobado el 6 dic. 2026)"
  }
 }
