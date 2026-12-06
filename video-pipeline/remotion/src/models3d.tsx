@@ -339,8 +339,10 @@ export const Logo3D: React.FC<{ slug: string; size?: number; depth?: number; mat
   return (
     <group rotation={[PI, 0, 0]} scale={built.k}>
       <group position={[-built.center.x, -built.center.y, -built.center.z]}>
+        {/* cada capa del SVG un pelo más cerca de la cámara: en los logos de color con piezas superpuestas
+            (el triángulo blanco de YouTube sobre el rectángulo rojo) se ve la de arriba, sin parpadeo de caras coplanarias */}
         {built.meshes.map((m, i) => (
-          <mesh key={i} geometry={m.geo} material={m.mats} />
+          <mesh key={i} geometry={m.geo} material={m.mats} position={[0, 0, (-i * 0.02) / built.k]} />
         ))}
       </group>
     </group>

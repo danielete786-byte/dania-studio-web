@@ -381,12 +381,12 @@ const Cifra: React.FC<SceneProps> = ({ startMs, dur }) => {
         </Hero3D>
       </Stage3D>
       {/* contador gta-fx traducido: «8 · nominaciones · GTA 6, el juego más nominado» */}
-      <GtaFx name="vj2-nominaciones" from={fxFrom} durationInFrames={fxDur} style={{ translate: "0 40px" }} />
+      <GtaFx name="vj2-nominaciones" from={fxFrom} durationInFrames={fxDur} style={{ translate: "0 16px" }} />
       {/* las 8 nominaciones como 8 copas; la primera se ilumina en «juego del año» */}
       <div style={{ position: "absolute", inset: 0, opacity: interpolate(frame, [live - 6, live], [1, 0], clamp) }}>
-        <TrophyGrid at={f8 + 8} x={576} y={700} goty={fGoty} />
+        <TrophyGrid at={f8 + 8} x={576} y={676} goty={fGoty} />
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1168, opacity: interpolate(frame, [live - 6, live], [1, 0], clamp) }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1184, opacity: interpolate(frame, [live - 6, live], [1, 0], clamp) }}>
         <Pill at={fGoty} size={44} bg={GOLD} color={C.ink} border="#ffffff" glow={GOLD}>
           ★ INCLUIDO JUEGO DEL AÑO
         </Pill>
@@ -571,34 +571,34 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
       </div>
       <GtaFx name="vj2-objetivo" from={fxFrom} durationInFrames={Math.max(1, Math.min(210, dur - fxFrom))} />
       {/* calendario: la gala es el jueves 10 en Los Ángeles → en España, madrugada del viernes 11 */}
-      <CalTile at={fJue} x={110} y={640} wd="JUE" d="10" label="GALA EN EE. UU." />
-      <CalTile at={fVie} x={720} y={640} wd="VIE" d="11" label="ESPAÑA · 01:30" hi />
-      <svg width={300} height={120} style={{ position: "absolute", left: 390, top: 720, overflow: "visible", opacity: arrow }}>
+      <CalTile at={fJue} x={110} y={694} wd="JUE" d="10" label="GALA EN EE. UU." />
+      <CalTile at={fVie} x={720} y={694} wd="VIE" d="11" label="ESPAÑA · 01:30" hi />
+      <svg width={300} height={120} style={{ position: "absolute", left: 390, top: 780, overflow: "visible", opacity: arrow }}>
         <path d={`M 20 60 L ${20 + 220 * arrow} 60`} stroke={PINK_L} strokeWidth={14} strokeLinecap="round" />
         <path d={`M ${210 * arrow + 10} 30 L ${240 * arrow + 10} 60 L ${210 * arrow + 10} 90`} fill="none" stroke={PINK_L} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <div style={{ position: "absolute", left: 480, top: 620, width: 120, height: 120, scale: String(frame >= fMad ? popSpring(frame, fps, fMad) : 0), rotate: `${Math.sin(frame / 10) * 6}deg`, filter: `drop-shadow(0 0 18px ${GOLD})` }}>
+      <div style={{ position: "absolute", left: 480, top: 690, width: 120, height: 120, scale: String(frame >= fMad ? popSpring(frame, fps, fMad) : 0), rotate: `${Math.sin(frame / 10) * 6}deg`, filter: `drop-shadow(0 0 18px ${GOLD})` }}>
         <MoonIcon size={120} />
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 960, textAlign: "center", opacity: frame >= f130 ? 0.9 : 0, fontFamily: FONT_BODY, fontWeight: 800, fontSize: 28, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 984, textAlign: "center", opacity: frame >= f130 ? 0.9 : 0, fontFamily: FONT_BODY, fontWeight: 800, fontSize: 27, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
         PENÍNSULA Y BALEARES · CANARIAS: 00:30
       </div>
       {/* gratis en YouTube y Twitch: logos reales en 3D */}
-      <Stage3D top={1000} height={190} width={300} left={200} fov={26} camera={[0, 0, 10]} fade={0} accent="#FF0000" light="#FFB3B3">
+      <Stage3D top={1022} height={176} width={320} left={150} fov={26} camera={[0, 0, 10]} fade={0} accent="#FF0000" light="#FFB3B3">
         <Hero3D at={fYt} spin={0} sway={0.5} float={0.05} turn={-1.2} flips={[fYt + 2]}>
-          <Logo3D slug="youtube" size={3.6} />
+          <Logo3D slug="youtube" size={4.2} />
         </Hero3D>
       </Stage3D>
-      <Stage3D top={1000} height={190} width={300} left={580} fov={26} camera={[0, 0, 10]} fade={0} accent="#9146FF" light="#D6C2FF">
+      <Stage3D top={1022} height={176} width={320} left={610} fov={26} camera={[0, 0, 10]} fade={0} accent="#9146FF" light="#D6C2FF">
         <Hero3D at={fTw} spin={0} sway={0.5} float={0.05} turn={-1.2} flips={[fTw + 2]}>
-          <Logo3D slug="twitch" size={3.2} />
+          <Logo3D slug="twitch" size={3.7} />
         </Hero3D>
       </Stage3D>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1010, display: "flex", justifyContent: "center", opacity: frame >= fGra ? 1 : 0, scale: String(popSpring(frame, fps, fGra)) }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1060, display: "flex", justifyContent: "center", opacity: frame >= fGra ? 1 : 0, scale: String(popSpring(frame, fps, fGra)) }}>
         <div style={{ fontFamily: FONT_HEAD, fontSize: 64, color: C.ink, background: GOLD_L, padding: "0 22px 4px", borderRadius: 14, rotate: "-4deg", boxShadow: `0 6px 0 ${C.ink}` }}>GRATIS</div>
       </div>
       {/* consejo práctico */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1196 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1206 }}>
         <Pill at={fTw + 8} size={34} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
           <BellIcon size={34} />
           CONSEJO: ACTIVA EL RECORDATORIO
