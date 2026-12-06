@@ -17,6 +17,13 @@
   "fuente": "epicgames.com/help, «How do I know whether a Fortnite promotion is an official Fortnite promotion?» (TikTok: @Fortnite)"
  },
  "_no_mencionar": {
-  "drake": "sin cuenta oficial de TikTok confirmada (su representante lo negó en 2022, Page Six)"
+  "drake": "sin cuenta oficial de TikTok confirmada (su representante lo negó en 2022, Page Six)",
+  "anthropic": "sin cuenta oficial de TikTok comprobada (búsqueda del 6 dic. 2026: solo cuentas de X)",
+  "epicgames": "sin comprobar (5 dic. 2026)",
+  "euronews": "su página «Follow us» no enlaza ninguna cuenta de TikTok (6 dic. 2026)"
+ },
+ "ap": {
+  "handle": "@apnews",
+  "fuente": "anuncio de la propia AP «From the telegraph to TikTok» (oct. 2022, ds.svcs.associatedpress.com): cuenta @APNews"
  }
 }

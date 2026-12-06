@@ -1,0 +1,21 @@
+{
+  "segments": [
+    {"id": "hook", "gap": 0.3, "text": "La inteligencia artificial ha encontrado grietas en el cifrado que protege internet."},
+    {"id": "lema", "gap": 0.4, "text": "Te lo cuento en menos de un minuto."},
+    {"id": "quien", "gap": 0.35, "text": "Anthropic usó su modelo, Clod, para dar con una forma teórica de romperlo."},
+    {"id": "nsa", "gap": 0.35, "text": "Y la ene ese a avisa: lo que han hallado los laboratorios de IA es una amenaza significativa, aunque no inmediata."},
+    {"id": "gigantes", "gap": 0.35, "text": "Por eso ocho gigantes, como Apple, Google, Microsoft y Amazon, piden pasar cuanto antes al cifrado poscuántico."},
+    {"id": "cierre", "gap": 0.0, "text": "¿Te preocupa la seguridad de tus datos? Te leo en comentarios."}
+  ],
+  "display": [
+    {"spoken": "Clod", "display": "Claude"},
+    {"spoken": "ene ese a", "display": "NSA"},
+    {"spoken": "ocho", "display": "8"}
+  ],
+  "imagenes": {
+    "ciudad": "aerial view of a futuristic city at night under a giant translucent glowing blue energy shield dome, thin bright white cracks spreading across the dome, cold blue neon lights, light rain, volumetric fog, wide angle",
+    "candado": "giant chrome padlock floating in darkness, glowing electric blue cracks spreading across its polished metal body, small metal shards and sparks breaking off, cyan rim light, dark smoky background, dramatic macro product shot",
+    "servidores": "vast dark data center corridor, endless rows of black server racks with glowing blue lights, red warning light reflections on a polished floor, volumetric fog and light beams, wide angle",
+    "boveda": "massive round steel vault door slightly open, cold blue light pouring out of the gap, glowing lock bolts, polished dark floor with reflections, volumetric haze, wide angle"
+  }
+}
