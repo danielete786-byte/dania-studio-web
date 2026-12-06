@@ -159,7 +159,7 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
           </Slam>
         </div>
         {/* «ha batido el récord mundial» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 718, display: "flex", justifyContent: "center" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 732, display: "flex", justifyContent: "center" }}>
           <div style={{ position: "relative" }}>
             <Starburst at={fRec} r={340} color={GOLD_L} />
             <Slam at={fRec} from={3} dur={5} rotate={-10}>
@@ -170,7 +170,7 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
           </div>
         </div>
         {/* ecualizador del concierto: late desde el principio y golpea en «batido» */}
-        <Equalizer at={-12} x={150} y={900} w={780} h={180} boost={frame >= fBat ? interpolate(frame, [fBat, fBat + 6, fBat + 16], [0, 1, 0.4], clamp) : 0} />
+        <Equalizer at={-12} x={150} y={910} w={780} h={175} boost={frame >= fBat ? interpolate(frame, [fBat, fBat + 6, fBat + 16], [0, 1, 0.4], clamp) : 0} />
         <div style={{ position: "absolute", left: 0, right: 0, top: 1130 }}>
           <Pill at={fDig} size={44}>
             <span style={{ color: PINK_L }}>●</span> DE CONCIERTOS DIGITALES
@@ -585,12 +585,12 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
           en videojuegos
         </MaskLine>
       </div>
-      <Stage3D top={560} height={420} fov={30} camera={[0, 0, 10]} fade={0} accent={GOLD} light={GOLD_L}>
-        <Hero3D at={fVid} spin={0} sway={0.35} float={0.07} turn={-1.6} scale={1.2}>
+      <Stage3D top={548} height={460} fov={30} camera={[0, 0, 10]} fade={0} accent={GOLD} light={GOLD_L}>
+        <Hero3D at={fVid} spin={0} sway={0.35} float={0.07} turn={-1.6} scale={1.5}>
           <PhotoCard3D dir={IMG} name="luces" width={2.3} accent={GOLD} />
         </Hero3D>
       </Stage3D>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 985, display: "flex", flexDirection: "column", alignItems: "center", opacity: frame >= fNue ? 1 : 0 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1018, display: "flex", flexDirection: "column", alignItems: "center", opacity: frame >= fNue ? 1 : 0 }}>
         <div style={{ position: "relative" }}>
           <Starburst at={fEst} r={330} color={GOLD_L} />
           <Slam at={fNue} from={2.6} dur={6} rotate={-5}>
@@ -598,8 +598,8 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
           </Slam>
         </div>
       </div>
-      <Shockwave at={fEst} x={540} y={1030} color={GOLD_L} />
-      <Sparks at={fEst} x={540} y={1030} n={34} seed="oest" speed={28} colors={["#FFFFFF", GOLD_L, GOLD, PINK_L]} />
+      <Shockwave at={fEst} x={540} y={1062} color={GOLD_L} />
+      <Sparks at={fEst} x={540} y={1062} n={34} seed="oest" speed={28} colors={["#FFFFFF", GOLD_L, GOLD, PINK_L]} />
       <Embers n={16} seed="opn" size={0.6} opacity={0.5} speed={0.6} palette={GOLDS} />
     </AbsoluteFill>
   );
