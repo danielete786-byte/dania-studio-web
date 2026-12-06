@@ -69,6 +69,11 @@ Reglas:
 - Nombres extranjeros que la voz pueda pronunciar mal: escríbelos como suenan («Juang») y corrígelos en `display`.
 - Evita siglas que suenan raras en voz alta (mejor «jefe» o «consejero delegado» que «CEO»).
 - Español de España, tono cercano y directo.
+- **Publicación útil** (ver [Publicación útil](#publicación-útil-tiktok)): al menos un **detalle útil** concreto (cifra,
+  fecha y hora de España, precio, plataforma, dónde verlo o cómo conseguirlo, qué cambia para el jugador o el usuario) y
+  una **opinión sincera** corta y marcada como tal («Mi opinión: …»), con un **consejo práctico** si encaja.
+- Si `stories/<fecha>-<categoría>` ya existe (un vídeo hecho a mano ese día), no la sobrescribas: elige otra noticia y
+  usa la carpeta `<fecha>-<categoría>-2`.
 - **Fotos UHD**: añade al mismo `script.json` la clave `"imagenes"` con 3-4 prompts en inglés (escenarios u objetos del
   tema de la noticia, con la luz del color de acento; **sin personas reales, logotipos ni textos**) y lanza `./img.sh` en
   segundo plano mientras haces la voz (ver [Modelos 3D y fotos UHD](#modelos-3d-y-fotos-uhd-obligatorio-en-todos-los-vídeos)):
@@ -129,13 +134,27 @@ Con **SendUserFile** (status `proactive`) envía el `.mp4`, el `.srt` y la **min
 1. La noticia en 2-3 líneas + **fuentes con enlace**.
 2. **Descripción para TikTok, siempre y lista para copiar** (5 dic: *«siempre con 5 hashtags, título y las menciones necesarias»*), en dos bloques de código:
    - **Título** (≤ 70 caracteres).
-   - **Descripción**: la noticia en 2-3 frases fieles al vídeo + la pregunta del cierre + «Te leo en comentarios 👇»; luego las **menciones necesarias** (cuenta oficial de TikTok de la empresa o marca protagonista y del medio fuente) y al final **exactamente 5 hashtags** (empresa, tema, sector y formato).
+   - **Descripción** (150-400 caracteres sin contar menciones ni hashtags): la noticia en 2-3 frases fieles al vídeo, con las palabras que la gente busca (juego, marca o persona + lo que ha pasado); una línea **«📌 Lo útil: …»** (fecha, hora de España, precio, plataforma, dónde verlo o cómo conseguirlo); una línea **«💬 Mi opinión: …»** (la del vídeo); la pregunta del cierre + «Te leo en comentarios 👇»; luego las **menciones necesarias** (cuenta oficial de TikTok de la empresa o marca protagonista y del medio fuente) y al final **exactamente 5 hashtags** (empresa, tema, sector y formato).
    - Solo se mencionan cuentas **comprobadas**: las de `remotion/src/data/tiktok-handles.json`; si falta una, confírmala en la web o el centro de ayuda oficial de la empresa (o en el anuncio del propio medio) y añádela al archivo. Si no se puede confirmar, no se menciona y se avisa.
 3. **X**: un texto de ≤ 280 caracteres con 2-3 hashtags.
 4. Recordatorio: «Añade la canción de tendencia desde la app de TikTok y activa la etiqueta *Contenido generado por IA*».
 5. Cualquier duda sobre la noticia (dato sin confirmar, cifra que cambia rápido).
 
 No hagas commit de los vídeos ni de `stories/`.
+
+## Publicación útil (TikTok)
+6 dic: TikTok impulsó el vídeo de Drake y Fortnite (+212 visualizaciones) porque *«a ~21 personas les pareció útil tu
+publicación tras haberse compartido y buscado»*, con sus consejos *«Cómo crear una publicación útil»*. El usuario:
+*«Tenlo en cuenta para crear los vídeos, que si los hacemos con ese consejo ganamos más»*. En cada vídeo:
+- **Experiencia real y visuales claros**: más de 20 s (25-35 s), imágenes nítidas y un protagonista por escena.
+- **Detalles útiles**: lo que el espectador puede usar (cifra exacta, fecha y hora de España, precio, plataforma, dónde
+  verlo, cómo conseguirlo, qué cambia para él), en la voz, en pantalla y en la descripción (línea «📌 Lo útil: …»).
+- **Opinión sincera y consejo práctico**: una frase «Mi opinión: …» clara y razonable, con su tarjeta «MI OPINIÓN» en
+  pantalla, y un consejo si encaja («si te lo perdiste…», «antes de comprarlo…»). Siempre como opinión, nunca como dato,
+  y sin atacar a personas.
+- **Que se pueda buscar**: el nombre del juego, la marca o la persona + lo que ha pasado, en el título (≤ 70 caracteres),
+  en la primera frase de la descripción y en la voz (de ella salen los subtítulos).
+- **Que se comparta**: cierre con una pregunta concreta, fácil de contestar.
 
 ## Estilo v2 (obligatorio en todos los vídeos)
 

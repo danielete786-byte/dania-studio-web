@@ -20,10 +20,16 @@
   "drake": "sin cuenta oficial de TikTok confirmada (su representante lo negó en 2022, Page Six)",
   "anthropic": "sin cuenta oficial de TikTok comprobada (búsqueda del 6 dic. 2026: solo cuentas de X)",
   "epicgames": "sin comprobar (5 dic. 2026)",
-  "euronews": "su página «Follow us» no enlaza ninguna cuenta de TikTok (6 dic. 2026)"
+  "euronews": "su página «Follow us» no enlaza ninguna cuenta de TikTok (6 dic. 2026)",
+  "billboard": "sin comprobar: su web no enlaza la cuenta en lo consultado (6 dic. 2026)",
+  "complex": "sin comprobar (6 dic. 2026)"
  },
  "ap": {
   "handle": "@apnews",
   "fuente": "anuncio de la propia AP «From the telegraph to TikTok» (oct. 2022, ds.svcs.associatedpress.com): cuenta @APNews"
+ },
+ "variety": {
+  "handle": "@varietymagazine",
+  "fuente": "variety.com, «Variety's 'Actors on Actors' Scores 35 Million TikTok Views» (2022), artículo del propio medio que enlaza su cuenta tiktok.com/@varietymagazine"
  }
 }

@@ -1,0 +1,26 @@
+{
+  "segments": [
+    {"id": "hook", "gap": 0.3, "text": "El concierto de Dréik en Fórtnait ha batido el récord mundial de conciertos digitales."},
+    {"id": "lema", "gap": 0.4, "text": "Te lo cuento en menos de un minuto."},
+    {"id": "cifra", "gap": 0.35, "text": "Según Épic Géims, más de diecinueve millones de jugadores lo vivieron a la vez."},
+    {"id": "record", "gap": 0.35, "text": "Supera los doce millones de Trávis Scot y es el mayor evento en directo de la historia de Fórtnait."},
+    {"id": "util", "gap": 0.35, "text": "Y ya puedes jugar Fórtnait Ínfinit: si ganas, saltas a otra partida en marcha con tus armas."},
+    {"id": "opinion", "gap": 0.4, "text": "Mi opinión: los conciertos en videojuegos ya son el nuevo estadio."},
+    {"id": "cierre", "gap": 0.0, "text": "¿Lo viste en directo? Te leo en comentarios."}
+  ],
+  "display": [
+    {"spoken": "Dréik", "display": "Drake"},
+    {"spoken": "Fórtnait Ínfinit", "display": "Fortnite Infinite"},
+    {"spoken": "Fórtnait", "display": "Fortnite"},
+    {"spoken": "Épic Géims", "display": "Epic Games"},
+    {"spoken": "diecinueve millones", "display": "19 millones"},
+    {"spoken": "doce millones", "display": "12 millones"},
+    {"spoken": "Trávis Scot", "display": "Travis Scott"}
+  ],
+  "imagenes": {
+    "luces": "aerial view of a gigantic dark stadium bowl filled with millions of tiny glowing violet and gold light points arranged in concentric rings around a colossal empty circular stage, volumetric light beams rising into the night sky, haze, epic scale, wide angle",
+    "escenario": "colossal futuristic floating concert stage in a night sky inside a fantasy game world, huge blank glowing panels in violet and gold, laser beams cutting through thick smoke, golden pyrotechnic sparks and confetti, empty stage, epic scale, wide angle",
+    "bahia": "aerial view of a stylized coastal bay at golden hour walled off from the mainland by a colossal futuristic glowing barrier wall, colorful video game landscape with small towns, forests and cliffs, dramatic clouds, cinematic",
+    "mando": "modern wireless game controller resting on a dark glossy desk, violet and magenta neon rim light, floating golden particles, shallow depth of field, cinematic product shot"
+  }
+}
