@@ -788,8 +788,8 @@ export const Thumbnail: React.FC = () => (
         Y LA MISTERIOSA «SOUL»
       </div>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1450, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 42, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
-      JUEVES 10 · <span style={{ color: GOLD_L }}>01:30 EN ESPAÑA</span>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1450, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
+      MADRUGADA DEL VIE 11 · <span style={{ color: GOLD_L }}>01:30 EN ESPAÑA</span>
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1600, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", opacity: 0.8 }}>
       VIDEOJUEGOS · EN MENOS DE 1 MINUTO

@@ -156,7 +156,9 @@ publicación tras haberse compartido y buscado»*, con sus consejos *«Cómo cre
   en la primera frase de la descripción y en la voz (de ella salen los subtítulos).
 - **Que se comparta**: cierre con una pregunta concreta, fácil de contestar.
 - Ejemplo: `remotion/examples/fortnite-drake-record-scenes.tsx` (escena «LO ÚTIL» con el dato práctico y escena «MI
-  OPINIÓN» con su tarjeta, entre la noticia y el cierre).
+  OPINIÓN» con su tarjeta, entre la noticia y el cierre). Para un evento con hora (gala, directo, presentación):
+  `remotion/examples/tga-gta6-soul-scenes.tsx` (misión gta-fx «Hora en España 01:30 h», calendario jueves → viernes,
+  Canarias aparte, logos 3D de dónde verlo y «CONSEJO: ACTIVA EL RECORDATORIO»; cortes «iris» de gala).
 
 ## Estilo v2 (obligatorio en todos los vídeos)
 
