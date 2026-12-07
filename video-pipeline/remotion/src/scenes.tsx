@@ -1,19 +1,21 @@
 /**
- * HISTORIA: «GTA 6 llega a The Game Awards como el juego con más nominaciones» (Videojuegos · 6 dic 2026, 2.º vídeo del día).
- * - GTA 6 es el juego con más nominaciones de The Game Awards 2026: 8, incluida juego del año (VGC, GameSpot, PC Gamer).
- * - Geoff Keighley anunció en X el 4 de diciembre «The Music of Grand Theft Auto VI», una actuación en directo solo esa
- *   noche (Insider Gaming, GameSpot), y el estreno en el escenario de una tecnología que «cambiará literalmente tu futuro»:
- *   en la imagen del anuncio solo se lee «Soul» y no ha dicho qué es (PC Gamer, Insider Gaming, Screen Rant).
- * - Detalle útil: la gala es el jueves 10 de diciembre a las 16:30 PT / 19:30 ET → en España peninsular, 01:30 de la
- *   madrugada del viernes 11 (Canarias 00:30); gratis en YouTube y Twitch (Pure Xbox, Kotaku en Español, Nintenderos).
- * - Opinión del canal, dicha como opinión: «prometer que cambiará tu futuro es mucho prometer».
+ * HISTORIA: «YouTube ya no paga con sus suscripciones las canciones hechas 100 % con IA» (IA · 7 dic 2026; anuncio del 4 dic).
+ * - YouTube anunció el viernes 4 de diciembre (blog oficial «How we're protecting and rewarding artists as AI changes
+ *   music») que excluye las pistas «fully AI» del reparto de las suscripciones de YouTube Music y Premium; el cambio se
+ *   está aplicando ya (Axios, 4 dic.; TechCrunch, 5 dic.).
+ * - No las elimina ni las desmonetiza del todo: ese dinero se queda para los artistas humanos (TechCrunch, Axios).
+ * - Detalle útil: un detector de voz (amplía su detección de parecido) para que los artistas que se apunten encuentren
+ *   canciones que imitan su voz cantada con IA y pidan retirarlas (YouTube, Axios, TechCrunch).
+ * - Opinión del canal, dicha como opinión: «es justo, aunque lo difícil serán las canciones mitad IA» (la cobertura señala
+ *   que las pistas híbridas no quedan claras).
  *
- * Estilo v2 tematizado (gala de premios + estrenos) y «publicación útil» (README): cortes «iris» rosas (transitions.tsx:
- * diafragma de cámara, gala y estrenos) y focos de escenario, fotos UHD generadas con IA en local (./img.sh: gala, orbe,
- * neon, salon; parallax 2.5D), modelos 3D (models3d.tsx): logo de Rockstar Games, trofeo dorado, orbe «Soul», logos de
- * YouTube y Twitch y foto en tarjeta 3D; fila de 8 trofeos, calendario jueves → viernes, tarjeta «MI OPINIÓN» y dos
- * efectos gta-fx en español (contador «8 nominaciones» y misión «Hora en España 01:30 h → Míralo gratis en YouTube o Twitch»).
- * Logos reales: node src/tools/logos.mjs rockstargames youtube=logos:youtube-icon twitch=logos:twitch
+ * Estilo v2 tematizado (dinero + detector) y «publicación útil» (README): cortes «bars» rojos (el dinero que deja de
+ * llegar) y «scan» cian en el detector de voz; fotos UHD generadas con IA en local (./img.sh: estudio, vinilo, robot,
+ * micro; parallax 2.5D); 3D (models3d.tsx): logo de YouTube, monedas 3D tachadas, logos de YouTube Music y YouTube, foto
+ * en tarjeta 3D y núcleo de IA; monedas que vuelan de la IA a los artistas, buscador de canciones con escáner, tarjeta
+ * «MI OPINIÓN», toque en SÍ/NO y dos efectos gta-fx en español (sello «CONFIRMADO · YouTube · 4 dic. 2026» y misión
+ * «Si eres artista · Detector de voz → Pide que quiten tus imitaciones con IA»).
+ * Logos reales: node src/tools/logos.mjs youtube=logos:youtube-icon youtubemusic
  */
 import React, { useId } from "react";
 import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
@@ -22,26 +24,31 @@ import { MaskLine, punch, useShake } from "./components";
 import { Embers, lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, Starburst, TEAR, WhiteFlash } from "./fx";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, popSpring, wordF } from "./lib";
 import { GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
-import { Bubble3D, Hero3D, Logo3D, PhotoCard3D, Stage3D, Trophy3D } from "./models3d";
+import { Coins3D, Hero3D, Logo3D, NeuralCore3D, PhotoCard3D, Stage3D } from "./models3d";
 import { AiImageNote, Glint, UhdPhoto } from "./photo";
-import { CircleMark, Glitchy, makeEnter, TRANS_SFX } from "./transitions";
+import { CircleMark, Glitchy, makeEnter, PixelBurst, TargetMark, TRANS_SFX } from "./transitions";
 
-const IMG = "2026-12-06-videojuegos-2"; // fotos de ./img.sh stories/2026-12-06-videojuegos-2 (prompts en script.json → "imagenes")
+const IMG = "2026-12-07-ia"; // fotos de ./img.sh stories/2026-12-07-ia (prompts en script.json → "imagenes")
 
-const DATE = "6 DIC";
-const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={5} label="VIDEOJUEGOS" date={DATE} />;
-const PINK = "#FF2E88";
-const PINK_L = "#FF8FC2";
+const DATE = "7 DIC";
+const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={5} label="NOTICIA IA" date={DATE} />;
+const RED = "#FF0033"; // rojo de YouTube
+const RED_L = "#FF6B7A";
+const CYAN = "#2FE0FF";
+const CYAN_L = "#B8F4FF";
 const GOLD = "#FFC94A";
 const GOLD_L = "#FFE7A3";
-const VIOLET = "#9B5CFF";
-const NEON: [string, string, string] = ["#FFFFFF", PINK_L, PINK];
+const OK_GREEN = "#2EE6A0";
+const REDS: [string, string, string] = ["#FFFFFF", RED_L, RED];
 const GOLDS: [string, string, string] = ["#FFFFFF", GOLD_L, GOLD];
+const CYANS: [string, string, string] = ["#FFFFFF", CYAN_L, CYAN];
 
-// transiciones del tema: diafragma «iris» rosa (gala de premios y estrenos), girando a un lado o al otro
-const enterUp = makeEnter("iris", 1, PINK, PINK_L);
-const enterDown = makeEnter("iris", -1, PINK, PINK_L);
-const Open = makeEnter("iris", 1, PINK, PINK_L, -3);
+// transiciones del tema: barras de bolsa rojas que caen (el dinero que deja de llegar) y escáner cian (detector de voz)
+const Open = makeEnter("bars", -1, RED, RED_L, -3);
+const barsUp = makeEnter("bars", 1, RED, RED_L);
+const barsDown = makeEnter("bars", -1, RED, RED_L);
+const scanIn = makeEnter("scan", 1, CYAN, CYAN_L);
+const scanOut = makeEnter("scan", -1, CYAN, CYAN_L);
 
 const svgId = (raw: string) => raw.replace(/[^a-zA-Z0-9_-]/g, "");
 
@@ -49,10 +56,10 @@ const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSP
   children,
   at,
   style,
-  bg = "rgba(28,6,24,0.84)",
-  border = PINK_L,
+  bg = "rgba(24,4,10,0.86)",
+  border = RED_L,
   size = 40,
-  glow = PINK,
+  glow = RED,
   color = "#fff",
 }) => {
   const frame = useCurrentFrame();
@@ -66,236 +73,198 @@ const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSP
   );
 };
 
-// focos de escenario que barren la gala (fondo del gancho y de la miniatura)
-const Spotlights: React.FC<{ color: string; opacity?: number; still?: boolean }> = ({ color, opacity = 0.85, still = false }) => {
+// señal de «prohibido» que se dibuja (aro + barra) sobre lo que deja de cobrar
+const NoSign: React.FC<{ at: number; size: number; x: number; y: number; color?: string; stroke?: number }> = ({ at, size, x, y, color = RED, stroke = 28 }) => {
   const frame = useCurrentFrame();
-  const id = svgId(useId());
-  const f = still ? 20 : frame;
-  const beams = [
-    { x: 110, base: -17, sp: 0.05, ph: 0 },
-    { x: 970, base: 17, sp: 0.043, ph: 1.7 },
-    { x: 540, base: 0, sp: 0.037, ph: 3.1 },
-  ];
+  const t = frame - at;
+  if (t < 0) return null;
+  const c = size / 2;
+  const R = c - stroke / 2 - 6;
+  const L = 2 * Math.PI * R;
+  const ring = interpolate(t, [0, 9], [0, 1], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const bar = interpolate(t, [5, 11], [0, 1], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const d = R * Math.SQRT1_2;
+  const s = interpolate(t, [0, 4, 9], [1.3, 0.95, 1], clamp);
   return (
-    <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, mixBlendMode: "screen", opacity, pointerEvents: "none" }}>
-      <defs>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={color} stopOpacity={0.75} />
-          <stop offset="0.65" stopColor={color} stopOpacity={0.14} />
-          <stop offset="1" stopColor={color} stopOpacity={0} />
-        </linearGradient>
-        <filter id={`${id}b`} x="-50%" y="-10%" width="200%" height="120%">
-          <feGaussianBlur stdDeviation="16" />
-        </filter>
-      </defs>
-      {beams.map((b, i) => {
-        const ang = b.base + Math.sin(f * b.sp + b.ph) * 15;
-        return (
-          <path
-            key={i}
-            d={`M ${b.x - 16} -30 L ${b.x + 16} -30 L ${b.x + 240} 1750 L ${b.x - 240} 1750 Z`}
-            fill={`url(#${id}g)`}
-            filter={`url(#${id}b)`}
-            transform={`rotate(${ang} ${b.x} -30)`}
-          />
-        );
-      })}
+    <svg width={size} height={size} style={{ position: "absolute", left: x - c, top: y - c, overflow: "visible", scale: String(s), filter: `drop-shadow(0 0 18px ${color}) drop-shadow(0 6px 0 ${C.ink})` }}>
+      <circle cx={c} cy={c} r={R} fill="none" stroke={color} strokeWidth={stroke} strokeDasharray={L} strokeDashoffset={L * (1 - ring)} transform={`rotate(-135 ${c} ${c})`} strokeLinecap="round" />
+      {bar > 0 ? <line x1={c - d} y1={c - d} x2={c - d + 2 * d * bar} y2={c - d + 2 * d * bar} stroke={color} strokeWidth={stroke} strokeLinecap="round" /> : null}
     </svg>
   );
 };
 
-const TrophyIcon: React.FC<{ size: number; color?: string }> = ({ size, color = GOLD }) => (
-  <svg width={size} height={size} viewBox="0 0 100 100">
-    <circle cx={50} cy={50} r={46} fill="rgba(16,6,22,0.9)" stroke={color} strokeWidth={5} />
-    <path d="M 32 28 H 68 V 44 Q 68 62 50 64 Q 32 62 32 44 Z" fill={color} />
-    <path d="M 32 32 H 22 Q 22 48 34 50 M 68 32 H 78 Q 78 48 66 50" fill="none" stroke={color} strokeWidth={5} />
-    <rect x={45} y={63} width={10} height={10} fill={color} />
-    <rect x={36} y={72} width={28} height={8} rx={3} fill={color} />
+const NoteIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40">
+    <path d="M 15 30 V 9 L 33 5 V 26" fill="none" stroke={color} strokeWidth={4} strokeLinejoin="round" />
+    <ellipse cx={11} cy={30} rx={5.5} ry={4.5} fill={color} />
+    <ellipse cx={29} cy={26} rx={5.5} ry={4.5} fill={color} />
   </svg>
 );
 
-// fila de trofeos: una por nominación (8), en cascada
-const TrophyRow: React.FC<{ at: number; y: number; n: number; size?: number; stagger?: number }> = ({ at, y, n, size = 92, stagger = 3 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const gap = 12;
-  const x0 = (1080 - (n * size + (n - 1) * gap)) / 2;
-  return (
-    <>
-      {Array.from({ length: n }, (_, i) => {
-        const t0 = at + i * stagger;
-        const s = frame >= t0 ? popSpring(frame, fps, t0) : 0;
-        const bob = frame >= t0 ? Math.sin((frame - t0) / 6 + i) * 4 : 0;
-        return (
-          <div key={i} style={{ position: "absolute", left: x0 + i * (size + gap), top: y + bob, width: size, height: size, scale: String(s), filter: `drop-shadow(0 0 12px ${GOLD})` }}>
-            <TrophyIcon size={size} />
-          </div>
-        );
-      })}
-    </>
-  );
-};
+const CoinIcon: React.FC<{ size: number }> = ({ size }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <circle cx={50} cy={50} r={46} fill={GOLD} stroke="#B87A0E" strokeWidth={6} />
+    <circle cx={50} cy={50} r={34} fill="none" stroke={GOLD_L} strokeWidth={4} opacity={0.75} />
+    <text x={50} y={67} textAnchor="middle" fontFamily={FONT_HEAD} fontSize={48} fill="#8A5A00">
+      €
+    </text>
+  </svg>
+);
 
-// rejilla 4 × 2 de copas (las 8 nominaciones) a la derecha del contador; la primera es «juego del año»
-const TrophyGrid: React.FC<{ at: number; x: number; y: number; goty: number; size?: number }> = ({ at, x, y, goty, size = 96 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const gap = 14;
-  return (
-    <>
-      {Array.from({ length: 8 }, (_, i) => {
-        const t0 = at + i * 2;
-        const s = frame >= t0 ? popSpring(frame, fps, t0) : 0;
-        const hi = i === 0 && frame >= goty;
-        const k = hi ? interpolate(frame, [goty, goty + 5, goty + 12], [1, 1.25, 1.12], clamp) : 1;
-        return (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: x + (i % 4) * (size + gap),
-              top: y + Math.floor(i / 4) * (size + gap),
-              width: size,
-              height: size,
-              scale: String(s * k),
-              zIndex: hi ? 2 : 1,
-              filter: `drop-shadow(0 0 ${hi ? 26 : 10}px ${hi ? C.yellow : GOLD})`,
-            }}
-          >
-            <TrophyIcon size={size} color={hi ? C.yellow : GOLD} />
-          </div>
-        );
-      })}
-    </>
-  );
-};
+const RobotIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#E6ECF5" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <line x1={50} y1={8} x2={50} y2={22} stroke={color} strokeWidth={5} strokeLinecap="round" />
+    <circle cx={50} cy={8} r={6} fill={RED} />
+    <rect x={18} y={22} width={64} height={54} rx={14} fill={color} />
+    <rect x={8} y={40} width={10} height={20} rx={4} fill={color} />
+    <rect x={82} y={40} width={10} height={20} rx={4} fill={color} />
+    <circle cx={37} cy={45} r={8} fill={RED} />
+    <circle cx={63} cy={45} r={8} fill={RED} />
+    <rect x={32} y={60} width={36} height={7} rx={3} fill="#3a4152" />
+    <rect x={30} y={80} width={40} height={12} rx={5} fill={color} />
+  </svg>
+);
 
-// ecualizador: «su música sonará en directo»
-const Equalizer: React.FC<{ at: number; x: number; y: number; w: number; h: number; n?: number; boost?: number }> = ({ at, x, y, w, h, n = 17, boost = 0 }) => {
+const MicIcon: React.FC<{ size: number; color?: string }> = ({ size, color = GOLD_L }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <rect x={34} y={6} width={32} height={52} rx={16} fill={color} />
+    <line x1={34} y1={24} x2={66} y2={24} stroke="#8A5A00" strokeWidth={3} />
+    <line x1={34} y1={36} x2={66} y2={36} stroke="#8A5A00" strokeWidth={3} />
+    <path d="M 22 40 Q 22 70 50 70 Q 78 70 78 40" fill="none" stroke={color} strokeWidth={7} strokeLinecap="round" />
+    <line x1={50} y1={70} x2={50} y2={88} stroke={color} strokeWidth={7} />
+    <line x1={32} y1={92} x2={68} y2={92} stroke={color} strokeWidth={7} strokeLinecap="round" />
+  </svg>
+);
+
+const TrashIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <rect x={20} y={20} width={60} height={9} rx={4} fill={color} />
+    <rect x={40} y={10} width={20} height={10} rx={3} fill={color} />
+    <path d="M 26 34 H 74 L 69 92 H 31 Z" fill={color} />
+    <line x1={41} y1={44} x2={42} y2={82} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
+    <line x1={59} y1={44} x2={58} y2={82} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
+  </svg>
+);
+
+const PinIcon: React.FC<{ size: number }> = ({ size }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40">
+    <circle cx={20} cy={14} r={10} fill={C.red} stroke={C.ink} strokeWidth={3} />
+    <circle cx={16.5} cy={10.5} r={3} fill="#fff" opacity={0.8} />
+    <path d="M 20 24 L 20 38" stroke={C.ink} strokeWidth={4} strokeLinecap="round" />
+  </svg>
+);
+
+const CheckIcon: React.FC<{ size: number; color?: string }> = ({ size, color = C.ink }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40">
+    <path d="M 8 21 L 17 30 L 33 11" fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+// forma de onda de una canción (barras); `hot` la tiñe de rojo
+const Wave: React.FC<{ w: number; h: number; seed: string; color: string; n?: number; live?: boolean }> = ({ w, h, seed, color, n = 26, live = true }) => {
   const frame = useCurrentFrame();
-  const id = svgId(useId());
-  const t = frame - at;
-  if (t < 0) return null;
-  const on = interpolate(t, [0, 10], [0, 1], clamp);
   const bw = w / n;
   return (
-    <svg width={w} height={h + 30} style={{ position: "absolute", left: x, top: y, overflow: "visible" }}>
-      <defs>
-        <linearGradient id={`${id}g`} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor={VIOLET} />
-          <stop offset="0.55" stopColor={PINK} />
-          <stop offset="1" stopColor={GOLD_L} />
-        </linearGradient>
-        <filter id={`${id}b`} x="-20%" y="-40%" width="140%" height="180%">
-          <feGaussianBlur stdDeviation="8" />
-        </filter>
-      </defs>
-      {[0, 1].map((layer) =>
-        Array.from({ length: n }, (_, i) => {
-          const env = 1 - (Math.abs(i - (n - 1) / 2) / ((n - 1) / 2)) * 0.55;
-          const beat = 0.35 + 0.65 * Math.abs(Math.sin(frame / (3 + random(`tgf${i}`) * 3) + random(`tgp${i}`) * 6));
-          const bh = Math.max(8, h * env * beat * on * (1 + boost * 0.35));
-          return (
-            <rect
-              key={`${layer}-${i}`}
-              x={i * bw + bw * 0.16}
-              y={h - bh}
-              width={bw * 0.68}
-              height={bh}
-              rx={bw * 0.2}
-              fill={`url(#${id}g)`}
-              opacity={layer ? 1 : 0.55}
-              filter={layer ? undefined : `url(#${id}b)`}
-            />
-          );
-        }),
-      )}
-      <rect x={0} y={h + 8} width={w} height={6} rx={3} fill={PINK_L} opacity={0.6 * on} />
+    <svg width={w} height={h} style={{ overflow: "visible" }}>
+      {Array.from({ length: n }, (_, i) => {
+        const base = 0.25 + 0.75 * random(`${seed}${i}`);
+        const k = live ? 0.65 + 0.35 * Math.abs(Math.sin(frame / (4 + random(`${seed}f${i}`) * 3) + i)) : 1;
+        const bh = Math.max(6, h * base * k);
+        return <rect key={i} x={i * bw + bw * 0.18} y={(h - bh) / 2} width={bw * 0.64} height={bh} rx={bw * 0.3} fill={color} />;
+      })}
     </svg>
   );
 };
 
 // =====================================================================
-// 1. GANCHO — se abre con el diafragma: logo de Rockstar en 3D + «GTA 6», «THE GAME AWARDS», «EL MÁS NOMINADO», 8 trofeos
+// 1. GANCHO — se abre con barras que caen: logo de YouTube en 3D, «YA NO PAGA», monedas 3D tachadas y «100 % CON IA»
 // =====================================================================
 const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const w = (q: string, n = 0) => wordF("hook", q, startMs, n);
-  const fLle = w("llega") - 1;
-  const fTga = w("the") - 1;
-  const fMas = w("mas") - 1;
-  const fNom = w("nominaciones") - 1;
-  const shA = useShake(fTga, 8, 14);
-  const shB = useShake(fMas, 10, 18);
-  const z = punch(frame, fps, fTga, 0.03) * punch(frame, fps, fMas, 0.05);
-  const split = frame >= fMas ? interpolate(frame, [fMas, fMas + 9], [16, 0], clamp) : 0;
+  const w = (q: string) => wordF("hook", q, startMs);
+  const fYa = w("ya") - 1;
+  const fPaga = w("paga") - 1;
+  const fSus = w("suscripciones") - 2;
+  const fCan = w("canciones") - 2;
+  const f100 = w("100") - 1;
+  const fIA = w("ia") - 1;
+  const shA = useShake(fPaga, 10, 16);
+  const shB = useShake(f100, 9, 14);
+  const z = punch(frame, fps, fPaga, 0.05) * punch(frame, fps, f100, 0.04);
+  const split = frame >= fPaga ? interpolate(frame, [fPaga, fPaga + 9], [16, 0], clamp) : 0;
   return (
-    <AbsoluteFill style={{ background: "#0b0210" }}>
+    <AbsoluteFill style={{ background: "#0d0204" }}>
       <AbsoluteFill style={{ scale: String(z), translate: `${shA.x + shB.x}px ${shA.y + shB.y}px` }}>
         <Open>
-          <UhdPhoto dir={IMG} name="gala" dur={dur} zoom={[1.08, 1.22]} par={[-30, 28]} dim={0.36} tint={PINK} />
-          <Spotlights color={GOLD_L} />
-          <Embers n={26} seed="tgah" size={0.75} opacity={0.6} speed={0.8} palette={GOLDS} />
-          <Glint at={fMas + 2} color={GOLD_L} />
+          <UhdPhoto dir={IMG} name="estudio" dur={dur} zoom={[1.08, 1.22]} par={[-30, 28]} dim={0.42} tint={RED} />
+          <Embers n={26} seed="yth" size={0.75} opacity={0.55} speed={0.8} palette={REDS} />
+          <Glint at={f100 + 2} color={RED_L} />
         </Open>
         <AiImageNote top={118} align="right" />
-        {/* logo real de Rockstar Games en 3D + «GTA 6» (visible desde el primer fotograma) */}
+        {/* logo real de YouTube en 3D + «YOUTUBE» (visible desde el primer fotograma) */}
         <div style={{ position: "absolute", left: 0, right: 0, top: 232, display: "flex", justifyContent: "center" }}>
           <Slam at={-5} from={1.7} dur={8}>
-            <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
-              <div style={{ position: "relative", width: 160, height: 160, flex: "none" }}>
-                <Stage3D width={240} height={240} left={-40} top={-40} fov={24} fade={0} accent={GOLD} light={GOLD_L}>
-                  <Hero3D at={-8} spin={0} sway={0.5} flips={[fTga - 2]} float={0} turn={-1.2}>
-                    <Logo3D slug="rockstargames" size={3.4} material="brand" />
+            <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+              <div style={{ position: "relative", width: 190, height: 170, flex: "none" }}>
+                <Stage3D width={270} height={250} left={-40} top={-40} fov={24} fade={0} accent={RED} light={RED_L}>
+                  <Hero3D at={-8} spin={0} sway={0.5} flips={[fPaga - 2]} float={0} turn={-1.2}>
+                    <Logo3D slug="youtube" size={4.4} />
                   </Hero3D>
                 </Stage3D>
               </div>
-              <MetalText text="GTA 6" size={190} top="#FFFFFF" mid="#FFD3EA" bot={PINK} shineAt={16} split={split * 0.5} glow={PINK} />
+              <MetalText text="YOUTUBE" size={156} top="#FFFFFF" mid="#FFD0D6" bot={RED} shineAt={16} split={split * 0.5} glow={RED} />
             </div>
           </Slam>
         </div>
-        {/* «llega a The Game Awards» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 448, textAlign: "center", opacity: frame >= fLle ? 1 : 0, scale: String(popSpring(frame, fps, fLle)), fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, letterSpacing: "0.14em", color: PINK_L, textShadow: `0 3px 0 ${C.ink}` }}>
-          LLEGA A
-        </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 500, display: "flex", justifyContent: "center", opacity: frame >= fTga ? 1 : 0 }}>
-          <Slam at={fTga} from={2.2} dur={6}>
-            <MetalText text="THE GAME AWARDS" size={112} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={fTga + 10} split={split * 0.6} glow={GOLD} />
-          </Slam>
-        </div>
-        {/* «como el juego con más nominaciones» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 690, display: "flex", justifyContent: "center" }}>
+        {/* «ya no paga» */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 436, display: "flex", justifyContent: "center", opacity: frame >= fYa ? 1 : 0 }}>
           <div style={{ position: "relative" }}>
-            <Starburst at={fMas} r={330} color={GOLD_L} />
-            <Slam at={fMas} from={3} dur={5} rotate={-10}>
-              <div style={{ fontFamily: FONT_HEAD, fontSize: 108, lineHeight: 1.12, color: C.ink, background: C.yellow, padding: "0 40px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
-                EL MÁS NOMINADO
+            <Starburst at={fPaga} r={330} color={RED_L} />
+            <Slam at={fYa} from={3} dur={5} rotate={-10}>
+              <div style={{ fontFamily: FONT_HEAD, fontSize: 112, lineHeight: 1.12, color: C.ink, background: C.yellow, padding: "0 42px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
+                YA NO PAGA
               </div>
             </Slam>
           </div>
         </div>
-        {/* una copa por nominación */}
-        <TrophyRow at={fNom} y={890} n={8} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1130 }}>
-          <Pill at={fNom + 10} size={44}>
-            <span style={{ color: GOLD_L }}>★</span> GALA: JUEVES 10 DE DICIEMBRE
+        <div style={{ position: "absolute", left: 0, right: 0, top: 604 }}>
+          <Pill at={fSus} size={38}>
+            <span style={{ color: GOLD_L }}>€</span> CON SUS SUSCRIPCIONES
           </Pill>
         </div>
-        <Shockwave at={fMas} x={540} y={752} color={GOLD_L} />
-        <Sparks at={fTga} x={540} y={560} n={30} seed="tgas" speed={26} colors={["#FFFFFF", GOLD_L, GOLD, PINK_L]} />
-        <Sparks at={fNom + 8} x={540} y={936} n={30} seed="tgan" speed={24} colors={["#FFFFFF", GOLD_L, GOLD]} />
+        {/* monedas 3D que caen… y se tachan en «paga» */}
+        <Stage3D top={690} height={330} fov={26} camera={[0, 1.6, 7.2]} lookAt={[0, 0.85, 0]} fade={0} accent={GOLD} light={GOLD_L}>
+          <Hero3D at={0} spin={0} float={0} turn={0} sway={0.18}>
+            <Coins3D at={-2} stacks={[5, 8, 11]} stagger={0.45} symbol="€" spacing={2.1} />
+          </Hero3D>
+        </Stage3D>
+        <NoSign at={fPaga + 1} size={330} x={540} y={852} />
+        {/* «las canciones hechas 100 % con IA» */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1030, display: "flex", justifyContent: "center", alignItems: "center", gap: 14, opacity: frame >= fCan ? 1 : 0, scale: String(popSpring(frame, fps, fCan)), fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, letterSpacing: "0.1em", color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
+          <NoteIcon size={44} color={RED_L} /> LAS CANCIONES HECHAS
+        </div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1084, display: "flex", justifyContent: "center", opacity: frame >= f100 ? 1 : 0 }}>
+          <Slam at={f100} from={2.4} dur={6}>
+            <Glitchy at={fIA} dur={12}>
+              <MetalText text="100 % CON IA" size={128} top="#FFFFFF" mid="#FFD0D6" bot={RED} shineAt={f100 + 10} glow={RED} />
+            </Glitchy>
+          </Slam>
+        </div>
+        <Shockwave at={fPaga} x={540} y={852} color={RED_L} />
+        <Sparks at={fPaga} x={540} y={500} n={30} seed="ytps" speed={26} colors={["#FFFFFF", GOLD_L, GOLD, RED_L]} />
+        <Sparks at={f100 + 2} x={540} y={1150} n={30} seed="yt100" speed={24} colors={["#FFFFFF", RED_L, RED]} />
       </AbsoluteFill>
       <div style={{ position: "absolute", inset: 0, translate: `${lerp(frame, -2, 6, -60, 0)}px 0` }}>
-        <HookBadge label="ÚLTIMA HORA" date="6 DIC 2026" />
+        <HookBadge label="ÚLTIMA HORA" date="4 DIC 2026" />
       </div>
-      <WhiteFlash at={fMas} peak={0.32} />
+      <WhiteFlash at={fPaga} peak={0.32} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro sobre la gala desenfocada)
+// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro sobre el estudio desenfocado)
 // =====================================================================
 const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
@@ -310,7 +279,7 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fMenos - 2, 0.05)) }}>
       <AbsoluteFill style={{ filter: "blur(5px)", scale: "1.08" }}>
-        <UhdPhoto dir={IMG} name="gala" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={PINK} />
+        <UhdPhoto dir={IMG} name="estudio" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={RED} />
       </AbsoluteFill>
       <SpeedLines cx={540} cy={600} />
       <div style={{ position: "absolute", left: 540 - 280, top: 300, width: 560, height: 600, scale: String(popSpring(frame, fps, 0)) }}>
@@ -321,15 +290,15 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
             </filter>
           </defs>
           <rect x="250" y="-38" width="60" height="40" rx="8" fill="#fff" />
-          <circle cx="280" cy="280" r={R + 24} fill="#1a0418" stroke="#fff" strokeWidth="10" />
-          <circle cx="280" cy="280" r={R} fill="none" stroke="#3a0d33" strokeWidth="34" />
-          <circle cx="280" cy="280" r={R} fill="none" stroke={PINK} strokeWidth="44" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" filter={`url(#${id}g)`} opacity={0.75} />
-          <circle cx="280" cy="280" r={R} fill="none" stroke={PINK} strokeWidth="34" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" />
+          <circle cx="280" cy="280" r={R + 24} fill="#1a0408" stroke="#fff" strokeWidth="10" />
+          <circle cx="280" cy="280" r={R} fill="none" stroke="#3a0d14" strokeWidth="34" />
+          <circle cx="280" cy="280" r={R} fill="none" stroke={RED} strokeWidth="44" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" filter={`url(#${id}g)`} opacity={0.75} />
+          <circle cx="280" cy="280" r={R} fill="none" stroke={RED} strokeWidth="34" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" />
           {Array.from({ length: 12 }, (_, i) => (
             <line key={i} x1="280" y1="70" x2="280" y2="95" stroke="#fff" strokeWidth="6" transform={`rotate(${i * 30} 280 280)`} />
           ))}
           {[5, 4, 3, 2, 1].map((k) => (
-            <line key={k} x1="280" y1="280" x2="280" y2="112" stroke={PINK_L} strokeWidth="10" strokeLinecap="round" opacity={0.1 * (6 - k)} transform={`rotate(${ang - k * 7} 280 280)`} />
+            <line key={k} x1="280" y1="280" x2="280" y2="112" stroke={RED_L} strokeWidth="10" strokeLinecap="round" opacity={0.1 * (6 - k)} transform={`rotate(${ang - k * 7} 280 280)`} />
           ))}
           <line x1="280" y1="280" x2="280" y2="110" stroke={C.yellow} strokeWidth="10" strokeLinecap="round" transform={`rotate(${ang} 280 280)`} />
           <circle cx="280" cy="280" r="18" fill={C.yellow} />
@@ -340,7 +309,7 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
           Te lo cuento en
         </MaskLine>
         <Slam at={fMenos - 2} from={2.3} dur={5} rotate={6}>
-          <div style={{ marginTop: 12, fontFamily: FONT_HEAD, fontSize: 118, color: "#fff", background: PINK, padding: "0 30px 10px", rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${PINK}` }}>MENOS DE 1 MINUTO</div>
+          <div style={{ marginTop: 12, fontFamily: FONT_HEAD, fontSize: 118, color: "#fff", background: RED, padding: "0 30px 10px", rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${RED}` }}>MENOS DE 1 MINUTO</div>
         </Slam>
       </div>
       <CircleMark at={fMenos + 2} w={760} h={250} color={GOLD_L} width={10} style={{ left: 160, top: 1040 }} />
@@ -349,195 +318,182 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
 };
 
 // =====================================================================
-// 3. CIFRA — trofeo 3D, contador gta-fx «8 nominaciones», «juego del año» y «su música, en directo»
+// 3. PAGOS — sello gta-fx «CONFIRMADO · YouTube · 4 dic. 2026» y logos 3D de YouTube Music y YouTube (Premium)
 // =====================================================================
-const Cifra: React.FC<SceneProps> = ({ startMs, dur }) => {
+const Pagos: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("cifra", q, startMs);
-  const f8 = w("8") - 2;
-  const fGoty = w("juego") - 2;
-  const fAno = w("ano") - 2;
-  const fMus = w("musica") - 2;
-  const fSon = w("sonara") - 2;
-  const fDir = w("directo") - 2;
-  const fNoche = w("noche") - 2;
-  const fxFrom = Math.max(0, f8 - 4);
-  const fxDur = Math.max(1, Math.min(90, fMus - 2 - fxFrom)); // el contador se va antes de la música
-  const live = fMus - 2;
-  const sh = useShake(f8 + 14, 9, 14);
-  const shL = useShake(fDir, 8, 12);
-  const boost = frame >= fDir ? interpolate(frame, [fDir, fDir + 6, fDir + 16], [0, 1, 0.4], clamp) : 0;
+  const w = (q: string) => wordF("pagos", q, startMs);
+  const fAnu = w("anuncio") - 2;
+  const fVie = w("viernes") - 2;
+  const fAfe = w("afecta") - 2;
+  const fMus = w("youtube") - 2;
+  const fPre = w("premium") - 2;
+  const stampFrom = Math.max(0, fAnu - 4);
+  const fX = fPre + 8; // las dos suscripciones se tachan para la música 100 % IA
+  const sh = useShake(stampFrom + 12, 8, 12);
+  const shX = useShake(fX, 8, 12);
   return (
-    <AbsoluteFill style={{ translate: `${sh.x + shL.x}px ${sh.y + shL.y}px`, scale: String(punch(frame, fps, f8 + 14, 0.04) * punch(frame, fps, fDir, 0.03)) }}>
-      <UhdPhoto dir={IMG} name="neon" dur={dur} zoom={[1.05, 1.2]} par={[24, -22]} dim={0.4} tint={VIOLET} />
-      <Embers n={20} seed="tgc" size={0.6} opacity={0.5} speed={0.6} palette={GOLDS} />
+    <AbsoluteFill style={{ translate: `${sh.x + shX.x}px ${sh.y + shX.y}px`, scale: String(punch(frame, fps, stampFrom + 12, 0.03) * punch(frame, fps, fX, 0.03)) }}>
+      <UhdPhoto dir={IMG} name="vinilo" dur={dur} zoom={[1.05, 1.2]} par={[24, -22]} dim={0.44} tint={RED} />
+      <Embers n={18} seed="ytp" size={0.6} opacity={0.5} speed={0.6} palette={GOLDS} />
       <AiImageNote top={192} />
       <Bar active={1} />
-      {/* trofeo dorado en 3D: gira en el «8» y en «juego del año» */}
-      <Stage3D top={232} height={300} fov={28} camera={[0, 0.25, 10]} fade={0} accent={GOLD} light={GOLD_L}>
-        <Hero3D at={2} spin={0.03} float={0.08} turn={-2.4} scale={1.1} flips={[f8 + 12, fAno]}>
-          <Trophy3D at={2} accent={GOLD} />
-        </Hero3D>
-      </Stage3D>
-      {/* contador gta-fx traducido: «8 · nominaciones · GTA 6, el juego más nominado» */}
-      <GtaFx name="vj2-nominaciones" from={fxFrom} durationInFrames={fxDur} style={{ translate: "0 16px" }} />
-      {/* las 8 nominaciones como 8 copas; la primera se ilumina en «juego del año» */}
-      <div style={{ position: "absolute", inset: 0, opacity: interpolate(frame, [live - 6, live], [1, 0], clamp) }}>
-        <TrophyGrid at={f8 + 8} x={576} y={676} goty={fGoty} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center" }}>
+        <MaskLine delay={fAnu} size={88} shadow={C.ink}>
+          Lo anunció el viernes
+        </MaskLine>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1184, opacity: interpolate(frame, [live - 6, live], [1, 0], clamp) }}>
-        <Pill at={fGoty} size={44} bg={GOLD} color={C.ink} border="#ffffff" glow={GOLD}>
-          ★ INCLUIDO JUEGO DEL AÑO
+      <div style={{ position: "absolute", left: 0, right: 0, top: 350 }}>
+        <Pill at={fVie} size={34} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
+          VIERNES 4 DE DICIEMBRE
         </Pill>
       </div>
-      {/* «y su música sonará en directo esa noche» */}
-      {frame >= live ? (
-        <>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 590, display: "flex", justifyContent: "center", scale: String(popSpring(frame, fps, live)) }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: FONT_HEAD, fontSize: 66, color: "#fff", background: C.red, padding: "2px 32px 6px", borderRadius: 14, boxShadow: `0 8px 0 ${C.ink}, 0 0 50px ${C.red}` }}>
-              <span style={{ width: 30, height: 30, borderRadius: 15, background: "#fff", opacity: 0.45 + 0.55 * Math.abs(Math.sin(frame / 6)) }} />
-              EN DIRECTO
-            </div>
-          </div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 700, textAlign: "center" }}>
-            <MaskLine delay={fMus} size={84} shadow={C.ink}>
-              La música de GTA 6
-            </MaskLine>
-          </div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 806, textAlign: "center", opacity: frame >= fSon ? 0.92 : 0, fontFamily: FONT_BODY, fontWeight: 800, fontSize: 30, letterSpacing: "0.06em", color: GOLD_L, textShadow: `0 3px 0 ${C.ink}` }}>
-            «THE MUSIC OF GRAND THEFT AUTO VI»
-          </div>
-          <Equalizer at={fSon} x={150} y={870} w={780} h={190} boost={boost} />
-          <div style={{ position: "absolute", left: 0, right: 0, top: 1150 }}>
-            <Pill at={fNoche} size={44}>
-              <span style={{ color: PINK_L }}>●</span> SOLO ESA NOCHE
-            </Pill>
-          </div>
-        </>
-      ) : null}
-      <Sparks at={f8 + 14} x={300} y={820} n={30} seed="c8" speed={26} colors={["#FFFFFF", GOLD_L, GOLD, PINK_L]} />
-      <Shockwave at={fDir} x={540} y={965} color={PINK_L} max={420} width={20} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 452, textAlign: "center" }}>
+        <MaskLine delay={fAfe} size={70} color={RED_L} shadow={C.ink}>
+          y afecta a:
+        </MaskLine>
+      </div>
+      {/* logos reales en 3D: YouTube Music y YouTube (Premium) */}
+      {[
+        { slug: "youtubemusic", label: "YOUTUBE MUSIC", x: 70, at: fMus, size: 2.9 },
+        { slug: "youtube", label: "PREMIUM", x: 570, at: fPre, size: 3.6 },
+      ].map((l, i) => (
+        <React.Fragment key={l.slug}>
+          <div style={{ position: "absolute", left: l.x, top: 590, width: 440, height: 300, borderRadius: 28, background: "rgba(14,4,8,0.74)", border: `3px solid ${RED_L}66`, opacity: frame >= l.at ? 1 : 0, scale: String(popSpring(frame, fps, l.at)) }} />
+          <Stage3D top={592} height={230} width={440} left={l.x} fov={26} camera={[0, 0, 10]} fade={0} accent={RED} light={RED_L}>
+            <Hero3D at={l.at} spin={0} sway={0.45} float={0.05} turn={-1.2} flips={[l.at + 2]}>
+              <Logo3D slug={l.slug} size={l.size} />
+            </Hero3D>
+          </Stage3D>
+          <div style={{ position: "absolute", left: l.x, width: 440, top: 820, textAlign: "center", opacity: frame >= l.at + 2 ? 1 : 0, fontFamily: FONT_HEAD, fontSize: 48, color: "#fff", textShadow: `0 4px 0 ${C.ink}` }}>{l.label}</div>
+          <NoSign at={fX + i * 4} size={150} x={l.x + 380} y={632} stroke={16} />
+        </React.Fragment>
+      ))}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 940 }}>
+        <Pill at={fPre + 4} size={36}>
+          <span style={{ color: GOLD_L }}>€</span> SUSCRIPCIONES DE PAGO DE YOUTUBE
+        </Pill>
+      </div>
+      {/* sello gta-fx traducido: «CONFIRMADO · Fuente: YouTube · Anunciado · 4 dic. 2026» */}
+      <GtaFx name="ia7-sello" from={stampFrom} durationInFrames={Math.max(1, Math.min(66, dur - stampFrom))} style={{ translate: "0 -110px" }} />
+      <Sparks at={stampFrom + 12} x={540} y={900} n={28} seed="pst" speed={24} colors={["#FFFFFF", CYAN_L, "#2EC4B6"]} />
+      <Sparks at={fX} x={540} y={700} n={26} seed="pxx" speed={22} colors={["#FFFFFF", RED_L, RED]} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 4. SOUL — la promesa de Geoff Keighley: cita, orbe 3D y «SOUL» (no ha dicho qué es)
+// 4. NO LAS BORRA — la papelera tachada y el dinero que vuela de la IA a los artistas de carne y hueso
 // =====================================================================
-const Soul: React.FC<SceneProps> = ({ startMs, dur }) => {
+const Borra: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("soul", q, startMs);
-  const fGeo = w("geoff") - 2;
-  const fTec = w("tecnologia") - 2;
-  const fCam = w("cambiara") - 2;
-  const fFut = w("futuro") - 2;
-  const fIma = w("imagen") - 2;
-  const fSoul = w("soul") - 2;
-  const sh = useShake(fSoul, 11, 18);
-  const orbPulse = frame >= fSoul ? interpolate(frame, [fSoul, fSoul + 5, fSoul + 16], [1, 1.18, 1.04], clamp) : 1;
-  const quoteDim = interpolate(frame, [fIma - 4, fIma + 4], [1, 0.55], clamp);
+  const w = (q: string) => wordF("borra", q, startMs);
+  const fNo = w("no") - 2;
+  const fBor = w("borra") - 2;
+  const fDin = w("dinero") - 2;
+  const fArt = w("artistas") - 2;
+  const fCar = w("carne") - 2;
+  const sh = useShake(fCar, 10, 16);
+  const A = { x: 250, y: 790 };
+  const B = { x: 830, y: 790 };
+  const N = 9;
+  const landed = Array.from({ length: N }, (_, i) => fDin + i * 3 + 16).filter((t) => frame >= t).length;
+  const aiDim = interpolate(frame, [fDin, fDin + 30], [1, 0.45], clamp);
+  const artGlow = interpolate(landed, [0, N], [0, 1], clamp);
   return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fSoul, 0.06)) }}>
-      <UhdPhoto dir={IMG} name="orbe" dur={dur} zoom={[1.06, 1.22]} par={[-22, 22]} dim={0.32} tint={VIOLET} />
-      <Embers n={22} seed="tgsoul" size={0.6} opacity={0.55} speed={0.5} palette={NEON} />
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fCar, 0.05)) }}>
+      <UhdPhoto dir={IMG} name="micro" dur={dur} zoom={[1.05, 1.18]} par={[-24, 24]} dim={0.5} tint={RED} />
       <AiImageNote top={192} />
       <Bar active={2} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 240 }}>
-        <Pill at={fGeo} size={36} bg="rgba(10,10,18,0.86)" border="#ffffff" glow={VIOLET}>
-          GEOFF KEIGHLEY PROMETE:
-        </Pill>
-      </div>
-      {/* la cita, palabra a palabra */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 330, textAlign: "center", opacity: quoteDim }}>
-        <MaskLine delay={fTec} size={92} shadow={C.ink}>
-          «Una tecnología
-        </MaskLine>
-        <MaskLine delay={fCam} size={92} color={PINK_L} shadow={C.ink}>
-          que cambiará
-        </MaskLine>
-        <MaskLine delay={fFut} size={92} color={GOLD_L} shadow={C.ink}>
-          tu futuro»
-        </MaskLine>
-      </div>
-      {/* orbe misterioso en 3D */}
-      <div style={{ position: "absolute", inset: 0, scale: String(orbPulse), transformOrigin: "540px 860px" }}>
-        <Stage3D top={650} height={420} fov={28} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_L}>
-          <Hero3D at={fTec} spin={0.02} float={0.1} turn={-1.2}>
-            <Bubble3D at={fTec} radius={1.45} tension={frame >= fSoul ? 0.9 : 0.35} accent={PINK} />
-          </Hero3D>
-        </Stage3D>
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 690, textAlign: "center", opacity: frame >= fIma ? 1 : 0, scale: String(popSpring(frame, fps, fIma)), fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, letterSpacing: "0.12em", color: "#fff", textShadow: `0 3px 0 ${C.ink}, 0 0 20px ${VIOLET}` }}>
-        SU IMAGEN SOLO DICE:
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 760, display: "flex", justifyContent: "center", opacity: frame >= fSoul ? 1 : 0 }}>
-        <Slam at={fSoul} from={2.6} dur={6}>
-          <Glitchy at={fSoul} dur={12}>
-            <MetalText text="SOUL" size={210} top="#FFFFFF" mid="#FFD3EA" bot={PINK} shineAt={fSoul + 10} glow={PINK} />
-          </Glitchy>
+      {/* «no las borra»: papelera tachada */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 240, display: "flex", justifyContent: "center", alignItems: "center", gap: 20, opacity: frame >= fNo ? 1 : 0 }}>
+        <div style={{ position: "relative", width: 120, height: 120, scale: String(popSpring(frame, fps, fNo)) }}>
+          <TrashIcon size={120} />
+          <NoSign at={fBor} size={150} x={60} y={60} stroke={16} />
+        </div>
+        <Slam at={fNo} from={2.4} dur={6} rotate={-6}>
+          <MetalText text="NO LAS BORRA" size={118} top="#FFFFFF" mid="#FFD0D6" bot={RED} shineAt={fBor + 6} glow={RED} />
         </Slam>
       </div>
-      <CircleMark at={fSoul + 4} w={620} h={300} color={GOLD_L} width={11} style={{ left: 230, top: 730 }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1130 }}>
-        <Pill at={fSoul + 12} size={42} bg="rgba(16,6,22,0.88)">
-          <span style={{ color: GOLD_L }}>?</span> AÚN NO HA DICHO QUÉ ES
+      <div style={{ position: "absolute", left: 0, right: 0, top: 410 }}>
+        <Pill at={fBor + 6} size={36} bg="rgba(6,22,16,0.88)" border={OK_GREEN} glow={OK_GREEN}>
+          <CheckIcon size={36} color={OK_GREEN} /> SIGUEN EN YOUTUBE
         </Pill>
       </div>
-      <Shockwave at={fSoul} x={540} y={860} color={PINK_L} max={520} width={24} />
-      <Sparks at={fSoul + 2} x={540} y={860} n={36} seed="tgsl" speed={30} colors={["#FFFFFF", PINK_L, PINK, GOLD_L]} />
-      <WhiteFlash at={fSoul} peak={0.3} />
+      {/* origen: la IA (se apaga) → destino: artistas (se enciende) */}
+      {[
+        { p: A, at: fDin - 6, label: "100 % IA", color: RED, icon: <RobotIcon size={150} />, dim: aiDim, glow: 0 },
+        { p: B, at: fDin - 2, label: "ARTISTAS", color: GOLD, icon: <MicIcon size={150} />, dim: 1, glow: artGlow },
+      ].map((b) => (
+        <div key={b.label} style={{ position: "absolute", left: b.p.x - 135, top: b.p.y - 135, width: 270, opacity: frame >= b.at ? b.dim : 0, scale: String(popSpring(frame, fps, b.at) * (1 + 0.08 * b.glow * Math.abs(Math.sin(frame / 5)))) }}>
+          <div style={{ width: 270, height: 270, borderRadius: 135, background: "rgba(12,4,8,0.86)", border: `6px solid ${b.color}`, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 0 ${30 + 60 * b.glow}px ${b.color}` }}>{b.icon}</div>
+          <div style={{ marginTop: 14, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 52, color: "#fff", textShadow: `0 4px 0 ${C.ink}` }}>{b.label}</div>
+        </div>
+      ))}
+      {/* «ese dinero va para artistas»: monedas en arco */}
+      {Array.from({ length: N }, (_, i) => {
+        const t0 = fDin + i * 3;
+        const p = interpolate(frame, [t0, t0 + 16], [0, 1], { ...clamp, easing: Easing.bezier(0.45, 0, 0.55, 1) });
+        if (frame < t0 || p >= 1) return null;
+        const x = A.x + (B.x - A.x) * p;
+        const y = A.y - 60 - Math.sin(p * Math.PI) * (230 + 30 * random(`bc${i}`));
+        return (
+          <div key={i} style={{ position: "absolute", left: x - 40, top: y - 40, rotate: `${p * 540}deg`, filter: `drop-shadow(0 0 10px ${GOLD})` }}>
+            <CoinIcon size={80} />
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1050, display: "flex", justifyContent: "center", opacity: frame >= fCar ? 1 : 0 }}>
+        <div style={{ position: "relative" }}>
+          <Starburst at={fCar} r={320} color={GOLD_L} />
+          <Slam at={fCar} from={2.6} dur={6} rotate={-5}>
+            <MetalText text="DE CARNE Y HUESO" size={104} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={fCar + 8} glow={GOLD} />
+          </Slam>
+        </div>
+      </div>
+      <Shockwave at={fArt + 6} x={B.x} y={B.y} color={GOLD_L} max={340} width={18} />
+      <Sparks at={fCar} x={540} y={1110} n={34} seed="bch" speed={28} colors={["#FFFFFF", GOLD_L, GOLD]} />
+      <Embers n={16} seed="ytb" size={0.6} opacity={0.5} speed={0.6} palette={GOLDS} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 5. LO ÚTIL — hora en España (misión gta-fx), calendario jueves 10 → viernes 11 y logos 3D de YouTube y Twitch
+// 5. LO ÚTIL — misión gta-fx «Si eres artista · Detector de voz», buscador de canciones con escáner y retirada
 // =====================================================================
-const PinIcon: React.FC<{ size: number }> = ({ size }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40">
-    <circle cx={20} cy={14} r={10} fill={C.red} stroke={C.ink} strokeWidth={3} />
-    <circle cx={16.5} cy={10.5} r={3} fill="#fff" opacity={0.8} />
-    <path d="M 20 24 L 20 38" stroke={C.ink} strokeWidth={4} strokeLinecap="round" />
-  </svg>
-);
-
-const BellIcon: React.FC<{ size: number; color?: string }> = ({ size, color = C.ink }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40">
-    <path d="M 20 5 C 12 5 10 12 10 18 V 25 L 6 30 H 34 L 30 25 V 18 C 30 12 28 5 20 5 Z" fill={color} />
-    <circle cx={20} cy={34} r={4} fill={color} />
-  </svg>
-);
-
-const MoonIcon: React.FC<{ size: number }> = ({ size }) => {
-  const id = svgId(useId());
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100">
-      <defs>
-        <mask id={`${id}m`}>
-          <rect width={100} height={100} fill="white" />
-          <circle cx={66} cy={36} r={32} fill="black" />
-        </mask>
-      </defs>
-      <circle cx={46} cy={54} r={38} fill={GOLD_L} mask={`url(#${id}m)`} />
-      <circle cx={80} cy={70} r={4} fill="#fff" />
-      <circle cx={88} cy={18} r={3} fill="#fff" />
-    </svg>
-  );
-};
-
-const CalTile: React.FC<{ at: number; x: number; y: number; wd: string; d: string; label: string; hi?: boolean }> = ({ at, x, y, wd, d, label, hi = false }) => {
+const SongRow: React.FC<{ at: number; y: number; seed: string; hue: string; flag?: number; tap?: number; gone?: number }> = ({ at, y, seed, hue, flag, tap, gone }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const s = frame >= at ? popSpring(frame, fps, at) : 0;
+  if (frame < at) return null;
+  const hot = flag !== undefined && frame >= flag;
+  const out = gone !== undefined ? interpolate(frame, [gone, gone + 8], [1, 0], clamp) : 1;
+  const press = tap !== undefined ? interpolate(frame, [tap - 2, tap, tap + 3, tap + 8], [1, 0.85, 1.08, 1], clamp) : 1;
   return (
-    <div style={{ position: "absolute", left: x, top: y, width: 250, scale: String(s), rotate: hi ? "3deg" : "-3deg" }}>
-      <div style={{ borderRadius: 22, overflow: "hidden", background: "#fff", border: `5px solid ${hi ? PINK : "#ffffff"}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 ${hi ? 60 : 24}px ${hi ? PINK : "rgba(0,0,0,0.5)"}` }}>
-        <div style={{ background: hi ? PINK : "#3a3550", color: "#fff", fontFamily: FONT_HEAD, fontSize: 46, textAlign: "center", padding: "2px 0 6px" }}>{wd}</div>
-        <div style={{ color: C.ink, fontFamily: FONT_HEAD, fontSize: 126, lineHeight: 1.05, textAlign: "center", padding: "2px 0 8px" }}>{d}</div>
+    <div style={{ position: "absolute", left: 90, top: y, width: 900, height: 118, opacity: out, translate: `${(1 - out) * 60}px 0`, scale: String(popSpring(frame, fps, at)) }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 22, background: hot ? "rgba(40,4,10,0.9)" : "rgba(8,12,22,0.84)", border: `4px solid ${hot ? RED : "rgba(255,255,255,0.18)"}`, boxShadow: hot ? `0 0 40px ${RED}` : "0 8px 24px rgba(0,0,0,0.5)" }} />
+      <div style={{ position: "absolute", left: 14, top: 14, width: 90, height: 90, borderRadius: 16, background: `linear-gradient(135deg, ${hue}, #10131f)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <NoteIcon size={50} />
       </div>
-      <div style={{ marginTop: 12, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 30, color: hi ? PINK_L : "#fff", textShadow: `0 3px 0 ${C.ink}`, whiteSpace: "nowrap" }}>{label}</div>
+      {hot ? (
+        <div style={{ position: "absolute", left: 124, top: 14, width: 300, fontFamily: FONT_HEAD, fontSize: 40, lineHeight: 1.05, color: RED_L, scale: String(popSpring(frame, fps, flag ?? 0)), transformOrigin: "left center" }}>
+          ¡IMITA TU VOZ CON IA!
+        </div>
+      ) : (
+        <>
+          <div style={{ position: "absolute", left: 124, top: 30, width: 270, height: 22, borderRadius: 11, background: "rgba(255,255,255,0.75)" }} />
+          <div style={{ position: "absolute", left: 124, top: 66, width: 170, height: 16, borderRadius: 8, background: "rgba(255,255,255,0.38)" }} />
+        </>
+      )}
+      <div style={{ position: "absolute", left: 420, top: 24 }}>
+        <Wave w={hot ? 250 : 440} h={70} seed={seed} color={hot ? RED_L : CYAN_L} />
+      </div>
+      {hot ? (
+        <div style={{ position: "absolute", right: 16, top: 16, width: 196, height: 86, borderRadius: 18, background: RED, color: "#fff", fontFamily: FONT_HEAD, fontSize: 40, lineHeight: 1.05, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", scale: String(popSpring(frame, fps, flag ?? 0) * press), boxShadow: `0 6px 0 ${C.ink}` }}>
+          {tap !== undefined && frame >= tap ? "PEDIDO" : "RETIRAR"}
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -546,20 +502,23 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("util", q, startMs);
-  const fMad = w("madrugada") - 2;
-  const fJue = w("jueves") - 2;
-  const fVie = w("viernes") - 2;
-  const f130 = w("1") - 2;
-  const fGra = w("gratis") - 2;
-  const fYt = w("youtube") - 2;
-  const fTw = w("twitch") - 2;
-  // misión gta-fx: «Hora en España · 01:30 h» y, a los 3,7 s, «Míralo gratis en YouTube o Twitch» (justo en «gratis»)
-  const fxFrom = Math.max(0, fGra - 111);
-  const sh = useShake(f130, 9, 14);
-  const arrow = interpolate(frame, [fVie - 6, fVie + 4], [0, 1], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const fDet = w("detector") - 2;
+  const fEnc = w("encuentra") - 2;
+  const fImi = w("imitan") - 2;
+  const fPed = w("pedir") - 2;
+  const fQui = w("quiten") - 2;
+  const fxFrom = Math.max(0, fDet - 8);
+  const ROWS = [640, 780, 920];
+  const scanY = interpolate(frame, [fEnc - 4, fImi], [620, 1056], clamp);
+  const scanOn = frame >= fEnc - 4 && frame < fImi + 6 ? interpolate(frame, [fImi, fImi + 6], [1, 0], clamp) : 0;
+  const tapT = fPed + 6;
+  const tx = lerp(frame, fPed - 8, tapT - 2, 960, 880, EASE_MOVE);
+  const ty = lerp(frame, fPed - 8, tapT - 2, 1240, ROWS[1] + 60, EASE_MOVE);
+  const sh = useShake(fImi, 9, 14);
   return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, f130, 0.04)) }}>
-      <UhdPhoto dir={IMG} name="salon" dur={dur} zoom={[1.05, 1.18]} par={[-24, 24]} dim={0.44} tint={PINK} />
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fImi, 0.04)) }}>
+      <UhdPhoto dir={IMG} name="robot" dur={dur} zoom={[1.05, 1.18]} par={[-24, 24]} dim={0.52} tint={CYAN} />
+      <Embers n={14} seed="ytu" size={0.55} opacity={0.45} speed={0.5} palette={CYANS} />
       <AiImageNote top={192} />
       <Bar active={3} />
       {/* etiqueta «LO ÚTIL» (consejo de TikTok: detalles útiles) */}
@@ -569,169 +528,203 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
           LO ÚTIL
         </div>
       </div>
-      <GtaFx name="vj2-objetivo" from={fxFrom} durationInFrames={Math.max(1, Math.min(210, dur - fxFrom))} />
-      {/* calendario: la gala es el jueves 10 en Los Ángeles → en España, madrugada del viernes 11 */}
-      <CalTile at={fJue} x={110} y={694} wd="JUE" d="10" label="GALA EN EE. UU." />
-      <CalTile at={fVie} x={720} y={694} wd="VIE" d="11" label="ESPAÑA · 01:30" hi />
-      <svg width={300} height={120} style={{ position: "absolute", left: 390, top: 780, overflow: "visible", opacity: arrow }}>
-        <path d={`M 20 60 L ${20 + 220 * arrow} 60`} stroke={PINK_L} strokeWidth={14} strokeLinecap="round" />
-        <path d={`M ${210 * arrow + 10} 30 L ${240 * arrow + 10} 60 L ${210 * arrow + 10} 90`} fill="none" stroke={PINK_L} strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <div style={{ position: "absolute", left: 480, top: 690, width: 120, height: 120, scale: String(frame >= fMad ? popSpring(frame, fps, fMad) : 0), rotate: `${Math.sin(frame / 10) * 6}deg`, filter: `drop-shadow(0 0 18px ${GOLD})` }}>
-        <MoonIcon size={120} />
+      {/* misión gta-fx: «Si eres artista · Detector de voz» → «Pide que quiten tus imitaciones con IA» */}
+      <GtaFx name="ia7-objetivo" from={fxFrom} durationInFrames={Math.max(1, Math.min(147, dur - fxFrom))} style={{ translate: "0 -30px" }} />
+      {/* buscador: tres canciones; el escáner encuentra la que imita tu voz */}
+      <SongRow at={fEnc - 2} y={ROWS[0]} seed="sa" hue="#2F6BFF" />
+      <SongRow at={fEnc + 2} y={ROWS[1]} seed="sb" hue="#9B5CFF" flag={fImi} tap={tapT} gone={fQui + 4} />
+      <SongRow at={fEnc + 6} y={ROWS[2]} seed="sc" hue="#1FBF8F" />
+      {scanOn > 0 ? (
+        <div style={{ position: "absolute", left: 70, width: 940, top: scanY - 3, height: 6, borderRadius: 3, background: CYAN_L, opacity: scanOn, boxShadow: `0 0 26px ${CYAN}, 0 0 60px ${CYAN}` }} />
+      ) : null}
+      <div style={{ position: "absolute", inset: 0, opacity: interpolate(frame, [fQui + 4, fQui + 10], [1, 0], clamp) }}>
+        <TargetMark at={fImi} size={170} color={RED} light={RED_L} style={{ left: 545, top: ROWS[1] - 26 }} />
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 984, textAlign: "center", opacity: frame >= f130 ? 0.9 : 0, fontFamily: FONT_BODY, fontWeight: 800, fontSize: 27, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
-        PENÍNSULA Y BALEARES · CANARIAS: 00:30
-      </div>
-      {/* gratis en YouTube y Twitch: logos reales en 3D */}
-      <Stage3D top={1022} height={176} width={320} left={150} fov={26} camera={[0, 0, 10]} fade={0} accent="#FF0000" light="#FFB3B3">
-        <Hero3D at={fYt} spin={0} sway={0.5} float={0.05} turn={-1.2} flips={[fYt + 2]}>
-          <Logo3D slug="youtube" size={4.2} />
-        </Hero3D>
-      </Stage3D>
-      <Stage3D top={1022} height={176} width={320} left={610} fov={26} camera={[0, 0, 10]} fade={0} accent="#9146FF" light="#D6C2FF">
-        <Hero3D at={fTw} spin={0} sway={0.5} float={0.05} turn={-1.2} flips={[fTw + 2]}>
-          <Logo3D slug="twitch" size={3.7} />
-        </Hero3D>
-      </Stage3D>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1060, display: "flex", justifyContent: "center", opacity: frame >= fGra ? 1 : 0, scale: String(popSpring(frame, fps, fGra)) }}>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 64, color: C.ink, background: GOLD_L, padding: "0 22px 4px", borderRadius: 14, rotate: "-4deg", boxShadow: `0 6px 0 ${C.ink}` }}>GRATIS</div>
-      </div>
+      <PixelBurst at={fQui + 4} x={540} y={ROWS[1] + 59} seed="uq" n={36} colors={["#FFFFFF", RED_L, RED, CYAN_L]} />
+      {frame >= fPed - 8 && frame < tapT + 14 ? (
+        <div
+          style={{
+            position: "absolute",
+            left: tx - 38,
+            top: ty - 38,
+            width: 76,
+            height: 76,
+            borderRadius: 38,
+            background: "rgba(255,255,255,0.28)",
+            border: "6px solid #fff",
+            boxShadow: `0 0 0 4px ${C.ink}`,
+            scale: String(frame >= tapT - 2 && frame < tapT + 4 ? 0.8 : 1),
+            opacity: interpolate(frame, [tapT + 6, tapT + 14], [1, 0], clamp),
+          }}
+        />
+      ) : null}
       {/* consejo práctico */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1206 }}>
-        <Pill at={fTw + 8} size={34} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
-          <BellIcon size={34} />
-          CONSEJO: ACTIVA EL RECORDATORIO
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1110 }}>
+        <Pill at={fQui + 6} size={36} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
+          <CheckIcon size={36} />
+          CONSEJO: SI ERES ARTISTA, ACTÍVALO
         </Pill>
       </div>
-      <Sparks at={f130} x={540} y={470} n={28} seed="u130" speed={24} colors={["#FFFFFF", GOLD_L, PINK_L]} />
-      <Shockwave at={fVie + 4} x={845} y={760} color={PINK_L} max={300} width={18} />
+      <Shockwave at={tapT} x={880} y={ROWS[1] + 59} color={RED_L} max={260} width={16} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 6. MI OPINIÓN — tarjeta «MI OPINIÓN», foto de la gala en una tarjeta 3D y «ES MUCHO PROMETER»
+// 6. MI OPINIÓN — tarjeta «MI OPINIÓN», foto del robot en tarjeta 3D y «¿MITAD HUMANA, MITAD IA?»
 // =====================================================================
 const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const w = (q: string, n = 0) => wordF("opinion", q, startMs, n);
-  const fPro = w("prometer") - 2;
-  const fCam = w("cambiara") - 2;
-  const fMuc = w("mucho") - 2;
-  const fPro2 = w("prometer", 1) - 2;
-  const sh = useShake(fPro2, 10, 16);
+  const w = (q: string) => wordF("opinion", q, startMs);
+  const fJus = w("justo") - 2;
+  const fAun = w("aunque") - 2;
+  const fDif = w("dificil") - 2;
+  const fMit = w("mitad") - 2;
+  const fIA = w("ia") - 2;
+  const sh = useShake(fMit, 10, 16);
+  const slideL = interpolate(frame, [fMit, fMit + 8], [-520, 0], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const slideR = interpolate(frame, [fIA, fIA + 8], [520, 0], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
   return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fPro2, 0.05)) }}>
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fMit, 0.05)) }}>
       <AbsoluteFill style={{ filter: "blur(4px)", scale: "1.06" }}>
-        <UhdPhoto dir={IMG} name="orbe" dur={dur} zoom={[1.25, 1.35]} par={[0, 0]} dim={0.55} tint={VIOLET} />
+        <UhdPhoto dir={IMG} name="estudio" dur={dur} zoom={[1.25, 1.35]} par={[0, 0]} dim={0.56} tint={RED} />
       </AbsoluteFill>
       <AiImageNote top={192} />
       <Bar active={4} />
       {/* tarjeta «MI OPINIÓN» (consejo de TikTok: da tu opinión sincera) */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", scale: String(popSpring(frame, fps, 0)) }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: FONT_HEAD, fontSize: 62, color: "#fff", background: PINK, padding: "0 32px 4px 14px", borderRadius: 16, rotate: "2deg", boxShadow: `0 8px 0 ${C.ink}, 0 0 44px ${PINK}` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: FONT_HEAD, fontSize: 62, color: "#fff", background: RED, padding: "0 32px 4px 14px", borderRadius: 16, rotate: "2deg", boxShadow: `0 8px 0 ${C.ink}, 0 0 44px ${RED}` }}>
           <div style={{ width: 70, height: 70, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <CommentBubble w={64} />
           </div>
           MI OPINIÓN
         </div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 350, textAlign: "center" }}>
-        <MaskLine delay={fPro} size={92} shadow={C.ink}>
-          Prometer que
-        </MaskLine>
-        <MaskLine delay={fCam} size={92} color={PINK_L} shadow={C.ink}>
-          cambiará tu futuro
+      <div style={{ position: "absolute", left: 0, right: 0, top: 350, display: "flex", justifyContent: "center", alignItems: "center", gap: 18 }}>
+        <div style={{ width: 92, height: 92, borderRadius: 46, background: OK_GREEN, display: "flex", alignItems: "center", justifyContent: "center", opacity: frame >= fJus ? 1 : 0, scale: String(popSpring(frame, fps, fJus)), boxShadow: `0 6px 0 ${C.ink}` }}>
+          <CheckIcon size={62} />
+        </div>
+        <MaskLine delay={fJus} size={112} shadow={C.ink}>
+          Es justo
         </MaskLine>
       </div>
-      <Stage3D top={560} height={450} fov={30} camera={[0, 0, 10]} fade={0} accent={GOLD} light={GOLD_L}>
-        <Hero3D at={fCam} spin={0} sway={0.35} float={0.07} turn={-1.6} scale={1.5}>
-          <PhotoCard3D dir={IMG} name="gala" width={2.3} accent={GOLD} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 482, textAlign: "center" }}>
+        <MaskLine delay={fAun} size={74} color={RED_L} shadow={C.ink}>
+          aunque lo difícil…
+        </MaskLine>
+      </div>
+      <Stage3D top={570} height={400} fov={30} camera={[0, 0, 10]} fade={0} accent={RED} light={RED_L}>
+        <Hero3D at={4} spin={0} sway={0.35} float={0.07} turn={-1.6} scale={1.6} flips={[fDif]}>
+          <PhotoCard3D dir={IMG} name="robot" width={2.3} accent={RED} />
         </Hero3D>
       </Stage3D>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1030, display: "flex", flexDirection: "column", alignItems: "center", opacity: frame >= fMuc ? 1 : 0 }}>
-        <div style={{ position: "relative" }}>
-          <Starburst at={fPro2} r={330} color={GOLD_L} />
-          <Slam at={fMuc} from={2.6} dur={6} rotate={-5}>
-            <MetalText text="ES MUCHO PROMETER" size={96} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={fPro2 + 6} glow={GOLD} />
-          </Slam>
+      {/* canciones mitad humanas, mitad IA */}
+      <div style={{ position: "absolute", left: 90, width: 900, top: 1000, height: 130, borderRadius: 24, overflow: "hidden", opacity: frame >= fMit ? 1 : 0, boxShadow: `0 10px 0 ${C.ink}` }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: 450, height: 130, background: GOLD, translate: `${slideL}px 0`, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontFamily: FONT_HEAD, fontSize: 50, color: C.ink }}>
+          <MicIcon size={70} color={C.ink} /> HUMANA
+        </div>
+        <div style={{ position: "absolute", left: 450, top: 0, width: 450, height: 130, background: RED, translate: `${slideR}px 0`, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontFamily: FONT_HEAD, fontSize: 50, color: "#fff" }}>
+          IA <RobotIcon size={70} />
         </div>
       </div>
-      <Shockwave at={fPro2} x={540} y={1080} color={GOLD_L} />
-      <Sparks at={fPro2} x={540} y={1080} n={34} seed="opro" speed={28} colors={["#FFFFFF", GOLD_L, GOLD, PINK_L]} />
-      <Embers n={16} seed="tgo" size={0.6} opacity={0.5} speed={0.6} palette={GOLDS} />
+      <div style={{ position: "absolute", left: 540 - 60, top: 1005, width: 120, height: 120, borderRadius: 60, background: "#fff", color: C.ink, fontFamily: FONT_HEAD, fontSize: 96, lineHeight: "120px", textAlign: "center", opacity: frame >= fIA + 6 ? 1 : 0, scale: String(popSpring(frame, fps, fIA + 6)), boxShadow: `0 6px 0 ${C.ink}, 0 0 40px #fff` }}>
+        ?
+      </div>
+      <Shockwave at={fIA + 6} x={540} y={1065} color={RED_L} />
+      <Sparks at={fIA + 6} x={540} y={1065} n={34} seed="omi" speed={28} colors={["#FFFFFF", GOLD_L, RED_L, RED]} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 7. CIERRE — ¿qué crees que será «Soul»? orbe 3D con «?» y tres apuestas
+// 7. CIERRE — ¿escucharías música hecha solo con IA? núcleo de IA en 3D + toque en «SÍ» / «NO»
 // =====================================================================
 const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("cierre", q, startMs);
-  const fCre = w("crees") - 2;
-  const fSer = w("sera") - 2;
-  const fSoul = w("soul") - 2;
+  const fIA = w("ia") - 2;
   const fTe = w("te") - 2;
   const fCom = w("comentarios");
+  const fTap = fIA + 12;
+  const tx = lerp(frame, fIA - 4, fTap - 2, 960, 330, EASE_MOVE);
+  const ty = lerp(frame, fIA - 4, fTap - 2, 1250, 990, EASE_MOVE);
+  const press = interpolate(frame, [fTap - 2, fTap, fTap + 3, fTap + 9], [1, 0.86, 1.08, 1], clamp);
   const sh = useShake(fTe, 8, 12);
-  const chips = [
-    { t: "¿UNA CONSOLA?", x: 70, y: 640, at: fCre, rot: -5 },
-    { t: "¿UNA IA?", x: 720, y: 690, at: fSer, rot: 4 },
-    { t: "¿UN JUEGO?", x: 110, y: 930, at: fSoul, rot: 3 },
-  ];
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <UhdPhoto dir={IMG} name="gala" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.5} tint={PINK} />
+      <UhdPhoto dir={IMG} name="estudio" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.5} tint={RED} />
       <AiImageNote top={192} />
       <Bar active={5} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center" }}>
-        <MaskLine delay={0} size={110} shadow={C.ink}>
-          ¿Qué crees
+        <MaskLine delay={0} size={100} shadow={C.ink}>
+          ¿Escucharías música
         </MaskLine>
-        <MaskLine delay={4} size={110} color={PINK_L} shadow={C.ink}>
-          que será «Soul»?
+        <MaskLine delay={4} size={100} color={RED_L} shadow={C.ink}>
+          hecha solo con IA?
         </MaskLine>
       </div>
-      <Stage3D top={560} height={460} fov={28} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_L}>
-        <Hero3D at={2} spin={0.02} float={0.1} turn={-1.2}>
-          <Bubble3D at={2} radius={1.35} tension={0.5} accent={PINK} />
+      <Stage3D top={520} height={380} fov={30} camera={[0, 0, 10]} fade={0} accent={RED} light={RED_L}>
+        <Hero3D at={2} spin={0.02} float={0.08} turn={-1.2}>
+          <NeuralCore3D at={2} accent={RED} light={RED_L} radius={1.5} />
         </Hero3D>
       </Stage3D>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 650, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 230, lineHeight: 1, color: "#fff", textShadow: `0 8px 0 ${C.ink}, 0 0 40px ${PINK}`, scale: String(popSpring(frame, fps, 6) * (1 + 0.05 * Math.sin(frame / 5))) }}>
-        ?
+      <div style={{ position: "absolute", left: 120, right: 120, top: 905, display: "flex", gap: 40, justifyContent: "center" }}>
+        {[
+          { t: "SÍ", c: RED },
+          { t: "NO", c: "#3A3F55" },
+        ].map((b, i) => (
+          <div
+            key={b.t}
+            style={{
+              position: "relative",
+              width: 330,
+              height: 170,
+              borderRadius: 30,
+              background: b.c,
+              border: "4px solid #ffffff55",
+              color: "#fff",
+              fontFamily: FONT_HEAD,
+              fontSize: 108,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              scale: String(popSpring(frame, fps, 6 + i * 4) * (i === 0 ? press : 1 + 0.03 * Math.sin((frame + 10) / 5))),
+              boxShadow: `0 0 ${i === 0 && frame >= fTap ? 70 : 40}px ${b.c}`,
+            }}
+          >
+            {b.t}
+            {i === 0 && frame >= fTap ? (
+              <div style={{ position: "absolute", right: -18, top: -18, width: 66, height: 66, borderRadius: 33, background: OK_GREEN, display: "flex", alignItems: "center", justifyContent: "center", scale: String(popSpring(frame, fps, fTap)) }}>
+                <CheckIcon size={40} />
+              </div>
+            ) : null}
+          </div>
+        ))}
       </div>
-      {chips.map((c) => (
+      <Shockwave at={fTap} x={330} y={990} color={RED_L} max={300} width={20} />
+      <Sparks at={fTap} x={330} y={990} n={22} seed="c7t" speed={20} dur={16} colors={["#FFFFFF", RED_L, RED, GOLD_L]} />
+      {frame >= fIA - 4 && frame < fTap + 16 ? (
         <div
-          key={c.t}
           style={{
             position: "absolute",
-            left: c.x,
-            top: c.y + Math.sin((frame + c.x) / 9) * 6,
-            opacity: frame >= c.at ? 1 : 0,
-            scale: String(popSpring(frame, fps, c.at)),
-            rotate: `${c.rot}deg`,
-            fontFamily: FONT_HEAD,
-            fontSize: 50,
-            color: "#fff",
-            background: "rgba(16,6,22,0.9)",
-            border: `4px solid ${PINK_L}`,
-            borderRadius: 18,
-            padding: "0 22px 4px",
-            boxShadow: `0 6px 0 ${C.ink}, 0 0 30px ${PINK}88`,
-            whiteSpace: "nowrap",
+            left: tx - 38,
+            top: ty - 38,
+            width: 76,
+            height: 76,
+            borderRadius: 38,
+            background: "rgba(255,255,255,0.28)",
+            border: "6px solid #fff",
+            boxShadow: `0 0 0 4px ${C.ink}`,
+            scale: String(frame >= fTap - 2 && frame < fTap + 4 ? 0.8 : 1),
+            opacity: interpolate(frame, [fTap + 8, fTap + 16], [1, 0], clamp),
           }}
-        >
-          {c.t}
-        </div>
-      ))}
+        />
+      ) : null}
       <div style={{ position: "absolute", left: 0, right: 0, top: 1112, display: "flex", justifyContent: "center" }}>
         <Slam at={fTe} from={2.4} dur={5} rotate={-8}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.15, color: "#fff", background: PINK, padding: "0 30px 4px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PINK}` }}>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.15, color: "#fff", background: RED, padding: "0 30px 4px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${RED}` }}>
             TE LEO EN COMENTARIOS
           </div>
         </Slam>
@@ -751,7 +744,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
         );
       })}
       <div style={{ position: "absolute", left: 50, right: 50, top: 1226, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 19, lineHeight: 1.3, color: "#fff", opacity: lerp(frame, 10, 20, 0, 0.8) }}>
-        Fuentes: Geoff Keighley en X (4 dic.) vía PC Gamer e Insider Gaming · Nominaciones: VGC y GameSpot · Hora: 19:30 ET (thegameawards.com)
+        Fuentes: blog oficial de YouTube (4 dic.) · Axios (4 dic.) · TechCrunch (5 dic.)
       </div>
     </AbsoluteFill>
   );
@@ -761,38 +754,43 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
 // MINIATURA (portada TikTok 1080×1920; zona clave y 240-1680)
 // =====================================================================
 export const Thumbnail: React.FC = () => (
-  <AbsoluteFill style={{ background: "#0b0210" }}>
-    <UhdPhoto dir={IMG} name="gala" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.24} tint={PINK} />
-    <Spotlights color={GOLD_L} opacity={0.7} still />
+  <AbsoluteFill style={{ background: "#0d0204" }}>
+    <UhdPhoto dir={IMG} name="estudio" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.3} tint={RED} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
-      <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 26 }}>
-        <div style={{ position: "relative", width: 190, height: 190, flex: "none" }}>
-          <Stage3D width={270} height={270} left={-40} top={-40} fov={24} fade={0} accent={GOLD} light={GOLD_L}>
+      <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 18 }}>
+        <div style={{ position: "relative", width: 210, height: 190, flex: "none" }}>
+          <Stage3D width={290} height={270} left={-40} top={-40} fov={24} fade={0} accent={RED} light={RED_L}>
             <Hero3D at={-60} spin={0} float={0} rotation={[0.12, -0.42, 0]}>
-              <Logo3D slug="rockstargames" size={3.4} material="brand" />
+              <Logo3D slug="youtube" size={4.4} />
             </Hero3D>
           </Stage3D>
         </div>
-        <MetalText text="GTA 6" size={240} top="#FFFFFF" mid="#FFD3EA" bot={PINK} shineAt={-100} glow={PINK} />
+        <MetalText text="YOUTUBE" size={180} top="#FFFFFF" mid="#FFD0D6" bot={RED} shineAt={-100} glow={RED} />
       </div>
-      <div style={{ marginTop: 6 }}>
-        <MetalText text="THE GAME AWARDS" size={124} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={-100} glow={GOLD} />
-      </div>
-      <div style={{ marginTop: 26, fontFamily: FONT_HEAD, fontSize: 124, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 42px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
-        8 NOMINACIONES
+      <div style={{ marginTop: 20, fontFamily: FONT_HEAD, fontSize: 138, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 46px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
+        YA NO PAGA
       </div>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1280, textAlign: "center" }}>
-      <div style={{ display: "inline-block", fontFamily: FONT_HEAD, fontSize: 80, color: "#fff", background: PINK, padding: "4px 34px 8px", borderRadius: 20, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PINK}` }}>
-        Y LA MISTERIOSA «SOUL»
+    <Stage3D top={790} height={330} fov={26} camera={[0, 1.6, 7.2]} lookAt={[0, 0.85, 0]} fade={0} accent={GOLD} light={GOLD_L}>
+      <Hero3D at={-60} spin={0} float={0} turn={0}>
+        <Coins3D at={-60} stacks={[5, 8, 11]} stagger={0.2} symbol="€" spacing={2.1} />
+      </Hero3D>
+    </Stage3D>
+    <NoSign at={-30} size={330} x={540} y={952} />
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1150, display: "flex", justifyContent: "center" }}>
+      <MetalText text="CANCIONES 100 % IA" size={112} top="#FFFFFF" mid="#FFD0D6" bot={RED} shineAt={-100} glow={RED} />
+    </div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1330, textAlign: "center" }}>
+      <div style={{ display: "inline-block", fontFamily: FONT_HEAD, fontSize: 70, color: "#fff", background: RED, padding: "4px 34px 8px", borderRadius: 20, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${RED}` }}>
+        + DETECTOR DE TU VOZ
       </div>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1450, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
-      MADRUGADA DEL VIE 11 · <span style={{ color: GOLD_L }}>01:30 EN ESPAÑA</span>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1490, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
+      SUSCRIPCIONES DE <span style={{ color: RED_L }}>YOUTUBE MUSIC Y PREMIUM</span>
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1600, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", opacity: 0.8 }}>
-      VIDEOJUEGOS · EN MENOS DE 1 MINUTO
+      NOTICIA IA · EN MENOS DE 1 MINUTO
     </div>
     <AiImageNote top={1662} text="IMAGEN DE FONDO GENERADA CON IA" />
   </AbsoluteFill>
@@ -800,62 +798,66 @@ export const Thumbnail: React.FC = () => (
 
 export const SCENES: SceneDef[] = [
   { key: "hook", firstSeg: "hook", C: Hook },
-  { key: "lema", firstSeg: "lema", C: Lema, Enter: enterUp, overlap: TEAR, sfx: null },
-  { key: "cifra", firstSeg: "cifra", C: Cifra, Enter: enterDown, overlap: TEAR, sfx: null },
-  { key: "soul", firstSeg: "soul", C: Soul, Enter: enterUp, overlap: TEAR, sfx: null },
-  { key: "util", firstSeg: "util", C: Util, Enter: enterDown, overlap: TEAR, sfx: null },
-  { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: enterUp, overlap: TEAR, sfx: null },
-  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: enterDown, overlap: TEAR, sfx: null },
+  { key: "lema", firstSeg: "lema", C: Lema, Enter: barsUp, overlap: TEAR, sfx: null },
+  { key: "pagos", firstSeg: "pagos", C: Pagos, Enter: barsDown, overlap: TEAR, sfx: null },
+  { key: "borra", firstSeg: "borra", C: Borra, Enter: barsUp, overlap: TEAR, sfx: null },
+  { key: "util", firstSeg: "util", C: Util, Enter: scanIn, overlap: TEAR, sfx: null },
+  { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: scanOut, overlap: TEAR, sfx: null },
+  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: barsDown, overlap: TEAR, sfx: null },
 ];
+
+const CUT_SFX: Record<string, string> = { lema: TRANS_SFX.bars, pagos: TRANS_SFX.bars, borra: TRANS_SFX.bars, util: TRANS_SFX.scan, opinion: TRANS_SFX.scan, cierre: TRANS_SFX.bars };
 
 export const SfxCues: React.FC = () => {
   const at = (segId: string, q: string, n = 0) => wordF(segId, q, 0, n);
   return (
     <>
-      {/* gancho: diafragma + golpe, «The Game Awards», «el más nominado» y las 8 copas */}
+      {/* gancho: barras que caen + golpe, «ya no paga» tachando las monedas y «100 % con IA» */}
       <Sfx at={0} src="boom" volume={0.45} />
-      <Sfx at={0} src={TRANS_SFX.iris} volume={0.45} />
-      <Sfx at={at("hook", "llega") - 1} src="pop" volume={0.26} />
-      <Sfx at={at("hook", "the") - 2} src="whoosh" volume={0.3} />
-      <Sfx at={at("hook", "the")} src="impact" volume={0.36} />
-      <Sfx at={at("hook", "the") + 4} src="shimmer" volume={0.24} />
-      <Sfx at={at("hook", "mas") - 1} src="stamp" volume={0.44} />
-      <Sfx at={at("hook", "nominaciones") - 1} src="ding" volume={0.26} />
-      <Sfx at={at("hook", "nominaciones") + 10} src="pop" volume={0.28} />
-      {/* corte en cada cambio de escena: diafragma de cámara */}
-      {["lema", "cifra", "soul", "util", "opinion", "cierre"].map((id) => (
-        <Sfx key={id} at={sceneF(id) - 1} src={TRANS_SFX.iris} volume={0.5} />
+      <Sfx at={0} src={TRANS_SFX.bars} volume={0.45} />
+      <Sfx at={at("hook", "ya") - 2} src="whoosh" volume={0.3} />
+      <Sfx at={at("hook", "paga") - 1} src="stamp" volume={0.44} />
+      <Sfx at={at("hook", "paga") + 1} src="impact" volume={0.36} />
+      <Sfx at={at("hook", "suscripciones") - 2} src="pop" volume={0.26} />
+      <Sfx at={at("hook", "canciones") - 2} src="tick" volume={0.28} />
+      <Sfx at={at("hook", "100") - 6} src="riser" volume={0.2} />
+      <Sfx at={at("hook", "100")} src="impact" volume={0.38} />
+      <Sfx at={at("hook", "ia") - 1} src="glitch" volume={0.34} />
+      {/* corte en cada cambio de escena: barras de bolsa o escáner */}
+      {Object.entries(CUT_SFX).map(([id, src]) => (
+        <Sfx key={id} at={sceneF(id) - 1} src={src} volume={0.5} />
       ))}
       <Sfx at={at("lema", "menos") - 2} src="stamp" volume={0.45} />
       <Sfx at={at("lema", "minuto")} src="ding" volume={0.28} />
-      <Sfx at={at("cifra", "8") - 4} src="riser" volume={0.2} />
-      <Sfx at={at("cifra", "8") + 12} src="impact" volume={0.42} />
-      <Sfx at={at("cifra", "juego") - 2} src="shimmer" volume={0.28} />
-      <Sfx at={at("cifra", "musica") - 4} src="whoosh" volume={0.3} />
-      <Sfx at={at("cifra", "directo") - 2} src="impact" volume={0.36} />
-      <Sfx at={at("cifra", "noche") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("soul", "geoff") - 2} src="pop" volume={0.26} />
-      <Sfx at={at("soul", "tecnologia") - 4} src="riser" volume={0.22} />
-      <Sfx at={at("soul", "futuro") - 2} src="shimmer" volume={0.3} />
-      <Sfx at={at("soul", "imagen") - 2} src="tick" volume={0.3} />
-      <Sfx at={at("soul", "soul") - 2} src="glitch" volume={0.4} />
-      <Sfx at={at("soul", "soul")} src="boom" volume={0.42} />
+      <Sfx at={at("pagos", "anuncio") - 2} src="whoosh" volume={0.26} />
+      <Sfx at={at("pagos", "anuncio") + 8} src="stamp" volume={0.44} />
+      <Sfx at={at("pagos", "viernes") - 2} src="ding" volume={0.26} />
+      <Sfx at={at("pagos", "afecta") + 2} src="pop" volume={0.3} />
+      <Sfx at={at("pagos", "premium") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("pagos", "premium") + 8} src="slash" volume={0.3} />
+      <Sfx at={at("borra", "no") - 2} src="impact" volume={0.36} />
+      <Sfx at={at("borra", "borra") - 2} src="stamp" volume={0.34} />
+      <Sfx at={at("borra", "dinero") - 2} src="whoosh" volume={0.28} />
+      <Sfx at={at("borra", "dinero") + 14} src="cash" volume={0.34} />
+      <Sfx at={at("borra", "artistas") + 4} src="shimmer" volume={0.28} />
+      <Sfx at={at("borra", "carne") - 2} src="impact" volume={0.4} />
       <Sfx at={at("util", "util") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("util", "madrugada") - 2} src="shimmer" volume={0.24} />
-      <Sfx at={at("util", "jueves") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("util", "viernes") - 4} src="whoosh" volume={0.3} />
-      <Sfx at={at("util", "viernes") - 1} src="stamp" volume={0.36} />
-      <Sfx at={at("util", "1") - 2} src="ding" volume={0.32} />
-      <Sfx at={at("util", "gratis") - 2} src="cash" volume={0.3} />
-      <Sfx at={at("util", "youtube") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("util", "twitch") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("util", "detector") - 2} src="riser" volume={0.18} />
+      <Sfx at={at("util", "encuentra") - 4} src="scan" volume={0.3} />
+      <Sfx at={at("util", "imitan") - 2} src="glitch" volume={0.34} />
+      <Sfx at={at("util", "imitan")} src="lock" volume={0.32} />
+      <Sfx at={at("util", "pedir") + 4} src="pop" volume={0.34} />
+      <Sfx at={at("util", "quiten") + 2} src="blip" volume={0.34} />
+      <Sfx at={at("util", "quiten") + 6} src="ding" volume={0.26} />
       <Sfx at={at("opinion", "opinion") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("opinion", "cambiara") - 2} src="whoosh" volume={0.28} />
-      <Sfx at={at("opinion", "mucho") - 2} src="riser" volume={0.2} />
-      <Sfx at={at("opinion", "prometer", 1) - 2} src="impact" volume={0.42} />
-      <Sfx at={at("cierre", "crees") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("cierre", "sera") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("cierre", "soul") - 2} src="glitch" volume={0.3} />
+      <Sfx at={at("opinion", "justo") - 2} src="ding" volume={0.28} />
+      <Sfx at={at("opinion", "aunque") - 2} src="whoosh" volume={0.26} />
+      <Sfx at={at("opinion", "mitad") - 4} src="riser" volume={0.2} />
+      <Sfx at={at("opinion", "mitad") - 2} src="whoosh" volume={0.28} />
+      <Sfx at={at("opinion", "ia") - 2} src="glitch" volume={0.32} />
+      <Sfx at={at("opinion", "ia") + 4} src="impact" volume={0.38} />
+      <Sfx at={at("cierre", "escucharias") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("cierre", "ia") + 10} src="pop" volume={0.38} />
       <Sfx at={at("cierre", "te") - 2} src="impact" volume={0.35} />
       <Sfx at={at("cierre", "comentarios")} src="pop" volume={0.45} />
     </>

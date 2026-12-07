@@ -158,7 +158,10 @@ publicación tras haberse compartido y buscado»*, con sus consejos *«Cómo cre
 - Ejemplo: `remotion/examples/fortnite-drake-record-scenes.tsx` (escena «LO ÚTIL» con el dato práctico y escena «MI
   OPINIÓN» con su tarjeta, entre la noticia y el cierre). Para un evento con hora (gala, directo, presentación):
   `remotion/examples/tga-gta6-soul-scenes.tsx` (misión gta-fx «Hora en España 01:30 h», calendario jueves → viernes,
-  Canarias aparte, logos 3D de dónde verlo y «CONSEJO: ACTIVA EL RECORDATORIO»; cortes «iris» de gala).
+  Canarias aparte, logos 3D de dónde verlo y «CONSEJO: ACTIVA EL RECORDATORIO»; cortes «iris» de gala). Para un cambio
+  de pagos con una herramienta para protegerte: `remotion/examples/youtube-musica-ia-scenes.tsx` (color de marca rojo,
+  cortes «bars» rojos + «scan» cian, sello gta-fx «CONFIRMADO · YouTube · 4 dic. 2026», monedas 3D tachadas, buscador de
+  canciones con escáner y botón «RETIRAR», y «CONSEJO: SI ERES ARTISTA, ACTÍVALO»).
 
 ## Estilo v2 (obligatorio en todos los vídeos)
 

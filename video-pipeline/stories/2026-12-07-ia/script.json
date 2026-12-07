@@ -1,0 +1,63 @@
+{
+  "segments": [
+    {
+      "id": "hook",
+      "gap": 0.3,
+      "text": "Yutúb ya no paga con sus suscripciones las canciones hechas cien por cien con IA."
+    },
+    {
+      "id": "lema",
+      "gap": 0.4,
+      "text": "Te lo cuento en menos de un minuto."
+    },
+    {
+      "id": "pagos",
+      "gap": 0.35,
+      "text": "Lo anunció el viernes, y afecta a Yutúb Miúsic y Prémium."
+    },
+    {
+      "id": "borra",
+      "gap": 0.35,
+      "text": "No las borra: ese dinero va para artistas de carne y hueso."
+    },
+    {
+      "id": "util",
+      "gap": 0.35,
+      "text": "Lo útil: si eres artista, su detector de voz encuentra canciones que te imitan con IA, y puedes pedir que las quiten."
+    },
+    {
+      "id": "opinion",
+      "gap": 0.4,
+      "text": "Mi opinión: es justo, aunque lo difícil serán las canciones mitad IA."
+    },
+    {
+      "id": "cierre",
+      "gap": 0.0,
+      "text": "¿Escucharías música hecha solo con IA? Te leo en comentarios."
+    }
+  ],
+  "display": [
+    {
+      "spoken": "Yutúb Miúsic",
+      "display": "YouTube Music"
+    },
+    {
+      "spoken": "Yutúb",
+      "display": "YouTube"
+    },
+    {
+      "spoken": "Prémium",
+      "display": "Premium"
+    },
+    {
+      "spoken": "cien por cien",
+      "display": "100 %"
+    }
+  ],
+  "imagenes": {
+    "estudio": "dark professional music recording studio at night, large mixing console with glowing red and cyan buttons, studio monitor speakers, condenser microphone with pop filter in the foreground, moody cinematic lighting with red neon accents, no people, ultra detailed, photorealistic",
+    "vinilo": "close-up of a black vinyl record spinning on a turntable with scattered gold coins on a dark glossy surface around it, dramatic red rim light, shallow depth of field, hyperrealistic macro photography",
+    "robot": "sleek chrome humanoid robot head wearing large studio headphones inside a dark recording booth, red neon reflections on polished metal, glowing circuitry details, cinematic, photorealistic, ultra detailed",
+    "micro": "vintage studio microphone on a stand in a dark room, glowing holographic sound waves in red and cyan floating in the air around it, volumetric light, hyperrealistic, cinematic"
+  }
+}
