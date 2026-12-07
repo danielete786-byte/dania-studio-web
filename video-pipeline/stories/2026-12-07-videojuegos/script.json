@@ -1,0 +1,23 @@
+{
+ "segments": [
+  {"id": "hook", "gap": 0.3, "text": "Don of Guor cuatro acaba de batir el récord de su saga en Steam: más de setenta y un mil jugadores a la vez."},
+  {"id": "lema", "gap": 0.4, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "record", "gap": 0.35, "text": "Según SteamDB, casi triplica el récord de Don of Guor tres, de 2017."},
+  {"id": "rival", "gap": 0.35, "text": "Y se queda a menos de tres mil jugadores del récord de Eich of Émpairs cuatro."},
+  {"id": "util", "gap": 0.35, "text": "Lo útil: salió el 3 de diciembre y es solo para PC, en Steam."},
+  {"id": "opinion", "gap": 0.4, "text": "Mi opinión: la estrategia en tiempo real no estaba muerta; solo faltaba un buen juego."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Don of Guor cuatro o Eich of Émpairs cuatro? Te leo en comentarios."}
+ ],
+ "display": [
+  {"spoken": "Don of Guor cuatro", "display": "Dawn of War 4"},
+  {"spoken": "Don of Guor tres", "display": "Dawn of War III"},
+  {"spoken": "Eich of Émpairs cuatro", "display": "Age of Empires IV"},
+  {"spoken": "setenta y un mil", "display": "71.000"},
+  {"spoken": "tres mil", "display": "3.000"}
+ ],
+ "imagenes": {
+  "campo": "epic sci-fi battlefield at dusk with huge gothic armored war machines and tanks silhouetted against a burning red sky, smoke, embers and explosions, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "mando": "dark gothic war room with a glowing holographic tactical battle map on a stone command table, red and gold light, candles and brass details, cinematic, photorealistic, ultra detailed, no people, no text",
+  "catedral": "colossal gothic sci-fi cathedral fortress on a war-torn planet, massive spires and buttresses, red sky with smoke, cinematic wide shot, photorealistic, ultra detailed, no people, no text"
+ }
+}
