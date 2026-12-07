@@ -1,0 +1,21 @@
+{
+  "segments": [
+    {"id": "hook", "gap": 0.3, "text": "Miús, el agente de IA de Meta, ya está disponible en España y en la Unión Europea."},
+    {"id": "lema", "gap": 0.4, "text": "Te lo cuento en menos de un minuto."},
+    {"id": "que", "gap": 0.35, "text": "No solo responde: compra, reserva viajes y hasta reclama reembolsos por ti."},
+    {"id": "util", "gap": 0.35, "text": "Lo útil: gratis para mayores de dieciocho, en el móvil y en la web, y pide permiso antes de pagar."},
+    {"id": "datos", "gap": 0.35, "text": "Y Meta asegura que tus datos en Miús no van a sus anuncios."},
+    {"id": "opinion", "gap": 0.4, "text": "Mi opinión: es útil, pero yo no le daría mis pagos el primer día."},
+    {"id": "cierre", "gap": 0.0, "text": "¿Dejarías que una IA compre por ti? Te leo en comentarios."}
+  ],
+  "display": [
+    {"spoken": "Miús", "display": "Muse"},
+    {"spoken": "dieciocho", "display": "18"}
+  ],
+  "imagenes": {
+    "ciudad": "night aerial view of a European city with historic rooftops and church domes, glowing blue digital network lines and light trails connecting the buildings, cinematic, photorealistic, ultra detailed, no text",
+    "movil": "modern smartphone standing on a dark glass desk with a glowing blue holographic orb floating above the screen, soft bokeh lights, cinematic product photography, photorealistic, no text, no logos",
+    "nube": "glowing blue artificial intelligence core made of light floating inside a dark futuristic server room, volumetric light beams and particles, cinematic, photorealistic",
+    "boveda": "massive futuristic vault door slightly open in a dark room with blue neon light glowing from inside, polished steel, cinematic, photorealistic, ultra detailed"
+  }
+}

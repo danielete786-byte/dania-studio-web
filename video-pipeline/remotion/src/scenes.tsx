@@ -1,52 +1,55 @@
 /**
- * HISTORIA: «YouTube ya no paga con sus suscripciones las canciones hechas 100 % con IA» (IA · 7 dic 2026; anuncio del 4 dic).
- * - YouTube anunció el viernes 4 de diciembre (blog oficial «How we're protecting and rewarding artists as AI changes
- *   music») que excluye las pistas «fully AI» del reparto de las suscripciones de YouTube Music y Premium; el cambio se
- *   está aplicando ya (Axios, 4 dic.; TechCrunch, 5 dic.).
- * - No las elimina ni las desmonetiza del todo: ese dinero se queda para los artistas humanos (TechCrunch, Axios).
- * - Detalle útil: un detector de voz (amplía su detección de parecido) para que los artistas que se apunten encuentren
- *   canciones que imitan su voz cantada con IA y pidan retirarlas (YouTube, Axios, TechCrunch).
- * - Opinión del canal, dicha como opinión: «es justo, aunque lo difícil serán las canciones mitad IA» (la cobertura señala
- *   que las pistas híbridas no quedan claras).
+ * HISTORIA: «Muse, el agente de IA de Meta, ya está disponible en España y en la Unión Europea» (IA · 7 dic 2026).
+ * - Meta lanzó Muse en la UE el 7 de diciembre (sala de prensa de Meta «Meet Muse, your personal AI agent, now in the
+ *   EU»; Reuters; Infobae: «Meta lanza Muse en España»). Antes: EE. UU. (8 sept.) y Reino Unido (24 nov.).
+ * - Qué hace: no solo responde; hace tareas por ti: compras, reservas de viajes y reclamaciones de reembolsos (Meta,
+ *   Reuters, TestingCatalog).
+ * - Detalle útil: gratis para mayores de 18 (con planes de pago si lo usas mucho), en iPhone, Android y en la web
+ *   (muse.ai), y pide permiso antes de pagar (Meta, mlq.ai, Inside AI).
+ * - Meta asegura que los datos de Muse no se comparten con sus sistemas de anuncios (dicho como afirmación de Meta).
+ * - Opinión del canal, dicha como opinión: «es útil, pero yo no le daría mis pagos el primer día».
+ * - NO se afirma que esté en WhatsApp (no confirmado). Las gafas llegarán «en los próximos meses» (no se menciona).
  *
- * Estilo v2 tematizado (dinero + detector) y «publicación útil» (README): cortes «bars» rojos (el dinero que deja de
- * llegar) y «scan» cian en el detector de voz; fotos UHD generadas con IA en local (./img.sh: estudio, vinilo, robot,
- * micro; parallax 2.5D); 3D (models3d.tsx): logo de YouTube, monedas 3D tachadas, logos de YouTube Music y YouTube, foto
- * en tarjeta 3D y núcleo de IA; monedas que vuelan de la IA a los artistas, buscador de canciones con escáner, tarjeta
- * «MI OPINIÓN», toque en SÍ/NO y dos efectos gta-fx en español (sello «CONFIRMADO · YouTube · 4 dic. 2026» y misión
- * «Si eres artista · Detector de voz → Pide que quiten tus imitaciones con IA»).
- * Logos reales: node src/tools/logos.mjs youtube=logos:youtube-icon youtubemusic
+ * Estilo v2 tematizado (IA / agente) y «publicación útil» (README): cortes «glitch» en azul Meta y «scan» cian en la
+ * escena de los datos; fotos UHD generadas con IA en local (./img.sh: ciudad, movil, nube, boveda; parallax 2.5D);
+ * 3D (models3d.tsx): logo real de Meta, núcleo de IA (Muse haciendo las tareas), foto en tarjeta 3D, candado y
+ * monedas; las 12 estrellas de la UE, tarjetas de tareas, diálogo de permiso antes de pagar, tarjeta «MI OPINIÓN»,
+ * toque en SÍ/NO y dos efectos gta-fx en español (sello «CONFIRMADO · Meta · 7 dic. 2026» y contador «18+»).
+ * Logos reales: node src/tools/logos.mjs meta=logos:meta-icon
  */
 import React, { useId } from "react";
-import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { CommentBubble } from "./art";
 import { MaskLine, punch, useShake } from "./components";
 import { Embers, lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, Starburst, TEAR, WhiteFlash } from "./fx";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, popSpring, wordF } from "./lib";
-import { GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
-import { Coins3D, Hero3D, Logo3D, NeuralCore3D, PhotoCard3D, Stage3D } from "./models3d";
+import { BrandLogo, GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
+import { Coins3D, Hero3D, Logo3D, NeuralCore3D, Padlock3D, PhotoCard3D, Stage3D } from "./models3d";
 import { AiImageNote, Glint, UhdPhoto } from "./photo";
-import { CircleMark, Glitchy, makeEnter, PixelBurst, TargetMark, TRANS_SFX } from "./transitions";
+import { CircleMark, Glitchy, makeEnter, PixelBurst, TRANS_SFX } from "./transitions";
 
-const IMG = "2026-12-07-ia"; // fotos de ./img.sh stories/2026-12-07-ia (prompts en script.json → "imagenes")
+const IMG = "2026-12-07-ia-2"; // fotos de ./img.sh stories/2026-12-07-ia-2 (prompts en script.json → "imagenes")
 
 const DATE = "7 DIC";
 const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={5} label="NOTICIA IA" date={DATE} />;
-const RED = "#FF0033"; // rojo de YouTube
-const RED_L = "#FF6B7A";
+const BLUE = "#0866FF"; // azul de Meta
+const BLUE_L = "#6EB0FF";
 const CYAN = "#2FE0FF";
 const CYAN_L = "#B8F4FF";
 const GOLD = "#FFC94A";
 const GOLD_L = "#FFE7A3";
+const EU_GOLD = "#FFCC00"; // estrellas de la bandera europea
 const OK_GREEN = "#2EE6A0";
-const REDS: [string, string, string] = ["#FFFFFF", RED_L, RED];
+const RED = "#FF3B4E";
+const RED_L = "#FF8A96";
+const BLUES: [string, string, string] = ["#FFFFFF", BLUE_L, BLUE];
 const GOLDS: [string, string, string] = ["#FFFFFF", GOLD_L, GOLD];
 const CYANS: [string, string, string] = ["#FFFFFF", CYAN_L, CYAN];
 
-// transiciones del tema: barras de bolsa rojas que caen (el dinero que deja de llegar) y escáner cian (detector de voz)
-const Open = makeEnter("bars", -1, RED, RED_L, -3);
-const barsUp = makeEnter("bars", 1, RED, RED_L);
-const barsDown = makeEnter("bars", -1, RED, RED_L);
+// transiciones del tema: glitch digital en azul Meta (IA) y escáner cian en la escena de los datos
+const Open = makeEnter("glitch", -1, BLUE, BLUE_L, -3);
+const glitchIn = makeEnter("glitch", 1, BLUE, BLUE_L);
+const glitchOut = makeEnter("glitch", -1, BLUE, BLUE_L);
 const scanIn = makeEnter("scan", 1, CYAN, CYAN_L);
 const scanOut = makeEnter("scan", -1, CYAN, CYAN_L);
 
@@ -56,10 +59,10 @@ const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSP
   children,
   at,
   style,
-  bg = "rgba(24,4,10,0.86)",
-  border = RED_L,
+  bg = "rgba(3,10,30,0.88)",
+  border = BLUE_L,
   size = 40,
-  glow = RED,
+  glow = BLUE,
   color = "#fff",
 }) => {
   const frame = useCurrentFrame();
@@ -73,7 +76,7 @@ const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSP
   );
 };
 
-// señal de «prohibido» que se dibuja (aro + barra) sobre lo que deja de cobrar
+// señal de «prohibido» que se dibuja (aro + barra)
 const NoSign: React.FC<{ at: number; size: number; x: number; y: number; color?: string; stroke?: number }> = ({ at, size, x, y, color = RED, stroke = 28 }) => {
   const frame = useCurrentFrame();
   const t = frame - at;
@@ -93,56 +96,119 @@ const NoSign: React.FC<{ at: number; size: number; x: number; y: number; color?:
   );
 };
 
-const NoteIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40">
-    <path d="M 15 30 V 9 L 33 5 V 26" fill="none" stroke={color} strokeWidth={4} strokeLinejoin="round" />
-    <ellipse cx={11} cy={30} rx={5.5} ry={4.5} fill={color} />
-    <ellipse cx={29} cy={26} rx={5.5} ry={4.5} fill={color} />
+// ---------- iconos ----------
+const starPts = (cx: number, cy: number, R: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const a = ((-90 + i * 36) * Math.PI) / 180;
+    const r = i % 2 === 0 ? R : R * 0.382;
+    return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
+  }).join(" ");
+
+// las 12 estrellas de la Unión Europea, que aparecen una a una formando el círculo
+const EuStars: React.FC<{ at: number; x: number; y: number; r: number; star: number; stagger?: number; disc?: boolean; discAt?: number }> = ({ at, x, y, r, star, stagger = 1.2, disc = true, discAt }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const size = (r + star) * 2 + 20;
+  const c = size / 2;
+  const dAt = discAt ?? at - 4;
+  const discS = popSpring(frame, fps, dAt);
+  return (
+    <svg width={size} height={size} style={{ position: "absolute", left: x - c, top: y - c, overflow: "visible" }}>
+      {disc ? <circle cx={c} cy={c} r={(r + star + 4) * discS} fill="rgba(0,40,140,0.72)" stroke={BLUE_L} strokeWidth={4} opacity={frame >= dAt ? 1 : 0} /> : null}
+      {Array.from({ length: 12 }, (_, i) => {
+        const t0 = at + i * stagger;
+        if (frame < t0) return null;
+        const s = popSpring(frame, fps, t0);
+        const a = ((-90 + i * 30) * Math.PI) / 180;
+        const sx = c + r * Math.cos(a);
+        const sy = c + r * Math.sin(a);
+        return <polygon key={i} points={starPts(0, 0, star)} fill={EU_GOLD} transform={`translate(${sx} ${sy}) scale(${s})`} style={{ filter: `drop-shadow(0 0 8px ${EU_GOLD})` }} />;
+      })}
+    </svg>
+  );
+};
+
+const SpainFlag: React.FC<{ w: number }> = ({ w }) => (
+  <svg width={w} height={(w * 2) / 3} viewBox="0 0 30 20" style={{ borderRadius: 6, boxShadow: `0 6px 0 ${C.ink}, 0 0 30px rgba(241,191,0,0.55)`, flex: "none" }}>
+    <rect width="30" height="20" fill="#AA151B" />
+    <rect y="5" width="30" height="10" fill="#F1BF00" />
   </svg>
 );
 
-const CoinIcon: React.FC<{ size: number }> = ({ size }) => (
+const CartIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
   <svg width={size} height={size} viewBox="0 0 100 100">
-    <circle cx={50} cy={50} r={46} fill={GOLD} stroke="#B87A0E" strokeWidth={6} />
-    <circle cx={50} cy={50} r={34} fill="none" stroke={GOLD_L} strokeWidth={4} opacity={0.75} />
-    <text x={50} y={67} textAnchor="middle" fontFamily={FONT_HEAD} fontSize={48} fill="#8A5A00">
+    <path d="M 6 14 H 20 L 32 64 H 80 L 91 30 H 26" fill="none" stroke={color} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx={38} cy={82} r={8} fill={color} />
+    <circle cx={74} cy={82} r={8} fill={color} />
+  </svg>
+);
+
+const PlaneIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" style={{ rotate: "45deg" }}>
+    <path d="M 50 4 C 55 4 57 11 57 17 V 40 L 93 61 V 71 L 57 60 V 80 L 69 88 V 95 L 50 90 L 31 95 V 88 L 43 80 V 60 L 7 71 V 61 L 43 40 V 17 C 43 11 45 4 50 4 Z" fill={color} />
+  </svg>
+);
+
+// recibo con una moneda «€» que vuelve (reembolso)
+const RefundIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <path d="M 14 6 H 62 V 92 L 54 86 L 46 92 L 38 86 L 30 92 L 22 86 L 14 92 Z" fill={color} />
+    <line x1={24} y1={24} x2={52} y2={24} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
+    <line x1={24} y1={38} x2={46} y2={38} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
+    <line x1={24} y1={52} x2={40} y2={52} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
+    <circle cx={70} cy={66} r={25} fill={OK_GREEN} stroke={C.ink} strokeWidth={4} />
+    <text x={70} y={79} textAnchor="middle" fontFamily={FONT_HEAD} fontSize={34} fill={C.ink}>
       €
     </text>
+    <path d="M 52 40 Q 70 30 88 44" fill="none" stroke={OK_GREEN} strokeWidth={6} strokeLinecap="round" />
+    <path d="M 46 33 L 52 42 L 61 36" fill="none" stroke={OK_GREEN} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
-const RobotIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#E6ECF5" }) => (
-  <svg width={size} height={size} viewBox="0 0 100 100">
-    <line x1={50} y1={8} x2={50} y2={22} stroke={color} strokeWidth={5} strokeLinecap="round" />
-    <circle cx={50} cy={8} r={6} fill={RED} />
-    <rect x={18} y={22} width={64} height={54} rx={14} fill={color} />
-    <rect x={8} y={40} width={10} height={20} rx={4} fill={color} />
-    <rect x={82} y={40} width={10} height={20} rx={4} fill={color} />
-    <circle cx={37} cy={45} r={8} fill={RED} />
-    <circle cx={63} cy={45} r={8} fill={RED} />
-    <rect x={32} y={60} width={36} height={7} rx={3} fill="#3a4152" />
-    <rect x={30} y={80} width={40} height={12} rx={5} fill={color} />
+const PhoneIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40">
+    <rect x={11} y={3} width={18} height={34} rx={4} fill="none" stroke={color} strokeWidth={3.5} />
+    <circle cx={20} cy={31} r={2} fill={color} />
   </svg>
 );
 
-const MicIcon: React.FC<{ size: number; color?: string }> = ({ size, color = GOLD_L }) => (
-  <svg width={size} height={size} viewBox="0 0 100 100">
-    <rect x={34} y={6} width={32} height={52} rx={16} fill={color} />
-    <line x1={34} y1={24} x2={66} y2={24} stroke="#8A5A00" strokeWidth={3} />
-    <line x1={34} y1={36} x2={66} y2={36} stroke="#8A5A00" strokeWidth={3} />
-    <path d="M 22 40 Q 22 70 50 70 Q 78 70 78 40" fill="none" stroke={color} strokeWidth={7} strokeLinecap="round" />
-    <line x1={50} y1={70} x2={50} y2={88} stroke={color} strokeWidth={7} />
-    <line x1={32} y1={92} x2={68} y2={92} stroke={color} strokeWidth={7} strokeLinecap="round" />
+const WebIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40">
+    <circle cx={20} cy={20} r={15} fill="none" stroke={color} strokeWidth={3.5} />
+    <ellipse cx={20} cy={20} rx={6.5} ry={15} fill="none" stroke={color} strokeWidth={3} />
+    <line x1={5} y1={20} x2={35} y2={20} stroke={color} strokeWidth={3} />
   </svg>
 );
 
-const TrashIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+const LockIcon: React.FC<{ size: number; color?: string }> = ({ size, color = GOLD }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40">
+    <path d="M 12 18 V 12 A 8 8 0 0 1 28 12 V 18" fill="none" stroke="#E6ECF5" strokeWidth={4} />
+    <rect x={7} y={17} width={26} height={20} rx={4} fill={color} />
+    <circle cx={20} cy={25} r={3} fill={C.ink} />
+    <rect x={18.5} y={26} width={3} height={6} rx={1.5} fill={C.ink} />
+  </svg>
+);
+
+const UserDataIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
   <svg width={size} height={size} viewBox="0 0 100 100">
-    <rect x={20} y={20} width={60} height={9} rx={4} fill={color} />
-    <rect x={40} y={10} width={20} height={10} rx={3} fill={color} />
-    <path d="M 26 34 H 74 L 69 92 H 31 Z" fill={color} />
-    <line x1={41} y1={44} x2={42} y2={82} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
-    <line x1={59} y1={44} x2={58} y2={82} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
+    <path d="M 18 6 H 62 L 82 26 V 94 H 18 Z" fill={color} />
+    <path d="M 62 6 V 26 H 82" fill="#C9D6EA" />
+    <circle cx={50} cy={46} r={12} fill={BLUE} />
+    <path d="M 28 80 Q 30 62 50 62 Q 70 62 72 80 Z" fill={BLUE} />
+  </svg>
+);
+
+const MegaphoneIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <path d="M 14 40 H 30 L 72 16 V 84 L 30 60 H 14 Z" fill={color} strokeLinejoin="round" />
+    <path d="M 30 60 L 38 86 H 50 L 44 62" fill={color} />
+    <path d="M 82 36 Q 92 50 82 64" fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" />
+  </svg>
+);
+
+const CheckIcon: React.FC<{ size: number; color?: string }> = ({ size, color = C.ink }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40">
+    <path d="M 8 21 L 17 30 L 33 11" fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -154,117 +220,120 @@ const PinIcon: React.FC<{ size: number }> = ({ size }) => (
   </svg>
 );
 
-const CheckIcon: React.FC<{ size: number; color?: string }> = ({ size, color = C.ink }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40">
-    <path d="M 8 21 L 17 30 L 33 11" fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-// forma de onda de una canción (barras); `hot` la tiñe de rojo
-const Wave: React.FC<{ w: number; h: number; seed: string; color: string; n?: number; live?: boolean }> = ({ w, h, seed, color, n = 26, live = true }) => {
-  const frame = useCurrentFrame();
-  const bw = w / n;
+// tarjeta de pago genérica (sin marca ni números)
+const PayCard: React.FC<{ w: number }> = ({ w }) => {
+  const h = w * 0.63;
   return (
-    <svg width={w} height={h} style={{ overflow: "visible" }}>
-      {Array.from({ length: n }, (_, i) => {
-        const base = 0.25 + 0.75 * random(`${seed}${i}`);
-        const k = live ? 0.65 + 0.35 * Math.abs(Math.sin(frame / (4 + random(`${seed}f${i}`) * 3) + i)) : 1;
-        const bh = Math.max(6, h * base * k);
-        return <rect key={i} x={i * bw + bw * 0.18} y={(h - bh) / 2} width={bw * 0.64} height={bh} rx={bw * 0.3} fill={color} />;
-      })}
-    </svg>
+    <div style={{ position: "relative", width: w, height: h, borderRadius: w * 0.06, background: `linear-gradient(135deg, ${BLUE} 0%, #0A2A7A 60%, #061235 100%)`, border: `3px solid ${BLUE_L}`, boxShadow: `0 14px 0 ${C.ink}, 0 0 50px ${BLUE}`, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: "-30%", top: "-60%", width: "80%", height: "220%", rotate: "25deg", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent)" }} />
+      <div style={{ position: "absolute", left: w * 0.08, top: h * 0.3, width: w * 0.16, height: h * 0.22, borderRadius: 8, background: `linear-gradient(135deg, ${GOLD_L}, ${GOLD})` }} />
+      <div style={{ position: "absolute", left: w * 0.08, top: h * 0.64, fontFamily: FONT_BODY, fontWeight: 900, fontSize: w * 0.085, letterSpacing: "0.12em", color: "rgba(255,255,255,0.85)" }}>•••• •••• •••• ••••</div>
+    </div>
   );
 };
 
+// hoja de calendario «DÍA 1»
+const DayOne: React.FC<{ w: number }> = ({ w }) => (
+  <div style={{ width: w, borderRadius: 22, overflow: "hidden", background: "#fff", boxShadow: `0 12px 0 ${C.ink}, 0 0 40px rgba(255,255,255,0.35)` }}>
+    <div style={{ height: w * 0.26, background: RED, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: w * 0.17, color: "#fff" }}>DÍA</div>
+    <div style={{ height: w * 0.62, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: w * 0.56, lineHeight: 1, color: C.ink }}>1</div>
+  </div>
+);
+
+// cursor de toque (círculo blanco)
+const Tap: React.FC<{ x: number; y: number; down: boolean; opacity: number }> = ({ x, y, down, opacity }) => (
+  <div style={{ position: "absolute", left: x - 38, top: y - 38, width: 76, height: 76, borderRadius: 38, background: "rgba(255,255,255,0.28)", border: "6px solid #fff", boxShadow: `0 0 0 4px ${C.ink}`, scale: String(down ? 0.8 : 1), opacity }} />
+);
+
 // =====================================================================
-// 1. GANCHO — se abre con barras que caen: logo de YouTube en 3D, «YA NO PAGA», monedas 3D tachadas y «100 % CON IA»
+// 1. GANCHO — se abre con un glitch azul: logo de Meta en 3D + «MUSE», «YA DISPONIBLE», bandera de España y las
+//    12 estrellas de la UE
 // =====================================================================
 const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("hook", q, startMs);
-  const fYa = w("ya") - 1;
-  const fPaga = w("paga") - 1;
-  const fSus = w("suscripciones") - 2;
-  const fCan = w("canciones") - 2;
-  const f100 = w("100") - 1;
-  const fIA = w("ia") - 1;
-  const shA = useShake(fPaga, 10, 16);
-  const shB = useShake(f100, 9, 14);
-  const z = punch(frame, fps, fPaga, 0.05) * punch(frame, fps, f100, 0.04);
-  const split = frame >= fPaga ? interpolate(frame, [fPaga, fPaga + 9], [16, 0], clamp) : 0;
+  const fAge = w("agente") - 2;
+  const fMeta = w("meta") - 2;
+  const fDis = w("disponible") - 2;
+  const fEsp = w("espana") - 2;
+  const fUni = w("union") - 2;
+  const fEur = w("europea") - 2;
+  const shA = useShake(fDis, 10, 16);
+  const shB = useShake(fUni + 10, 9, 14);
+  const z = punch(frame, fps, fDis, 0.05) * punch(frame, fps, fUni + 10, 0.04);
+  const split = frame >= fDis ? interpolate(frame, [fDis, fDis + 9], [16, 0], clamp) : 0;
+  // la bandera de España entra en el centro del círculo y se hace pequeña cuando llegan las estrellas
+  const flagS = interpolate(frame, [fUni - 2, fUni + 8], [1, 0.62], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
   return (
-    <AbsoluteFill style={{ background: "#0d0204" }}>
+    <AbsoluteFill style={{ background: "#020615" }}>
       <AbsoluteFill style={{ scale: String(z), translate: `${shA.x + shB.x}px ${shA.y + shB.y}px` }}>
         <Open>
-          <UhdPhoto dir={IMG} name="estudio" dur={dur} zoom={[1.08, 1.22]} par={[-30, 28]} dim={0.42} tint={RED} />
-          <Embers n={26} seed="yth" size={0.75} opacity={0.55} speed={0.8} palette={REDS} />
-          <Glint at={f100 + 2} color={RED_L} />
+          <UhdPhoto dir={IMG} name="ciudad" dur={dur} zoom={[1.08, 1.22]} par={[-30, 28]} dim={0.4} tint={BLUE} />
+          <Embers n={26} seed="msh" size={0.75} opacity={0.55} speed={0.8} palette={BLUES} />
+          <Glint at={fUni + 6} color={BLUE_L} />
         </Open>
         <AiImageNote top={118} align="right" />
-        {/* logo real de YouTube en 3D + «YOUTUBE» (visible desde el primer fotograma) */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 232, display: "flex", justifyContent: "center" }}>
+        {/* logo real de Meta en 3D + «MUSE» (visible desde el primer fotograma) */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 226, display: "flex", justifyContent: "center" }}>
           <Slam at={-5} from={1.7} dur={8}>
-            <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-              <div style={{ position: "relative", width: 190, height: 170, flex: "none" }}>
-                <Stage3D width={270} height={250} left={-40} top={-40} fov={24} fade={0} accent={RED} light={RED_L}>
-                  <Hero3D at={-8} spin={0} sway={0.5} flips={[fPaga - 2]} float={0} turn={-1.2}>
-                    <Logo3D slug="youtube" size={4.4} />
+            <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+              <div style={{ position: "relative", width: 250, height: 180, flex: "none" }}>
+                <Stage3D width={330} height={260} left={-40} top={-40} fov={24} fade={0} accent={BLUE} light={BLUE_L}>
+                  <Hero3D at={-8} spin={0} sway={0.5} flips={[fMeta, fDis - 2]} float={0} turn={-1.2}>
+                    <Logo3D slug="meta" size={5.2} />
                   </Hero3D>
                 </Stage3D>
               </div>
-              <MetalText text="YOUTUBE" size={156} top="#FFFFFF" mid="#FFD0D6" bot={RED} shineAt={16} split={split * 0.5} glow={RED} />
+              <MetalText text="MUSE" size={176} top="#FFFFFF" mid="#CFE3FF" bot={BLUE} shineAt={16} split={split * 0.5} glow={BLUE} />
             </div>
           </Slam>
         </div>
-        {/* «ya no paga» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 436, display: "flex", justifyContent: "center", opacity: frame >= fYa ? 1 : 0 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 438 }}>
+          <Pill at={fAge} size={38}>
+            EL AGENTE DE IA DE <span style={{ color: BLUE_L }}>META</span>
+          </Pill>
+        </div>
+        {/* «ya está disponible» */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 540, display: "flex", justifyContent: "center", opacity: frame >= fDis ? 1 : 0 }}>
           <div style={{ position: "relative" }}>
-            <Starburst at={fPaga} r={330} color={RED_L} />
-            <Slam at={fYa} from={3} dur={5} rotate={-10}>
+            <Starburst at={fDis} r={330} color={BLUE_L} />
+            <Slam at={fDis} from={3} dur={5} rotate={-10}>
               <div style={{ fontFamily: FONT_HEAD, fontSize: 112, lineHeight: 1.12, color: C.ink, background: C.yellow, padding: "0 42px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
-                YA NO PAGA
+                YA DISPONIBLE
               </div>
             </Slam>
           </div>
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 604 }}>
-          <Pill at={fSus} size={38}>
-            <span style={{ color: GOLD_L }}>€</span> CON SUS SUSCRIPCIONES
-          </Pill>
+        {/* España (bandera) dentro del círculo de 12 estrellas de la UE */}
+        <EuStars at={fUni} discAt={fEsp - 4} x={540} y={900} r={160} star={26} />
+        <div style={{ position: "absolute", left: 340, width: 400, top: 900 - 70, height: 140, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", opacity: frame >= fEsp ? 1 : 0, scale: String(popSpring(frame, fps, fEsp) * flagS) }}>
+          <SpainFlag w={150} />
+          <div style={{ marginTop: 10, fontFamily: FONT_HEAD, fontSize: 52, lineHeight: 1, color: "#fff", textShadow: `0 4px 0 ${C.ink}` }}>ESPAÑA</div>
         </div>
-        {/* monedas 3D que caen… y se tachan en «paga» */}
-        <Stage3D top={690} height={330} fov={26} camera={[0, 1.6, 7.2]} lookAt={[0, 0.85, 0]} fade={0} accent={GOLD} light={GOLD_L}>
-          <Hero3D at={0} spin={0} float={0} turn={0} sway={0.18}>
-            <Coins3D at={-2} stacks={[5, 8, 11]} stagger={0.45} symbol="€" spacing={2.1} />
-          </Hero3D>
-        </Stage3D>
-        <NoSign at={fPaga + 1} size={330} x={540} y={852} />
-        {/* «las canciones hechas 100 % con IA» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1030, display: "flex", justifyContent: "center", alignItems: "center", gap: 14, opacity: frame >= fCan ? 1 : 0, scale: String(popSpring(frame, fps, fCan)), fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, letterSpacing: "0.1em", color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
-          <NoteIcon size={44} color={RED_L} /> LAS CANCIONES HECHAS
-        </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1084, display: "flex", justifyContent: "center", opacity: frame >= f100 ? 1 : 0 }}>
-          <Slam at={f100} from={2.4} dur={6}>
-            <Glitchy at={fIA} dur={12}>
-              <MetalText text="100 % CON IA" size={128} top="#FFFFFF" mid="#FFD0D6" bot={RED} shineAt={f100 + 10} glow={RED} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1096, display: "flex", justifyContent: "center", opacity: frame >= fUni ? 1 : 0 }}>
+          <Slam at={fUni} from={2.4} dur={6}>
+            <Glitchy at={fEur} dur={10}>
+              <MetalText text="Y EN LA UE" size={130} top="#FFFFFF" mid={GOLD_L} bot={EU_GOLD} shineAt={fEur + 8} glow={BLUE} />
             </Glitchy>
           </Slam>
         </div>
-        <Shockwave at={fPaga} x={540} y={852} color={RED_L} />
-        <Sparks at={fPaga} x={540} y={500} n={30} seed="ytps" speed={26} colors={["#FFFFFF", GOLD_L, GOLD, RED_L]} />
-        <Sparks at={f100 + 2} x={540} y={1150} n={30} seed="yt100" speed={24} colors={["#FFFFFF", RED_L, RED]} />
+        <Shockwave at={fMeta + 2} x={330} y={316} color={BLUE_L} max={260} width={14} />
+        <Shockwave at={fDis} x={540} y={600} color={BLUE_L} />
+        <Shockwave at={fUni + 10} x={540} y={900} color={GOLD_L} max={420} />
+        <Sparks at={fDis} x={540} y={600} n={30} seed="mhd" speed={26} colors={["#FFFFFF", GOLD_L, BLUE_L, BLUE]} />
+        <Sparks at={fUni + 10} x={540} y={900} n={34} seed="mhu" speed={26} colors={["#FFFFFF", GOLD_L, EU_GOLD]} />
       </AbsoluteFill>
       <div style={{ position: "absolute", inset: 0, translate: `${lerp(frame, -2, 6, -60, 0)}px 0` }}>
-        <HookBadge label="ÚLTIMA HORA" date="4 DIC 2026" />
+        <HookBadge label="ÚLTIMA HORA" date="7 DIC 2026" />
       </div>
-      <WhiteFlash at={fPaga} peak={0.32} />
+      <WhiteFlash at={fDis} peak={0.3} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro sobre el estudio desenfocado)
+// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro azul sobre la ciudad desenfocada)
 // =====================================================================
 const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
@@ -279,7 +348,7 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fMenos - 2, 0.05)) }}>
       <AbsoluteFill style={{ filter: "blur(5px)", scale: "1.08" }}>
-        <UhdPhoto dir={IMG} name="estudio" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={RED} />
+        <UhdPhoto dir={IMG} name="ciudad" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={BLUE} />
       </AbsoluteFill>
       <SpeedLines cx={540} cy={600} />
       <div style={{ position: "absolute", left: 540 - 280, top: 300, width: 560, height: 600, scale: String(popSpring(frame, fps, 0)) }}>
@@ -290,15 +359,15 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
             </filter>
           </defs>
           <rect x="250" y="-38" width="60" height="40" rx="8" fill="#fff" />
-          <circle cx="280" cy="280" r={R + 24} fill="#1a0408" stroke="#fff" strokeWidth="10" />
-          <circle cx="280" cy="280" r={R} fill="none" stroke="#3a0d14" strokeWidth="34" />
-          <circle cx="280" cy="280" r={R} fill="none" stroke={RED} strokeWidth="44" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" filter={`url(#${id}g)`} opacity={0.75} />
-          <circle cx="280" cy="280" r={R} fill="none" stroke={RED} strokeWidth="34" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" />
+          <circle cx="280" cy="280" r={R + 24} fill="#020a22" stroke="#fff" strokeWidth="10" />
+          <circle cx="280" cy="280" r={R} fill="none" stroke="#0b1d4a" strokeWidth="34" />
+          <circle cx="280" cy="280" r={R} fill="none" stroke={BLUE} strokeWidth="44" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" filter={`url(#${id}g)`} opacity={0.75} />
+          <circle cx="280" cy="280" r={R} fill="none" stroke={BLUE} strokeWidth="34" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" />
           {Array.from({ length: 12 }, (_, i) => (
             <line key={i} x1="280" y1="70" x2="280" y2="95" stroke="#fff" strokeWidth="6" transform={`rotate(${i * 30} 280 280)`} />
           ))}
           {[5, 4, 3, 2, 1].map((k) => (
-            <line key={k} x1="280" y1="280" x2="280" y2="112" stroke={RED_L} strokeWidth="10" strokeLinecap="round" opacity={0.1 * (6 - k)} transform={`rotate(${ang - k * 7} 280 280)`} />
+            <line key={k} x1="280" y1="280" x2="280" y2="112" stroke={BLUE_L} strokeWidth="10" strokeLinecap="round" opacity={0.1 * (6 - k)} transform={`rotate(${ang - k * 7} 280 280)`} />
           ))}
           <line x1="280" y1="280" x2="280" y2="110" stroke={C.yellow} strokeWidth="10" strokeLinecap="round" transform={`rotate(${ang} 280 280)`} />
           <circle cx="280" cy="280" r="18" fill={C.yellow} />
@@ -309,7 +378,7 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
           Te lo cuento en
         </MaskLine>
         <Slam at={fMenos - 2} from={2.3} dur={5} rotate={6}>
-          <div style={{ marginTop: 12, fontFamily: FONT_HEAD, fontSize: 118, color: "#fff", background: RED, padding: "0 30px 10px", rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${RED}` }}>MENOS DE 1 MINUTO</div>
+          <div style={{ marginTop: 12, fontFamily: FONT_HEAD, fontSize: 118, color: "#fff", background: BLUE, padding: "0 30px 10px", rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${BLUE}` }}>MENOS DE 1 MINUTO</div>
         </Slam>
       </div>
       <CircleMark at={fMenos + 2} w={760} h={250} color={GOLD_L} width={10} style={{ left: 160, top: 1040 }} />
@@ -318,209 +387,128 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
 };
 
 // =====================================================================
-// 3. PAGOS — sello gta-fx «CONFIRMADO · YouTube · 4 dic. 2026» y logos 3D de YouTube Music y YouTube (Premium)
+// 3. QUÉ HACE — sello gta-fx «CONFIRMADO · Meta · 7 dic. 2026»; tarjetas «compra», «reserva viajes» y «reclama
+//    reembolsos»; el núcleo de IA (Muse) las conecta y «POR TI»
 // =====================================================================
-const Pagos: React.FC<SceneProps> = ({ startMs, dur }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("pagos", q, startMs);
-  const fAnu = w("anuncio") - 2;
-  const fVie = w("viernes") - 2;
-  const fAfe = w("afecta") - 2;
-  const fMus = w("youtube") - 2;
-  const fPre = w("premium") - 2;
-  const stampFrom = Math.max(0, fAnu - 4);
-  const fX = fPre + 8; // las dos suscripciones se tachan para la música 100 % IA
-  const sh = useShake(stampFrom + 12, 8, 12);
-  const shX = useShake(fX, 8, 12);
-  return (
-    <AbsoluteFill style={{ translate: `${sh.x + shX.x}px ${sh.y + shX.y}px`, scale: String(punch(frame, fps, stampFrom + 12, 0.03) * punch(frame, fps, fX, 0.03)) }}>
-      <UhdPhoto dir={IMG} name="vinilo" dur={dur} zoom={[1.05, 1.2]} par={[24, -22]} dim={0.44} tint={RED} />
-      <Embers n={18} seed="ytp" size={0.6} opacity={0.5} speed={0.6} palette={GOLDS} />
-      <AiImageNote top={192} />
-      <Bar active={1} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center" }}>
-        <MaskLine delay={fAnu} size={88} shadow={C.ink}>
-          Lo anunció el viernes
-        </MaskLine>
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 350 }}>
-        <Pill at={fVie} size={34} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
-          VIERNES 4 DE DICIEMBRE
-        </Pill>
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 452, textAlign: "center" }}>
-        <MaskLine delay={fAfe} size={70} color={RED_L} shadow={C.ink}>
-          y afecta a:
-        </MaskLine>
-      </div>
-      {/* logos reales en 3D: YouTube Music y YouTube (Premium) */}
-      {[
-        { slug: "youtubemusic", label: "YOUTUBE MUSIC", x: 70, at: fMus, size: 2.9 },
-        { slug: "youtube", label: "PREMIUM", x: 570, at: fPre, size: 3.6 },
-      ].map((l, i) => (
-        <React.Fragment key={l.slug}>
-          <div style={{ position: "absolute", left: l.x, top: 590, width: 440, height: 300, borderRadius: 28, background: "rgba(14,4,8,0.74)", border: `3px solid ${RED_L}66`, opacity: frame >= l.at ? 1 : 0, scale: String(popSpring(frame, fps, l.at)) }} />
-          <Stage3D top={592} height={230} width={440} left={l.x} fov={26} camera={[0, 0, 10]} fade={0} accent={RED} light={RED_L}>
-            <Hero3D at={l.at} spin={0} sway={0.45} float={0.05} turn={-1.2} flips={[l.at + 2]}>
-              <Logo3D slug={l.slug} size={l.size} />
-            </Hero3D>
-          </Stage3D>
-          <div style={{ position: "absolute", left: l.x, width: 440, top: 820, textAlign: "center", opacity: frame >= l.at + 2 ? 1 : 0, fontFamily: FONT_HEAD, fontSize: 48, color: "#fff", textShadow: `0 4px 0 ${C.ink}` }}>{l.label}</div>
-          <NoSign at={fX + i * 4} size={150} x={l.x + 380} y={632} stroke={16} />
-        </React.Fragment>
-      ))}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 940 }}>
-        <Pill at={fPre + 4} size={36}>
-          <span style={{ color: GOLD_L }}>€</span> SUSCRIPCIONES DE PAGO DE YOUTUBE
-        </Pill>
-      </div>
-      {/* sello gta-fx traducido: «CONFIRMADO · Fuente: YouTube · Anunciado · 4 dic. 2026» */}
-      <GtaFx name="ia7-sello" from={stampFrom} durationInFrames={Math.max(1, Math.min(66, dur - stampFrom))} style={{ translate: "0 -110px" }} />
-      <Sparks at={stampFrom + 12} x={540} y={900} n={28} seed="pst" speed={24} colors={["#FFFFFF", CYAN_L, "#2EC4B6"]} />
-      <Sparks at={fX} x={540} y={700} n={26} seed="pxx" speed={22} colors={["#FFFFFF", RED_L, RED]} />
-    </AbsoluteFill>
-  );
-};
-
-// =====================================================================
-// 4. NO LAS BORRA — la papelera tachada y el dinero que vuela de la IA a los artistas de carne y hueso
-// =====================================================================
-const Borra: React.FC<SceneProps> = ({ startMs, dur }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("borra", q, startMs);
-  const fNo = w("no") - 2;
-  const fBor = w("borra") - 2;
-  const fDin = w("dinero") - 2;
-  const fArt = w("artistas") - 2;
-  const fCar = w("carne") - 2;
-  const sh = useShake(fCar, 10, 16);
-  const A = { x: 250, y: 790 };
-  const B = { x: 830, y: 790 };
-  const N = 9;
-  const landed = Array.from({ length: N }, (_, i) => fDin + i * 3 + 16).filter((t) => frame >= t).length;
-  const aiDim = interpolate(frame, [fDin, fDin + 30], [1, 0.45], clamp);
-  const artGlow = interpolate(landed, [0, N], [0, 1], clamp);
-  return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fCar, 0.05)) }}>
-      <UhdPhoto dir={IMG} name="micro" dur={dur} zoom={[1.05, 1.18]} par={[-24, 24]} dim={0.5} tint={RED} />
-      <AiImageNote top={192} />
-      <Bar active={2} />
-      {/* «no las borra»: papelera tachada */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 240, display: "flex", justifyContent: "center", alignItems: "center", gap: 20, opacity: frame >= fNo ? 1 : 0 }}>
-        <div style={{ position: "relative", width: 120, height: 120, scale: String(popSpring(frame, fps, fNo)) }}>
-          <TrashIcon size={120} />
-          <NoSign at={fBor} size={150} x={60} y={60} stroke={16} />
-        </div>
-        <Slam at={fNo} from={2.4} dur={6} rotate={-6}>
-          <MetalText text="NO LAS BORRA" size={118} top="#FFFFFF" mid="#FFD0D6" bot={RED} shineAt={fBor + 6} glow={RED} />
-        </Slam>
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 410 }}>
-        <Pill at={fBor + 6} size={36} bg="rgba(6,22,16,0.88)" border={OK_GREEN} glow={OK_GREEN}>
-          <CheckIcon size={36} color={OK_GREEN} /> SIGUEN EN YOUTUBE
-        </Pill>
-      </div>
-      {/* origen: la IA (se apaga) → destino: artistas (se enciende) */}
-      {[
-        { p: A, at: fDin - 6, label: "100 % IA", color: RED, icon: <RobotIcon size={150} />, dim: aiDim, glow: 0 },
-        { p: B, at: fDin - 2, label: "ARTISTAS", color: GOLD, icon: <MicIcon size={150} />, dim: 1, glow: artGlow },
-      ].map((b) => (
-        <div key={b.label} style={{ position: "absolute", left: b.p.x - 135, top: b.p.y - 135, width: 270, opacity: frame >= b.at ? b.dim : 0, scale: String(popSpring(frame, fps, b.at) * (1 + 0.08 * b.glow * Math.abs(Math.sin(frame / 5)))) }}>
-          <div style={{ width: 270, height: 270, borderRadius: 135, background: "rgba(12,4,8,0.86)", border: `6px solid ${b.color}`, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 0 ${30 + 60 * b.glow}px ${b.color}` }}>{b.icon}</div>
-          <div style={{ marginTop: 14, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 52, color: "#fff", textShadow: `0 4px 0 ${C.ink}` }}>{b.label}</div>
-        </div>
-      ))}
-      {/* «ese dinero va para artistas»: monedas en arco */}
-      {Array.from({ length: N }, (_, i) => {
-        const t0 = fDin + i * 3;
-        const p = interpolate(frame, [t0, t0 + 16], [0, 1], { ...clamp, easing: Easing.bezier(0.45, 0, 0.55, 1) });
-        if (frame < t0 || p >= 1) return null;
-        const x = A.x + (B.x - A.x) * p;
-        const y = A.y - 60 - Math.sin(p * Math.PI) * (230 + 30 * random(`bc${i}`));
-        return (
-          <div key={i} style={{ position: "absolute", left: x - 40, top: y - 40, rotate: `${p * 540}deg`, filter: `drop-shadow(0 0 10px ${GOLD})` }}>
-            <CoinIcon size={80} />
-          </div>
-        );
-      })}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1050, display: "flex", justifyContent: "center", opacity: frame >= fCar ? 1 : 0 }}>
-        <div style={{ position: "relative" }}>
-          <Starburst at={fCar} r={320} color={GOLD_L} />
-          <Slam at={fCar} from={2.6} dur={6} rotate={-5}>
-            <MetalText text="DE CARNE Y HUESO" size={104} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={fCar + 8} glow={GOLD} />
-          </Slam>
-        </div>
-      </div>
-      <Shockwave at={fArt + 6} x={B.x} y={B.y} color={GOLD_L} max={340} width={18} />
-      <Sparks at={fCar} x={540} y={1110} n={34} seed="bch" speed={28} colors={["#FFFFFF", GOLD_L, GOLD]} />
-      <Embers n={16} seed="ytb" size={0.6} opacity={0.5} speed={0.6} palette={GOLDS} />
-    </AbsoluteFill>
-  );
-};
-
-// =====================================================================
-// 5. LO ÚTIL — misión gta-fx «Si eres artista · Detector de voz», buscador de canciones con escáner y retirada
-// =====================================================================
-const SongRow: React.FC<{ at: number; y: number; seed: string; hue: string; flag?: number; tap?: number; gone?: number }> = ({ at, y, seed, hue, flag, tap, gone }) => {
+const TaskTile: React.FC<{ at: number; x: number; y: number; icon: React.ReactNode; label: React.ReactNode; done?: number; hue: string }> = ({ at, x, y, icon, label, done, hue }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (frame < at) return null;
-  const hot = flag !== undefined && frame >= flag;
-  const out = gone !== undefined ? interpolate(frame, [gone, gone + 8], [1, 0], clamp) : 1;
-  const press = tap !== undefined ? interpolate(frame, [tap - 2, tap, tap + 3, tap + 8], [1, 0.85, 1.08, 1], clamp) : 1;
+  const ok = done !== undefined && frame >= done;
   return (
-    <div style={{ position: "absolute", left: 90, top: y, width: 900, height: 118, opacity: out, translate: `${(1 - out) * 60}px 0`, scale: String(popSpring(frame, fps, at)) }}>
-      <div style={{ position: "absolute", inset: 0, borderRadius: 22, background: hot ? "rgba(40,4,10,0.9)" : "rgba(8,12,22,0.84)", border: `4px solid ${hot ? RED : "rgba(255,255,255,0.18)"}`, boxShadow: hot ? `0 0 40px ${RED}` : "0 8px 24px rgba(0,0,0,0.5)" }} />
-      <div style={{ position: "absolute", left: 14, top: 14, width: 90, height: 90, borderRadius: 16, background: `linear-gradient(135deg, ${hue}, #10131f)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <NoteIcon size={50} />
-      </div>
-      {hot ? (
-        <div style={{ position: "absolute", left: 124, top: 14, width: 300, fontFamily: FONT_HEAD, fontSize: 40, lineHeight: 1.05, color: RED_L, scale: String(popSpring(frame, fps, flag ?? 0)), transformOrigin: "left center" }}>
-          ¡IMITA TU VOZ CON IA!
-        </div>
-      ) : (
-        <>
-          <div style={{ position: "absolute", left: 124, top: 30, width: 270, height: 22, borderRadius: 11, background: "rgba(255,255,255,0.75)" }} />
-          <div style={{ position: "absolute", left: 124, top: 66, width: 170, height: 16, borderRadius: 8, background: "rgba(255,255,255,0.38)" }} />
-        </>
-      )}
-      <div style={{ position: "absolute", left: 420, top: 24 }}>
-        <Wave w={hot ? 250 : 440} h={70} seed={seed} color={hot ? RED_L : CYAN_L} />
-      </div>
-      {hot ? (
-        <div style={{ position: "absolute", right: 16, top: 16, width: 196, height: 86, borderRadius: 18, background: RED, color: "#fff", fontFamily: FONT_HEAD, fontSize: 40, lineHeight: 1.05, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", scale: String(popSpring(frame, fps, flag ?? 0) * press), boxShadow: `0 6px 0 ${C.ink}` }}>
-          {tap !== undefined && frame >= tap ? "PEDIDO" : "RETIRAR"}
+    <div style={{ position: "absolute", left: x, top: y, width: 300, height: 226, scale: String(popSpring(frame, fps, at)), translate: `0 ${interpolate(frame, [at, at + 8], [40, 0], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) })}px` }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 26, background: "rgba(3,10,30,0.88)", border: `4px solid ${ok ? OK_GREEN : hue}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 ${ok ? 46 : 30}px ${ok ? OK_GREEN : hue}88` }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 16, display: "flex", justifyContent: "center" }}>{icon}</div>
+      <div style={{ position: "absolute", left: 10, right: 10, top: 124, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 42, lineHeight: 1.02, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>{label}</div>
+      {ok ? (
+        <div style={{ position: "absolute", right: -16, top: -16, width: 62, height: 62, borderRadius: 31, background: OK_GREEN, border: `4px solid ${C.ink}`, display: "flex", alignItems: "center", justifyContent: "center", scale: String(popSpring(frame, fps, done ?? 0)) }}>
+          <CheckIcon size={38} />
         </div>
       ) : null}
     </div>
   );
 };
 
+const Que: React.FC<SceneProps> = ({ startMs, dur }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const w = (q: string) => wordF("que", q, startMs);
+  const fNo = w("no") - 2;
+  const fCom = w("compra") - 2;
+  const fRsv = w("reserva") - 2;
+  const fRec = w("reclama") - 2;
+  const fPor = w("por") - 2;
+  const stampFrom = Math.max(0, fNo - 2);
+  const stampLen = 72; // el sello se va antes de que llegue Muse
+  const fCore = Math.min(stampFrom + stampLen - 4, fPor - 10);
+  const sh = useShake(stampFrom + 12, 8, 12);
+  const shP = useShake(fPor, 10, 16);
+  const tiles = [
+    { x: 60, at: fCom, hue: BLUE_L, icon: <CartIcon size={100} />, label: "COMPRA" },
+    { x: 390, at: fRsv, hue: CYAN, icon: <PlaneIcon size={100} />, label: "RESERVA VIAJES" },
+    { x: 720, at: fRec, hue: GOLD, icon: <RefundIcon size={100} />, label: "RECLAMA REEMBOLSOS" },
+  ];
+  const core = { x: 540, y: 860 };
+  return (
+    <AbsoluteFill style={{ translate: `${sh.x + shP.x}px ${sh.y + shP.y}px`, scale: String(punch(frame, fps, stampFrom + 12, 0.03) * punch(frame, fps, fPor, 0.05)) }}>
+      <UhdPhoto dir={IMG} name="movil" dur={dur} zoom={[1.05, 1.2]} par={[24, -22]} dim={0.46} tint={BLUE} />
+      <Embers n={18} seed="mqe" size={0.6} opacity={0.5} speed={0.6} palette={BLUES} />
+      <AiImageNote top={192} />
+      <Bar active={1} />
+      {/* «no solo responde»: la burbuja de chat se queda corta */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", alignItems: "center", gap: 18 }}>
+        <div style={{ opacity: frame >= fNo ? 1 : 0, scale: String(popSpring(frame, fps, fNo)), rotate: `${Math.sin(frame / 6) * 4}deg` }}>
+          <CommentBubble w={96} />
+        </div>
+        <MaskLine delay={fNo} size={88} shadow={C.ink}>
+          No solo responde…
+        </MaskLine>
+      </div>
+      {/* líneas de energía del núcleo (Muse) a cada tarea */}
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+        {tiles.map((t, i) => {
+          const t0 = Math.max(fCore + 4 + i * 3, t.at + 2);
+          const p = interpolate(frame, [t0, t0 + 8], [0, 1], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+          if (p <= 0) return null;
+          const x2 = t.x + 150;
+          const y2 = 600;
+          return (
+            <line key={i} x1={core.x} y1={core.y - 120} x2={core.x + (x2 - core.x) * p} y2={core.y - 120 + (y2 - core.y + 120) * p} stroke={BLUE_L} strokeWidth={8} strokeLinecap="round" strokeDasharray="4 18" strokeDashoffset={-frame * 3} style={{ filter: `drop-shadow(0 0 10px ${BLUE})` }} />
+          );
+        })}
+      </svg>
+      {tiles.map((t, i) => (
+        <TaskTile key={t.label} at={t.at} x={t.x} y={374} hue={t.hue} icon={t.icon} label={t.label} done={Math.max(fCore + 12 + i * 3, t.at + 10)} />
+      ))}
+      {/* sello gta-fx traducido: «CONFIRMADO · Fuente: Meta · Anunciado · 7 dic. 2026 · Muse ya está disponible en la UE» */}
+      <GtaFx name="ia7b-sello" from={stampFrom} durationInFrames={Math.max(1, Math.min(stampLen, dur - stampFrom))} style={{ translate: "0 -110px" }} />
+      <Sparks at={stampFrom + 12} x={540} y={760} n={26} seed="mst" speed={22} colors={["#FFFFFF", CYAN_L, "#2EC4B6"]} />
+      {/* el núcleo de IA (Muse) aparece cuando se va el sello y hace las tareas «por ti» */}
+      <Stage3D top={core.y - 250} height={460} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={BLUE_L}>
+        <Hero3D at={fCore} spin={0.02} float={0.06} turn={-1.2}>
+          <NeuralCore3D at={fCore} accent={BLUE} light={BLUE_L} radius={1.55} />
+        </Hero3D>
+      </Stage3D>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1084, display: "flex", justifyContent: "center", opacity: frame >= fPor ? 1 : 0 }}>
+        <div style={{ position: "relative" }}>
+          <Starburst at={fPor} r={300} color={BLUE_L} />
+          <Slam at={fPor} from={2.6} dur={6} rotate={-6}>
+            <MetalText text="POR TI" size={150} top="#FFFFFF" mid="#CFE3FF" bot={BLUE} shineAt={fPor + 8} glow={BLUE} />
+          </Slam>
+        </div>
+      </div>
+      <Shockwave at={fCore + 2} x={core.x} y={core.y} color={BLUE_L} max={380} />
+      <Sparks at={fPor} x={540} y={1150} n={32} seed="mpt" speed={26} colors={["#FFFFFF", BLUE_L, BLUE, GOLD_L]} />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================
+// 4. LO ÚTIL — «GRATIS», contador gta-fx «18+», la app en el móvil (tarjeta 3D) y la web, y el diálogo de permiso
+//    antes de pagar
+// =====================================================================
 const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("util", q, startMs);
-  const fDet = w("detector") - 2;
-  const fEnc = w("encuentra") - 2;
-  const fImi = w("imitan") - 2;
-  const fPed = w("pedir") - 2;
-  const fQui = w("quiten") - 2;
-  const fxFrom = Math.max(0, fDet - 8);
-  const ROWS = [640, 780, 920];
-  const scanY = interpolate(frame, [fEnc - 4, fImi], [620, 1056], clamp);
-  const scanOn = frame >= fEnc - 4 && frame < fImi + 6 ? interpolate(frame, [fImi, fImi + 6], [1, 0], clamp) : 0;
-  const tapT = fPed + 6;
-  const tx = lerp(frame, fPed - 8, tapT - 2, 960, 880, EASE_MOVE);
-  const ty = lerp(frame, fPed - 8, tapT - 2, 1240, ROWS[1] + 60, EASE_MOVE);
-  const sh = useShake(fImi, 9, 14);
+  const fGra = w("gratis") - 2;
+  const fMov = w("movil") - 2;
+  const fWeb = w("web") - 2;
+  const fPide = w("pide") - 2;
+  const fPer = w("permiso") - 2;
+  const fPag = w("pagar") - 2;
+  const fxFrom = Math.max(0, fGra - 4);
+  const fxLen = Math.max(1, Math.min(126, dur - fxFrom));
+  const sideOut = interpolate(frame, [fPide - 4, fPide + 4], [1, 0], clamp);
+  const sh = useShake(fPer, 8, 12);
+  const dlgS = popSpring(frame, fps, fPide);
+  const glowOk = interpolate(frame, [fPag, fPag + 6], [0, 1], clamp);
   return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fImi, 0.04)) }}>
-      <UhdPhoto dir={IMG} name="robot" dur={dur} zoom={[1.05, 1.18]} par={[-24, 24]} dim={0.52} tint={CYAN} />
-      <Embers n={14} seed="ytu" size={0.55} opacity={0.45} speed={0.5} palette={CYANS} />
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fPer, 0.04)) }}>
+      <UhdPhoto dir={IMG} name="nube" dur={dur} zoom={[1.05, 1.18]} par={[-24, 24]} dim={0.52} tint={BLUE} />
+      <Embers n={14} seed="mut" size={0.55} opacity={0.45} speed={0.5} palette={BLUES} />
       <AiImageNote top={192} />
-      <Bar active={3} />
+      <Bar active={2} />
       {/* etiqueta «LO ÚTIL» (consejo de TikTok: detalles útiles) */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", scale: String(popSpring(frame, fps, 0)) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_HEAD, fontSize: 60, color: C.ink, background: C.yellow, padding: "0 30px 4px 18px", borderRadius: 14, rotate: "-2deg", boxShadow: `0 8px 0 ${C.ink}, 0 0 40px rgba(255,210,63,0.5)` }}>
@@ -528,73 +516,166 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
           LO ÚTIL
         </div>
       </div>
-      {/* misión gta-fx: «Si eres artista · Detector de voz» → «Pide que quiten tus imitaciones con IA» */}
-      <GtaFx name="ia7-objetivo" from={fxFrom} durationInFrames={Math.max(1, Math.min(147, dur - fxFrom))} style={{ translate: "0 -30px" }} />
-      {/* buscador: tres canciones; el escáner encuentra la que imita tu voz */}
-      <SongRow at={fEnc - 2} y={ROWS[0]} seed="sa" hue="#2F6BFF" />
-      <SongRow at={fEnc + 2} y={ROWS[1]} seed="sb" hue="#9B5CFF" flag={fImi} tap={tapT} gone={fQui + 4} />
-      <SongRow at={fEnc + 6} y={ROWS[2]} seed="sc" hue="#1FBF8F" />
-      {scanOn > 0 ? (
-        <div style={{ position: "absolute", left: 70, width: 940, top: scanY - 3, height: 6, borderRadius: 3, background: CYAN_L, opacity: scanOn, boxShadow: `0 0 26px ${CYAN}, 0 0 60px ${CYAN}` }} />
-      ) : null}
-      <div style={{ position: "absolute", inset: 0, opacity: interpolate(frame, [fQui + 4, fQui + 10], [1, 0], clamp) }}>
-        <TargetMark at={fImi} size={170} color={RED} light={RED_L} style={{ left: 545, top: ROWS[1] - 26 }} />
+      {/* «gratis» (con planes de pago si lo usas mucho) */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 340, display: "flex", justifyContent: "center", opacity: frame >= fGra ? 1 : 0 }}>
+        <Slam at={fGra} from={2.6} dur={6} rotate={-5}>
+          <MetalText text="GRATIS" size={120} top="#FFFFFF" mid="#C9FFE9" bot={OK_GREEN} shineAt={fGra + 8} glow={OK_GREEN} />
+        </Slam>
       </div>
-      <PixelBurst at={fQui + 4} x={540} y={ROWS[1] + 59} seed="uq" n={36} colors={["#FFFFFF", RED_L, RED, CYAN_L]} />
-      {frame >= fPed - 8 && frame < tapT + 14 ? (
-        <div
-          style={{
-            position: "absolute",
-            left: tx - 38,
-            top: ty - 38,
-            width: 76,
-            height: 76,
-            borderRadius: 38,
-            background: "rgba(255,255,255,0.28)",
-            border: "6px solid #fff",
-            boxShadow: `0 0 0 4px ${C.ink}`,
-            scale: String(frame >= tapT - 2 && frame < tapT + 4 ? 0.8 : 1),
-            opacity: interpolate(frame, [tapT + 6, tapT + 14], [1, 0], clamp),
-          }}
-        />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 478, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 28, color: "#fff", opacity: frame >= fGra + 8 ? 0.9 : 0, textShadow: `0 2px 0 ${C.ink}` }}>
+        (hay planes de pago si lo usas mucho)
+      </div>
+      {/* contador gta-fx traducido: «Muse · Unión Europea · 18+ · años o más, gratis · En iPhone, Android y muse.ai» */}
+      <GtaFx name="ia7b-contador" from={fxFrom} durationInFrames={fxLen} />
+      {/* la app en el móvil (foto en tarjeta 3D) y la web */}
+      <div style={{ position: "absolute", inset: 0, opacity: sideOut }}>
+        <Stage3D left={590} width={470} top={510} height={560} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={BLUE_L}>
+          <Hero3D at={fGra + 8} spin={0} sway={0.3} float={0.05} turn={-1.4} scale={1.45} flips={[fMov]}>
+            <PhotoCard3D dir={IMG} name="movil" width={1.9} accent={BLUE} />
+          </Hero3D>
+        </Stage3D>
+        <div style={{ position: "absolute", left: 590, width: 470, top: 1068, display: "flex", justifyContent: "center", gap: 14 }}>
+          <Pill at={fMov} size={32} style={{ display: "flex" }}>
+            <PhoneIcon size={36} /> MÓVIL
+          </Pill>
+          <Pill at={fWeb} size={32} style={{ display: "flex" }}>
+            <WebIcon size={36} /> WEB
+          </Pill>
+        </div>
+      </div>
+      {/* diálogo de permiso antes de pagar (ilustración, sin precios) */}
+      {frame >= fPide ? (
+        <div style={{ position: "absolute", left: 110, width: 860, top: 600, scale: String(dlgS), opacity: Math.min(1, dlgS * 1.5) }}>
+          <div style={{ borderRadius: 34, background: "rgba(6,12,32,0.95)", border: `4px solid ${BLUE_L}`, boxShadow: `0 14px 0 ${C.ink}, 0 0 60px ${BLUE}`, padding: "34px 40px 36px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+              <div style={{ width: 96, height: 96, borderRadius: 24, background: "#11214d", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
+                <LockIcon size={74} />
+              </div>
+              <div style={{ fontFamily: FONT_HEAD, fontSize: 66, lineHeight: 1.05, color: "#fff" }}>
+                MUSE TE PIDE <span style={{ color: frame >= fPer ? C.yellow : "#fff" }}>PERMISO</span>
+              </div>
+            </div>
+            <div style={{ marginTop: 18, fontFamily: FONT_BODY, fontWeight: 800, fontSize: 38, color: "#C9D6EA" }}>antes de hacer un pago por ti</div>
+            <div style={{ marginTop: 28, display: "flex", gap: 24 }}>
+              <div style={{ flex: 1, height: 104, borderRadius: 22, background: BLUE, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 50, color: "#fff", boxShadow: `0 6px 0 ${C.ink}, 0 0 ${20 + 40 * glowOk}px ${BLUE}`, scale: String(1 + 0.03 * glowOk * Math.sin(frame / 3)) }}>PERMITIR</div>
+              <div style={{ flex: 1, height: 104, borderRadius: 22, background: "#3A3F55", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 50, color: "#fff", boxShadow: `0 6px 0 ${C.ink}` }}>CANCELAR</div>
+            </div>
+          </div>
+        </div>
       ) : null}
-      {/* consejo práctico */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1110 }}>
-        <Pill at={fQui + 6} size={36} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
-          <CheckIcon size={36} />
-          CONSEJO: SI ERES ARTISTA, ACTÍVALO
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1090 }}>
+        <Pill at={fPer + 8} size={38} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
+          <CheckIcon size={38} /> TÚ DECIDES CADA PAGO
         </Pill>
       </div>
-      <Shockwave at={tapT} x={880} y={ROWS[1] + 59} color={RED_L} max={260} width={16} />
+      <Shockwave at={fPer} x={540} y={760} color={BLUE_L} max={420} />
+      <Sparks at={fGra} x={540} y={400} n={28} seed="mug" speed={24} colors={["#FFFFFF", "#C9FFE9", OK_GREEN]} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 6. MI OPINIÓN — tarjeta «MI OPINIÓN», foto del robot en tarjeta 3D y «¿MITAD HUMANA, MITAD IA?»
+// 5. TUS DATOS — escáner cian: logo de Meta, candado 3D y «tus datos» que no llegan a «anuncios»
+// =====================================================================
+const Datos: React.FC<SceneProps> = ({ startMs, dur }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const w = (q: string) => wordF("datos", q, startMs);
+  const fMeta = w("meta") - 2;
+  const fTus = w("tus") - 2;
+  const fDat = w("datos") - 2;
+  const fNo = w("no") - 2;
+  const fAnu = w("anuncios") - 2;
+  const sh = useShake(fNo + 4, 10, 16);
+  const A = { x: 250, y: 990 };
+  const B = { x: 830, y: 990 };
+  // paquetes de datos que salen hacia «anuncios» y se quedan a mitad de camino (bloqueados)
+  const N = 5;
+  return (
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fNo + 4, 0.05)) }}>
+      <UhdPhoto dir={IMG} name="boveda" dur={dur} zoom={[1.05, 1.18]} par={[-24, 24]} dim={0.5} tint={CYAN} />
+      <Embers n={14} seed="mda" size={0.55} opacity={0.45} speed={0.5} palette={CYANS} />
+      <AiImageNote top={192} />
+      <Bar active={3} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", alignItems: "center", gap: 22, opacity: frame >= fMeta ? 1 : 0 }}>
+        <div style={{ scale: String(popSpring(frame, fps, fMeta)) }}>
+          <BrandLogo slug="meta" size={78} />
+        </div>
+        <MaskLine delay={fMeta} size={88} shadow={C.ink}>
+          Meta asegura:
+        </MaskLine>
+      </div>
+      {/* candado 3D (cerrado) */}
+      <Stage3D top={318} height={470} fov={30} camera={[0, 0, 10]} fade={0} accent={CYAN} light={CYAN_L}>
+        <Hero3D at={0} spin={0} sway={0.35} float={0.06} turn={-1.4} scale={1.5} flips={[fNo + 2]}>
+          <Padlock3D at={0} color={GOLD} accent={CYAN} />
+        </Hero3D>
+      </Stage3D>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 786 }}>
+        <Pill at={fTus} size={40} border={CYAN_L} glow={CYAN}>
+          TUS DATOS EN <span style={{ color: CYAN_L }}>MUSE</span>
+        </Pill>
+      </div>
+      {/* origen: tus datos → destino: anuncios (bloqueado) */}
+      {[
+        { p: A, at: fDat, label: "TUS DATOS", color: CYAN, icon: <UserDataIcon size={120} /> },
+        { p: B, at: fDat + 4, label: "ANUNCIOS", color: RED, icon: <MegaphoneIcon size={120} /> },
+      ].map((b) => (
+        <div key={b.label} style={{ position: "absolute", left: b.p.x - 120, top: b.p.y - 100, width: 240, opacity: frame >= b.at ? 1 : 0, scale: String(popSpring(frame, fps, b.at)) }}>
+          <div style={{ width: 200, height: 200, margin: "0 auto", borderRadius: 100, background: "rgba(3,10,30,0.88)", border: `6px solid ${b.color}`, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 0 40px ${b.color}` }}>{b.icon}</div>
+        </div>
+      ))}
+      {Array.from({ length: N }, (_, i) => {
+        const t0 = fDat + 6 + i * 4;
+        const stop = fNo + 4;
+        const p = interpolate(frame, [t0, t0 + 18], [0, 1], { ...clamp, easing: Easing.bezier(0.45, 0, 0.55, 1) });
+        if (frame < t0) return null;
+        const blocked = frame >= stop;
+        const pp = blocked ? Math.min(p, 0.42) : p;
+        if (!blocked && p >= 1) return null;
+        const x = A.x + 110 + (B.x - A.x - 220) * pp;
+        const y = A.y - 30 + Math.sin(i * 1.7) * 26;
+        return <div key={i} style={{ position: "absolute", left: x - 16, top: y - 16, width: 32, height: 32, borderRadius: 8, background: CYAN_L, opacity: blocked ? interpolate(frame, [stop, stop + 10], [1, 0], clamp) : 1, boxShadow: `0 0 18px ${CYAN}` }} />;
+      })}
+      <NoSign at={fNo} size={190} x={540} y={960} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1120, display: "flex", justifyContent: "center", opacity: frame >= fNo ? 1 : 0 }}>
+        <Slam at={fNo} from={2.4} dur={6} rotate={-4}>
+          <Glitchy at={fAnu} dur={10}>
+            <MetalText text="NO VAN A SUS ANUNCIOS" size={86} top="#FFFFFF" mid={CYAN_L} bot={CYAN} shineAt={fAnu + 6} glow={CYAN} />
+          </Glitchy>
+        </Slam>
+      </div>
+      <PixelBurst at={fNo + 4} x={540} y={960} seed="mdb" n={32} colors={["#FFFFFF", CYAN_L, CYAN, RED_L]} />
+      <Shockwave at={fNo + 4} x={540} y={960} color={RED_L} max={300} width={16} />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================
+// 6. MI OPINIÓN — tarjeta «MI OPINIÓN», «es útil», «pero…» la tarjeta de pago tachada el «DÍA 1» + consejo
 // =====================================================================
 const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("opinion", q, startMs);
-  const fJus = w("justo") - 2;
-  const fAun = w("aunque") - 2;
-  const fDif = w("dificil") - 2;
-  const fMit = w("mitad") - 2;
-  const fIA = w("ia") - 2;
-  const sh = useShake(fMit, 10, 16);
-  const slideL = interpolate(frame, [fMit, fMit + 8], [-520, 0], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
-  const slideR = interpolate(frame, [fIA, fIA + 8], [520, 0], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const fUti = w("util") - 2;
+  const fPero = w("pero") - 2;
+  const fPag = w("pagos") - 2;
+  const fPri = w("primer") - 2;
+  const fDia = w("dia") - 2;
+  const sh = useShake(fDia + 2, 10, 16);
+  const cardIn = interpolate(frame, [fPero + 2, fPero + 12], [-560, 0], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const cardPush = interpolate(frame, [fPag, fPag + 8, fDia + 2, fDia + 8], [0, 70, 70, 0], { ...clamp, easing: Easing.bezier(0.65, 0, 0.35, 1) });
   return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fMit, 0.05)) }}>
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fDia + 2, 0.05)) }}>
       <AbsoluteFill style={{ filter: "blur(4px)", scale: "1.06" }}>
-        <UhdPhoto dir={IMG} name="estudio" dur={dur} zoom={[1.25, 1.35]} par={[0, 0]} dim={0.56} tint={RED} />
+        <UhdPhoto dir={IMG} name="movil" dur={dur} zoom={[1.25, 1.35]} par={[0, 0]} dim={0.56} tint={BLUE} />
       </AbsoluteFill>
       <AiImageNote top={192} />
       <Bar active={4} />
       {/* tarjeta «MI OPINIÓN» (consejo de TikTok: da tu opinión sincera) */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", scale: String(popSpring(frame, fps, 0)) }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: FONT_HEAD, fontSize: 62, color: "#fff", background: RED, padding: "0 32px 4px 14px", borderRadius: 16, rotate: "2deg", boxShadow: `0 8px 0 ${C.ink}, 0 0 44px ${RED}` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: FONT_HEAD, fontSize: 62, color: "#fff", background: BLUE, padding: "0 32px 4px 14px", borderRadius: 16, rotate: "2deg", boxShadow: `0 8px 0 ${C.ink}, 0 0 44px ${BLUE}` }}>
           <div style={{ width: 70, height: 70, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <CommentBubble w={64} />
           </div>
@@ -602,77 +683,80 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
         </div>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 350, display: "flex", justifyContent: "center", alignItems: "center", gap: 18 }}>
-        <div style={{ width: 92, height: 92, borderRadius: 46, background: OK_GREEN, display: "flex", alignItems: "center", justifyContent: "center", opacity: frame >= fJus ? 1 : 0, scale: String(popSpring(frame, fps, fJus)), boxShadow: `0 6px 0 ${C.ink}` }}>
+        <div style={{ width: 92, height: 92, borderRadius: 46, background: OK_GREEN, display: "flex", alignItems: "center", justifyContent: "center", opacity: frame >= fUti ? 1 : 0, scale: String(popSpring(frame, fps, fUti)), boxShadow: `0 6px 0 ${C.ink}` }}>
           <CheckIcon size={62} />
         </div>
-        <MaskLine delay={fJus} size={112} shadow={C.ink}>
-          Es justo
+        <MaskLine delay={fUti} size={112} shadow={C.ink}>
+          Es útil
         </MaskLine>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 482, textAlign: "center" }}>
-        <MaskLine delay={fAun} size={74} color={RED_L} shadow={C.ink}>
-          aunque lo difícil…
+        <MaskLine delay={fPero} size={74} color={BLUE_L} shadow={C.ink}>
+          pero mis pagos…
         </MaskLine>
       </div>
-      <Stage3D top={570} height={400} fov={30} camera={[0, 0, 10]} fade={0} accent={RED} light={RED_L}>
-        <Hero3D at={4} spin={0} sway={0.35} float={0.07} turn={-1.6} scale={1.6} flips={[fDif]}>
-          <PhotoCard3D dir={IMG} name="robot" width={2.3} accent={RED} />
-        </Hero3D>
-      </Stage3D>
-      {/* canciones mitad humanas, mitad IA */}
-      <div style={{ position: "absolute", left: 90, width: 900, top: 1000, height: 130, borderRadius: 24, overflow: "hidden", opacity: frame >= fMit ? 1 : 0, boxShadow: `0 10px 0 ${C.ink}` }}>
-        <div style={{ position: "absolute", left: 0, top: 0, width: 450, height: 130, background: GOLD, translate: `${slideL}px 0`, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontFamily: FONT_HEAD, fontSize: 50, color: C.ink }}>
-          <MicIcon size={70} color={C.ink} /> HUMANA
-        </div>
-        <div style={{ position: "absolute", left: 450, top: 0, width: 450, height: 130, background: RED, translate: `${slideR}px 0`, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontFamily: FONT_HEAD, fontSize: 50, color: "#fff" }}>
-          IA <RobotIcon size={70} />
-        </div>
+      {/* tarjeta de pago que va hacia el «DÍA 1»… y se tacha */}
+      <div style={{ position: "absolute", left: 80, top: 640, translate: `${cardIn + cardPush}px 0`, rotate: "-8deg", opacity: frame >= fPero + 2 ? 1 : 0 }}>
+        <PayCard w={440} />
       </div>
-      <div style={{ position: "absolute", left: 540 - 60, top: 1005, width: 120, height: 120, borderRadius: 60, background: "#fff", color: C.ink, fontFamily: FONT_HEAD, fontSize: 96, lineHeight: "120px", textAlign: "center", opacity: frame >= fIA + 6 ? 1 : 0, scale: String(popSpring(frame, fps, fIA + 6)), boxShadow: `0 6px 0 ${C.ink}, 0 0 40px #fff` }}>
-        ?
+      <div style={{ position: "absolute", left: 650, top: 600, rotate: "6deg", opacity: frame >= fPag - 6 ? 1 : 0, scale: String(popSpring(frame, fps, fPag - 6)) }}>
+        <DayOne w={300} />
       </div>
-      <Shockwave at={fIA + 6} x={540} y={1065} color={RED_L} />
-      <Sparks at={fIA + 6} x={540} y={1065} n={34} seed="omi" speed={28} colors={["#FFFFFF", GOLD_L, RED_L, RED]} />
+      <NoSign at={fDia + 2} size={330} x={300} y={780} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1000, display: "flex", justifyContent: "center", opacity: frame >= fDia + 2 ? 1 : 0 }}>
+        <Slam at={fDia + 2} from={2.4} dur={6} rotate={-5}>
+          <MetalText text="EL PRIMER DÍA, NO" size={104} top="#FFFFFF" mid={RED_L} bot={RED} shineAt={fDia + 10} glow={RED} />
+        </Slam>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1140 }}>
+        <Pill at={fPag + 2} size={32} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
+          <CheckIcon size={32} /> CONSEJO: EMPIEZA CON TAREAS SIN PAGOS
+        </Pill>
+      </div>
+      <Shockwave at={fPri} x={800} y={770} color={GOLD_L} max={260} width={14} />
+      <Shockwave at={fDia + 2} x={300} y={780} color={RED_L} />
+      <Sparks at={fDia + 2} x={300} y={780} n={30} seed="mop" speed={26} colors={["#FFFFFF", RED_L, RED, GOLD_L]} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 7. CIERRE — ¿escucharías música hecha solo con IA? núcleo de IA en 3D + toque en «SÍ» / «NO»
+// 7. CIERRE — ¿dejarías que una IA compre por ti? monedas 3D + toque en «SÍ» / «NO»
 // =====================================================================
 const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("cierre", q, startMs);
-  const fIA = w("ia") - 2;
+  const fCom = w("compre") - 2;
   const fTe = w("te") - 2;
-  const fCom = w("comentarios");
-  const fTap = fIA + 12;
-  const tx = lerp(frame, fIA - 4, fTap - 2, 960, 330, EASE_MOVE);
-  const ty = lerp(frame, fIA - 4, fTap - 2, 1250, 990, EASE_MOVE);
+  const fComent = w("comentarios");
+  const fTap = fCom + 12;
+  const tx = lerp(frame, fCom - 4, fTap - 2, 960, 330, EASE_MOVE);
+  const ty = lerp(frame, fCom - 4, fTap - 2, 1250, 990, EASE_MOVE);
   const press = interpolate(frame, [fTap - 2, fTap, fTap + 3, fTap + 9], [1, 0.86, 1.08, 1], clamp);
   const sh = useShake(fTe, 8, 12);
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <UhdPhoto dir={IMG} name="estudio" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.5} tint={RED} />
+      <UhdPhoto dir={IMG} name="ciudad" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.5} tint={BLUE} />
+      <Embers n={14} seed="mci" size={0.55} opacity={0.45} speed={0.5} palette={GOLDS} />
       <AiImageNote top={192} />
       <Bar active={5} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center" }}>
         <MaskLine delay={0} size={100} shadow={C.ink}>
-          ¿Escucharías música
+          ¿Dejarías que una IA
         </MaskLine>
-        <MaskLine delay={4} size={100} color={RED_L} shadow={C.ink}>
-          hecha solo con IA?
+        <MaskLine delay={4} size={100} color={BLUE_L} shadow={C.ink}>
+          compre por ti?
         </MaskLine>
       </div>
-      <Stage3D top={520} height={380} fov={30} camera={[0, 0, 10]} fade={0} accent={RED} light={RED_L}>
-        <Hero3D at={2} spin={0.02} float={0.08} turn={-1.2}>
-          <NeuralCore3D at={2} accent={RED} light={RED_L} radius={1.5} />
+      <Stage3D top={540} height={350} fov={26} camera={[0, 1.6, 7.2]} lookAt={[0, 0.85, 0]} fade={0} accent={GOLD} light={GOLD_L}>
+        <Hero3D at={0} spin={0} float={0} turn={0} sway={0.18}>
+          <Coins3D at={-2} stacks={[4, 7, 10]} stagger={0.45} symbol="€" spacing={2.1} />
         </Hero3D>
       </Stage3D>
       <div style={{ position: "absolute", left: 120, right: 120, top: 905, display: "flex", gap: 40, justifyContent: "center" }}>
         {[
-          { t: "SÍ", c: RED },
+          { t: "SÍ", c: BLUE },
           { t: "NO", c: "#3A3F55" },
         ].map((b, i) => (
           <div
@@ -703,37 +787,21 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
           </div>
         ))}
       </div>
-      <Shockwave at={fTap} x={330} y={990} color={RED_L} max={300} width={20} />
-      <Sparks at={fTap} x={330} y={990} n={22} seed="c7t" speed={20} dur={16} colors={["#FFFFFF", RED_L, RED, GOLD_L]} />
-      {frame >= fIA - 4 && frame < fTap + 16 ? (
-        <div
-          style={{
-            position: "absolute",
-            left: tx - 38,
-            top: ty - 38,
-            width: 76,
-            height: 76,
-            borderRadius: 38,
-            background: "rgba(255,255,255,0.28)",
-            border: "6px solid #fff",
-            boxShadow: `0 0 0 4px ${C.ink}`,
-            scale: String(frame >= fTap - 2 && frame < fTap + 4 ? 0.8 : 1),
-            opacity: interpolate(frame, [fTap + 8, fTap + 16], [1, 0], clamp),
-          }}
-        />
-      ) : null}
+      <Shockwave at={fTap} x={330} y={990} color={BLUE_L} max={300} width={20} />
+      <Sparks at={fTap} x={330} y={990} n={22} seed="m7t" speed={20} dur={16} colors={["#FFFFFF", BLUE_L, BLUE, GOLD_L]} />
+      {frame >= fCom - 4 && frame < fTap + 16 ? <Tap x={tx} y={ty} down={frame >= fTap - 2 && frame < fTap + 4} opacity={interpolate(frame, [fTap + 8, fTap + 16], [1, 0], clamp)} /> : null}
       <div style={{ position: "absolute", left: 0, right: 0, top: 1112, display: "flex", justifyContent: "center" }}>
         <Slam at={fTe} from={2.4} dur={5} rotate={-8}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.15, color: "#fff", background: RED, padding: "0 30px 4px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${RED}` }}>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.15, color: "#fff", background: BLUE, padding: "0 30px 4px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BLUE}` }}>
             TE LEO EN COMENTARIOS
           </div>
         </Slam>
       </div>
-      <div style={{ position: "absolute", left: 930, top: 1100, scale: String(frame >= fCom - 2 ? popSpring(frame, fps, fCom - 2) : 0), rotate: `${Math.sin(frame / 5) * 5}deg` }}>
+      <div style={{ position: "absolute", left: 930, top: 1100, scale: String(frame >= fComent - 2 ? popSpring(frame, fps, fComent - 2) : 0), rotate: `${Math.sin(frame / 5) * 5}deg` }}>
         <CommentBubble w={130} />
       </div>
       {[0, 1, 2].map((k) => {
-        const t0 = fCom + k * 5;
+        const t0 = fComent + k * 5;
         const p = lerp(frame, t0, t0 + 40, 0, 1, Easing.bezier(0.2, 0.6, 0.4, 1));
         if (frame < t0) return null;
         const x = [160, 900, 240][k];
@@ -744,7 +812,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
         );
       })}
       <div style={{ position: "absolute", left: 50, right: 50, top: 1226, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 19, lineHeight: 1.3, color: "#fff", opacity: lerp(frame, 10, 20, 0, 0.8) }}>
-        Fuentes: blog oficial de YouTube (4 dic.) · Axios (4 dic.) · TechCrunch (5 dic.)
+        Fuentes: sala de prensa de Meta (7 dic.) · Reuters (7 dic.) · Infobae (7 dic.)
       </div>
     </AbsoluteFill>
   );
@@ -754,40 +822,36 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
 // MINIATURA (portada TikTok 1080×1920; zona clave y 240-1680)
 // =====================================================================
 export const Thumbnail: React.FC = () => (
-  <AbsoluteFill style={{ background: "#0d0204" }}>
-    <UhdPhoto dir={IMG} name="estudio" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.3} tint={RED} />
+  <AbsoluteFill style={{ background: "#020615" }}>
+    <UhdPhoto dir={IMG} name="ciudad" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.32} tint={BLUE} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
-      <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 18 }}>
-        <div style={{ position: "relative", width: 210, height: 190, flex: "none" }}>
-          <Stage3D width={290} height={270} left={-40} top={-40} fov={24} fade={0} accent={RED} light={RED_L}>
-            <Hero3D at={-60} spin={0} float={0} rotation={[0.12, -0.42, 0]}>
-              <Logo3D slug="youtube" size={4.4} />
+      <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 22 }}>
+        <div style={{ position: "relative", width: 270, height: 200, flex: "none" }}>
+          <Stage3D width={350} height={280} left={-40} top={-40} fov={24} fade={0} accent={BLUE} light={BLUE_L}>
+            <Hero3D at={-60} spin={0} float={0} rotation={[0.1, -0.38, 0]}>
+              <Logo3D slug="meta" size={5.2} />
             </Hero3D>
           </Stage3D>
         </div>
-        <MetalText text="YOUTUBE" size={180} top="#FFFFFF" mid="#FFD0D6" bot={RED} shineAt={-100} glow={RED} />
+        <MetalText text="MUSE" size={210} top="#FFFFFF" mid="#CFE3FF" bot={BLUE} shineAt={-100} glow={BLUE} />
       </div>
-      <div style={{ marginTop: 20, fontFamily: FONT_HEAD, fontSize: 138, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 46px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
-        YA NO PAGA
-      </div>
-    </div>
-    <Stage3D top={790} height={330} fov={26} camera={[0, 1.6, 7.2]} lookAt={[0, 0.85, 0]} fade={0} accent={GOLD} light={GOLD_L}>
-      <Hero3D at={-60} spin={0} float={0} turn={0}>
-        <Coins3D at={-60} stacks={[5, 8, 11]} stagger={0.2} symbol="€" spacing={2.1} />
-      </Hero3D>
-    </Stage3D>
-    <NoSign at={-30} size={330} x={540} y={952} />
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1150, display: "flex", justifyContent: "center" }}>
-      <MetalText text="CANCIONES 100 % IA" size={112} top="#FFFFFF" mid="#FFD0D6" bot={RED} shineAt={-100} glow={RED} />
-    </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1330, textAlign: "center" }}>
-      <div style={{ display: "inline-block", fontFamily: FONT_HEAD, fontSize: 70, color: "#fff", background: RED, padding: "4px 34px 8px", borderRadius: 20, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${RED}` }}>
-        + DETECTOR DE TU VOZ
+      <div style={{ marginTop: 20, fontFamily: FONT_HEAD, fontSize: 134, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 46px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
+        YA EN ESPAÑA
       </div>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1490, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
-      SUSCRIPCIONES DE <span style={{ color: RED_L }}>YOUTUBE MUSIC Y PREMIUM</span>
+    <EuStars at={-60} x={540} y={1030} r={170} star={28} />
+    <div style={{ position: "absolute", left: 340, width: 400, top: 1030 - 82, height: 164, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+      <SpainFlag w={120} />
+      <div style={{ marginTop: 8, fontFamily: FONT_HEAD, fontSize: 64, lineHeight: 1, color: "#fff", textShadow: `0 4px 0 ${C.ink}` }}>Y LA UE</div>
+    </div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1268, textAlign: "center" }}>
+      <div style={{ display: "inline-block", fontFamily: FONT_HEAD, fontSize: 70, color: "#fff", background: BLUE, padding: "4px 34px 8px", borderRadius: 20, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BLUE}` }}>
+        EL AGENTE DE IA DE META
+      </div>
+    </div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1430, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
+      COMPRA, RESERVA Y RECLAMA <span style={{ color: BLUE_L }}>POR TI</span>
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1600, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", opacity: 0.8 }}>
       NOTICIA IA · EN MENOS DE 1 MINUTO
@@ -798,66 +862,64 @@ export const Thumbnail: React.FC = () => (
 
 export const SCENES: SceneDef[] = [
   { key: "hook", firstSeg: "hook", C: Hook },
-  { key: "lema", firstSeg: "lema", C: Lema, Enter: barsUp, overlap: TEAR, sfx: null },
-  { key: "pagos", firstSeg: "pagos", C: Pagos, Enter: barsDown, overlap: TEAR, sfx: null },
-  { key: "borra", firstSeg: "borra", C: Borra, Enter: barsUp, overlap: TEAR, sfx: null },
-  { key: "util", firstSeg: "util", C: Util, Enter: scanIn, overlap: TEAR, sfx: null },
+  { key: "lema", firstSeg: "lema", C: Lema, Enter: glitchIn, overlap: TEAR, sfx: null },
+  { key: "que", firstSeg: "que", C: Que, Enter: glitchOut, overlap: TEAR, sfx: null },
+  { key: "util", firstSeg: "util", C: Util, Enter: glitchIn, overlap: TEAR, sfx: null },
+  { key: "datos", firstSeg: "datos", C: Datos, Enter: scanIn, overlap: TEAR, sfx: null },
   { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: scanOut, overlap: TEAR, sfx: null },
-  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: barsDown, overlap: TEAR, sfx: null },
+  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: glitchOut, overlap: TEAR, sfx: null },
 ];
 
-const CUT_SFX: Record<string, string> = { lema: TRANS_SFX.bars, pagos: TRANS_SFX.bars, borra: TRANS_SFX.bars, util: TRANS_SFX.scan, opinion: TRANS_SFX.scan, cierre: TRANS_SFX.bars };
+const CUT_SFX: Record<string, string> = { lema: TRANS_SFX.glitch, que: TRANS_SFX.glitch, util: TRANS_SFX.glitch, datos: TRANS_SFX.scan, opinion: TRANS_SFX.scan, cierre: TRANS_SFX.glitch };
 
 export const SfxCues: React.FC = () => {
   const at = (segId: string, q: string, n = 0) => wordF(segId, q, 0, n);
   return (
     <>
-      {/* gancho: barras que caen + golpe, «ya no paga» tachando las monedas y «100 % con IA» */}
+      {/* gancho: glitch + golpe, «ya disponible», bandera y las 12 estrellas de la UE */}
       <Sfx at={0} src="boom" volume={0.45} />
-      <Sfx at={0} src={TRANS_SFX.bars} volume={0.45} />
-      <Sfx at={at("hook", "ya") - 2} src="whoosh" volume={0.3} />
-      <Sfx at={at("hook", "paga") - 1} src="stamp" volume={0.44} />
-      <Sfx at={at("hook", "paga") + 1} src="impact" volume={0.36} />
-      <Sfx at={at("hook", "suscripciones") - 2} src="pop" volume={0.26} />
-      <Sfx at={at("hook", "canciones") - 2} src="tick" volume={0.28} />
-      <Sfx at={at("hook", "100") - 6} src="riser" volume={0.2} />
-      <Sfx at={at("hook", "100")} src="impact" volume={0.38} />
-      <Sfx at={at("hook", "ia") - 1} src="glitch" volume={0.34} />
-      {/* corte en cada cambio de escena: barras de bolsa o escáner */}
+      <Sfx at={0} src={TRANS_SFX.glitch} volume={0.42} />
+      <Sfx at={at("hook", "agente") - 2} src="pop" volume={0.26} />
+      <Sfx at={at("hook", "disponible") - 4} src="whoosh" volume={0.3} />
+      <Sfx at={at("hook", "disponible") - 2} src="impact" volume={0.4} />
+      <Sfx at={at("hook", "espana") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("hook", "union") - 2} src="shimmer" volume={0.3} />
+      <Sfx at={at("hook", "union") + 10} src="impact" volume={0.36} />
+      <Sfx at={at("hook", "europea") - 2} src="glitch" volume={0.26} />
+      {/* corte en cada cambio de escena: glitch o escáner */}
       {Object.entries(CUT_SFX).map(([id, src]) => (
         <Sfx key={id} at={sceneF(id) - 1} src={src} volume={0.5} />
       ))}
       <Sfx at={at("lema", "menos") - 2} src="stamp" volume={0.45} />
       <Sfx at={at("lema", "minuto")} src="ding" volume={0.28} />
-      <Sfx at={at("pagos", "anuncio") - 2} src="whoosh" volume={0.26} />
-      <Sfx at={at("pagos", "anuncio") + 8} src="stamp" volume={0.44} />
-      <Sfx at={at("pagos", "viernes") - 2} src="ding" volume={0.26} />
-      <Sfx at={at("pagos", "afecta") + 2} src="pop" volume={0.3} />
-      <Sfx at={at("pagos", "premium") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("pagos", "premium") + 8} src="slash" volume={0.3} />
-      <Sfx at={at("borra", "no") - 2} src="impact" volume={0.36} />
-      <Sfx at={at("borra", "borra") - 2} src="stamp" volume={0.34} />
-      <Sfx at={at("borra", "dinero") - 2} src="whoosh" volume={0.28} />
-      <Sfx at={at("borra", "dinero") + 14} src="cash" volume={0.34} />
-      <Sfx at={at("borra", "artistas") + 4} src="shimmer" volume={0.28} />
-      <Sfx at={at("borra", "carne") - 2} src="impact" volume={0.4} />
+      <Sfx at={at("que", "no") + 6} src="stamp" volume={0.42} />
+      <Sfx at={at("que", "compra") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("que", "reserva") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("que", "reclama") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("que", "por") - 14} src="riser" volume={0.18} />
+      <Sfx at={at("que", "por") - 2} src="impact" volume={0.4} />
       <Sfx at={at("util", "util") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("util", "detector") - 2} src="riser" volume={0.18} />
-      <Sfx at={at("util", "encuentra") - 4} src="scan" volume={0.3} />
-      <Sfx at={at("util", "imitan") - 2} src="glitch" volume={0.34} />
-      <Sfx at={at("util", "imitan")} src="lock" volume={0.32} />
-      <Sfx at={at("util", "pedir") + 4} src="pop" volume={0.34} />
-      <Sfx at={at("util", "quiten") + 2} src="blip" volume={0.34} />
-      <Sfx at={at("util", "quiten") + 6} src="ding" volume={0.26} />
+      <Sfx at={at("util", "gratis") - 2} src="cash" volume={0.3} />
+      <Sfx at={at("util", "18") - 2} src="tick" volume={0.28} />
+      <Sfx at={at("util", "movil") - 2} src="whoosh" volume={0.26} />
+      <Sfx at={at("util", "web") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("util", "pide") - 2} src="blip" volume={0.32} />
+      <Sfx at={at("util", "permiso") - 2} src="lock" volume={0.34} />
+      <Sfx at={at("util", "pagar") - 2} src="ding" volume={0.28} />
+      <Sfx at={at("datos", "meta") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("datos", "datos") - 2} src="scan" volume={0.26} />
+      <Sfx at={at("datos", "no") - 2} src="stamp" volume={0.42} />
+      <Sfx at={at("datos", "no") + 4} src="impact" volume={0.36} />
+      <Sfx at={at("datos", "anuncios") - 2} src="glitch" volume={0.28} />
       <Sfx at={at("opinion", "opinion") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("opinion", "justo") - 2} src="ding" volume={0.28} />
-      <Sfx at={at("opinion", "aunque") - 2} src="whoosh" volume={0.26} />
-      <Sfx at={at("opinion", "mitad") - 4} src="riser" volume={0.2} />
-      <Sfx at={at("opinion", "mitad") - 2} src="whoosh" volume={0.28} />
-      <Sfx at={at("opinion", "ia") - 2} src="glitch" volume={0.32} />
-      <Sfx at={at("opinion", "ia") + 4} src="impact" volume={0.38} />
-      <Sfx at={at("cierre", "escucharias") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("cierre", "ia") + 10} src="pop" volume={0.38} />
+      <Sfx at={at("opinion", "util") - 2} src="ding" volume={0.28} />
+      <Sfx at={at("opinion", "pero") - 2} src="whoosh" volume={0.26} />
+      <Sfx at={at("opinion", "pagos") - 2} src="whoosh" volume={0.22} />
+      <Sfx at={at("opinion", "primer") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("opinion", "dia")} src="stamp" volume={0.42} />
+      <Sfx at={at("opinion", "dia") + 6} src="pop" volume={0.26} />
+      <Sfx at={at("cierre", "dejarias") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("cierre", "compre") + 10} src="pop" volume={0.38} />
       <Sfx at={at("cierre", "te") - 2} src="impact" volume={0.35} />
       <Sfx at={at("cierre", "comentarios")} src="pop" volume={0.45} />
     </>

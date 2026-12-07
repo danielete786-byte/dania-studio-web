@@ -161,7 +161,10 @@ publicación tras haberse compartido y buscado»*, con sus consejos *«Cómo cre
   Canarias aparte, logos 3D de dónde verlo y «CONSEJO: ACTIVA EL RECORDATORIO»; cortes «iris» de gala). Para un cambio
   de pagos con una herramienta para protegerte: `remotion/examples/youtube-musica-ia-scenes.tsx` (color de marca rojo,
   cortes «bars» rojos + «scan» cian, sello gta-fx «CONFIRMADO · YouTube · 4 dic. 2026», monedas 3D tachadas, buscador de
-  canciones con escáner y botón «RETIRAR», y «CONSEJO: SI ERES ARTISTA, ACTÍVALO»).
+  canciones con escáner y botón «RETIRAR», y «CONSEJO: SI ERES ARTISTA, ACTÍVALO»). Para un lanzamiento en España / la
+  UE: `remotion/examples/meta-muse-ue-scenes.tsx` (azul Meta, cortes «glitch» + «scan» cian, bandera de España dentro de
+  las 12 estrellas de la UE, contador gta-fx «18+», diálogo de permiso antes de pagar sin precios inventados, candado 3D
+  y «CONSEJO: EMPIEZA CON TAREAS SIN PAGOS»).
 
 ## Estilo v2 (obligatorio en todos los vídeos)
 
