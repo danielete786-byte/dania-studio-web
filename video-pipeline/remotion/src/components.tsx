@@ -332,10 +332,22 @@ export const TopBar: React.FC<{ active: number; label?: React.ReactNode; total?:
 };
 
 // ---------------- Subtítulos palabra a palabra ----------------
-const { pages } = createTikTokStyleCaptions({
-  captions: TL.words.map((w) => ({ text: " " + w.text, startMs: w.startMs, endMs: w.endMs, timestampMs: w.startMs, confidence: 1 })),
-  combineTokensWithinMilliseconds: 900,
-});
+// Una página nunca junta dos frases: se corta al cambiar de bloque del guion o tras una pausa de más de 0,6 s
+// (createTikTokStyleCaptions solo mira cuánto dura la página, no la pausa hasta la palabra siguiente).
+const segOf = (ms: number) => TL.segments.reduce((k, s, i) => (ms >= s.startMs - 200 ? i : k), 0);
+const chunks = TL.words.reduce<(typeof TL.words)[]>((acc, w, i) => {
+  const prev = TL.words[i - 1];
+  if (!prev || segOf(w.startMs) !== segOf(prev.startMs) || w.startMs - prev.endMs > 600) acc.push([w]);
+  else acc[acc.length - 1].push(w);
+  return acc;
+}, []);
+const pages = chunks.flatMap(
+  (ws) =>
+    createTikTokStyleCaptions({
+      captions: ws.map((w) => ({ text: " " + w.text, startMs: w.startMs, endMs: w.endMs, timestampMs: w.startMs, confidence: 1 })),
+      combineTokensWithinMilliseconds: 900,
+    }).pages,
+);
 
 export const Captions: React.FC = () => {
   const frame = useCurrentFrame();

@@ -42,6 +42,18 @@ const SceneWrap: React.FC<{ children: React.ReactNode; first: boolean }> = ({ ch
 export const Main: React.FC = () => {
   const scenes = sceneStarts();
   const voiceEndF = msToF(TL.segments[TL.segments.length - 1].endMs);
+  // música: baja bajo la voz; en las pausas largas entre bloques (>= 0,9 s, como en las promos) sube un poco y vuelve a bajar
+  const music = { xs: [0, 8], ys: [0.3, 0.12] };
+  TL.segments.slice(0, -1).forEach((s, i) => {
+    const a = msToF(s.endMs);
+    const b = msToF(TL.segments[i + 1].startMs);
+    if (b - a >= 27) {
+      music.xs.push(a + 4, a + 12, b - 10, b - 3);
+      music.ys.push(0.12, 0.22, 0.22, 0.12);
+    }
+  });
+  music.xs.push(voiceEndF, voiceEndF + 12);
+  music.ys.push(0.12, 0.28);
   return (
     <AbsoluteFill style={{ backgroundColor: C.ink }}>
       {scenes.map((s, i) => (
@@ -65,7 +77,7 @@ export const Main: React.FC = () => {
       <Captions />
       <Grain />
       <Audio src={staticFile("voice.wav")} volume={1} />
-      <Audio src={staticFile("sfx/music.wav")} volume={(f) => interpolate(f, [0, 8, voiceEndF, voiceEndF + 12], [0.3, 0.12, 0.12, 0.28], clamp)} />
+      <Audio src={staticFile("sfx/music.wav")} volume={(f) => interpolate(f, music.xs, music.ys, clamp)} />
       {scenes.slice(1).map((s, i) =>
         s.sfx === null ? null : (
           <Sequence key={s.key} from={Math.max(0, s.from - 6)} durationInFrames={60} layout="none">
