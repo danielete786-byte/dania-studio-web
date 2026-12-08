@@ -1,0 +1,50 @@
+{
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "Nvidia, Microsoft y OpenAI se unen para que los agentes de IA de distintas empresas puedan trabajar juntos."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "carta",
+   "gap": 0.3,
+   "text": "Lo anunciaron este lunes en una carta, junto a Nóushon, e invitan a más empresas a unirse."
+  },
+  {
+   "id": "idea",
+   "gap": 0.3,
+   "text": "La idea: que tus documentos, tus plugins y tus habilidades pasen de un agente a otro."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: tu historial de chats y tus memorias pueden quedarse dentro de cada plataforma."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: me gusta la idea, pero de momento solo es una carta; quiero verlo funcionando."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Cambiarías de asistente de IA si pudieras llevarte tus cosas? Te leo en comentarios."
+  }
+ ],
+ "display": [
+  {
+   "spoken": "Nóushon",
+   "display": "Notion"
+  }
+ ],
+ "imagenes": {
+  "red": "futuristic network of glowing data nodes connected by beams of blue light floating in a dark digital space, depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "servidores": "modern AI data center corridor with rows of glowing blue server racks and reflections on a polished floor, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "puente": "two futuristic glass skyscrapers at night connected by a glowing bridge of blue light, neon city below, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
