@@ -1,0 +1,71 @@
+{
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.3,
+   "text": "Bonfáier, el estudio de Rob Pardo, uno de los padres de Guorld of Guorcraft, cierra y apaga su primer juego, Árkeron."
+  },
+  {
+   "id": "lema",
+   "gap": 0.4,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "que",
+   "gap": 0.35,
+   "text": "Salió hace menos de dos semanas y no logró los jugadores ni el dinero que necesitaba."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: hasta el treinta y uno de diciembre, cuando se apaga, es gratis en PC, PlayStation y Xbox."
+  },
+  {
+   "id": "reembolso",
+   "gap": 0.35,
+   "text": "Y prometen devolver lo pagado."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.4,
+   "text": "Mi opinión: dos semanas es muy poco margen. Si lo compraste, guarda el recibo."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Llegaste a jugarlo? Te leo en comentarios."
+  }
+ ],
+ "display": [
+  {
+   "spoken": "Bonfáier",
+   "display": "Bonfire"
+  },
+  {
+   "spoken": "Guorld of Guorcraft",
+   "display": "World of Warcraft"
+  },
+  {
+   "spoken": "Árkeron",
+   "display": "Arkheron"
+  },
+  {
+   "spoken": "treinta y uno",
+   "display": "31"
+  }
+ ],
+ "imagenes": {
+  "hoguera": "a dying campfire at night inside dark ancient stone ruins, last glowing embers and thin smoke rising, magenta and hot pink rim light, cinematic, photorealistic, ultra detailed, shallow depth of field, no people, no text, no logos",
+  "torre": "colossal dark fantasy tower rising into a stormy night sky, glowing magenta runes spiraling up its walls, floating broken ruins around it, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos"
+ },
+ "fuentes": {
+  "_nota": "Comunicado de despedida de Bonfire Studios (Rob Pardo) fechado el 7 dic. 2026 en Steam; cobertura del 8 dic.",
+  "steam": "https://store.steampowered.com/news/app/3333850/view/699909037811043081",
+  "gamesradar": "https://www.gamesradar.com/games/battle-royale/ex-blizzard-leads-new-studio-to-close-11-days-after-debut-games-release-our-early-access-launch-fell-well-short-of-the-player-population-and-revenue-we-needed/",
+  "gameinformer": "https://gameinformer.com/2026/12/08/11-days-after-the-early-access-launch-of-its-first-game-arkheron-bonfire-studios-is",
+  "gamesbeat": "https://gamesbeat.com/arkheron-dev-bonfire-studios-is-shutting-down/",
+  "noisypixel": "https://noisypixel.net/bonfire-studios-closure-arkheron-server-shutdown/",
+  "playstationtrophies": "https://www.playstationtrophies.org/news/arkheron-shutting-down-31-december-following-november-launch/"
+ },
+ "imagenes_nota": "La sala de servidores de la escena «Lo útil» reutiliza la foto UHD generada con IA para stories/2026-12-06-ia (servidores): la generación de una tercera imagen se quedó sin memoria junto a la voz."
+}
