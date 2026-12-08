@@ -381,6 +381,7 @@ export const Captions: React.FC = () => {
               scale: String(interpolate(s, [0, 1], [0.7, 1])),
               translate: `0 ${interpolate(s, [0, 1], [18, 0])}px`,
               display: "inline-block",
+              textAlign: "center",
             }}
           >
             {tk.text.trim()}
