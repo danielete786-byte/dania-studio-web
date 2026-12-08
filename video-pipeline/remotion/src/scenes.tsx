@@ -1,58 +1,87 @@
 /**
- * HISTORIA: «Nvidia, Microsoft y OpenAI se unen para que los agentes de IA de distintas empresas trabajen juntos»
- * (IA · 8 dic 2026).
- * - El 7 de diciembre (lunes) Nvidia, Microsoft, OpenAI y Notion publicaron una carta conjunta en interoperable-context.org
- *   para que el contexto pase de un agente de IA a otro, e invitan a otras empresas a unirse (Bloomberg, Reuters, PYMNTS,
- *   Benzinga, Techstrong, 7-8 dic.).
- * - Qué se podría llevar: documentos, bases de conocimiento, plugins y habilidades (skills). Detalle útil: el historial de
- *   conversaciones, las memorias y la personalización pueden quedarse dentro de cada plataforma (lo dice la propia carta).
- * - Opinión del canal, dicha como opinión: «me gusta la idea, pero de momento solo es una carta; quiero verlo funcionando».
- *
- * Estilo v2 tematizado (IA / software) y «publicación útil» (README): apertura y cortes «glitch» en azul IA y «scan» cian
- * en la escena de la carta; fotos UHD generadas con IA en local (./img.sh: red, servidores, puente; parallax 2.5D); 3D
- * (models3d.tsx): logos reales de Nvidia, Microsoft y OpenAI en 3D unidos por haces de luz a un núcleo de IA, y candado 3D
- * para lo que se queda dentro; casillas de firmantes, documentos/plugins/habilidades que vuelan de un agente a otro,
- * tarjeta «MI OPINIÓN», toque en SÍ/NO y dos efectos gta-fx en español (sello «CONFIRMADO · Bloomberg · Reuters · Carta
- * conjunta 7 dic. 2026» y misión «La idea · Contexto compartido»).
- * Logos reales: node src/tools/logos.mjs notion (nvidia, microsoft y openai ya estaban; openai con mono, es negro)
+ * HISTORIA: «Muse, el agente de IA de Meta, ya está disponible en España y en la Unión Europea» — versión «Muse en
+ * Europa» con clips reales (IA · 8 dic 2026). Mismo guion y misma voz que remotion/examples/meta-muse-ue-scenes.tsx
+ * (stories/2026-12-07-ia-2) y las mismas fuentes: sala de prensa de Meta (7 dic.), Reuters e Infobae.
+ * - Imágenes: clips de Mixkit con licencia «Mixkit Stock Video Free License» (uso comercial, sin atribución obligatoria),
+ *   comprobada en la página de cada clip (lista en stories/2026-12-08-muse-europa/script.json → "clips"). Se recortan a
+ *   vertical con ffmpeg en remotion/public/img/muse-eu (no se suben al repo). No se usa Pinterest: sus imágenes no
+ *   tienen licencia para reutilizarlas.
+ * - Animaciones propias: la bandera real de España ondeando dentro del círculo de 12 estrellas de la UE, postales de
+ *   París y Ámsterdam (clips en marcos), tarjetas de tareas con mini clips (compra, viajes, reembolsos), móvil real en
+ *   tarjeta 3D, logo de Meta en 3D, núcleo de IA, candado y monedas 3D, diálogo de permiso, «MI OPINIÓN» y toque en SÍ/NO.
+ * - El templo del fondo del cierre es el Sagrat Cor del Tibidabo (Barcelona), no la Sagrada Família: no se rotula.
+ * - Dos efectos gta-fx en español (los del vídeo del 7 dic.): sello «CONFIRMADO · Meta · 7 dic. 2026» y contador «18+».
+ * - «Pide permiso antes de pagar» es lo que promete Meta; en pantalla va como «SEGÚN META» porque Reuters contó (18 nov.)
+ *   que en pruebas internas Muse reservó un Airbnb sin permiso. Por eso la opinión aconseja no darle los pagos el día 1.
  */
-import React from "react";
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import React, { useId } from "react";
+import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { CommentBubble } from "./art";
 import { MaskLine, punch, useShake } from "./components";
 import { Embers, lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, Starburst, TEAR, WhiteFlash } from "./fx";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, popSpring, wordF } from "./lib";
 import { BrandLogo, GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
-import { Hero3D, Logo3D, NeuralCore3D, Padlock3D, project3D, Stage3D } from "./models3d";
-import { AiImageNote, Glint, UhdPhoto } from "./photo";
+import { Coins3D, Hero3D, Logo3D, NeuralCore3D, Padlock3D, PhotoCard3D, Stage3D } from "./models3d";
+import { Glint } from "./photo";
 import { CircleMark, Glitchy, makeEnter, PixelBurst, TRANS_SFX } from "./transitions";
 
-const IMG = "2026-12-08-ia"; // fotos de ./img.sh stories/2026-12-08-ia (prompts en script.json → "imagenes")
+const CLIPS = "muse-eu"; // clips de Mixkit recortados (script.json → "clips"): remotion/public/img/muse-eu, no se suben al repo
 
-const DATE = "8 DIC";
+const DATE = "7 DIC";
 const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={5} label="NOTICIA IA" date={DATE} />;
-const BLUE = "#0B84F3"; // azul IA del canal
-const BLUE_L = "#5CC2FF";
+const BLUE = "#0866FF"; // azul de Meta
+const BLUE_L = "#6EB0FF";
 const CYAN = "#2FE0FF";
 const CYAN_L = "#B8F4FF";
 const GOLD = "#FFC94A";
 const GOLD_L = "#FFE7A3";
+const EU_GOLD = "#FFCC00"; // estrellas de la bandera europea
 const OK_GREEN = "#2EE6A0";
 const RED = "#FF3B4E";
+const RED_L = "#FF8A96";
 const BLUES: [string, string, string] = ["#FFFFFF", BLUE_L, BLUE];
+const GOLDS: [string, string, string] = ["#FFFFFF", GOLD_L, GOLD];
 const CYANS: [string, string, string] = ["#FFFFFF", CYAN_L, CYAN];
 
-// transiciones del tema: glitch digital en azul (software, agentes de IA) y escáner cian en la escena de la carta
-const Open = makeEnter("glitch", 1, BLUE, BLUE_L, -3);
+// transiciones del tema: glitch digital en azul Meta (IA) y escáner cian en la escena de los datos
+const Open = makeEnter("glitch", -1, BLUE, BLUE_L, -3);
 const glitchIn = makeEnter("glitch", 1, BLUE, BLUE_L);
 const glitchOut = makeEnter("glitch", -1, BLUE, BLUE_L);
 const scanIn = makeEnter("scan", 1, CYAN, CYAN_L);
+const scanOut = makeEnter("scan", -1, CYAN, CYAN_L);
+
+const svgId = (raw: string) => raw.replace(/[^a-zA-Z0-9_-]/g, "");
+
+// clip de Mixkit (vídeo real, sin sonido) que llena su caja
+const Clip: React.FC<{ name: string; style?: React.CSSProperties }> = ({ name, style }) => (
+  <OffthreadVideo src={staticFile(`img/${CLIPS}/${name}.mp4`)} muted style={{ width: "100%", height: "100%", objectFit: "cover", ...style }} />
+);
+
+// fondo de escena con un clip real: zoom lento + tinte de color + oscurecido arriba y abajo (como UhdPhoto)
+const ClipBg: React.FC<{ name: string; dur: number; zoom?: [number, number]; dim?: number; tint?: string }> = ({ name, dur, zoom = [1.04, 1.14], dim = 0.4, tint = BLUE }) => {
+  const frame = useCurrentFrame();
+  const z = interpolate(frame, [0, Math.max(1, dur)], zoom, clamp);
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: "#02030a" }}>
+      <AbsoluteFill style={{ scale: String(z) }}>
+        <Clip name={name} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: `linear-gradient(160deg, ${tint}38, transparent 55%, ${tint}1f)`, mixBlendMode: "soft-light" }} />
+      <AbsoluteFill
+        style={{
+          background: `linear-gradient(180deg, rgba(2,4,14,${Math.min(0.9, 0.5 + dim * 0.4)}) 0%, rgba(2,4,14,${dim}) 24%, rgba(2,4,14,${dim * 0.55}) 52%, rgba(2,4,14,${Math.min(0.94, dim + 0.5)}) 100%)`,
+        }}
+      />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 78% 62% at 50% 45%, transparent 55%, rgba(0,0,8,0.62) 100%)" }} />
+    </AbsoluteFill>
+  );
+};
 
 const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSProperties; bg?: string; border?: string; size?: number; glow?: string; color?: string }> = ({
   children,
   at,
   style,
-  bg = "rgba(3,12,30,0.88)",
+  bg = "rgba(3,10,30,0.88)",
   border = BLUE_L,
   size = 40,
   glow = BLUE,
@@ -69,9 +98,172 @@ const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSP
   );
 };
 
+// señal de «prohibido» que se dibuja (aro + barra)
+const NoSign: React.FC<{ at: number; size: number; x: number; y: number; color?: string; stroke?: number }> = ({ at, size, x, y, color = RED, stroke = 28 }) => {
+  const frame = useCurrentFrame();
+  const t = frame - at;
+  if (t < 0) return null;
+  const c = size / 2;
+  const R = c - stroke / 2 - 6;
+  const L = 2 * Math.PI * R;
+  const ring = interpolate(t, [0, 9], [0, 1], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const bar = interpolate(t, [5, 11], [0, 1], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const d = R * Math.SQRT1_2;
+  const s = interpolate(t, [0, 4, 9], [1.3, 0.95, 1], clamp);
+  return (
+    <svg width={size} height={size} style={{ position: "absolute", left: x - c, top: y - c, overflow: "visible", scale: String(s), filter: `drop-shadow(0 0 18px ${color}) drop-shadow(0 6px 0 ${C.ink})` }}>
+      <circle cx={c} cy={c} r={R} fill="none" stroke={color} strokeWidth={stroke} strokeDasharray={L} strokeDashoffset={L * (1 - ring)} transform={`rotate(-135 ${c} ${c})`} strokeLinecap="round" />
+      {bar > 0 ? <line x1={c - d} y1={c - d} x2={c - d + 2 * d * bar} y2={c - d + 2 * d * bar} stroke={color} strokeWidth={stroke} strokeLinecap="round" /> : null}
+    </svg>
+  );
+};
+
 // ---------- iconos ----------
+const starPts = (cx: number, cy: number, R: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const a = ((-90 + i * 36) * Math.PI) / 180;
+    const r = i % 2 === 0 ? R : R * 0.382;
+    return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
+  }).join(" ");
+
+// las 12 estrellas de la Unión Europea, que aparecen una a una formando el círculo
+const EuStars: React.FC<{ at: number; x: number; y: number; r: number; star: number; stagger?: number; disc?: boolean; discAt?: number }> = ({ at, x, y, r, star, stagger = 1.2, disc = true, discAt }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const size = (r + star) * 2 + 20;
+  const c = size / 2;
+  const dAt = discAt ?? at - 4;
+  const discS = popSpring(frame, fps, dAt);
+  return (
+    <svg width={size} height={size} style={{ position: "absolute", left: x - c, top: y - c, overflow: "visible" }}>
+      {disc ? <circle cx={c} cy={c} r={(r + star + 4) * discS} fill="rgba(0,40,140,0.72)" stroke={BLUE_L} strokeWidth={4} opacity={frame >= dAt ? 1 : 0} /> : null}
+      {Array.from({ length: 12 }, (_, i) => {
+        const t0 = at + i * stagger;
+        if (frame < t0) return null;
+        const s = popSpring(frame, fps, t0);
+        const a = ((-90 + i * 30) * Math.PI) / 180;
+        const sx = c + r * Math.cos(a);
+        const sy = c + r * Math.sin(a);
+        return <polygon key={i} points={starPts(0, 0, star)} fill={EU_GOLD} transform={`translate(${sx} ${sy}) scale(${s})`} style={{ filter: `drop-shadow(0 0 8px ${EU_GOLD})` }} />;
+      })}
+    </svg>
+  );
+};
+
+// postal de una ciudad de la UE: clip real (o foto fija) en un marco blanco, con el nombre y un sello de la UE
+const Postcard: React.FC<{ at: number; name?: string; still?: string; label: string; x: number; y: number; w: number; rot: number; from?: [number, number] }> = ({ at, name, still, label, x, y, w, rot, from = [0, 220] }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (frame < at) return null;
+  const p = interpolate(frame, [at, at + 10], [0, 1], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const pad = Math.round(w * 0.05);
+  const iw = w - pad * 2;
+  const ih = Math.round((iw * 4) / 3);
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        width: w,
+        padding: pad,
+        paddingBottom: pad + 54,
+        background: "#F7F3EA",
+        borderRadius: 10,
+        translate: `${from[0] * (1 - p)}px ${from[1] * (1 - p) + Math.sin((frame - at) / 9) * 6}px`,
+        rotate: `${rot + (1 - p) * rot * 1.5}deg`,
+        scale: String(popSpring(frame, fps, at)),
+        boxShadow: `0 16px 0 ${C.ink}, 0 0 46px rgba(0,0,0,0.55)`,
+      }}
+    >
+      <div style={{ width: iw, height: ih, overflow: "hidden", borderRadius: 4, background: "#000" }}>
+        {still ? <Img src={staticFile(`img/${CLIPS}/${still}.jpg`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : name ? <Clip name={name} /> : null}
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: pad + 6, textAlign: "center", fontFamily: FONT_HEAD, fontSize: Math.round(w * 0.15), lineHeight: 1, color: C.ink }}>{label}</div>
+      <svg width={64} height={64} viewBox="0 0 64 64" style={{ position: "absolute", right: -16, top: -16, filter: `drop-shadow(0 4px 0 ${C.ink})` }}>
+        <circle cx={32} cy={32} r={30} fill="#003399" stroke={EU_GOLD} strokeWidth={3} />
+        {Array.from({ length: 12 }, (_, i) => {
+          const a = ((-90 + i * 30) * Math.PI) / 180;
+          return <polygon key={i} points={starPts(32 + 19 * Math.cos(a), 32 + 19 * Math.sin(a), 4.2)} fill={EU_GOLD} />;
+        })}
+      </svg>
+    </div>
+  );
+};
+
+const CartIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <path d="M 6 14 H 20 L 32 64 H 80 L 91 30 H 26" fill="none" stroke={color} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx={38} cy={82} r={8} fill={color} />
+    <circle cx={74} cy={82} r={8} fill={color} />
+  </svg>
+);
+
+const PlaneIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" style={{ rotate: "45deg" }}>
+    <path d="M 50 4 C 55 4 57 11 57 17 V 40 L 93 61 V 71 L 57 60 V 80 L 69 88 V 95 L 50 90 L 31 95 V 88 L 43 80 V 60 L 7 71 V 61 L 43 40 V 17 C 43 11 45 4 50 4 Z" fill={color} />
+  </svg>
+);
+
+// recibo con una moneda «€» que vuelve (reembolso)
+const RefundIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <path d="M 14 6 H 62 V 92 L 54 86 L 46 92 L 38 86 L 30 92 L 22 86 L 14 92 Z" fill={color} />
+    <line x1={24} y1={24} x2={52} y2={24} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
+    <line x1={24} y1={38} x2={46} y2={38} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
+    <line x1={24} y1={52} x2={40} y2={52} stroke={C.ink} strokeWidth={5} strokeLinecap="round" />
+    <circle cx={70} cy={66} r={25} fill={OK_GREEN} stroke={C.ink} strokeWidth={4} />
+    <text x={70} y={79} textAnchor="middle" fontFamily={FONT_HEAD} fontSize={34} fill={C.ink}>
+      €
+    </text>
+    <path d="M 52 40 Q 70 30 88 44" fill="none" stroke={OK_GREEN} strokeWidth={6} strokeLinecap="round" />
+    <path d="M 46 33 L 52 42 L 61 36" fill="none" stroke={OK_GREEN} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const PhoneIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40">
+    <rect x={11} y={3} width={18} height={34} rx={4} fill="none" stroke={color} strokeWidth={3.5} />
+    <circle cx={20} cy={31} r={2} fill={color} />
+  </svg>
+);
+
+const WebIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40">
+    <circle cx={20} cy={20} r={15} fill="none" stroke={color} strokeWidth={3.5} />
+    <ellipse cx={20} cy={20} rx={6.5} ry={15} fill="none" stroke={color} strokeWidth={3} />
+    <line x1={5} y1={20} x2={35} y2={20} stroke={color} strokeWidth={3} />
+  </svg>
+);
+
+const LockIcon: React.FC<{ size: number; color?: string }> = ({ size, color = GOLD }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40">
+    <path d="M 12 18 V 12 A 8 8 0 0 1 28 12 V 18" fill="none" stroke="#E6ECF5" strokeWidth={4} />
+    <rect x={7} y={17} width={26} height={20} rx={4} fill={color} />
+    <circle cx={20} cy={25} r={3} fill={C.ink} />
+    <rect x={18.5} y={26} width={3} height={6} rx={1.5} fill={C.ink} />
+  </svg>
+);
+
+const UserDataIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <path d="M 18 6 H 62 L 82 26 V 94 H 18 Z" fill={color} />
+    <path d="M 62 6 V 26 H 82" fill="#C9D6EA" />
+    <circle cx={50} cy={46} r={12} fill={BLUE} />
+    <path d="M 28 80 Q 30 62 50 62 Q 70 62 72 80 Z" fill={BLUE} />
+  </svg>
+);
+
+const MegaphoneIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100">
+    <path d="M 14 40 H 30 L 72 16 V 84 L 30 60 H 14 Z" fill={color} strokeLinejoin="round" />
+    <path d="M 30 60 L 38 86 H 50 L 44 62" fill={color} />
+    <path d="M 82 36 Q 92 50 82 64" fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" />
+  </svg>
+);
+
 const CheckIcon: React.FC<{ size: number; color?: string }> = ({ size, color = C.ink }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" style={{ flex: "none" }}>
+  <svg width={size} height={size} viewBox="0 0 40 40">
     <path d="M 8 21 L 17 30 L 33 11" fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
@@ -84,55 +276,24 @@ const PinIcon: React.FC<{ size: number }> = ({ size }) => (
   </svg>
 );
 
-const DocIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" style={{ flex: "none" }}>
-    <path d="M 9 4 H 25 L 33 12 V 36 H 9 Z" fill={color} stroke={C.ink} strokeWidth={2.5} strokeLinejoin="round" />
-    <path d="M 25 4 V 12 H 33" fill="none" stroke={C.ink} strokeWidth={2.5} strokeLinejoin="round" />
-    <path d="M 14 19 H 28 M 14 25 H 28 M 14 31 H 23" stroke={BLUE} strokeWidth={2.6} strokeLinecap="round" />
-  </svg>
-);
+// tarjeta de pago genérica (sin marca ni números)
+const PayCard: React.FC<{ w: number }> = ({ w }) => {
+  const h = w * 0.63;
+  return (
+    <div style={{ position: "relative", width: w, height: h, borderRadius: w * 0.06, background: `linear-gradient(135deg, ${BLUE} 0%, #0A2A7A 60%, #061235 100%)`, border: `3px solid ${BLUE_L}`, boxShadow: `0 14px 0 ${C.ink}, 0 0 50px ${BLUE}`, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: "-30%", top: "-60%", width: "80%", height: "220%", rotate: "25deg", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent)" }} />
+      <div style={{ position: "absolute", left: w * 0.08, top: h * 0.3, width: w * 0.16, height: h * 0.22, borderRadius: 8, background: `linear-gradient(135deg, ${GOLD_L}, ${GOLD})` }} />
+      <div style={{ position: "absolute", left: w * 0.08, top: h * 0.64, fontFamily: FONT_BODY, fontWeight: 900, fontSize: w * 0.085, letterSpacing: "0.12em", color: "rgba(255,255,255,0.85)" }}>•••• •••• •••• ••••</div>
+    </div>
+  );
+};
 
-const PlugIcon: React.FC<{ size: number; color?: string }> = ({ size, color = CYAN }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" style={{ flex: "none" }}>
-    <path d="M 6 12 H 15 A 5 5 0 1 1 25 12 H 34 V 21 A 5 5 0 1 0 34 31 V 36 H 6 Z" fill={color} stroke={C.ink} strokeWidth={2.5} strokeLinejoin="round" />
-  </svg>
-);
-
-const SkillIcon: React.FC<{ size: number; color?: string }> = ({ size, color = GOLD }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" style={{ flex: "none" }}>
-    <path d="M 23 3 L 8 23 H 19 L 16 37 L 32 16 H 21 Z" fill={color} stroke={C.ink} strokeWidth={2.5} strokeLinejoin="round" />
-  </svg>
-);
-
-const ChatIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#fff" }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" style={{ flex: "none" }}>
-    <path d="M 5 8 H 35 V 27 H 17 L 9 34 V 27 H 5 Z" fill={color} stroke={C.ink} strokeWidth={2.5} strokeLinejoin="round" />
-    <circle cx={13} cy={17.5} r={2.4} fill={BLUE} />
-    <circle cx={20} cy={17.5} r={2.4} fill={BLUE} />
-    <circle cx={27} cy={17.5} r={2.4} fill={BLUE} />
-  </svg>
-);
-
-const BrainIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "#FF9BD2" }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" style={{ flex: "none" }}>
-    <path d="M 20 6 C 14 4 8 8 8 14 C 4 16 4 23 8 25 C 8 31 14 35 20 33 C 26 35 32 31 32 25 C 36 23 36 16 32 14 C 32 8 26 4 20 6 Z" fill={color} stroke={C.ink} strokeWidth={2.5} strokeLinejoin="round" />
-    <path d="M 20 7 V 33 M 13 15 C 16 16 17 19 15 21 M 27 15 C 24 16 23 19 25 21" fill="none" stroke={C.ink} strokeWidth={2.2} strokeLinecap="round" />
-  </svg>
-);
-
-const ThumbIcon: React.FC<{ size: number }> = ({ size }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" style={{ flex: "none" }}>
-    <path d="M 6 18 H 12 V 36 H 6 Z" fill={BLUE_L} stroke={C.ink} strokeWidth={2.5} strokeLinejoin="round" />
-    <path d="M 12 18 L 19 5 C 23 5 24 8 23 12 L 22 16 H 32 C 35 16 36 19 35 21 L 32 33 C 31 35 30 36 28 36 H 12 Z" fill="#fff" stroke={C.ink} strokeWidth={2.5} strokeLinejoin="round" />
-  </svg>
-);
-
-// anillo de «agente» (núcleo de IA en 2D)
-const AgentRing: React.FC<{ size: number; color: string; spin?: number }> = ({ size, color, spin = 0 }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" style={{ flex: "none", rotate: `${spin}deg` }}>
-    <circle cx={20} cy={20} r={15} fill="none" stroke={color} strokeWidth={4} strokeDasharray="70 24" strokeLinecap="round" />
-    <circle cx={20} cy={20} r={7} fill={color} />
-  </svg>
+// hoja de calendario «DÍA 1»
+const DayOne: React.FC<{ w: number }> = ({ w }) => (
+  <div style={{ width: w, borderRadius: 22, overflow: "hidden", background: "#fff", boxShadow: `0 12px 0 ${C.ink}, 0 0 40px rgba(255,255,255,0.35)` }}>
+    <div style={{ height: w * 0.26, background: RED, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: w * 0.17, color: "#fff" }}>DÍA</div>
+    <div style={{ height: w * 0.62, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: w * 0.56, lineHeight: 1, color: C.ink }}>1</div>
+  </div>
 );
 
 // cursor de toque (círculo blanco)
@@ -140,176 +301,102 @@ const Tap: React.FC<{ x: number; y: number; down: boolean; opacity: number }> = 
   <div style={{ position: "absolute", left: x - 38, top: y - 38, width: 76, height: 76, borderRadius: 38, background: "rgba(255,255,255,0.28)", border: "6px solid #fff", boxShadow: `0 0 0 4px ${C.ink}`, scale: String(down ? 0.8 : 1), opacity }} />
 );
 
-// haz de luz entre dos puntos: se dibuja y luego corren pulsos por él
-const Beam: React.FC<{ at: number; x1: number; y1: number; x2: number; y2: number; color?: string; width?: number }> = ({ at, x1, y1, x2, y2, color = CYAN, width = 10 }) => {
-  const frame = useCurrentFrame();
-  const t = frame - at;
-  if (t < 0) return null;
-  const L = Math.hypot(x2 - x1, y2 - y1);
-  const draw = interpolate(t, [0, 9], [0, 1], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
-  const pulses = [0, 0.33, 0.66].map((o) => (t / 26 + o) % 1);
-  return (
-    <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width * 2.4} strokeLinecap="round" opacity={0.18} strokeDasharray={L} strokeDashoffset={L * (1 - draw)} />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width} strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - draw)} style={{ filter: `drop-shadow(0 0 12px ${color})` }} />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fff" strokeWidth={width * 0.35} strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - draw)} />
-      {draw >= 1 ? pulses.map((p, i) => <circle key={i} cx={x1 + (x2 - x1) * p} cy={y1 + (y2 - y1) * p} r={width * 0.9} fill="#fff" style={{ filter: `drop-shadow(0 0 10px ${color})` }} />) : null}
-    </svg>
-  );
-};
-
-// casilla con el logo de una empresa (firmantes de la carta)
-const LogoTile: React.FC<{ at: number; slug?: string; name: string; x: number; y: number; w?: number; h?: number; mono?: boolean; empty?: boolean; hot?: boolean }> = ({ at, slug, name, x, y, w = 200, h = 120, mono, empty, hot }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  if (frame < at) return null;
-  const pulse = empty ? 0.6 + 0.4 * Math.sin((frame - at) / 4) : 1;
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: x,
-        top: y,
-        width: w,
-        height: h,
-        borderRadius: 20,
-        background: empty ? "rgba(10,30,60,0.35)" : "rgba(4,14,34,0.9)",
-        border: empty ? `4px dashed ${CYAN_L}` : `3px solid ${hot ? GOLD : BLUE_L}`,
-        boxShadow: empty ? "none" : `0 8px 0 ${C.ink}, 0 0 ${hot ? 40 : 24}px ${hot ? GOLD : BLUE}99`,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 8,
-        scale: String(popSpring(frame, fps, at)),
-        opacity: pulse,
-      }}
-    >
-      {empty ? (
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 74, lineHeight: 1, color: CYAN_L }}>+</div>
-      ) : (
-        <>
-          {slug ? <BrandLogo slug={slug} size={52} mono={mono} /> : null}
-          <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 22, letterSpacing: "0.04em", color: "#fff" }}>{name}</div>
-        </>
-      )}
-    </div>
-  );
-};
-
 // =====================================================================
-// 1. GANCHO — se abre con un glitch azul: logos reales de Nvidia, Microsoft y OpenAI en 3D que se unen con haces de luz
-//    a un núcleo de IA; «AGENTES DE IA», «SE UNEN» y «TRABAJAN JUNTOS»
+// 1. GANCHO — se abre con un glitch azul: logo de Meta en 3D + «MUSE», «YA DISPONIBLE», bandera de España y las
+//    12 estrellas de la UE
 // =====================================================================
-const ST_TOP = 372; // lienzo 3D del gancho
-const ST_H = 660;
-const ST_CAM: [number, number, number] = [0, 0, 10];
-const P_NV: [number, number, number] = [-2.35, 1.3, 0];
-const P_MS: [number, number, number] = [2.35, 1.3, 0];
-const P_OA: [number, number, number] = [0, -1.75, 0];
-const toPx = (p: [number, number, number], top = ST_TOP, h = ST_H) => {
-  const q = project3D(p, { width: 1080, height: h, fov: 30, camera: ST_CAM });
-  return { x: q.x, y: q.y + top };
-};
-
 const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("hook", q, startMs);
-  const fNv = Math.max(0, w("nvidia") - 2);
-  const fMs = w("microsoft") - 2;
-  const fOa = w("openai") - 2;
-  const fUnen = w("unen") - 2;
-  const fAge = w("agentes") - 2;
-  const fDis = w("distintas") - 2;
-  const fJun = w("juntos") - 2;
-  const shA = useShake(fUnen, 10, 16);
-  const shB = useShake(fJun, 8, 12);
-  const z = punch(frame, fps, fUnen, 0.05) * punch(frame, fps, fJun, 0.04);
-  const core = toPx([0, 0, 0]);
-  const nv = toPx(P_NV);
-  const ms = toPx(P_MS);
-  const oa = toPx(P_OA);
-  const split = frame >= fUnen ? interpolate(frame, [fUnen, fUnen + 9], [16, 0], clamp) : 0;
+  const fAge = w("agente") - 2;
+  const fMeta = w("meta") - 2;
+  const fDis = w("disponible") - 2;
+  const fEsp = w("espana") - 2;
+  const fUni = w("union") - 2;
+  const fEur = w("europea") - 2;
+  const shA = useShake(fDis, 10, 16);
+  const shB = useShake(fUni + 10, 9, 14);
+  const z = punch(frame, fps, fDis, 0.05) * punch(frame, fps, fUni + 10, 0.04);
+  const split = frame >= fDis ? interpolate(frame, [fDis, fDis + 9], [16, 0], clamp) : 0;
   return (
-    <AbsoluteFill style={{ background: "#020814" }}>
+    <AbsoluteFill style={{ background: "#020615" }}>
       <AbsoluteFill style={{ scale: String(z), translate: `${shA.x + shB.x}px ${shA.y + shB.y}px` }}>
         <Open>
-          <UhdPhoto dir={IMG} name="red" dur={dur} zoom={[1.08, 1.22]} par={[-30, 28]} dim={0.42} tint={BLUE} />
-          <Embers n={30} seed="agh" size={0.8} opacity={0.6} speed={0.9} palette={CYANS} />
-          <Glint at={fUnen + 2} color={CYAN_L} />
+          <ClipBg name="bg-ciudad" dur={dur} zoom={[1.04, 1.16]} dim={0.42} tint={BLUE} />
+          <Embers n={26} seed="msh" size={0.75} opacity={0.55} speed={0.8} palette={BLUES} />
+          <Glint at={fUni + 6} color={BLUE_L} />
         </Open>
-        <AiImageNote top={118} align="right" />
-        {/* «AGENTES DE IA» cae desde el primer fotograma */}
+        {/* logo real de Meta en 3D + «MUSE» (visible desde el primer fotograma) */}
         <div style={{ position: "absolute", left: 0, right: 0, top: 226, display: "flex", justifyContent: "center" }}>
           <Slam at={-5} from={1.7} dur={8}>
-            <Glitchy at={fAge}>
-              <MetalText text="AGENTES DE IA" size={124} top="#FFFFFF" mid={BLUE_L} bot={BLUE} shineAt={16} split={split * 0.5} glow={BLUE} />
-            </Glitchy>
+            <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+              <div style={{ position: "relative", width: 250, height: 180, flex: "none" }}>
+                <Stage3D width={330} height={260} left={-40} top={-40} fov={24} fade={0} accent={BLUE} light={BLUE_L}>
+                  <Hero3D at={-8} spin={0} sway={0.5} flips={[fMeta, fDis - 2]} float={0} turn={-1.2}>
+                    <Logo3D slug="meta" size={5.2} />
+                  </Hero3D>
+                </Stage3D>
+              </div>
+              <MetalText text="MUSE" size={176} top="#FFFFFF" mid="#CFE3FF" bot={BLUE} shineAt={16} split={split * 0.5} glow={BLUE} />
+            </div>
           </Slam>
         </div>
-        {/* haces de luz que unen las tres empresas al núcleo */}
-        <Beam at={fUnen} x1={nv.x} y1={nv.y} x2={core.x} y2={core.y} />
-        <Beam at={fUnen + 3} x1={ms.x} y1={ms.y} x2={core.x} y2={core.y} />
-        <Beam at={fUnen + 6} x1={oa.x} y1={oa.y} x2={core.x} y2={core.y} />
-        {/* logos reales en 3D + núcleo de IA */}
-        <Stage3D top={ST_TOP} height={ST_H} fov={30} camera={ST_CAM} fade={0} accent={BLUE} light={CYAN_L}>
-          <Hero3D at={-6} spin={0.02} float={0.05} turn={-1.4} flips={[fUnen + 4]}>
-            <NeuralCore3D at={-6} accent={BLUE} light={CYAN_L} radius={0.82} />
-          </Hero3D>
-          <Hero3D at={fNv} position={P_NV} spin={0} sway={0.45} float={0.05} turn={-1.6} flips={[fJun]}>
-            <Logo3D slug="nvidia" size={1.5} />
-          </Hero3D>
-          <Hero3D at={fMs} position={P_MS} spin={0} sway={0.45} float={0.05} turn={-1.6} flips={[fJun + 3]}>
-            <Logo3D slug="microsoft" size={1.25} />
-          </Hero3D>
-          <Hero3D at={fOa} position={P_OA} spin={0} sway={0.45} float={0.05} turn={-1.6} flips={[fJun + 6]}>
-            <Logo3D slug="openai" size={1.35} />
-          </Hero3D>
-        </Stage3D>
-        <Shockwave at={fNv + 2} x={nv.x} y={nv.y} color={OK_GREEN} max={220} width={14} />
-        <Shockwave at={fMs + 2} x={ms.x} y={ms.y} color={BLUE_L} max={220} width={14} />
-        <Shockwave at={fOa + 2} x={oa.x} y={oa.y} color="#FFFFFF" max={220} width={14} />
-        {/* «SE UNEN» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1040, display: "flex", justifyContent: "center", opacity: frame >= fUnen ? 1 : 0 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 438 }}>
+          <Pill at={fAge} size={38}>
+            EL AGENTE DE IA DE <span style={{ color: BLUE_L }}>META</span>
+          </Pill>
+        </div>
+        {/* «ya está disponible» */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 540, display: "flex", justifyContent: "center", opacity: frame >= fDis ? 1 : 0 }}>
           <div style={{ position: "relative" }}>
-            <Starburst at={fUnen} r={320} color={CYAN_L} />
-            <Slam at={fUnen} from={3} dur={5} rotate={-8}>
-              <div style={{ fontFamily: FONT_HEAD, fontSize: 104, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 40px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
-                SE UNEN
+            <Starburst at={fDis} r={330} color={BLUE_L} />
+            <Slam at={fDis} from={3} dur={5} rotate={-10}>
+              <div style={{ fontFamily: FONT_HEAD, fontSize: 112, lineHeight: 1.12, color: C.ink, background: C.yellow, padding: "0 42px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
+                YA DISPONIBLE
               </div>
             </Slam>
           </div>
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1186 }}>
-          <Pill at={frame >= fJun ? fJun : fDis} size={34}>
-            {frame >= fJun ? (
-              <>
-                <CheckIcon size={34} color={OK_GREEN} /> TRABAJAN JUNTOS
-              </>
-            ) : (
-              "DE DISTINTAS EMPRESAS"
-            )}
-          </Pill>
+        {/* España: la bandera real ondeando (clip de Mixkit) dentro del círculo de 12 estrellas de la UE */}
+        <EuStars at={fUni} discAt={fEsp - 4} x={540} y={900} r={160} star={26} />
+        <div style={{ position: "absolute", left: 540 - 128, top: 900 - 128, width: 256, height: 256, borderRadius: 128, overflow: "hidden", border: `5px solid ${GOLD_L}`, boxShadow: "0 0 40px rgba(241,191,0,0.55)", opacity: frame >= fEsp ? 1 : 0, scale: String(popSpring(frame, fps, fEsp)) }}>
+          <Clip name="card-espana" />
         </div>
-        <Shockwave at={fUnen} x={core.x} y={core.y} color={CYAN_L} max={520} />
-        <Sparks at={fUnen} x={core.x} y={core.y} n={34} seed="agu" speed={28} colors={["#FFFFFF", CYAN_L, BLUE_L, GOLD_L]} />
-        <Sparks at={fJun} x={540} y={1220} n={26} seed="agj" speed={22} colors={["#FFFFFF", OK_GREEN, CYAN_L]} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 900 - 30, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 58, lineHeight: 1, color: "#fff", textShadow: `0 4px 0 ${C.ink}, 0 0 18px rgba(0,0,0,0.7)`, opacity: frame >= fEsp + 2 ? interpolate(frame, [fUni + 4, fUni + 12], [1, 0], clamp) : 0, scale: String(popSpring(frame, fps, fEsp + 2)) }}>
+          ESPAÑA
+        </div>
+        {/* postales de ciudades de la UE (clips de Mixkit) que llegan con «Unión Europea» */}
+        <Postcard at={fUni + 2} name="card-paris" label="PARÍS" x={34} y={704} w={250} rot={-9} from={[-420, 140]} />
+        <Postcard at={fUni + 6} name="card-amsterdam" label="ÁMSTERDAM" x={796} y={692} w={250} rot={8} from={[420, 140]} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1096, display: "flex", justifyContent: "center", opacity: frame >= fUni ? 1 : 0 }}>
+          <Slam at={fUni} from={2.4} dur={6}>
+            <Glitchy at={fEur} dur={10}>
+              <MetalText text="Y EN LA UE" size={130} top="#FFFFFF" mid={GOLD_L} bot={EU_GOLD} shineAt={fEur + 8} glow={BLUE} />
+            </Glitchy>
+          </Slam>
+        </div>
+        <Shockwave at={fMeta + 2} x={330} y={316} color={BLUE_L} max={260} width={14} />
+        <Shockwave at={fDis} x={540} y={600} color={BLUE_L} />
+        <Shockwave at={fUni + 10} x={540} y={900} color={GOLD_L} max={420} />
+        <Sparks at={fDis} x={540} y={600} n={30} seed="mhd" speed={26} colors={["#FFFFFF", GOLD_L, BLUE_L, BLUE]} />
+        <Sparks at={fUni + 10} x={540} y={900} n={34} seed="mhu" speed={26} colors={["#FFFFFF", GOLD_L, EU_GOLD]} />
       </AbsoluteFill>
       <div style={{ position: "absolute", inset: 0, translate: `${lerp(frame, -2, 6, -60, 0)}px 0` }}>
-        <HookBadge label="ÚLTIMA HORA" date="8 DIC 2026" />
+        <HookBadge label="ÚLTIMA HORA" date="7 DIC 2026" />
       </div>
-      <WhiteFlash at={fUnen} peak={0.32} />
+      <WhiteFlash at={fDis} peak={0.3} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro azul sobre la red de datos desenfocada)
+// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro azul sobre la ciudad desenfocada)
 // =====================================================================
 const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const id = svgId(useId());
   const fMenos = wordF("lema", "menos", startMs);
   const sh = useShake(fMenos - 2, 9, 16);
   const sweep = lerp(frame, 0, dur, 0, 1, EASE_MOVE);
@@ -319,15 +406,21 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fMenos - 2, 0.05)) }}>
       <AbsoluteFill style={{ filter: "blur(5px)", scale: "1.08" }}>
-        <UhdPhoto dir={IMG} name="red" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={BLUE} />
+        <ClipBg name="bg-ciudad" dur={dur} zoom={[1.18, 1.26]} dim={0.5} tint={BLUE} />
       </AbsoluteFill>
       <SpeedLines cx={540} cy={600} />
       <div style={{ position: "absolute", left: 540 - 280, top: 300, width: 560, height: 600, scale: String(popSpring(frame, fps, 0)) }}>
         <svg width={560} height={600} viewBox="0 -40 560 600" style={{ overflow: "visible" }}>
+          <defs>
+            <filter id={`${id}g`} x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="10" />
+            </filter>
+          </defs>
           <rect x="250" y="-38" width="60" height="40" rx="8" fill="#fff" />
-          <circle cx="280" cy="280" r={R + 24} fill="#04122a" stroke="#fff" strokeWidth="10" />
-          <circle cx="280" cy="280" r={R} fill="none" stroke="#0d2a4f" strokeWidth="34" />
-          <circle cx="280" cy="280" r={R} fill="none" stroke={BLUE} strokeWidth="34" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 14px ${BLUE})` }} />
+          <circle cx="280" cy="280" r={R + 24} fill="#020a22" stroke="#fff" strokeWidth="10" />
+          <circle cx="280" cy="280" r={R} fill="none" stroke="#0b1d4a" strokeWidth="34" />
+          <circle cx="280" cy="280" r={R} fill="none" stroke={BLUE} strokeWidth="44" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" filter={`url(#${id}g)`} opacity={0.75} />
+          <circle cx="280" cy="280" r={R} fill="none" stroke={BLUE} strokeWidth="34" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" />
           {Array.from({ length: 12 }, (_, i) => (
             <line key={i} x1="280" y1="70" x2="280" y2="95" stroke="#fff" strokeWidth="6" transform={`rotate(${i * 30} 280 280)`} />
           ))}
@@ -352,223 +445,130 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
 };
 
 // =====================================================================
-// 3. LA CARTA — sello gta-fx «CONFIRMADO · Bloomberg · Reuters»; casillas de firmantes (Nvidia, Microsoft, OpenAI y
-//    Notion) y dos casillas libres que laten: invitan a más empresas
+// 3. QUÉ HACE — sello gta-fx «CONFIRMADO · Meta · 7 dic. 2026»; tarjetas «compra», «reserva viajes» y «reclama
+//    reembolsos»; el núcleo de IA (Muse) las conecta y «POR TI»
 // =====================================================================
-const Carta: React.FC<SceneProps> = ({ startMs, dur }) => {
+const TaskTile: React.FC<{ at: number; x: number; y: number; clip: string; icon: React.ReactNode; label: React.ReactNode; done?: number; hue: string }> = ({ at, x, y, clip, icon, label, done, hue }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("carta", q, startMs);
-  const fAnu = Math.max(0, w("anunciaron") - 2);
-  const fLun = w("lunes") - 2;
-  const fCar = w("carta") - 2;
-  const fNot = w("notion") - 2;
-  const fInv = w("invitan") - 2;
-  const fUni = w("unirse") - 2;
-  const stampFrom = Math.max(0, fCar - 4);
-  const stampLen = 70;
-  const fInvPill = Math.max(fInv, stampFrom + stampLen - 4);
-  const sh = useShake(stampFrom + 12, 8, 12);
-  const shN = useShake(fNot, 8, 12);
-  const X0 = 216;
-  const COLW = 224;
-  const tiles = [
-    { slug: "nvidia", name: "NVIDIA", at: fAnu + 2 },
-    { slug: "microsoft", name: "MICROSOFT", at: fAnu + 6 },
-    { slug: "openai", name: "OPENAI", at: fAnu + 10, mono: true },
-    { slug: "notion", name: "NOTION", at: fNot, hot: true },
-  ];
+  if (frame < at) return null;
+  const ok = done !== undefined && frame >= done;
   return (
-    <AbsoluteFill style={{ translate: `${sh.x + shN.x}px ${sh.y + shN.y}px`, scale: String(punch(frame, fps, stampFrom + 12, 0.03) * punch(frame, fps, fNot, 0.03)) }}>
-      <UhdPhoto dir={IMG} name="puente" dur={dur} zoom={[1.05, 1.2]} par={[24, -22]} dim={0.46} tint={BLUE} />
-      <Embers n={18} seed="agc" size={0.6} opacity={0.5} speed={0.6} palette={CYANS} />
-      <AiImageNote top={192} />
-      <Bar active={1} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 232 }}>
-        <Pill at={fLun} size={36} border={CYAN_L} glow={CYAN}>
-          CARTA CONJUNTA · <span style={{ color: CYAN_L }}>LUNES 7 DIC.</span>
-        </Pill>
+    <div style={{ position: "absolute", left: x, top: y, width: 300, height: 236, scale: String(popSpring(frame, fps, at)), translate: `0 ${interpolate(frame, [at, at + 8], [40, 0], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) })}px` }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 26, overflow: "hidden", background: "rgba(3,10,30,0.92)", border: `4px solid ${ok ? OK_GREEN : hue}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 ${ok ? 46 : 30}px ${ok ? OK_GREEN : hue}88` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 148, overflow: "hidden" }}>
+          <Clip name={clip} />
+        </div>
       </div>
-      {/* casillas de firmantes: 3 x 2 */}
+      <div style={{ position: "absolute", left: 14, top: 112, width: 74, height: 74, borderRadius: 37, background: hue, border: `4px solid ${C.ink}`, display: "flex", alignItems: "center", justifyContent: "center" }}>{icon}</div>
+      <div style={{ position: "absolute", left: 96, right: 10, top: 152, height: 80, display: "flex", alignItems: "center", fontFamily: FONT_HEAD, fontSize: 36, lineHeight: 1, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>{label}</div>
+      {ok ? (
+        <div style={{ position: "absolute", right: -16, top: -16, width: 62, height: 62, borderRadius: 31, background: OK_GREEN, border: `4px solid ${C.ink}`, display: "flex", alignItems: "center", justifyContent: "center", scale: String(popSpring(frame, fps, done ?? 0)) }}>
+          <CheckIcon size={38} />
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+const Que: React.FC<SceneProps> = ({ startMs, dur }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const w = (q: string) => wordF("que", q, startMs);
+  const fNo = w("no") - 2;
+  const fCom = w("compra") - 2;
+  const fRsv = w("reserva") - 2;
+  const fRec = w("reclama") - 2;
+  const fPor = w("por") - 2;
+  const stampFrom = Math.max(0, fNo - 2);
+  const stampLen = 72; // el sello se va antes de que llegue Muse
+  const fCore = Math.min(stampFrom + stampLen - 4, fPor - 10);
+  const sh = useShake(stampFrom + 12, 8, 12);
+  const shP = useShake(fPor, 10, 16);
+  const tiles = [
+    { x: 60, at: fCom, hue: BLUE_L, clip: "tile-compra", icon: <CartIcon size={50} color={C.ink} />, label: "COMPRA" },
+    { x: 390, at: fRsv, hue: CYAN, clip: "tile-viajes", icon: <PlaneIcon size={50} color={C.ink} />, label: "RESERVA VIAJES" },
+    { x: 720, at: fRec, hue: GOLD, clip: "tile-reembolso", icon: <RefundIcon size={56} color={C.ink} />, label: "RECLAMA REEMBOLSOS" },
+  ];
+  const core = { x: 540, y: 860 };
+  return (
+    <AbsoluteFill style={{ translate: `${sh.x + shP.x}px ${sh.y + shP.y}px`, scale: String(punch(frame, fps, stampFrom + 12, 0.03) * punch(frame, fps, fPor, 0.05)) }}>
+      <ClipBg name="bg-tecleo" dur={dur} zoom={[1.04, 1.14]} dim={0.5} tint={BLUE} />
+      <Embers n={18} seed="mqe" size={0.6} opacity={0.5} speed={0.6} palette={BLUES} />
+      <Bar active={1} />
+      {/* «no solo responde»: la burbuja de chat se queda corta */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", alignItems: "center", gap: 18 }}>
+        <div style={{ opacity: frame >= fNo ? 1 : 0, scale: String(popSpring(frame, fps, fNo)), rotate: `${Math.sin(frame / 6) * 4}deg` }}>
+          <CommentBubble w={96} />
+        </div>
+        <MaskLine delay={fNo} size={88} shadow={C.ink}>
+          No solo responde…
+        </MaskLine>
+      </div>
+      {/* líneas de energía del núcleo (Muse) a cada tarea */}
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+        {tiles.map((t, i) => {
+          const t0 = Math.max(fCore + 4 + i * 3, t.at + 2);
+          const p = interpolate(frame, [t0, t0 + 8], [0, 1], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+          if (p <= 0) return null;
+          const x2 = t.x + 150;
+          const y2 = 606;
+          return (
+            <line key={i} x1={core.x} y1={core.y - 120} x2={core.x + (x2 - core.x) * p} y2={core.y - 120 + (y2 - core.y + 120) * p} stroke={BLUE_L} strokeWidth={8} strokeLinecap="round" strokeDasharray="4 18" strokeDashoffset={-frame * 3} style={{ filter: `drop-shadow(0 0 10px ${BLUE})` }} />
+          );
+        })}
+      </svg>
       {tiles.map((t, i) => (
-        <LogoTile key={t.slug} at={t.at} slug={t.slug} name={t.name} mono={t.mono} hot={t.hot} x={X0 + (i % 3) * COLW} y={322 + Math.floor(i / 3) * 140} />
+        <TaskTile key={t.label} at={t.at} x={t.x} y={374} hue={t.hue} clip={t.clip} icon={t.icon} label={t.label} done={Math.max(fCore + 12 + i * 3, t.at + 10)} />
       ))}
-      <LogoTile at={fInv} name="" empty x={X0 + COLW} y={462} />
-      <LogoTile at={fInv + 4} name="" empty x={X0 + 2 * COLW} y={462} />
-      <PixelBurst at={fNot} x={X0 + 100} y={522} seed="agn" n={24} colors={["#FFFFFF", GOLD_L, GOLD, CYAN_L]} />
-      {/* sello gta-fx traducido: «CONFIRMADO · Fuente: Bloomberg · Reuters · Carta conjunta · 7 dic. 2026» */}
-      <GtaFx name="ia8-sello" from={stampFrom} durationInFrames={Math.max(1, Math.min(stampLen, dur - stampFrom))} style={{ translate: "0 -110px" }} />
-      <Sparks at={stampFrom + 12} x={540} y={820} n={26} seed="ags" speed={22} colors={["#FFFFFF", CYAN_L, BLUE_L]} />
-      {/* después del sello: «+ EMPRESAS» */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 760, display: "flex", justifyContent: "center", opacity: frame >= fInvPill ? 1 : 0 }}>
+      {/* sello gta-fx traducido: «CONFIRMADO · Fuente: Meta · Anunciado · 7 dic. 2026 · Muse ya está disponible en la UE» */}
+      <GtaFx name="ia7b-sello" from={stampFrom} durationInFrames={Math.max(1, Math.min(stampLen, dur - stampFrom))} style={{ translate: "0 -110px" }} />
+      <Sparks at={stampFrom + 12} x={540} y={760} n={26} seed="mst" speed={22} colors={["#FFFFFF", CYAN_L, "#2EC4B6"]} />
+      {/* el núcleo de IA (Muse) aparece cuando se va el sello y hace las tareas «por ti» */}
+      <Stage3D top={core.y - 250} height={460} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={BLUE_L}>
+        <Hero3D at={fCore} spin={0.02} float={0.06} turn={-1.2}>
+          <NeuralCore3D at={fCore} accent={BLUE} light={BLUE_L} radius={1.55} />
+        </Hero3D>
+      </Stage3D>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1084, display: "flex", justifyContent: "center", opacity: frame >= fPor ? 1 : 0 }}>
         <div style={{ position: "relative" }}>
-          <Starburst at={fInvPill} r={300} color={CYAN_L} />
-          <Slam at={fInvPill} from={2.6} dur={6} rotate={-5}>
-            <MetalText text="+ EMPRESAS" size={140} top="#FFFFFF" mid={CYAN_L} bot={BLUE} shineAt={fInvPill + 8} glow={BLUE} />
+          <Starburst at={fPor} r={300} color={BLUE_L} />
+          <Slam at={fPor} from={2.6} dur={6} rotate={-6}>
+            <MetalText text="POR TI" size={150} top="#FFFFFF" mid="#CFE3FF" bot={BLUE} shineAt={fPor + 8} glow={BLUE} />
           </Slam>
         </div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 960 }}>
-        <Pill at={Math.max(fInvPill + 4, fUni - 6)} size={40}>
-          INVITAN A MÁS EMPRESAS A UNIRSE
-        </Pill>
-      </div>
-      <Shockwave at={fInvPill} x={540} y={840} color={CYAN_L} max={420} />
+      <Shockwave at={fCore + 2} x={core.x} y={core.y} color={BLUE_L} max={380} />
+      <Sparks at={fPor} x={540} y={1150} n={32} seed="mpt" speed={26} colors={["#FFFFFF", BLUE_L, BLUE, GOLD_L]} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 4. LA IDEA — misión gta-fx «La idea · Contexto compartido»; documentos, plugins y habilidades vuelan del agente A al B
-// =====================================================================
-const ITEMS = [
-  { key: "documentos", label: "DOCUMENTOS", Icon: DocIcon },
-  { key: "plugins", label: "PLUGINS", Icon: PlugIcon },
-  { key: "habilidades", label: "HABILIDADES", Icon: SkillIcon },
-];
-
-const Idea: React.FC<SceneProps> = ({ startMs, dur }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const w = (q: string) => wordF("idea", q, startMs);
-  const fIdea = Math.max(0, w("idea") - 2);
-  const fAge = w("agente") - 2;
-  const fOtro = w("otro") - 2;
-  const fxFrom = Math.max(0, fIdea - 4);
-  const fxLen = Math.max(1, Math.min(147, dur - fxFrom));
-  const sh = useShake(fOtro, 9, 14);
-  const flyAt = ITEMS.map((it) => w(it.key) - 4);
-  const CARD_TOP = 812;
-  const AX = 70;
-  const BX = 610;
-  const CW = 400;
-  const rowY = (k: number) => CARD_TOP + 92 + k * 66;
-  const glowB = frame >= fOtro;
-  return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fOtro, 0.03)) }}>
-      <UhdPhoto dir={IMG} name="servidores" dur={dur} zoom={[1.05, 1.18]} par={[-24, 24]} dim={0.52} tint={BLUE} />
-      <Embers n={16} seed="agi" size={0.55} opacity={0.45} speed={0.5} palette={BLUES} />
-      <AiImageNote top={192} />
-      <Bar active={2} />
-      {/* misión gta-fx traducida: «La idea · Contexto compartido» → «Lleva tus documentos y plugins a otro agente» */}
-      <GtaFx name="ia8-objetivo" from={fxFrom} durationInFrames={fxLen} style={{ translate: "0 -30px" }} />
-      {/* agentes A y B */}
-      {[
-        { x: AX, name: "AGENTE A", c: BLUE_L },
-        { x: BX, name: "AGENTE B", c: glowB ? OK_GREEN : CYAN_L },
-      ].map((a, i) => (
-        <div
-          key={a.name}
-          style={{
-            position: "absolute",
-            left: a.x,
-            top: CARD_TOP,
-            width: CW,
-            height: 300,
-            borderRadius: 28,
-            background: "rgba(3,12,30,0.86)",
-            border: `4px solid ${a.c}`,
-            boxShadow: `0 10px 0 ${C.ink}, 0 0 ${i === 1 && glowB ? 60 : 26}px ${a.c}`,
-            opacity: frame >= 2 + i * 4 ? 1 : 0,
-            scale: String(popSpring(frame, fps, 2 + i * 4)),
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 22px", fontFamily: FONT_HEAD, fontSize: 44, color: "#fff" }}>
-            <AgentRing size={44} color={a.c} spin={frame * 4} />
-            {a.name}
-            {i === 1 && glowB ? (
-              <div style={{ marginLeft: "auto", width: 50, height: 50, borderRadius: 25, background: OK_GREEN, display: "flex", alignItems: "center", justifyContent: "center", scale: String(popSpring(frame, fps, fOtro)) }}>
-                <CheckIcon size={32} />
-              </div>
-            ) : null}
-          </div>
-        </div>
-      ))}
-      {/* fichas que vuelan de A a B en arco */}
-      {ITEMS.map((it, k) => {
-        const t0 = flyAt[k];
-        const p = interpolate(frame, [t0, t0 + 14], [0, 1], { ...clamp, easing: Easing.bezier(0.45, 0, 0.2, 1) });
-        const x = AX + 22 + (BX - AX) * p;
-        const y = rowY(k) - Math.sin(p * Math.PI) * 170;
-        const rot = Math.sin(p * Math.PI) * -8;
-        const landed = p >= 1;
-        return (
-          <div
-            key={it.key}
-            style={{
-              position: "absolute",
-              left: x,
-              top: y,
-              width: CW - 44,
-              height: 56,
-              borderRadius: 14,
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              padding: "0 14px",
-              background: landed ? "rgba(46,230,160,0.16)" : "rgba(255,255,255,0.1)",
-              border: `3px solid ${landed ? OK_GREEN : "rgba(255,255,255,0.45)"}`,
-              fontFamily: FONT_BODY,
-              fontWeight: 900,
-              fontSize: 28,
-              color: "#fff",
-              rotate: `${rot}deg`,
-              scale: String(1 + Math.sin(p * Math.PI) * 0.18),
-              boxShadow: p > 0 && !landed ? `0 0 30px ${CYAN}` : "none",
-              opacity: frame >= 6 ? 1 : 0,
-            }}
-          >
-            <it.Icon size={36} />
-            {it.label}
-            {landed ? (
-              <div style={{ marginLeft: "auto" }}>
-                <CheckIcon size={30} color={OK_GREEN} />
-              </div>
-            ) : null}
-          </div>
-        );
-      })}
-      {ITEMS.map((it, k) => (
-        <PixelBurst key={it.key} at={flyAt[k] + 14} x={BX + CW / 2} y={rowY(k) + 28} seed={`agp${k}`} n={16} colors={["#FFFFFF", CYAN_L, OK_GREEN]} />
-      ))}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1150 }}>
-        <Pill at={fAge} size={38}>
-          DE UN AGENTE <span style={{ color: CYAN_L }}>A OTRO</span>
-        </Pill>
-      </div>
-      <Shockwave at={fOtro} x={BX + CW / 2} y={CARD_TOP + 150} color={OK_GREEN} max={360} />
-    </AbsoluteFill>
-  );
-};
-
-// =====================================================================
-// 5. LO ÚTIL — qué viaja y qué puede quedarse dentro: historial de chats y memorias con candado 3D
+// 4. LO ÚTIL — «GRATIS», contador gta-fx «18+», la app en el móvil (tarjeta 3D) y la web, y el diálogo de permiso
+//    antes de pagar
 // =====================================================================
 const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("util", q, startMs);
-  const fHis = w("historial") - 2;
-  const fMem = w("memorias") - 2;
-  const fQue = w("quedarse") - 2;
-  const fDen = w("dentro") - 2;
-  const fPla = w("plataforma") - 2;
-  const sh = useShake(fQue, 9, 14);
-  const L_ITEMS = [
-    { label: "Documentos", Icon: DocIcon },
-    { label: "Plugins", Icon: PlugIcon },
-    { label: "Habilidades", Icon: SkillIcon },
-  ];
-  const R_ITEMS = [
-    { label: "Historial de chats", Icon: ChatIcon, at: fHis },
-    { label: "Memorias", Icon: BrainIcon, at: fMem },
-  ];
+  const fGra = w("gratis") - 2;
+  const fMov = w("movil") - 2;
+  const fWeb = w("web") - 2;
+  const fPide = w("pide") - 2;
+  const fPer = w("permiso") - 2;
+  const fPag = w("pagar") - 2;
+  const fxFrom = Math.max(0, fGra - 4);
+  const fxLen = Math.max(1, Math.min(126, dur - fxFrom));
+  const sideOut = interpolate(frame, [fPide - 4, fPide + 4], [1, 0], clamp);
+  const sh = useShake(fPer, 8, 12);
+  const dlgS = popSpring(frame, fps, fPide);
+  const glowOk = interpolate(frame, [fPag, fPag + 6], [0, 1], clamp);
   return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fQue, 0.04)) }}>
-      <UhdPhoto dir={IMG} name="red" dur={dur} zoom={[1.15, 1.25]} par={[-24, 24]} dim={0.6} tint={BLUE} />
-      <Embers n={14} seed="agu2" size={0.55} opacity={0.45} speed={0.5} palette={BLUES} />
-      <AiImageNote top={192} />
-      <Bar active={3} />
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fPer, 0.04)) }}>
+      <ClipBg name="bg-barcelona" dur={dur} zoom={[1.04, 1.12]} dim={0.5} tint={BLUE} />
+      <Embers n={14} seed="mut" size={0.55} opacity={0.45} speed={0.5} palette={BLUES} />
+      <Bar active={2} />
       {/* etiqueta «LO ÚTIL» (consejo de TikTok: detalles útiles) */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", scale: String(popSpring(frame, fps, 0)) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_HEAD, fontSize: 60, color: C.ink, background: C.yellow, padding: "0 30px 4px 18px", borderRadius: 14, rotate: "-2deg", boxShadow: `0 8px 0 ${C.ink}, 0 0 40px rgba(255,210,63,0.5)` }}>
@@ -576,80 +576,160 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
           LO ÚTIL
         </div>
       </div>
-      {/* columna izquierda: lo que viaja */}
-      <div style={{ position: "absolute", left: 50, top: 372, width: 470, height: 400, borderRadius: 26, background: "rgba(3,12,30,0.82)", border: `3px solid ${OK_GREEN}`, boxShadow: `0 10px 0 ${C.ink}`, padding: "18px 22px", opacity: frame >= 2 ? 1 : 0, scale: String(popSpring(frame, fps, 2)) }}>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 40, color: OK_GREEN, marginBottom: 14 }}>SE PUEDE LLEVAR</div>
-        {L_ITEMS.map((it) => (
-          <div key={it.label} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14, fontFamily: FONT_BODY, fontWeight: 900, fontSize: 30, color: "#fff" }}>
-            <it.Icon size={40} />
-            {it.label}
-            <div style={{ marginLeft: "auto" }}>
-              <CheckIcon size={30} color={OK_GREEN} />
-            </div>
-          </div>
-        ))}
+      {/* «gratis» (con planes de pago si lo usas mucho) */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 340, display: "flex", justifyContent: "center", opacity: frame >= fGra ? 1 : 0 }}>
+        <Slam at={fGra} from={2.6} dur={6} rotate={-5}>
+          <MetalText text="GRATIS" size={120} top="#FFFFFF" mid="#C9FFE9" bot={OK_GREEN} shineAt={fGra + 8} glow={OK_GREEN} />
+        </Slam>
       </div>
-      {/* columna derecha: lo que puede quedarse dentro de cada plataforma */}
-      <div style={{ position: "absolute", left: 560, top: 372, width: 470, height: 400, borderRadius: 26, background: "rgba(3,12,30,0.82)", border: `3px solid ${frame >= fDen ? GOLD : BLUE_L}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 ${frame >= fDen ? 40 : 0}px ${GOLD}88`, padding: "18px 22px", opacity: frame >= fHis - 6 ? 1 : 0, scale: String(popSpring(frame, fps, fHis - 6)) }}>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 40, color: frame >= fDen ? GOLD_L : BLUE_L, marginBottom: 14 }}>PUEDE QUEDARSE</div>
-        {R_ITEMS.map((it) => (
-          <div key={it.label} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14, fontFamily: FONT_BODY, fontWeight: 900, fontSize: 30, color: "#fff", opacity: frame >= it.at ? 1 : 0, scale: String(popSpring(frame, fps, it.at)) }}>
-            <it.Icon size={40} />
-            {it.label}
-          </div>
-        ))}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 478, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 28, color: "#fff", opacity: frame >= fGra + 8 ? 0.9 : 0, textShadow: `0 2px 0 ${C.ink}` }}>
+        (hay planes de pago si lo usas mucho)
       </div>
-      {/* candado 3D: se queda dentro */}
-      <Stage3D left={660} top={560} width={270} height={230} fov={30} camera={[0, 0, 10]} fade={0} accent={GOLD} light={GOLD_L}>
-        <Hero3D at={fDen} spin={0} sway={0.35} float={0.04} turn={-1.8} scale={1.05}>
-          <Padlock3D at={fDen} color={GOLD} accent={BLUE_L} />
-        </Hero3D>
-      </Stage3D>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 820, display: "flex", justifyContent: "center", opacity: frame >= fQue ? 1 : 0 }}>
-        <div style={{ position: "relative" }}>
-          <Starburst at={fQue} r={300} color={GOLD_L} />
-          <Slam at={fQue} from={2.6} dur={6} rotate={-5}>
-            <MetalText text="PUEDEN QUEDARSE DENTRO" size={78} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={fQue + 8} glow={GOLD} />
-          </Slam>
+      {/* contador gta-fx traducido: «Muse · Unión Europea · 18+ · años o más, gratis · En iPhone, Android y muse.ai» */}
+      <GtaFx name="ia7b-contador" from={fxFrom} durationInFrames={fxLen} />
+      {/* la app en el móvil (fotograma real de Mixkit en tarjeta 3D) y la web */}
+      <div style={{ position: "absolute", inset: 0, opacity: sideOut }}>
+        <Stage3D left={590} width={470} top={510} height={560} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={BLUE_L}>
+          <Hero3D at={fGra + 8} spin={0} sway={0.3} float={0.05} turn={-1.4} scale={1.45} flips={[fMov]}>
+            <PhotoCard3D dir={CLIPS} name="still-scroll" width={1.9} accent={BLUE} />
+          </Hero3D>
+        </Stage3D>
+        <div style={{ position: "absolute", left: 590, width: 470, top: 1068, display: "flex", justifyContent: "center", gap: 14 }}>
+          <Pill at={fMov} size={32} style={{ display: "flex" }}>
+            <PhoneIcon size={36} /> MÓVIL
+          </Pill>
+          <Pill at={fWeb} size={32} style={{ display: "flex" }}>
+            <WebIcon size={36} /> WEB
+          </Pill>
         </div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 960 }}>
-        <Pill at={fPla} size={38}>
-          DE CADA PLATAFORMA
+      {/* diálogo de permiso antes de pagar (ilustración, sin precios) */}
+      {frame >= fPide ? (
+        <div style={{ position: "absolute", left: 110, width: 860, top: 600, scale: String(dlgS), opacity: Math.min(1, dlgS * 1.5) }}>
+          <div style={{ borderRadius: 34, background: "rgba(6,12,32,0.95)", border: `4px solid ${BLUE_L}`, boxShadow: `0 14px 0 ${C.ink}, 0 0 60px ${BLUE}`, padding: "34px 40px 36px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+              <div style={{ width: 96, height: 96, borderRadius: 24, background: "#11214d", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
+                <LockIcon size={74} />
+              </div>
+              <div style={{ fontFamily: FONT_HEAD, fontSize: 66, lineHeight: 1.05, color: "#fff" }}>
+                MUSE TE PIDE <span style={{ color: frame >= fPer ? C.yellow : "#fff" }}>PERMISO</span>
+              </div>
+            </div>
+            <div style={{ marginTop: 18, fontFamily: FONT_BODY, fontWeight: 800, fontSize: 38, color: "#C9D6EA" }}>antes de hacer un pago por ti</div>
+            <div style={{ marginTop: 28, display: "flex", gap: 24 }}>
+              <div style={{ flex: 1, height: 104, borderRadius: 22, background: BLUE, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 50, color: "#fff", boxShadow: `0 6px 0 ${C.ink}, 0 0 ${20 + 40 * glowOk}px ${BLUE}`, scale: String(1 + 0.03 * glowOk * Math.sin(frame / 3)) }}>PERMITIR</div>
+              <div style={{ flex: 1, height: 104, borderRadius: 22, background: "#3A3F55", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 50, color: "#fff", boxShadow: `0 6px 0 ${C.ink}` }}>CANCELAR</div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1090 }}>
+        <Pill at={fPer + 8} size={33} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
+          <CheckIcon size={33} /> SEGÚN META, TÚ DECIDES CADA PAGO
         </Pill>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1100 }}>
-        <Pill at={fPla + 10} size={30} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
-          <CheckIcon size={30} /> CONSEJO: TEN COPIA DE TUS DOCUMENTOS CLAVE
-        </Pill>
-      </div>
-      <Shockwave at={fDen} x={795} y={675} color={GOLD_L} max={300} />
-      <Sparks at={fQue} x={540} y={880} n={30} seed="agq" speed={26} colors={["#FFFFFF", GOLD_L, GOLD, CYAN_L]} />
+      <Shockwave at={fPer} x={540} y={760} color={BLUE_L} max={420} />
+      <Sparks at={fGra} x={540} y={400} n={28} seed="mug" speed={24} colors={["#FFFFFF", "#C9FFE9", OK_GREEN]} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 6. MI OPINIÓN — me gusta la idea, pero de momento solo es una carta: quiero verlo funcionando
+// 5. TUS DATOS — escáner cian: logo de Meta, candado 3D y «tus datos» que no llegan a «anuncios»
+// =====================================================================
+const Datos: React.FC<SceneProps> = ({ startMs, dur }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const w = (q: string) => wordF("datos", q, startMs);
+  const fMeta = w("meta") - 2;
+  const fTus = w("tus") - 2;
+  const fDat = w("datos") - 2;
+  const fNo = w("no") - 2;
+  const fAnu = w("anuncios") - 2;
+  const sh = useShake(fNo + 4, 10, 16);
+  const A = { x: 250, y: 990 };
+  const B = { x: 830, y: 990 };
+  // paquetes de datos que salen hacia «anuncios» y se quedan a mitad de camino (bloqueados)
+  const N = 5;
+  return (
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fNo + 4, 0.05)) }}>
+      <ClipBg name="bg-amsterdam" dur={dur} zoom={[1.04, 1.12]} dim={0.56} tint={CYAN} />
+      <Embers n={14} seed="mda" size={0.55} opacity={0.45} speed={0.5} palette={CYANS} />
+      <Bar active={3} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", alignItems: "center", gap: 22, opacity: frame >= fMeta ? 1 : 0 }}>
+        <div style={{ scale: String(popSpring(frame, fps, fMeta)) }}>
+          <BrandLogo slug="meta" size={78} />
+        </div>
+        <MaskLine delay={fMeta} size={88} shadow={C.ink}>
+          Meta asegura:
+        </MaskLine>
+      </div>
+      {/* candado 3D (cerrado) */}
+      <Stage3D top={318} height={470} fov={30} camera={[0, 0, 10]} fade={0} accent={CYAN} light={CYAN_L}>
+        <Hero3D at={0} spin={0} sway={0.35} float={0.06} turn={-1.4} scale={1.5} flips={[fNo + 2]}>
+          <Padlock3D at={0} color={GOLD} accent={CYAN} />
+        </Hero3D>
+      </Stage3D>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 786 }}>
+        <Pill at={fTus} size={40} border={CYAN_L} glow={CYAN}>
+          TUS DATOS EN <span style={{ color: CYAN_L }}>MUSE</span>
+        </Pill>
+      </div>
+      {/* origen: tus datos → destino: anuncios (bloqueado) */}
+      {[
+        { p: A, at: fDat, label: "TUS DATOS", color: CYAN, icon: <UserDataIcon size={120} /> },
+        { p: B, at: fDat + 4, label: "ANUNCIOS", color: RED, icon: <MegaphoneIcon size={120} /> },
+      ].map((b) => (
+        <div key={b.label} style={{ position: "absolute", left: b.p.x - 120, top: b.p.y - 100, width: 240, opacity: frame >= b.at ? 1 : 0, scale: String(popSpring(frame, fps, b.at)) }}>
+          <div style={{ width: 200, height: 200, margin: "0 auto", borderRadius: 100, background: "rgba(3,10,30,0.88)", border: `6px solid ${b.color}`, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 0 40px ${b.color}` }}>{b.icon}</div>
+        </div>
+      ))}
+      {Array.from({ length: N }, (_, i) => {
+        const t0 = fDat + 6 + i * 4;
+        const stop = fNo + 4;
+        const p = interpolate(frame, [t0, t0 + 18], [0, 1], { ...clamp, easing: Easing.bezier(0.45, 0, 0.55, 1) });
+        if (frame < t0) return null;
+        const blocked = frame >= stop;
+        const pp = blocked ? Math.min(p, 0.42) : p;
+        if (!blocked && p >= 1) return null;
+        const x = A.x + 110 + (B.x - A.x - 220) * pp;
+        const y = A.y - 30 + Math.sin(i * 1.7) * 26;
+        return <div key={i} style={{ position: "absolute", left: x - 16, top: y - 16, width: 32, height: 32, borderRadius: 8, background: CYAN_L, opacity: blocked ? interpolate(frame, [stop, stop + 10], [1, 0], clamp) : 1, boxShadow: `0 0 18px ${CYAN}` }} />;
+      })}
+      <NoSign at={fNo} size={190} x={540} y={960} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1120, display: "flex", justifyContent: "center", opacity: frame >= fNo ? 1 : 0 }}>
+        <Slam at={fNo} from={2.4} dur={6} rotate={-4}>
+          <Glitchy at={fAnu} dur={10}>
+            <MetalText text="NO VAN A SUS ANUNCIOS" size={86} top="#FFFFFF" mid={CYAN_L} bot={CYAN} shineAt={fAnu + 6} glow={CYAN} />
+          </Glitchy>
+        </Slam>
+      </div>
+      <PixelBurst at={fNo + 4} x={540} y={960} seed="mdb" n={32} colors={["#FFFFFF", CYAN_L, CYAN, RED_L]} />
+      <Shockwave at={fNo + 4} x={540} y={960} color={RED_L} max={300} width={16} />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================
+// 6. MI OPINIÓN — tarjeta «MI OPINIÓN», «es útil», «pero…» la tarjeta de pago tachada el «DÍA 1» + consejo
 // =====================================================================
 const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("opinion", q, startMs);
-  const fGus = w("gusta") - 2;
-  const fMom = w("momento") - 2;
-  const fCar = w("carta") - 2;
-  const fQui = w("quiero") - 2;
-  const fFun = w("funcionando") - 2;
-  const sh = useShake(fCar, 10, 16);
-  const open = interpolate(frame, [fMom, fMom + 12], [0, 1], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
-  const spin = (frame - fQui) * 9;
+  const fUti = w("util") - 2;
+  const fPero = w("pero") - 2;
+  const fPag = w("pagos") - 2;
+  const fPri = w("primer") - 2;
+  const fDia = w("dia") - 2;
+  const sh = useShake(fDia + 2, 10, 16);
+  const cardIn = interpolate(frame, [fPero + 2, fPero + 12], [-560, 0], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) });
+  const cardPush = interpolate(frame, [fPag, fPag + 8, fDia + 2, fDia + 8], [0, 70, 70, 0], { ...clamp, easing: Easing.bezier(0.65, 0, 0.35, 1) });
   return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fCar, 0.05)) }}>
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fDia + 2, 0.05)) }}>
       <AbsoluteFill style={{ filter: "blur(4px)", scale: "1.06" }}>
-        <UhdPhoto dir={IMG} name="puente" dur={dur} zoom={[1.25, 1.35]} par={[0, 0]} dim={0.56} tint={BLUE} />
+        <ClipBg name="bg-pago" dur={dur} zoom={[1.1, 1.18]} dim={0.56} tint={BLUE} />
       </AbsoluteFill>
-      <AiImageNote top={192} />
       <Bar active={4} />
       {/* tarjeta «MI OPINIÓN» (consejo de TikTok: da tu opinión sincera) */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", scale: String(popSpring(frame, fps, 0)) }}>
@@ -660,144 +740,113 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
           MI OPINIÓN
         </div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 356, display: "flex", justifyContent: "center", alignItems: "center", gap: 18 }}>
-        <MaskLine delay={fGus - 2} size={80} shadow={C.ink}>
-          Me gusta la idea…
+      <div style={{ position: "absolute", left: 0, right: 0, top: 350, display: "flex", justifyContent: "center", alignItems: "center", gap: 18 }}>
+        <div style={{ width: 92, height: 92, borderRadius: 46, background: OK_GREEN, display: "flex", alignItems: "center", justifyContent: "center", opacity: frame >= fUti ? 1 : 0, scale: String(popSpring(frame, fps, fUti)), boxShadow: `0 6px 0 ${C.ink}` }}>
+          <CheckIcon size={62} />
+        </div>
+        <MaskLine delay={fUti} size={112} shadow={C.ink}>
+          Es útil
         </MaskLine>
-        <div style={{ opacity: frame >= fGus ? 1 : 0, scale: String(popSpring(frame, fps, fGus)), rotate: `${Math.sin(frame / 6) * 6}deg` }}>
-          <ThumbIcon size={84} />
-        </div>
       </div>
-      {/* la carta: un sobre que se abre */}
-      <div style={{ position: "absolute", left: 540 - 250, top: 500, width: 500, height: 330, opacity: frame >= fMom - 4 ? 1 : 0, scale: String(popSpring(frame, fps, fMom - 4)), rotate: "-4deg" }}>
-        <svg width={500} height={330} viewBox="0 0 500 330" style={{ overflow: "visible" }}>
-          <rect x={10} y={90} width={480} height={230} rx={18} fill="#E9F2FF" stroke={C.ink} strokeWidth={6} />
-          {/* hoja que sube */}
-          <g transform={`translate(0 ${-100 * open})`}>
-            <rect x={60} y={70} width={380} height={230} rx={10} fill="#fff" stroke={C.ink} strokeWidth={5} />
-            <rect x={90} y={100} width={200} height={20} rx={6} fill={BLUE} />
-            {[140, 170, 200, 230].map((y, i) => (
-              <rect key={y} x={90} y={y} width={i === 3 ? 160 : 320} height={12} rx={6} fill="#C9D6EA" />
-            ))}
-          </g>
-          <path d="M 10 110 L 250 250 L 490 110 V 320 H 10 Z" fill="#D6E6FF" stroke={C.ink} strokeWidth={6} strokeLinejoin="round" />
-          <path d={`M 10 100 L 250 ${100 - 120 * (1 - open)} L 490 100`} fill="#C3DAFF" stroke={C.ink} strokeWidth={6} strokeLinejoin="round" />
-        </svg>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 482, textAlign: "center" }}>
+        <MaskLine delay={fPero} size={74} color={BLUE_L} shadow={C.ink}>
+          pero mis pagos…
+        </MaskLine>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 838, display: "flex", justifyContent: "center", opacity: frame >= fCar ? 1 : 0 }}>
-        <div style={{ position: "relative" }}>
-          <Starburst at={fCar} r={320} color={GOLD_L} />
-          <Slam at={fCar} from={2.4} dur={6} rotate={-5}>
-            <MetalText text="SOLO ES UNA CARTA" size={104} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={fCar + 8} glow={GOLD} />
-          </Slam>
-        </div>
+      {/* tarjeta de pago que va hacia el «DÍA 1»… y se tacha */}
+      <div style={{ position: "absolute", left: 80, top: 640, translate: `${cardIn + cardPush}px 0`, rotate: "-8deg", opacity: frame >= fPero + 2 ? 1 : 0 }}>
+        <PayCard w={440} />
       </div>
-      {/* «quiero verlo funcionando»: botón de play con anillo de carga */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1010, display: "flex", justifyContent: "center", alignItems: "center", gap: 18, opacity: frame >= fQui ? 1 : 0, scale: String(popSpring(frame, fps, fQui)) }}>
-        <svg width={86} height={86} viewBox="0 0 86 86" style={{ flex: "none" }}>
-          <circle cx={43} cy={43} r={36} fill="rgba(3,12,30,0.9)" stroke="rgba(255,255,255,0.25)" strokeWidth={8} />
-          <circle cx={43} cy={43} r={36} fill="none" stroke={CYAN} strokeWidth={8} strokeDasharray="60 167" strokeLinecap="round" transform={`rotate(${spin} 43 43)`} />
-          <path d="M 35 28 L 60 43 L 35 58 Z" fill="#fff" />
-        </svg>
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: "#fff", background: "rgba(3,12,30,0.88)", border: `3px solid ${CYAN_L}`, padding: "10px 26px", borderRadius: 999, boxShadow: `0 0 30px ${CYAN}88` }}>
-          QUIERO VERLO <span style={{ color: frame >= fFun ? CYAN_L : "#fff" }}>FUNCIONANDO</span>
-        </div>
+      <div style={{ position: "absolute", left: 650, top: 600, rotate: "6deg", opacity: frame >= fPag - 6 ? 1 : 0, scale: String(popSpring(frame, fps, fPag - 6)) }}>
+        <DayOne w={300} />
       </div>
-      <Shockwave at={fCar} x={540} y={900} color={GOLD_L} max={480} />
-      <Sparks at={fCar} x={540} y={900} n={32} seed="ago" speed={26} colors={["#FFFFFF", GOLD_L, GOLD, CYAN_L]} />
-      <Sparks at={fFun} x={540} y={1050} n={22} seed="agf" speed={20} colors={["#FFFFFF", CYAN_L, BLUE_L]} />
+      <NoSign at={fDia + 2} size={330} x={300} y={780} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1000, display: "flex", justifyContent: "center", opacity: frame >= fDia + 2 ? 1 : 0 }}>
+        <Slam at={fDia + 2} from={2.4} dur={6} rotate={-5}>
+          <MetalText text="EL PRIMER DÍA, NO" size={104} top="#FFFFFF" mid={RED_L} bot={RED} shineAt={fDia + 10} glow={RED} />
+        </Slam>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1140 }}>
+        <Pill at={fPag + 2} size={32} bg={C.yellow} color={C.ink} border={C.ink} glow={GOLD}>
+          <CheckIcon size={32} /> CONSEJO: EMPIEZA CON TAREAS SIN PAGOS
+        </Pill>
+      </div>
+      <Shockwave at={fPri} x={800} y={770} color={GOLD_L} max={260} width={14} />
+      <Shockwave at={fDia + 2} x={300} y={780} color={RED_L} />
+      <Sparks at={fDia + 2} x={300} y={780} n={30} seed="mop" speed={26} colors={["#FFFFFF", RED_L, RED, GOLD_L]} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 7. CIERRE — ¿Cambiarías de asistente si pudieras llevarte tus cosas? maleta con tus fichas + toque en SÍ/NO
+// 7. CIERRE — ¿dejarías que una IA compre por ti? monedas 3D + toque en «SÍ» / «NO»
 // =====================================================================
 const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("cierre", q, startMs);
-  const fLle = w("llevarte") - 2;
-  const fCos = w("cosas") - 2;
+  const fCom = w("compre") - 2;
   const fTe = w("te") - 2;
-  const fCom = w("comentarios");
-  const fTap = fCos + 12;
-  const tx = lerp(frame, fCos - 2, fTap - 2, 960, 300, EASE_MOVE);
-  const ty = lerp(frame, fCos - 2, fTap - 2, 1250, 1000, EASE_MOVE);
+  const fComent = w("comentarios");
+  const fTap = fCom + 12;
+  const tx = lerp(frame, fCom - 4, fTap - 2, 960, 330, EASE_MOVE);
+  const ty = lerp(frame, fCom - 4, fTap - 2, 1250, 990, EASE_MOVE);
   const press = interpolate(frame, [fTap - 2, fTap, fTap + 3, fTap + 9], [1, 0.86, 1.08, 1], clamp);
   const sh = useShake(fTe, 8, 12);
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <UhdPhoto dir={IMG} name="red" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.5} tint={BLUE} />
-      <Embers n={16} seed="agz" size={0.55} opacity={0.45} speed={0.5} palette={CYANS} />
-      <AiImageNote top={192} />
+      <ClipBg name="bg-tibidabo" dur={dur} zoom={[1.04, 1.14]} dim={0.52} tint={BLUE} />
+      <Embers n={14} seed="mci" size={0.55} opacity={0.45} speed={0.5} palette={GOLDS} />
       <Bar active={5} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center" }}>
-        <MaskLine delay={0} size={78} shadow={C.ink}>
-          ¿Cambiarías de asistente
+      <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center" }}>
+        <MaskLine delay={0} size={100} shadow={C.ink}>
+          ¿Dejarías que una IA
         </MaskLine>
-        <MaskLine delay={fLle - 10} size={78} color={CYAN_L} shadow={C.ink}>
-          si pudieras llevarte
-        </MaskLine>
-        <MaskLine delay={fLle - 4} size={78} color={CYAN_L} shadow={C.ink}>
-          tus cosas?
+        <MaskLine delay={4} size={100} color={BLUE_L} shadow={C.ink}>
+          compre por ti?
         </MaskLine>
       </div>
-      {/* maleta con tus fichas */}
-      <div style={{ position: "absolute", left: 540 - 190, top: 548, width: 380, height: 360, opacity: frame >= 4 ? 1 : 0, scale: String(popSpring(frame, fps, 4)) }}>
-        <svg width={380} height={360} viewBox="0 0 380 360" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-          <path d="M 140 110 V 70 Q 140 50 160 50 H 220 Q 240 50 240 70 V 110" fill="none" stroke={C.ink} strokeWidth={14} />
-          <path d="M 140 110 V 70 Q 140 50 160 50 H 220 Q 240 50 240 70 V 110" fill="none" stroke="#9FB4D8" strokeWidth={8} />
-          <rect x={20} y={110} width={340} height={230} rx={28} fill={BLUE} stroke={C.ink} strokeWidth={7} />
-          <rect x={20} y={180} width={340} height={14} fill="#06306b" />
-          <rect x={170} y={168} width={40} height={38} rx={6} fill={GOLD} stroke={C.ink} strokeWidth={4} />
-        </svg>
-        {ITEMS.map((it, k) => {
-          const t0 = fLle + k * 5;
-          const p = interpolate(frame, [t0, t0 + 10], [0, 1], { ...clamp, easing: Easing.bezier(0.5, 0, 0.75, 0) });
-          if (frame < t0) return null;
-          return (
-            <div key={it.key} style={{ position: "absolute", left: 70 + k * 90, top: -140 + p * 250, opacity: interpolate(p, [0.85, 1], [1, 0], clamp), rotate: `${(k - 1) * 14}deg` }}>
-              <it.Icon size={84} />
-            </div>
-          );
-        })}
-      </div>
-      <div style={{ position: "absolute", left: 70, right: 70, top: 915, display: "flex", gap: 30, justifyContent: "center" }}>
+      <Stage3D top={540} height={350} fov={26} camera={[0, 1.6, 7.2]} lookAt={[0, 0.85, 0]} fade={0} accent={GOLD} light={GOLD_L}>
+        <Hero3D at={0} spin={0} float={0} turn={0} sway={0.18}>
+          <Coins3D at={-2} stacks={[4, 7, 10]} stagger={0.45} symbol="€" spacing={2.1} />
+        </Hero3D>
+      </Stage3D>
+      <div style={{ position: "absolute", left: 120, right: 120, top: 905, display: "flex", gap: 40, justifyContent: "center" }}>
         {[
-          { t: "SÍ", c: OK_GREEN },
-          { t: "NO", c: RED },
+          { t: "SÍ", c: BLUE },
+          { t: "NO", c: "#3A3F55" },
         ].map((b, i) => (
           <div
             key={b.t}
             style={{
               position: "relative",
-              width: 380,
-              height: 160,
+              width: 330,
+              height: 170,
               borderRadius: 30,
               background: b.c,
               border: "4px solid #ffffff55",
-              color: i === 0 ? C.ink : "#fff",
+              color: "#fff",
               fontFamily: FONT_HEAD,
-              fontSize: 96,
-              lineHeight: "160px",
-              textAlign: "center",
+              fontSize: 108,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               scale: String(popSpring(frame, fps, 6 + i * 4) * (i === 0 ? press : 1 + 0.03 * Math.sin((frame + 10) / 5))),
-              boxShadow: `0 10px 0 ${C.ink}, 0 0 ${i === 0 && frame >= fTap ? 70 : 36}px ${b.c}`,
+              boxShadow: `0 0 ${i === 0 && frame >= fTap ? 70 : 40}px ${b.c}`,
             }}
           >
             {b.t}
             {i === 0 && frame >= fTap ? (
-              <div style={{ position: "absolute", right: -18, top: -18, width: 66, height: 66, borderRadius: 33, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", scale: String(popSpring(frame, fps, fTap)), boxShadow: `0 4px 0 ${C.ink}` }}>
-                <CheckIcon size={40} color={OK_GREEN} />
+              <div style={{ position: "absolute", right: -18, top: -18, width: 66, height: 66, borderRadius: 33, background: OK_GREEN, display: "flex", alignItems: "center", justifyContent: "center", scale: String(popSpring(frame, fps, fTap)) }}>
+                <CheckIcon size={40} />
               </div>
             ) : null}
           </div>
         ))}
       </div>
-      <Shockwave at={fTap} x={300} y={995} color={OK_GREEN} max={300} width={20} />
-      <Sparks at={fTap} x={300} y={995} n={22} seed="agt" speed={20} dur={16} colors={["#FFFFFF", OK_GREEN, CYAN_L]} />
-      {frame >= fCos - 2 && frame < fTap + 16 ? <Tap x={tx} y={ty} down={frame >= fTap - 2 && frame < fTap + 4} opacity={interpolate(frame, [fTap + 8, fTap + 16], [1, 0], clamp)} /> : null}
+      <Shockwave at={fTap} x={330} y={990} color={BLUE_L} max={300} width={20} />
+      <Sparks at={fTap} x={330} y={990} n={22} seed="m7t" speed={20} dur={16} colors={["#FFFFFF", BLUE_L, BLUE, GOLD_L]} />
+      {frame >= fCom - 4 && frame < fTap + 16 ? <Tap x={tx} y={ty} down={frame >= fTap - 2 && frame < fTap + 4} opacity={interpolate(frame, [fTap + 8, fTap + 16], [1, 0], clamp)} /> : null}
       <div style={{ position: "absolute", left: 0, right: 0, top: 1112, display: "flex", justifyContent: "center" }}>
         <Slam at={fTe} from={2.4} dur={5} rotate={-8}>
           <div style={{ fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.15, color: "#fff", background: BLUE, padding: "0 30px 4px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BLUE}` }}>
@@ -805,11 +854,11 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
           </div>
         </Slam>
       </div>
-      <div style={{ position: "absolute", left: 930, top: 1100, scale: String(frame >= fCom - 2 ? popSpring(frame, fps, fCom - 2) : 0), rotate: `${Math.sin(frame / 5) * 5}deg` }}>
+      <div style={{ position: "absolute", left: 930, top: 1100, scale: String(frame >= fComent - 2 ? popSpring(frame, fps, fComent - 2) : 0), rotate: `${Math.sin(frame / 5) * 5}deg` }}>
         <CommentBubble w={130} />
       </div>
       {[0, 1, 2].map((k) => {
-        const t0 = fCom + k * 5;
+        const t0 = fComent + k * 5;
         const p = lerp(frame, t0, t0 + 40, 0, 1, Easing.bezier(0.2, 0.6, 0.4, 1));
         if (frame < t0) return null;
         const x = [160, 900, 240][k];
@@ -820,7 +869,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
         );
       })}
       <div style={{ position: "absolute", left: 50, right: 50, top: 1226, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 19, lineHeight: 1.3, color: "#fff", opacity: lerp(frame, 10, 20, 0, 0.8) }}>
-        Fuentes: Bloomberg y Reuters (7 dic.) · carta conjunta en interoperable-context.org
+        Fuentes: sala de prensa de Meta (7 dic.) · Reuters (7 dic.) · Infobae (7 dic.) · Vídeos: Mixkit
       </div>
     </AbsoluteFill>
   );
@@ -829,114 +878,111 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
 // =====================================================================
 // MINIATURA (portada TikTok 1080×1920; zona clave y 240-1680)
 // =====================================================================
-const TH_TOP = 600;
-const TH_H = 620;
-
-export const Thumbnail: React.FC = () => {
-  const core = toPx([0, 0, 0], TH_TOP, TH_H);
-  const pts = [toPx(P_NV, TH_TOP, TH_H), toPx(P_MS, TH_TOP, TH_H), toPx(P_OA, TH_TOP, TH_H)];
-  return (
-    <AbsoluteFill style={{ background: "#020814" }}>
-      <UhdPhoto dir={IMG} name="red" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.34} tint={BLUE} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
-        <div style={{ marginTop: 22 }}>
-          <MetalText text="SE UNEN" size={190} top="#FFFFFF" mid={BLUE_L} bot={BLUE} shineAt={-100} glow={BLUE} />
+export const Thumbnail: React.FC = () => (
+  <AbsoluteFill style={{ background: "#020615" }}>
+    <Img src={staticFile(`img/${CLIPS}/still-barcelona.jpg`)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", scale: "1.05" }} />
+    <AbsoluteFill style={{ background: `linear-gradient(160deg, ${BLUE}38, transparent 55%, ${BLUE}1f)`, mixBlendMode: "soft-light" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(2,4,14,0.66) 0%, rgba(2,4,14,0.32) 26%, rgba(2,4,14,0.22) 52%, rgba(2,4,14,0.82) 100%)" }} />
+    <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
+      <div style={{ marginTop: 26, display: "flex", alignItems: "center", gap: 22 }}>
+        <div style={{ position: "relative", width: 270, height: 200, flex: "none" }}>
+          <Stage3D width={350} height={280} left={-40} top={-40} fov={24} fade={0} accent={BLUE} light={BLUE_L}>
+            <Hero3D at={-60} spin={0} float={0} rotation={[0.1, -0.38, 0]}>
+              <Logo3D slug="meta" size={5.2} />
+            </Hero3D>
+          </Stage3D>
         </div>
+        <MetalText text="MUSE" size={210} top="#FFFFFF" mid="#CFE3FF" bot={BLUE} shineAt={-100} glow={BLUE} />
       </div>
-      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
-        {pts.map((p, i) => (
-          <g key={i}>
-            <line x1={p.x} y1={p.y} x2={core.x} y2={core.y} stroke={CYAN} strokeWidth={24} strokeLinecap="round" opacity={0.2} />
-            <line x1={p.x} y1={p.y} x2={core.x} y2={core.y} stroke={CYAN} strokeWidth={10} strokeLinecap="round" style={{ filter: `drop-shadow(0 0 12px ${CYAN})` }} />
-            <line x1={p.x} y1={p.y} x2={core.x} y2={core.y} stroke="#fff" strokeWidth={4} strokeLinecap="round" />
-          </g>
-        ))}
-      </svg>
-      <Stage3D top={TH_TOP} height={TH_H} fov={30} camera={ST_CAM} fade={0} accent={BLUE} light={CYAN_L}>
-        <Hero3D at={-60} spin={0} float={0} rotation={[0.1, -0.4, 0]}>
-          <NeuralCore3D at={-60} accent={BLUE} light={CYAN_L} radius={0.82} />
-        </Hero3D>
-        <Hero3D at={-60} position={P_NV} spin={0} float={0} rotation={[0.05, 0.35, 0]}>
-          <Logo3D slug="nvidia" size={1.6} />
-        </Hero3D>
-        <Hero3D at={-60} position={P_MS} spin={0} float={0} rotation={[0.05, -0.35, 0]}>
-          <Logo3D slug="microsoft" size={1.35} />
-        </Hero3D>
-        <Hero3D at={-60} position={P_OA} spin={0} float={0} rotation={[0.05, 0.2, 0]}>
-          <Logo3D slug="openai" size={1.45} />
-        </Hero3D>
-      </Stage3D>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1250, display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 118, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 44px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
-          AGENTES DE IA
-        </div>
-        <div style={{ display: "inline-block", fontFamily: FONT_HEAD, fontSize: 60, color: "#fff", background: BLUE, padding: "4px 34px 8px", borderRadius: 20, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BLUE}` }}>
-          QUE TRABAJAN JUNTOS
-        </div>
+      <div style={{ marginTop: 20, fontFamily: FONT_HEAD, fontSize: 134, lineHeight: 1.1, color: C.ink, background: C.yellow, padding: "0 46px 4px", borderRadius: 18, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px rgba(255,210,63,0.6)`, whiteSpace: "nowrap" }}>
+        YA EN ESPAÑA
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1600, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", opacity: 0.8 }}>
-        NOTICIA IA · EN MENOS DE 1 MINUTO
+    </div>
+    {/* postales de la UE (fotogramas de los clips) y la bandera real dentro de las 12 estrellas */}
+    <Postcard at={-60} still="still-paris" label="PARÍS" x={36} y={866} w={250} rot={-9} />
+    <Postcard at={-60} still="still-amsterdam" label="ÁMSTERDAM" x={794} y={854} w={250} rot={8} />
+    <EuStars at={-60} x={540} y={1030} r={170} star={28} />
+    <div style={{ position: "absolute", left: 540 - 136, top: 1030 - 136, width: 272, height: 272, borderRadius: 136, overflow: "hidden", border: `5px solid ${GOLD_L}`, boxShadow: "0 0 40px rgba(241,191,0,0.55)" }}>
+      <Img src={staticFile(`img/${CLIPS}/still-espana.jpg`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    </div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1030 - 36, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 72, lineHeight: 1, color: "#fff", textShadow: `0 5px 0 ${C.ink}, 0 0 22px rgba(0,0,0,0.75)` }}>Y LA UE</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1268, textAlign: "center" }}>
+      <div style={{ display: "inline-block", fontFamily: FONT_HEAD, fontSize: 70, color: "#fff", background: BLUE, padding: "4px 34px 8px", borderRadius: 20, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BLUE}` }}>
+        EL AGENTE DE IA DE META
       </div>
-      <AiImageNote top={1662} text="IMAGEN DE FONDO GENERADA CON IA" />
-    </AbsoluteFill>
-  );
-};
+    </div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1430, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, color: "#fff", textShadow: `0 3px 0 ${C.ink}` }}>
+      COMPRA, RESERVA Y RECLAMA <span style={{ color: BLUE_L }}>POR TI</span>
+    </div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1600, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", opacity: 0.8 }}>
+      NOTICIA IA · EN MENOS DE 1 MINUTO
+    </div>
+  </AbsoluteFill>
+);
 
 export const SCENES: SceneDef[] = [
   { key: "hook", firstSeg: "hook", C: Hook },
   { key: "lema", firstSeg: "lema", C: Lema, Enter: glitchIn, overlap: TEAR, sfx: null },
-  { key: "carta", firstSeg: "carta", C: Carta, Enter: scanIn, overlap: TEAR, sfx: null },
-  { key: "idea", firstSeg: "idea", C: Idea, Enter: glitchIn, overlap: TEAR, sfx: null },
-  { key: "util", firstSeg: "util", C: Util, Enter: glitchOut, overlap: TEAR, sfx: null },
-  { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: glitchIn, overlap: TEAR, sfx: null },
+  { key: "que", firstSeg: "que", C: Que, Enter: glitchOut, overlap: TEAR, sfx: null },
+  { key: "util", firstSeg: "util", C: Util, Enter: glitchIn, overlap: TEAR, sfx: null },
+  { key: "datos", firstSeg: "datos", C: Datos, Enter: scanIn, overlap: TEAR, sfx: null },
+  { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: scanOut, overlap: TEAR, sfx: null },
   { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: glitchOut, overlap: TEAR, sfx: null },
 ];
 
-const CUT_SFX: Record<string, string> = { lema: TRANS_SFX.glitch, carta: TRANS_SFX.scan, idea: TRANS_SFX.glitch, util: TRANS_SFX.glitch, opinion: TRANS_SFX.glitch, cierre: TRANS_SFX.glitch };
+const CUT_SFX: Record<string, string> = { lema: TRANS_SFX.glitch, que: TRANS_SFX.glitch, util: TRANS_SFX.glitch, datos: TRANS_SFX.scan, opinion: TRANS_SFX.scan, cierre: TRANS_SFX.glitch };
 
 export const SfxCues: React.FC = () => {
   const at = (segId: string, q: string, n = 0) => wordF(segId, q, 0, n);
   return (
     <>
-      {/* gancho: glitch + golpe, los tres logos, «se unen» y «trabajan juntos» */}
+      {/* gancho: glitch + golpe, «ya disponible», bandera y las 12 estrellas de la UE */}
       <Sfx at={0} src="boom" volume={0.45} />
       <Sfx at={0} src={TRANS_SFX.glitch} volume={0.42} />
-      <Sfx at={Math.max(1, at("hook", "nvidia"))} src="pop" volume={0.3} />
-      <Sfx at={at("hook", "microsoft") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("hook", "openai") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("hook", "unen") - 6} src="riser" volume={0.2} />
-      <Sfx at={at("hook", "unen") - 2} src="impact" volume={0.42} />
-      <Sfx at={at("hook", "agentes") - 2} src="blip" volume={0.26} />
-      <Sfx at={at("hook", "juntos") - 2} src="ding" volume={0.3} />
+      <Sfx at={at("hook", "agente") - 2} src="pop" volume={0.26} />
+      <Sfx at={at("hook", "disponible") - 4} src="whoosh" volume={0.3} />
+      <Sfx at={at("hook", "disponible") - 2} src="impact" volume={0.4} />
+      <Sfx at={at("hook", "espana") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("hook", "union") - 2} src="shimmer" volume={0.3} />
+      <Sfx at={at("hook", "union") + 2} src="whoosh" volume={0.26} />
+      <Sfx at={at("hook", "union") + 6} src="whoosh" volume={0.22} />
+      <Sfx at={at("hook", "union") + 10} src="impact" volume={0.36} />
+      <Sfx at={at("hook", "europea") - 2} src="glitch" volume={0.26} />
       {/* corte en cada cambio de escena: glitch o escáner */}
       {Object.entries(CUT_SFX).map(([id, src]) => (
         <Sfx key={id} at={sceneF(id) - 1} src={src} volume={0.5} />
       ))}
       <Sfx at={at("lema", "menos") - 2} src="stamp" volume={0.45} />
       <Sfx at={at("lema", "minuto")} src="ding" volume={0.28} />
-      <Sfx at={at("carta", "lunes") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("carta", "carta") + 6} src="stamp" volume={0.42} />
-      <Sfx at={at("carta", "notion") - 2} src="impact" volume={0.34} />
-      <Sfx at={at("carta", "invitan") - 2} src="blip" volume={0.3} />
-      <Sfx at={at("idea", "idea") - 2} src="whoosh" volume={0.26} />
-      <Sfx at={at("idea", "documentos") - 4} src="whoosh" volume={0.26} />
-      <Sfx at={at("idea", "plugins") - 4} src="whoosh" volume={0.26} />
-      <Sfx at={at("idea", "habilidades") - 4} src="whoosh" volume={0.26} />
-      <Sfx at={at("idea", "otro") - 2} src="ding" volume={0.3} />
+      <Sfx at={at("que", "no") + 6} src="stamp" volume={0.42} />
+      <Sfx at={at("que", "compra") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("que", "reserva") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("que", "reclama") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("que", "por") - 14} src="riser" volume={0.18} />
+      <Sfx at={at("que", "por") - 2} src="impact" volume={0.4} />
       <Sfx at={at("util", "util") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("util", "historial") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("util", "memorias") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("util", "quedarse") - 2} src="impact" volume={0.36} />
-      <Sfx at={at("util", "dentro") - 2} src="stamp" volume={0.32} />
-      <Sfx at={at("util", "plataforma") + 8} src="ding" volume={0.26} />
+      <Sfx at={at("util", "gratis") - 2} src="cash" volume={0.3} />
+      <Sfx at={at("util", "18") - 2} src="tick" volume={0.28} />
+      <Sfx at={at("util", "movil") - 2} src="whoosh" volume={0.26} />
+      <Sfx at={at("util", "web") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("util", "pide") - 2} src="blip" volume={0.32} />
+      <Sfx at={at("util", "permiso") - 2} src="lock" volume={0.34} />
+      <Sfx at={at("util", "pagar") - 2} src="ding" volume={0.28} />
+      <Sfx at={at("datos", "meta") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("datos", "datos") - 2} src="scan" volume={0.26} />
+      <Sfx at={at("datos", "no") - 2} src="stamp" volume={0.42} />
+      <Sfx at={at("datos", "no") + 4} src="impact" volume={0.36} />
+      <Sfx at={at("datos", "anuncios") - 2} src="glitch" volume={0.28} />
       <Sfx at={at("opinion", "opinion") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("opinion", "gusta") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("opinion", "momento") - 2} src="whoosh" volume={0.26} />
-      <Sfx at={at("opinion", "carta") - 2} src="impact" volume={0.4} />
-      <Sfx at={at("opinion", "quiero") - 2} src="blip" volume={0.3} />
-      <Sfx at={at("cierre", "llevarte") - 2} src="whoosh" volume={0.26} />
-      <Sfx at={at("cierre", "cosas") + 10} src="pop" volume={0.38} />
+      <Sfx at={at("opinion", "util") - 2} src="ding" volume={0.28} />
+      <Sfx at={at("opinion", "pero") - 2} src="whoosh" volume={0.26} />
+      <Sfx at={at("opinion", "pagos") - 2} src="whoosh" volume={0.22} />
+      <Sfx at={at("opinion", "primer") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("opinion", "dia")} src="stamp" volume={0.42} />
+      <Sfx at={at("opinion", "dia") + 6} src="pop" volume={0.26} />
+      <Sfx at={at("cierre", "dejarias") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("cierre", "compre") + 10} src="pop" volume={0.38} />
       <Sfx at={at("cierre", "te") - 2} src="impact" volume={0.35} />
       <Sfx at={at("cierre", "comentarios")} src="pop" volume={0.45} />
     </>
