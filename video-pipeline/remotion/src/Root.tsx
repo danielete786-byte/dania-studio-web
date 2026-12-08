@@ -1,5 +1,6 @@
 import React from "react";
 import { Composition } from "remotion";
+import { CabeceraPerfil, LOOP } from "./cabecera";
 import { FPS } from "./lib";
 import { FxPreview } from "./FxPreview";
 import { MODELS_FRAMES, ModelsPreview } from "./ModelsPreview";
@@ -19,6 +20,8 @@ export const RemotionRoot: React.FC = () => {
       {/* Muestrario de los modelos 3D tematizados (models3d.tsx) */}
       <Composition id="Modelos3D" component={ModelsPreview} durationInFrames={MODELS_FRAMES} fps={FPS} width={1080} height={1920} />
       <Composition id="FxPreview" component={FxPreview} durationInFrames={300} fps={FPS} width={1080} height={1920} defaultProps={{ name: "wanted" }} />
+      {/* Cabecera animada del perfil de TikTok de DanIA Studio: bucle perfecto de 30 s, 16:9, sin audio (cabecera.tsx) */}
+      <Composition id="Cabecera" component={CabeceraPerfil} durationInFrames={LOOP} fps={FPS} width={1920} height={1080} />
     </>
   );
 };

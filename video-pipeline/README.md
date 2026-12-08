@@ -24,7 +24,7 @@ imagegen/     gen.py (RealVisXL V5 Lightning + Real-ESRGAN x4 + Depth Anything V
 remotion/     plantilla: src/scenes.tsx (la historia), src/news.tsx (piezas comunes y BrandLogo), src/fx.tsx (kit del estilo v2),
               src/transitions.tsx (cortes y marcas de cada tema), src/models3d.tsx (modelos 3D tematizados, Three.js),
               src/photo.tsx (fotos UHD con parallax 2.5D), src/tools/logos.mjs + src/data/logos.json (logos reales),
-              src/theme.ts (color)
+              src/theme.ts (color), src/cabecera.tsx (cabecera animada del perfil de TikTok)
 remotion/examples/   escenas de vídeos ya hechos; modelos del estilo v2: mh-wilds-switch2-v2-scenes.tsx (estructura)
               y openai-ingresos-scenes.tsx (tematizado: transiciones de bolsa, logos reales, modelos 3D y fotos UHD)
 stories/      una carpeta por vídeo (no se suben a git, salvo el ejemplo)
@@ -235,6 +235,11 @@ Vista previa: `cd remotion && npx remotion still FxPreview out/fx.png --frame=60
 
 Los más útiles para noticias: `40-leak-stamp` (RUMOR / CONFIRMADO, variant 0/1), `45-objective-line` (variant 1 = título de misión), `08-wanted-level`, `09-wasted-stamp`, `10-mission-passed`, `11-news-chyron`, `12-location-card`, `26-stat-counter`, `46-cash-counter`, `07-release-countdown`, `44-minimap`, `45-objective-line`, `29-poll-card`, `24-versus-card`, `34-time-skip`.
 Reglas: traduce siempre los textos al español; usa 2 efectos por vídeo y que no tapen los subtítulos (y ≥ 1290); **no uses** `33-social-frame` ni `38-post-card` (imitan redes sociales). Duración típica de un efecto: 5-7 s; acórtalo a 2,3-5 s editando `timing` en el CONFIG y todos los `data-duration` del HTML antes de renderizarlo.
+
+## Cabecera del perfil de TikTok (composición `Cabecera`)
+Fondo animado para la cabecera del perfil nuevo de TikTok (`remotion/src/cabecera.tsx`): 1920×1080, 30 s, **bucle perfecto** (900 fotogramas; todo lo que se mueve tiene un periodo que divide 900, así que el último fotograma enlaza con el primero) y sin audio. Sale el monograma DA del logo 3D de la web (solo los nodos `mono_*` del GLB; `setup.sh` copia el GLB y Draco a `remotion/public/`), pistas de circuito con pulsos, luces de escenario y los servicios (vídeos, webs, apps, IA) en órbita; un golpe cada 7,5 s y una vuelta del monograma a mitad del bucle.
+- TikTok no ha publicado medidas. Se diseña para un recorte centrado de una franja ancha (≈ 2,9:1: y 207-872 del diseño). Encima van la barra de estado, el lápiz (izquierda) y tres botones (derecha) a la altura del monograma; el nombre abajo a la izquierda y la foto abajo a la derecha, con un fundido a blanco. Lo importante, en el centro de esa franja y sin texto grande; la órbita va inclinada para que los iconos no se paren detrás de los botones.
+- Render: `cd remotion && npx remotion render Cabecera out/cabecera.mp4 --muted --crf=20 --concurrency=3 --timeout=120000`. Imagen fija de reserva: `npx remotion still Cabecera out/cabecera.jpg --frame=112 --image-format=jpeg --jpeg-quality=92`.
 
 ## Notas técnicas
 - Voz: Qwen3-TTS 1.7B (Apache-2.0) en CPU, voz diseñada una vez y clonada desde `tts/voice/ref.wav` para que sea siempre la misma. ~40 s de cómputo por frase.
