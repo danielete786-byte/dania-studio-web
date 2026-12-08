@@ -14,6 +14,8 @@ export type SceneProps = { dur: number; startMs: number };
 export type SceneDef = {
   key: string;
   firstSeg: string;
+  /** Si existe, la escena empieza en esta palabra de `firstSeg` (a mitad de frase) en vez de al principio del bloque. */
+  startWord?: string;
   C: React.FC<SceneProps>;
   flash?: string;
   /** Entrada propia (p. ej. un zarpazo). Si existe, sustituye al zoom + desenfoque por defecto. */

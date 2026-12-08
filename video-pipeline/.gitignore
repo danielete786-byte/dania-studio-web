@@ -4,6 +4,9 @@ remotion/public/voice.wav
 remotion/public/sfx/
 remotion/public/img/
 remotion/public/fx/
+# copias de ../public (las hace setup.sh): logo 3D de DanIA Studio y decodificador Draco
+remotion/public/brand/
+remotion/public/draco/
 __pycache__/
 # de cada historia solo se guarda el guion (nunca vídeos ni audio)
 stories/*/*

@@ -1,0 +1,47 @@
+{
+ "tipo": "promo",
+ "nota": "TikTok promocional de DanIA Studio (30 s, negro, blanco y dorado). Guion de locución EXACTO del brief del usuario (8 dic. 2026). «Dania Estudio» se locuta así y se escribe «DanIA Studio». Los ejemplos son maquetas: sin clientes, cifras ni testimonios. Pausas tras cada bloque para que el efecto visual termine (cesta, informe, línea dorada) y el vídeo se acerque a los 30 s del brief sin acelerar la voz.",
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.45,
+   "text": "¿Tu negocio depende de veinte mensajes para organizar un pedido?"
+  },
+  {
+   "id": "web",
+   "gap": 1.6,
+   "text": "En Dania Estudio hacemos webs y tiendas para que tus clientes encuentren lo que buscan."
+  },
+  {
+   "id": "app",
+   "gap": 1.6,
+   "text": "Creamos apps a medida: por ejemplo, para que un entrenador registre un reto y luego saque el informe."
+  },
+  {
+   "id": "auto",
+   "gap": 1.0,
+   "text": "Y automatizamos tareas que repites todas las semanas."
+  },
+  {
+   "id": "cierre",
+   "gap": 2.0,
+   "text": "Si tienes una de esas, escríbeme demo y vemos cómo simplificarla."
+  }
+ ],
+ "display": [
+  {
+   "spoken": "veinte",
+   "display": "20"
+  },
+  {
+   "spoken": "Dania Estudio",
+   "display": "DanIA Studio"
+  }
+ ],
+ "imagenes_usuario": {
+  "tienda": "portátil + móvil con una tienda online (imagen del usuario 1000167783.png)",
+  "app": "tablet con una app de un club de fútbol: lista, campo e informe (imagen del usuario 1000167784.png)",
+  "auto": "formulario → hoja de registro → resumen unidos por una línea dorada (imagen del usuario 1000167782.png)",
+  "_nota": "No se generan con ./img.sh: se escalan a 2160×3840 con Real-ESRGAN (imagegen/gen.py: upscale4 + to_uhd) en remotion/public/img/2026-12-08-promo-dania/"
+ }
+}

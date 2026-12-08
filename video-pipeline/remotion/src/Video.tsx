@@ -8,14 +8,18 @@ import React from "react";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Captions, Flash, Grain } from "./components";
-import { C, clamp, msToF, popSpring, seg, TL } from "./lib";
+import { C, clamp, msToF, popSpring, seg, TL, wordMs } from "./lib";
 import { SCENES, SfxCues } from "./scenes";
 
 const LEAD_MS = 160; // la imagen cambia un pelín antes que la voz
 export const TOTAL_FRAMES = msToF(TL.durationMs);
 
+/** Inicio (ms) de la voz de una escena: el de su bloque o, con `startWord`, el de esa palabra del bloque. */
+export const sceneVoiceMs = (s: { firstSeg: string; startWord?: string }) =>
+  (s.startWord ? wordMs(s.firstSeg, s.startWord) : null) ?? seg(s.firstSeg).startMs;
+
 const sceneStarts = () => {
-  const starts = SCENES.map((s, i) => (i === 0 ? 0 : seg(s.firstSeg).startMs - LEAD_MS));
+  const starts = SCENES.map((s, i) => (i === 0 ? 0 : sceneVoiceMs(s) - LEAD_MS));
   return SCENES.map((s, i) => {
     const startMs = starts[i];
     const endF = i < SCENES.length - 1 ? msToF(starts[i + 1]) : TOTAL_FRAMES;

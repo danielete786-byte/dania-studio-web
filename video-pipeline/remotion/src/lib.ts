@@ -67,15 +67,24 @@ const norm = (s: string) =>
     .replace(/[^a-z0-9]/g, "");
 
 /**
- * Fotograma (relativo a `sceneStartMs`) en el que empieza la palabra `q`
- * dentro del segmento `segId`. `nth` elige la enésima coincidencia.
+ * Milisegundo en que empieza la palabra `q` dentro del segmento `segId` (null si no aparece).
+ * `nth` elige la enésima coincidencia.
  */
-export const wordF = (segId: string, q: string, sceneStartMs: number, nth = 0, fallbackFrac = 0.5) => {
+export const wordMs = (segId: string, q: string, nth = 0): number | null => {
   const s = seg(segId);
   const nq = norm(q);
   const ws = TL.words.filter((w) => w.startMs >= s.startMs - 50 && w.startMs < s.endMs + 50);
   const hits = ws.filter((w) => norm(w.text).startsWith(nq));
   const w = hits[nth] ?? hits[0];
-  const ms = w ? w.startMs : s.startMs + (s.endMs - s.startMs) * fallbackFrac;
+  return w ? w.startMs : null;
+};
+
+/**
+ * Fotograma (relativo a `sceneStartMs`) en el que empieza la palabra `q`
+ * dentro del segmento `segId`. `nth` elige la enésima coincidencia.
+ */
+export const wordF = (segId: string, q: string, sceneStartMs: number, nth = 0, fallbackFrac = 0.5) => {
+  const s = seg(segId);
+  const ms = wordMs(segId, q, nth) ?? s.startMs + (s.endMs - s.startMs) * fallbackFrac;
   return msToF(ms - sceneStartMs);
 };
