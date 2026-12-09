@@ -1,0 +1,53 @@
+{
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "Google lanza Nano Banana tres, su nuevo modelo de imágenes, y ya edita tus fotos por capas."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "capas",
+   "gap": 0.3,
+   "text": "Separa fondo, objetos y texto, y rellena lo que había detrás para moverlos o borrarlos."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: ya llega a la app de Yéminai y al buscador; crea fondos transparentes y amplía hasta ocho K."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: es un editor profesional en el bolsillo, y menos mal que cada imagen lleva una marca invisible de IA."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Lo usarías para editar tus fotos? Te leo en comentarios."
+  }
+ ],
+ "display": [
+  {
+   "spoken": "Yéminai",
+   "display": "Gemini"
+  },
+  {
+   "spoken": "Nano Banana tres",
+   "display": "Nano Banana 3"
+  },
+  {
+   "spoken": "ocho K",
+   "display": "8K"
+  }
+ ],
+ "imagenes": {
+  "banana": "a single perfect ripe banana floating above a glossy black reflective surface, rim light in electric blue and warm yellow, dark studio background with soft bokeh, studio product photography, photorealistic, ultra detailed, no people, no text, no logos",
+  "paisaje": "breathtaking alpine lake at sunrise with a small red wooden cabin on the shore, mist over the turquoise water, pine trees and snowy peaks, golden light, ultra sharp landscape photography, photorealistic, ultra detailed, no people, no text, no logos",
+  "capas": "several large translucent glass panels floating one behind another in a dark futuristic studio, exploded view, each panel glowing with blue and yellow light edges, volumetric light, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
