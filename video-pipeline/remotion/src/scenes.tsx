@@ -163,7 +163,7 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const fPub = w("publico") - 2;
   const fTga = w("the") - 2;
   const fQue = w("quedan") - 2;
-  const f5 = w("cinco") - 2;
+  const f5 = w("5") - 2;
   const shA = useShake(fVot, 9, 14);
   const shB = useShake(f5, 10, 16);
   const z = punch(frame, fps, fVot, 0.04) * punch(frame, fps, f5, 0.05);
@@ -611,7 +611,7 @@ export const SfxCues: React.FC = () => {
       <Sfx at={at("hook", "premio") - 2} src="riser" volume={0.2} />
       <Sfx at={at("hook", "publico") - 2} src="pop" volume={0.3} />
       <Sfx at={at("hook", "quedan") - 2} src="whoosh" volume={0.26} />
-      <Sfx at={at("hook", "cinco") - 2} src="impact" volume={0.42} />
+      <Sfx at={at("hook", "5") - 2} src="impact" volume={0.42} />
       {/* corte en cada cambio de escena: diafragma */}
       {Object.entries(CUT_SFX).map(([id, src]) => (
         <Sfx key={id} at={sceneF(id) - 1} src={src} volume={0.5} />
