@@ -77,7 +77,8 @@ Reglas:
   usa la carpeta `<fecha>-<categoría>-2`.
 - **Fotos UHD**: añade al mismo `script.json` la clave `"imagenes"` con 3-4 prompts en inglés (escenarios u objetos del
   tema de la noticia, con la luz del color de acento; **sin personas reales, logotipos ni textos**) y lanza `./img.sh` en
-  segundo plano mientras haces la voz (ver [Modelos 3D y fotos UHD](#modelos-3d-y-fotos-uhd-obligatorio-en-todos-los-vídeos)):
+  segundo plano **en cuanto termine `./voice.sh`, no a la vez** (juntos agotan los 16 GB de RAM y ninguno avanza; el 9 dic
+  se perdieron ~10 min así) (ver [Modelos 3D y fotos UHD](#modelos-3d-y-fotos-uhd-obligatorio-en-todos-los-vídeos)):
   ```json
   "imagenes": {
     "datacenter": "vast futuristic AI supercomputer hall at night, endless rows of black server racks with glowing blue lights, …",
