@@ -12,8 +12,8 @@
  *   movilizan».
  *
  * Estilo v2 tematizado (gala de premios + votación) y «publicación útil» (README): apertura y cortes «iris» rosas
- * (transitions.tsx: diafragma de cámara, gala y estrenos); fotos UHD generadas con IA en local (./img.sh: la urna nueva de
- * este vídeo y la gala, el salón y el bulevar de neón del vídeo del 6 dic; parallax 2.5D); 3D (models3d.tsx): trofeo
+ * (transitions.tsx: diafragma de cámara, gala y estrenos); fotos UHD generadas con IA en local (./img.sh del vídeo del 6 dic
+ * sobre la misma gala: teatro, salón, bulevar de neón y orbe; parallax 2.5D); 3D (models3d.tsx): trofeo
  * dorado en el gancho, la lista y la miniatura, logo de Rockstar Games en la opinión y logos de YouTube y Twitch en «lo
  * útil»; papeletas con casilla que se marcan, reloj de cierre, calendario del viernes, lluvia de votos y dos efectos
  * gta-fx en español (sello «CONFIRMADO · The Game Awards · 8 dic. 2026» y misión «Lo útil · Vota ya → Antes de las 3:00»).
@@ -30,8 +30,7 @@ import { Hero3D, Logo3D, Stage3D, Trophy3D } from "./models3d";
 import { AiImageNote, Glint, UhdPhoto } from "./photo";
 import { CircleMark, makeEnter, PixelBurst, TRANS_SFX } from "./transitions";
 
-const IMG = "2026-12-09-videojuegos"; // la urna: ./img.sh stories/2026-12-09-videojuegos (prompt en script.json → "imagenes")
-const IMG_GALA = "2026-12-06-videojuegos-2"; // gala, salón y neón, del vídeo de The Game Awards del 6 dic
+const IMG_GALA = "2026-12-06-videojuegos-2"; // gala, salón, neón y orbe: fotos de ./img.sh del vídeo de The Game Awards del 6 dic
 
 const DATE = "9 DIC";
 const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="VIDEOJUEGOS" date={DATE} />;
@@ -515,7 +514,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const cyc = Math.max(0, Math.floor((frame - 4) / 6)) % 5; // la casilla «activa» va cambiando: ¿cuál eliges?
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <UhdPhoto dir={IMG} name="urna" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.55} tint={PINK} />
+      <UhdPhoto dir={IMG_GALA} name="orbe" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.55} tint={PINK} />
       <Embers n={16} seed="tvz" size={0.55} opacity={0.45} speed={0.5} palette={PINKS} />
       <AiImageNote top={192} />
       <Bar active={4} />
