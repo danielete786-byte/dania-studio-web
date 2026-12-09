@@ -20,6 +20,7 @@ img.sh        fotos hiperrealistas generadas con IA en ULTRA HD (2160×3840) + m
 still.sh      hoja de contacto de fotogramas para revisar (remotion/out/sheet.jpg)
 render.sh     render final + audio a -14 LUFS + subtítulos .srt
 yt-ligero.sh  copia ligera (< 7 MB) del vídeo final para subirlo a YouTube (paso 8)
+x-video.sh    copia del vídeo final lista para X (1080×1900, H.264 High, AAC) para publicarla con Typefully (paso 10)
 youtube/      comentarios-respondidos.json: comentarios de YouTube ya revisados por la tarea de respuestas (paso 9)
 tts/          gen.py, assemble.py, numwords.py, fix_timeline.py, audio_fx.py, make_srt.py, voice/ref.wav
 imagegen/     gen.py (RealVisXL V5 Lightning + Real-ESRGAN x4 + Depth Anything V2, en CPU), detext.py (borra textos inventados)
@@ -132,14 +133,15 @@ Incluye cada corte entre escenas (fotogramas `sceneF(id)` −1, +4, +8 y +14) y 
 ```
 Deja `stories/<carpeta>/<Nombre>.mp4`, `.srt` y `<Nombre>-miniatura.jpg`. Comprueba que la duración es ≤ 35 s y mira la miniatura con Read.
 
-### 7. Entregar (en redes no se publica nada automáticamente, salvo YouTube: se sube en público, paso 8)
+### 7. Entregar (solo se publica automáticamente en YouTube, paso 8, y en X, paso 10)
 Con **SendUserFile** (status `proactive`) envía el `.mp4`, el `.srt` y la **miniatura** `.jpg`. En el mensaje, en español:
 1. La noticia en 2-3 líneas + **fuentes con enlace**.
 2. **Descripción para TikTok, siempre y lista para copiar** (5 dic: *«siempre con 5 hashtags, título y las menciones necesarias»*), en dos bloques de código:
    - **Título** (≤ 70 caracteres).
    - **Descripción** (150-400 caracteres sin contar menciones ni hashtags): la noticia en 2-3 frases fieles al vídeo, con las palabras que la gente busca (juego, marca o persona + lo que ha pasado); una línea **«📌 Lo útil: …»** (fecha, hora de España, precio, plataforma, dónde verlo o cómo conseguirlo); una línea **«💬 Mi opinión: …»** (la del vídeo); la pregunta del cierre + «Te leo en comentarios 👇»; luego las **menciones necesarias** (cuenta oficial de TikTok de la empresa o marca protagonista y del medio fuente) y al final **exactamente 5 hashtags** (empresa, tema, sector y formato).
    - Solo se mencionan cuentas **comprobadas**: las de `remotion/src/data/tiktok-handles.json`; si falta una, confírmala en la web o el centro de ayuda oficial de la empresa (o en el anuncio del propio medio) y añádela al archivo. Si no se puede confirmar, no se menciona y se avisa.
-3. **X**: un texto de ≤ 280 caracteres con 2-3 hashtags.
+3. **X**: el texto (≤ 280 caracteres, contando cada emoji como 2, con 2-3 hashtags) que se publica con el vídeo en el
+   paso 10, y la hora a la que sale.
 4. Recordatorio: «Añade la canción de tendencia desde la app de TikTok y activa la etiqueta *Contenido generado por IA*».
 5. Cualquier duda sobre la noticia (dato sin confirmar, cifra que cambia rápido).
 6. El **enlace de YouTube** del paso 8 (ya público) y cómo ponerle la miniatura.
@@ -213,6 +215,25 @@ comentario para fijar lo pega el usuario) ni leer las respuestas dentro de un hi
    qué; y si el comentario fijado de algún vídeo tiene respuestas nuevas (N mayor que el apuntado), porque esas solo se
    pueden leer y contestar desde YouTube Studio. Si no hay nada nuevo, una línea. PushNotification solo si hay algo que el
    usuario deba mirar: un comentario para moderar, una pregunta sin respuesta o un fallo de la conexión.
+
+### 10. Publicar en X (Typefully)
+Desde el 9 dic **cada vídeo se publica también en X** (*«Cada vídeo que crees, súbelo también a la cuenta de X»*) con el
+conector de Typefully. Hazlo después de YouTube y antes del mensaje de entrega.
+1. `./x-video.sh stories/<carpeta> <Nombre>` → `<Nombre>-x.mp4` (1080×1900, H.264 High en yuv420p, AAC; ~26 MB para
+   32 s). X admite como mucho 1200×1900 en vertical, así que se recortan 10 px arriba y abajo.
+2. `list_social_sets` → el `social_set_id` que tenga la cuenta de X (compruébalo con `get_social_set_details`). Si la
+   lista está vacía, la cuenta de X no está añadida dentro de Typefully: dilo en la entrega.
+3. `create_media_upload` (`file_name` `<Nombre>-x.mp4`) → `curl -T <ruta del -x.mp4> "<url>"` sin ninguna cabecera (si
+   no, 403 SignatureDoesNotMatch) → `get_media_status` hasta que esté listo.
+4. `create_draft` con `draft_title` = el nombre del vídeo y `platforms.x`: `enabled: true` y `posts: [{text, media_ids:
+   [<media_id>], made_with_ai: true}]`; `text` = el texto para X de la entrega (solo menciones comprobadas). `publish_at`
+   = dentro de 15 minutos, con zona horaria: `TZ=Europe/Madrid date -d '+15 min' +%Y-%m-%dT%H:%M:00%:z`. No uses
+   `publish_at: "now"`: Typefully exige que el usuario confirme cada publicación inmediata, y una programada se puede
+   cancelar.
+5. En la entrega: el texto, la hora a la que sale y que, si responde «cancela X» antes, se borra con `delete_draft`. Si
+   pide publicarlo ya y lo confirma, `edit_draft` con `publish_at: "now"` y `confirm_publish: true`.
+
+Si falta el conector o falla un paso, dilo en la entrega y entrega lo demás igualmente.
 
 ## Publicación útil (TikTok)
 6 dic: TikTok impulsó el vídeo de Drake y Fortnite (+212 visualizaciones) porque *«a ~21 personas les pareció útil tu
