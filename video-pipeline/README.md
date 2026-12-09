@@ -221,10 +221,14 @@ Desde el 9 dic **cada vídeo se publica también en X** (*«Cada vídeo que cree
 conector de Typefully. Hazlo después de YouTube y antes del mensaje de entrega.
 1. `./x-video.sh stories/<carpeta> <Nombre>` → `<Nombre>-x.mp4` (1080×1900, H.264 High en yuv420p, AAC; ~26 MB para
    32 s). X admite como mucho 1200×1900 en vertical, así que se recortan 10 px arriba y abajo.
-2. `list_social_sets` → el `social_set_id` que tenga la cuenta de X (compruébalo con `get_social_set_details`). Si la
-   lista está vacía, la cuenta de X no está añadida dentro de Typefully: dilo en la entrega.
+2. `list_social_sets` → el `social_set_id` que tenga la cuenta de X (desde el 9 dic, `381556`: @danielLP190, «DanIA
+   Studio | Webs, Apps e IA»). Si la lista está vacía, la cuenta de X no está añadida dentro de Typefully: dilo en la
+   entrega. `get_social_set_details` lo confirma y da `publishing_quota`: el plan gratuito de Typefully permite **10
+   publicaciones al mes** (`resets_at`, el día 1). Si `remaining` es 0, no se publica y se dice en la entrega; si no, di
+   en la entrega cuántas quedan.
 3. `create_media_upload` (`file_name` `<Nombre>-x.mp4`) → `curl -T <ruta del -x.mp4> "<url>"` sin ninguna cabecera (si
-   no, 403 SignatureDoesNotMatch) → `get_media_status` hasta que esté listo.
+   no, 403 SignatureDoesNotMatch; el host, `typefully-user-uploads.s3.amazonaws.com`, se alcanza desde el entorno) →
+   `get_media_status` hasta que esté listo.
 4. `create_draft` con `draft_title` = el nombre del vídeo y `platforms.x`: `enabled: true` y `posts: [{text, media_ids:
    [<media_id>], made_with_ai: true}]`; `text` = el texto para X de la entrega (solo menciones comprobadas). `publish_at`
    = dentro de 15 minutos, con zona horaria: `TZ=Europe/Madrid date -d '+15 min' +%Y-%m-%dT%H:%M:00%:z`. No uses
