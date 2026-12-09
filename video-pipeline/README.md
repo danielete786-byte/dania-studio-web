@@ -19,6 +19,7 @@ voice.sh      locución 2 tomas/frase -> mejor toma -> voz masterizada + tiempos
 img.sh        fotos hiperrealistas generadas con IA en ULTRA HD (2160×3840) + mapa de profundidad (imagegen/gen.py)
 still.sh      hoja de contacto de fotogramas para revisar (remotion/out/sheet.jpg)
 render.sh     render final + audio a -14 LUFS + subtítulos .srt
+yt-ligero.sh  copia ligera (< 7 MB) del vídeo final para subirlo a YouTube (paso 8)
 tts/          gen.py, assemble.py, numwords.py, fix_timeline.py, audio_fx.py, make_srt.py, voice/ref.wav
 imagegen/     gen.py (RealVisXL V5 Lightning + Real-ESRGAN x4 + Depth Anything V2, en CPU), detext.py (borra textos inventados)
 remotion/     plantilla: src/scenes.tsx (la historia), src/news.tsx (piezas comunes y BrandLogo), src/fx.tsx (kit del estilo v2),
@@ -129,7 +130,7 @@ Incluye cada corte entre escenas (fotogramas `sceneF(id)` −1, +4, +8 y +14) y 
 ```
 Deja `stories/<carpeta>/<Nombre>.mp4`, `.srt` y `<Nombre>-miniatura.jpg`. Comprueba que la duración es ≤ 35 s y mira la miniatura con Read.
 
-### 7. Entregar (no se publica nada automáticamente)
+### 7. Entregar (en redes no se publica nada automáticamente; en YouTube se sube en privado, paso 8)
 Con **SendUserFile** (status `proactive`) envía el `.mp4`, el `.srt` y la **miniatura** `.jpg`. En el mensaje, en español:
 1. La noticia en 2-3 líneas + **fuentes con enlace**.
 2. **Descripción para TikTok, siempre y lista para copiar** (5 dic: *«siempre con 5 hashtags, título y las menciones necesarias»*), en dos bloques de código:
@@ -139,8 +140,37 @@ Con **SendUserFile** (status `proactive`) envía el `.mp4`, el `.srt` y la **min
 3. **X**: un texto de ≤ 280 caracteres con 2-3 hashtags.
 4. Recordatorio: «Añade la canción de tendencia desde la app de TikTok y activa la etiqueta *Contenido generado por IA*».
 5. Cualquier duda sobre la noticia (dato sin confirmar, cifra que cambia rápido).
+6. El **enlace de YouTube** del paso 8 (privado) y cómo terminarlo: miniatura y visibilidad pública.
 
 No hagas commit de los vídeos ni de `stories/`.
+
+### 8. Subir a YouTube (privado, canal DanIA Studio)
+Desde el 9 dic **cada vídeo se sube también a YouTube** (*«cada vídeo que crees también súbelo a YouTube»*), en
+**privado**: la conexión no puede poner la miniatura, así que el usuario la añade en YouTube Studio y lo publica (o pide
+«publícalo»). En las demás redes no se publica nada. Hazlo antes del mensaje de entrega para incluir el enlace.
+1. `./yt-ligero.sh stories/<carpeta> <Nombre>` → `<Nombre>-youtube.mp4` (< 7 MB, HEVC a dos pasadas, SSIM ≈ 0,98) y su
+   `sha256`. Hace falta porque el conector de Google Drive solo admite ~7 MB y la subida a YouTube pide un enlace público.
+2. **Google Drive** (conector): `create_file` con `title` «<Nombre> (temporal para YouTube).mp4», `contentMimeType`
+   `video/mp4`, `disableConversionToGoogleType: true` y `base64Content` = `sha256:<hash>:<ruta absoluta del -youtube.mp4>`
+   (la app lee el archivo; no escribas el base64). Después `share_file` con `permissionId: "anyoneWithLink"` y `role: "reader"`.
+3. **Windsor.ai** (`execute_action`): `connector` `youtube`, `action` `upload_video`, `account` `174015` (canal DanIA
+   Studio) y `params`:
+   - `video_url`: `https://drive.usercontent.google.com/download?id=<ID de Drive>&export=download&confirm=t`
+   - `title`: el título de TikTok (≤ 100 caracteres).
+   - `description`: la descripción de TikTok **sin las menciones** (son cuentas de TikTok) + «Fuentes: …» + «Imágenes de
+     fondo generadas con IA.» + `#Shorts` y los 5 hashtags.
+   - `tags`: 6-8 palabras clave (marca, producto, tema, «noticias IA» o «videojuegos», «DanIA Studio»).
+   - `category_id`: `"28"` (Ciencia y tecnología) en IA, `"20"` (Videojuegos) en videojuegos; `made_for_kids: false`;
+     `privacy_status: "private"`.
+4. Drive: `trash_file` del archivo temporal (su enlace público sigue activo hasta que se vacía la papelera o pasan 30 días;
+   es el mismo vídeo que irá a YouTube).
+5. En la entrega: el enlace, que está **privado**, y cómo terminarlo: YouTube Studio (en el ordenador; según informes
+   recientes, también en la app de Studio) → Contenido → Shorts → el vídeo → **Miniatura** → subir `<Nombre>-miniatura.jpg`
+   (9:16; el canal debe estar verificado) → visibilidad **Pública**. Si responde «publícalo»: `execute_action`
+   `update_video_details` con `video_id` y `privacy_status: "public"`.
+
+Si falta una herramienta (Drive o Windsor.ai), la cuenta pide reconectar o falla un paso, dilo en la entrega y entrega lo
+demás igualmente.
 
 ## Publicación útil (TikTok)
 6 dic: TikTok impulsó el vídeo de Drake y Fortnite (+212 visualizaciones) porque *«a ~21 personas les pareció útil tu
