@@ -20,7 +20,7 @@ img.sh        fotos hiperrealistas generadas con IA en ULTRA HD (2160×3840) + m
 still.sh      hoja de contacto de fotogramas para revisar (remotion/out/sheet.jpg)
 render.sh     render final + audio a -14 LUFS + subtítulos .srt
 yt-ligero.sh  copia ligera (< 7 MB) del vídeo final para subirlo a YouTube (paso 8)
-x-video.sh    copia del vídeo final lista para X (1080×1900, H.264 High, AAC) para publicarla con Typefully (paso 10)
+x-video.sh    copia del vídeo final lista para X (720×1266, H.264 High, AAC, < 10 MB) para publicarla con Typefully (paso 10)
 youtube/      comentarios-respondidos.json: comentarios de YouTube ya revisados por la tarea de respuestas (paso 9)
 tts/          gen.py, assemble.py, numwords.py, fix_timeline.py, audio_fx.py, make_srt.py, voice/ref.wav
 imagegen/     gen.py (RealVisXL V5 Lightning + Real-ESRGAN x4 + Depth Anything V2, en CPU), detext.py (borra textos inventados)
@@ -182,6 +182,12 @@ mensaje de entrega para incluir el enlace.
    `<Nombre>-miniatura.jpg` (9:16; el canal debe estar verificado). Si pide cambiar la visibilidad: `execute_action`
    `update_video_details` con `video_id` y `privacy_status` (`public`, `unlisted` o `private`).
 
+**Límite de Windsor.ai (plan de prueba): 1 subida a YouTube al día** («daily YouTube upload limit for this team: 1 upload
+a day»; se reinicia a medianoche del Pacífico = 9:00 en España peninsular). El 9 dic el vídeo de la mañana gastó la del
+día y el de videojuegos no pudo subirse. Si `upload_video` da ese error: no lo reintentes, borra el temporal de Drive y
+di en la entrega que el vídeo no está en YouTube, a qué hora se puede subir y que, para subir los dos vídeos diarios, hace
+falta un plan de Windsor.ai con más subidas (o subirlo a mano desde la app de YouTube con el archivo de la entrega).
+
 Si falta una herramienta (Drive o Windsor.ai), la cuenta pide reconectar o falla un paso, dilo en la entrega y entrega lo
 demás igualmente.
 
@@ -219,8 +225,10 @@ comentario para fijar lo pega el usuario) ni leer las respuestas dentro de un hi
 ### 10. Publicar en X (Typefully)
 Desde el 9 dic **cada vídeo se publica también en X** (*«Cada vídeo que crees, súbelo también a la cuenta de X»*) con el
 conector de Typefully. Hazlo después de YouTube y antes del mensaje de entrega.
-1. `./x-video.sh stories/<carpeta> <Nombre>` → `<Nombre>-x.mp4` (1080×1900, H.264 High en yuv420p, AAC; ~26 MB para
-   32 s). X admite como mucho 1200×1900 en vertical, así que se recortan 10 px arriba y abajo.
+1. `./x-video.sh stories/<carpeta> <Nombre>` → `<Nombre>-x.mp4` (720×1266, H.264 High en yuv420p a dos pasadas, AAC;
+   ~9,2 MB para 35 s). X admite como mucho 1200×1900 en vertical, así que se recortan 10 px arriba y abajo; y **Typefully
+   en el plan gratuito rechaza vídeos de más de 10 MB** («exceeds the 10 MB size limit for free users», 9 dic), así que
+   se escala a 720 px de ancho y la tasa se calcula para ~9,4 MB.
 2. `list_social_sets` → el `social_set_id` que tenga la cuenta de X (desde el 9 dic, `381556`: @danielLP190, «DanIA
    Studio | Webs, Apps e IA»). Si la lista está vacía, la cuenta de X no está añadida dentro de Typefully: dilo en la
    entrega. `get_social_set_details` lo confirma y da `publishing_quota`: el plan gratuito de Typefully permite **10
