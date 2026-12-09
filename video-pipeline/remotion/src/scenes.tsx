@@ -333,7 +333,7 @@ const StepCard: React.FC<{ at: number; x: number; icon: React.ReactNode; t: stri
   const { fps } = useVideoConfig();
   const s = frame >= at ? popSpring(frame, fps, at) : 0;
   return (
-    <div style={{ position: "absolute", left: x, top: 650, width: 290, height: 250, borderRadius: 26, background: hi ? PINK : "rgba(22,4,18,0.88)", border: `3px solid ${hi ? "#fff" : PINK_L}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 ${hi ? 50 : 26}px ${PINK}${hi ? "" : "88"}`, opacity: s > 0 ? 1 : 0, scale: String(s), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
+    <div style={{ position: "absolute", left: x, top: 760, width: 290, height: 220, borderRadius: 26, background: hi ? PINK : "rgba(22,4,18,0.88)", border: `3px solid ${hi ? "#fff" : PINK_L}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 ${hi ? 50 : 26}px ${PINK}${hi ? "" : "88"}`, opacity: s > 0 ? 1 : 0, scale: String(s), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
       {icon}
       <div style={{ fontFamily: FONT_HEAD, fontSize: 52, lineHeight: 1.05, color: "#fff", textAlign: "center", textShadow: `0 4px 0 ${C.ink}`, whiteSpace: "nowrap" }}>{t}</div>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 800, fontSize: 24, color: hi ? "#fff" : PINK_XL, whiteSpace: "nowrap" }}>{sub}</div>
@@ -378,35 +378,35 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
       <StepCard at={fWeb} x={80} icon={<GlobeIcon size={84} />} t="WEB OFICIAL" sub="thegameawards.com" />
       <StepCard at={fSol} x={395} icon={<BallotBox size={80} draw={interpolate(frame, [fSol + 4, fSol + 10], [0, 1], clamp)} />} t="1 SOLO JUEGO" sub="un voto por persona" />
       <StepCard at={f3} x={710} icon={<ClockIcon size={88} ang={hand} />} t="HASTA LAS 3:00" sub="hora peninsular" hi />
-      <CircleMark at={f3 + 6} w={330} h={290} color={GOLD_L} width={9} style={{ left: 690, top: 630 }} />
+      <CircleMark at={f3 + 6} w={330} h={260} color={GOLD_L} width={9} style={{ left: 690, top: 740 }} />
       {/* la gala: madrugada del viernes, gratis en YouTube y Twitch */}
-      <div style={{ position: "absolute", left: 80, top: 950, width: 400, height: 290, borderRadius: 26, overflow: "hidden", background: "#fff", border: `5px solid ${PINK}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PINK}`, opacity: frame >= fGal ? 1 : 0, scale: String(popSpring(frame, fps, fGal)), rotate: "-2deg" }}>
-        <div style={{ background: PINK, color: "#fff", fontFamily: FONT_HEAD, fontSize: 46, textAlign: "center", padding: "2px 0 6px" }}>LA GALA</div>
+      <div style={{ position: "absolute", left: 80, top: 1004, width: 400, height: 236, borderRadius: 26, overflow: "hidden", background: "#fff", border: `5px solid ${PINK}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PINK}`, opacity: frame >= fGal ? 1 : 0, scale: String(popSpring(frame, fps, fGal)), rotate: "-2deg" }}>
+        <div style={{ background: PINK, color: "#fff", fontFamily: FONT_HEAD, fontSize: 42, lineHeight: 1.2, textAlign: "center", padding: "0 0 4px" }}>LA GALA</div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, padding: "8px 0 0" }}>
-          <div style={{ color: C.ink, fontFamily: FONT_HEAD, fontSize: 120, lineHeight: 1 }}>{frame >= fVie ? "VIE 11" : "JUE 10"}</div>
+          <div style={{ color: C.ink, fontFamily: FONT_HEAD, fontSize: 104, lineHeight: 1 }}>{frame >= fVie ? "VIE 11" : "JUE 10"}</div>
         </div>
-        <div style={{ textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 32, color: PINK, opacity: frame >= fMad ? 1 : 0 }}>DE MADRUGADA EN ESPAÑA</div>
+        <div style={{ marginTop: 6, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 28, color: PINK, whiteSpace: "nowrap", opacity: frame >= fMad ? 1 : 0 }}>MADRUGADA EN ESPAÑA</div>
       </div>
-      <div style={{ position: "absolute", left: 400, top: 900, width: 110, height: 110, scale: String(frame >= fMad ? popSpring(frame, fps, fMad) : 0), rotate: `${Math.sin(frame / 10) * 6}deg`, filter: `drop-shadow(0 0 18px ${GOLD})` }}>
-        <MoonIcon size={110} />
+      <div style={{ position: "absolute", left: 404, top: 960, width: 100, height: 100, scale: String(frame >= fMad ? popSpring(frame, fps, fMad) : 0), rotate: `${Math.sin(frame / 10) * 6}deg`, filter: `drop-shadow(0 0 18px ${GOLD})` }}>
+        <MoonIcon size={100} />
       </div>
-      <Stage3D top={950} height={170} width={250} left={530} fov={26} camera={[0, 0, 10]} fade={0} accent="#FF0000" light="#FFB3B3">
+      <Stage3D top={996} height={160} width={250} left={530} fov={26} camera={[0, 0, 10]} fade={0} accent="#FF0000" light="#FFB3B3">
         <Hero3D at={fYt} spin={0} sway={0.5} float={0.05} turn={-1.2} flips={[fYt + 2]}>
           <Logo3D slug="youtube" size={4.0} />
         </Hero3D>
       </Stage3D>
-      <Stage3D top={950} height={170} width={250} left={760} fov={26} camera={[0, 0, 10]} fade={0} accent="#9146FF" light="#D6C2FF">
+      <Stage3D top={996} height={160} width={250} left={760} fov={26} camera={[0, 0, 10]} fade={0} accent="#9146FF" light="#D6C2FF">
         <Hero3D at={fTw} spin={0} sway={0.5} float={0.05} turn={-1.2} flips={[fTw + 2]}>
           <Logo3D slug="twitch" size={3.5} />
         </Hero3D>
       </Stage3D>
-      <div style={{ position: "absolute", left: 530, width: 480, top: 1140, display: "flex", justifyContent: "center", opacity: frame >= fGra ? 1 : 0, scale: String(popSpring(frame, fps, fGra)) }}>
+      <div style={{ position: "absolute", left: 530, width: 480, top: 1158, display: "flex", justifyContent: "center", opacity: frame >= fGra ? 1 : 0, scale: String(popSpring(frame, fps, fGra)) }}>
         <div style={{ fontFamily: FONT_HEAD, fontSize: 70, color: C.ink, background: GOLD_L, padding: "0 26px 4px", borderRadius: 14, rotate: "-4deg", boxShadow: `0 8px 0 ${C.ink}, 0 0 40px ${GOLD}` }}>GRATIS</div>
       </div>
-      <Shockwave at={f3 + 2} x={855} y={775} color={PINK_L} max={320} />
-      <Sparks at={f3 + 2} x={855} y={775} n={24} seed="tv3" speed={22} colors={["#FFFFFF", PINK_L, GOLD_L]} />
-      <Shockwave at={fVie + 2} x={280} y={1080} color={PINK_L} max={280} width={16} />
-      <Sparks at={fGra} x={770} y={1180} n={20} seed="tvg" speed={20} colors={["#FFFFFF", GOLD_L, PINK_L]} />
+      <Shockwave at={f3 + 2} x={855} y={870} color={PINK_L} max={320} />
+      <Sparks at={f3 + 2} x={855} y={870} n={24} seed="tv3" speed={22} colors={["#FFFFFF", PINK_L, GOLD_L]} />
+      <Shockwave at={fVie + 2} x={280} y={1120} color={PINK_L} max={280} width={16} />
+      <Sparks at={fGra} x={770} y={1200} n={20} seed="tvg" speed={20} colors={["#FFFFFF", GOLD_L, PINK_L]} />
     </AbsoluteFill>
   );
 };
@@ -427,7 +427,7 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
   const fMov = w("movilizan") - 2;
   const sh = useShake(fPer, 10, 16);
   const shM = useShake(fMov, 9, 14);
-  const fade = interpolate(frame, [fPer - 4, fPer + 4], [1, 0.25], clamp);
+  const fade = interpolate(frame, [fPer - 4, fPer + 3], [1, 0], clamp);
   return (
     <AbsoluteFill style={{ translate: `${sh.x + shM.x}px ${sh.y + shM.y}px`, scale: String(punch(frame, fps, fPer, 0.05) * punch(frame, fps, fMov, 0.03)) }}>
       <UhdPhoto dir={IMG_GALA} name="neon" dur={dur} zoom={[1.08, 1.2]} par={[24, -22]} dim={0.5} tint={VIOLET} />
@@ -446,7 +446,7 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
       <div style={{ position: "absolute", inset: 0, opacity: fade }}>
         <Stage3D top={350} height={340} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_XL}>
           <Hero3D at={fGta} spin={0} sway={0.5} float={0.05} turn={-1.6} flips={[fFav]}>
-            <Logo3D slug="rockstargames" size={2.6} />
+            <Logo3D slug="rockstargames" size={3.7} />
           </Hero3D>
         </Stage3D>
         <div style={{ position: "absolute", left: 0, right: 0, top: 700, display: "flex", justifyContent: "center", alignItems: "center", gap: 18, opacity: frame >= fFav ? 1 : 0 }}>
