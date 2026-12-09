@@ -1,9 +1,9 @@
 // Planta 87: the photoreal office (Cycles panorama) mapped on a depth-displaced sphere,
 // plus a live hologram of the tower standing on the desk projector.
 import * as THREE from 'three'
-import { HELICE, buildSkin, buildHelices } from './tower'
+import { HELICE, buildSkin, buildCrown, buildRibs, buildNeedle } from './tower'
 import { holoMaterial, U } from './shaders'
-import { mulberry } from './world'
+import { mulberry } from './city'
 
 // Directions are measured from the panorama camera (Blender → three: x, z, -y).
 export const SPOTS = {
@@ -74,12 +74,14 @@ export class Interior {
   }
 
   private buildHologram() {
-    const p = { ...HELICE, seg: 72, bays: 30 }
+    const p = { ...HELICE, seg: 14, floors: 60, floorH: HELICE.floorH * 2, bays: 30 }
     const cyan = holoMaterial('#62e8ff', 0.85); cyan.uniforms.uScan.value = 1
     const skin = new THREE.Mesh(buildSkin(p), cyan)
-    const helices = buildHelices(p, 0.9).map(g => new THREE.Mesh(g, holoMaterial('#b6fbff', 1.2)))
-    const model = new THREE.Group(); model.add(skin, ...helices)
-    model.scale.set(0.0042, 0.00105, 0.0042)
+    const crown = new THREE.Mesh(buildCrown(p, 10, 24), holoMaterial('#ff8fd8', 0.9))
+    const ribs = new THREE.Mesh(buildRibs(p, 1.6), holoMaterial('#e8fdff', 1.4))
+    const needle = new THREE.Mesh(buildNeedle(p), holoMaterial('#e8fdff', 1.2))
+    const model = new THREE.Group(); model.add(skin, crown, ribs, needle)
+    model.scale.set(0.0027, 0.0011, 0.0027)
     this.holo.add(model)
     // tiny city around the tower
     const rnd = mulberry(87), box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0)
@@ -87,7 +89,7 @@ export class Interior {
     let k = 0
     while (k < n) {
       const a = rnd() * Math.PI * 2, r = 0.1 + Math.sqrt(rnd()) * 0.22
-      const h = 0.015 + rnd() * rnd() * 0.12
+      const h = 0.008 + rnd() * 0.02 + (rnd() < 0.07 ? 0.06 + rnd() * 0.1 : 0)
       m.makeScale(0.014 + rnd() * 0.02, h, 0.014 + rnd() * 0.02).setPosition(Math.cos(a) * r, 0, Math.sin(a) * r)
       inst.setMatrixAt(k++, m)
     }

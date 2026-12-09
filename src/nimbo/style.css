@@ -78,10 +78,17 @@ img { display: block; max-width: 100%; }
 /* ---------------------------------------------------------------- story */
 .story { position: relative; height: 1600vh; z-index: 2; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; pointer-events: none; }
-.beat { position: absolute; max-width: min(36rem, 86vw); opacity: 0; visibility: hidden; text-shadow: 0 1px 18px rgba(6, 8, 30, .45); }
+.beat { position: absolute; max-width: min(36rem, 86vw); opacity: 0; visibility: hidden;
+  text-shadow: 0 1px 2px rgba(6, 10, 30, .35), 0 1px 18px rgba(6, 10, 30, .5); }
+/* the daylight city is bright: small story copy gets near-opaque ink */
+.beat .lede, .beat .body, .beat .cue { color: rgba(243, 245, 255, .92); }
+.pos-hero .lede, .pos-hero .cue { text-shadow: 0 0 2px rgba(6, 10, 30, .55), 0 0 7px rgba(6, 10, 30, .5), 0 1px 18px rgba(6, 10, 30, .45); }
+.pos-hero .lede { position: relative; }
+.pos-hero .lede::before { content: ''; position: absolute; z-index: -1; inset: -55% -14% -55% -22%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(10, 18, 44, .4), rgba(10, 18, 44, .2) 55%, transparent); }
 .beat .display, .beat .num, .beat .mega, .beat .title { text-shadow: 0 0 40px rgba(6, 8, 30, .25); }
-.beat::before { content: ''; position: absolute; inset: -18% -22%; z-index: -1; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(6, 8, 32, .5), transparent); }
+.beat::before { content: ''; position: absolute; inset: -30% -34%; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(10, 20, 50, .3), rgba(10, 20, 50, .12) 60%, transparent); }
 .beat.wide { max-width: min(40rem, 88vw); }
 .pos-hero { left: var(--gutter); bottom: clamp(56px, 11vh, 120px); max-width: min(58rem, 92vw); }
 .pos-tl { left: var(--gutter); top: clamp(96px, 16vh, 180px); }
@@ -99,7 +106,7 @@ img { display: block; max-width: 100%; }
 .ln { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; text-shadow: none; }
 .beat { isolation: isolate; }
 .pos-hero::before, .pos-finale::before { content: ''; position: absolute; z-index: -1; inset: -18% -28% -22% -40%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(8, 10, 34, .42), rgba(8, 10, 34, .18) 60%, transparent); }
+  background: radial-gradient(closest-side, rgba(12, 22, 52, .3), rgba(12, 22, 52, .12) 60%, transparent); }
 .ln > span { display: inline-block; will-change: transform; }
 .lede { margin: clamp(18px, 3vh, 30px) 0 0; max-width: 34rem; font-size: clamp(17px, 1.25vw, 20px); color: var(--papel-2); }
 .cue { display: flex; align-items: center; gap: 12px; margin: 26px 0 0; font-size: 14px; color: var(--papel-2); }
@@ -183,6 +190,7 @@ legend { font-size: 14px; color: var(--papel-2); margin-bottom: 10px; padding: 0
   padding: 8px 14px 8px 10px; border-radius: 999px; border: 1px solid var(--linea); background: rgba(255, 255, 255, .03); transition: border-color .25s, background .25s; }
 .swatches button::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
 .swatches button[aria-checked=true] { border-color: var(--c); background: rgba(255, 255, 255, .08); }
+.swatches button.rainbow::before { background: conic-gradient(#ff5f6d, #ffc46b, #7dff9e, #5fd0ff, #a98bff, #ff5fa8, #ff5f6d); box-shadow: 0 0 10px rgba(255, 140, 200, .7); }
 .cfg-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; padding: 18px 0 0; border-top: 1px solid var(--linea); }
 .cfg-out div { display: grid; gap: 2px; }
 .cfg-out dt { font-size: 12px; color: var(--papel-3); }

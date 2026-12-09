@@ -7,7 +7,7 @@ import { World } from './world'
 import { Interior, SPOTS } from './interior'
 import { Configurator } from './config'
 import { U } from './shaders'
-import { heightOf, HELICE } from './tower'
+import { heightOf, topOf, thetaAtArc, HELICE } from './tower'
 
 gsap.registerPlugin(ScrollTrigger)
 const BASE = import.meta.env.BASE_URL
@@ -48,13 +48,15 @@ const interior = world ? new Interior() : null
 const config = world ? new Configurator(world, $('#disena')) : null
 
 // ------------------------------------------------------------------ story state, animated by the scroll timeline
-const P_IN = 0.4, P_OUT = 0.6, WIN_FLOOR = 87, WIN_TH = 10.5 * (Math.PI * 2 / HELICE.bays)
+// Window of the office: floor 87 (~350 m), a bay near the middle of a face (away from the corner ribs).
+const P_IN = 0.4, P_OUT = 0.6, WIN_FLOOR = 87, WIN_TH = thetaAtArc(HELICE, 19.5 / HELICE.bays)
+const TOP = topOf(HELICE)
 const S = {
-  alpha: 0.55, rho: 1150, y: 170, ty: 345, fov: 36, shift: 0.2, shiftY: 0,
-  win: 0, wdist: 60, align: 0, spin: 0, spinRate: 1, phase: 0, xray: 0, build: 1, flash: 0, clouds: 0,
+  alpha: 0.55, rho: 1580, y: 420, ty: 330, fov: 34, shift: 0.19, shiftY: 0,
+  win: 0, wdist: 60, align: 0, spin: 0, spinRate: 1, phase: 0, xray: 0, explode: 0, build: 1, flash: 0, clouds: 0,
   iyaw: Math.PI, ipitch: 0.02, idolly: -0.7, ifov: 78,
 }
-const crown = { i: 0 }
+const flare = { i: 1 }   // extra kick on the LED ribs when they finish igniting
 const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
 const yaw = (v: THREE.Vector3) => Interior.yawTo(v)
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -63,14 +65,17 @@ function buildTimeline() {
   const m = isMobile()
   const sh = (v: number) => (m ? 0 : v)
   tl.set(S, {}, 0)
-  // ascent around the tower
-  tl.to(S, { alpha: 0.88, rho: m ? 900 : 640, y: 190, ty: m ? 300 : 290, fov: 38, shift: sh(0.17), ease: 'sine.inOut', duration: 0.08 }, 0.02)
-  tl.to(S, { alpha: 1.45, rho: m ? 600 : 400, y: 270, ty: 330, fov: 40, shift: sh(-0.17), ease: 'sine.inOut', duration: 0.07 }, 0.1)
-  tl.to(S, { alpha: 2.05, rho: m ? 520 : 310, y: 390, ty: 430, shift: sh(0.15), ease: 'sine.inOut', duration: 0.065 }, 0.17)
-  tl.to(S, { alpha: 2.45, rho: 190, y: 372, ty: 362, fov: 36, shift: 0, ease: 'sine.inOut', duration: 0.06 }, 0.235)
+  // golden afternoon → sunset → blue hour → night while we climb around the tower
+  tl.to(S, { phase: 1, duration: 0.09, ease: 'sine.inOut' }, 0.08)
+  tl.to(S, { phase: 2, duration: 0.07, ease: 'sine.inOut' }, 0.17)
+  tl.to(S, { phase: 3, duration: 0.08, ease: 'sine.inOut' }, 0.24)
+  tl.to(S, { alpha: 0.9, rho: m ? 1250 : 900, y: 250, ty: m ? 330 : 300, fov: 38, shift: sh(0.17), ease: 'sine.inOut', duration: 0.08 }, 0.02)
+  tl.to(S, { alpha: 1.45, rho: m ? 820 : 560, y: 360, ty: 400, fov: 40, shift: sh(-0.17), ease: 'sine.inOut', duration: 0.07 }, 0.1)
+  tl.to(S, { alpha: 2.05, rho: m ? 700 : 430, y: 560, ty: 560, ease: 'sine.inOut', duration: 0.065 }, 0.17)
+  tl.to(S, { shift: sh(0.15), ease: 'sine.inOut', duration: 0.03 }, 0.207)   // after "El viento…" (right) has gone
+  tl.to(S, { alpha: 2.45, rho: 240, y: 356, ty: 350, fov: 36, shift: 0, ease: 'sine.inOut', duration: 0.06 }, 0.235)
   tl.to(S, { spinRate: 0, duration: 0.03 }, 0.24)
   tl.to(S, { align: 1, duration: 0.055, ease: 'sine.inOut' }, 0.235)   // orbit round to the window of floor 87
-  tl.to(S, { phase: 1, duration: 0.1, ease: 'sine.inOut' }, 0.24)
   // approach the window of floor 87 and go through the glass
   tl.to(S, { win: 1, duration: 0.06, ease: 'power2.inOut' }, 0.29)
   tl.to(S, { wdist: 11, duration: 0.098, ease: 'power2.in' }, 0.29)
@@ -85,25 +90,26 @@ function buildTimeline() {
   tl.to(S, { idolly: 0.55, ipitch: -0.02, ifov: 58, duration: 0.03, ease: 'power2.in' }, P_OUT - 0.03)
   tl.to(S, { flash: 1, duration: 0.01, ease: 'power2.in' }, P_OUT - 0.01)
   tl.to(S, { flash: 0, duration: 0.02, ease: 'power2.out' }, P_OUT)
-  // back outside: pull away while the tower spins on itself
-  tl.set(S, { wdist: 13, fov: 34, alpha: 2.45, rho: 190, y: 372, ty: 362 }, P_OUT)
+  // back outside at night: pull away while the tower spins on itself
+  tl.set(S, { wdist: 13, fov: 34, alpha: 2.45, rho: 240, y: 356, ty: 350 }, P_OUT)
   tl.to(S, { win: 0, duration: 0.05, ease: 'power2.inOut' }, P_OUT + 0.002)
   tl.to(S, { wdist: 60, duration: 0.05, ease: 'power2.out' }, P_OUT)
   tl.to(S, { align: 0, duration: 0.045, ease: 'sine.inOut' }, P_OUT + 0.004)
-  tl.to(S, { alpha: 3.3, rho: m ? 1250 : 980, y: 300, ty: 330, fov: 38, shift: sh(-0.16), duration: 0.09, ease: 'sine.inOut' }, P_OUT + 0.01)
+  tl.to(S, { alpha: 3.3, rho: m ? 1700 : 1250, y: 380, ty: 380, fov: 38, shift: sh(-0.16), duration: 0.09, ease: 'sine.inOut' }, P_OUT + 0.01)
   tl.to(S, { spin: Math.PI * 2, duration: 0.11, ease: 'sine.inOut' }, P_OUT + 0.02)
   tl.to(S, { spinRate: 1, duration: 0.02 }, P_OUT + 0.12)
-  tl.to(S, { shift: sh(0.16), duration: 0.03, ease: 'sine.inOut' }, 0.66)
-  // structure: x-ray, then robotic "printing"
+  tl.to(S, { shift: sh(0.16), duration: 0.028, ease: 'sine.inOut' }, 0.685)   // after "Mírala…" (top right) has gone
+  // structure: the tower comes apart (x-ray), then robotic "printing"
   tl.to(S, { xray: 1, duration: 0.03, ease: 'sine.inOut' }, 0.72)
-  tl.to(S, { alpha: 3.9, rho: m ? 1150 : 820, y: 340, ty: 320, shift: sh(0.18), duration: 0.08, ease: 'sine.inOut' }, 0.72)
-  tl.to(S, { xray: 0, build: 0, duration: 0.012 }, 0.8)
+  tl.to(S, { explode: 1, duration: 0.04, ease: 'power2.inOut' }, 0.725)
+  tl.to(S, { alpha: 3.9, rho: m ? 1600 : 1150, y: 420, ty: 390, shift: sh(0.18), duration: 0.08, ease: 'sine.inOut' }, 0.72)
+  tl.to(S, { xray: 0, explode: 0, build: 0, duration: 0.012 }, 0.8)
   tl.to(S, { build: 1, duration: 0.08, ease: 'none' }, 0.812)
-  tl.to(S, { alpha: 4.6, rho: m ? 1250 : 900, y: 260, ty: 330, shift: sh(-0.17), duration: 0.09, ease: 'sine.inOut' }, 0.8)
-  // finale: rise to the crown at dawn
-  tl.to(S, { phase: 2, duration: 0.08, ease: 'sine.inOut' }, 0.89)
+  tl.to(S, { alpha: 4.6, rho: m ? 1700 : 1300, y: 330, ty: 380, shift: sh(-0.17), duration: 0.09, ease: 'sine.inOut' }, 0.8)
+  // finale: rise to the crown at dawn, above the clouds
+  tl.to(S, { phase: 4, duration: 0.08, ease: 'sine.inOut' }, 0.89)
   tl.to(S, { clouds: 1, duration: 0.04, ease: 'none' }, 0.905)
-  tl.to(S, { alpha: 5.5, rho: m ? 600 : 430, y: 690, ty: m ? 600 : 640, fov: m ? 52 : 44, shift: sh(0.2), shiftY: 0, duration: 0.11, ease: 'sine.inOut' }, 0.89)
+  tl.to(S, { alpha: 5.5, rho: m ? 600 : 430, y: 600, ty: m ? 600 : 612, fov: m ? 54 : 42, shift: sh(0.2), shiftY: 0, duration: 0.11, ease: 'sine.inOut' }, 0.89)
   tl.to({}, { duration: 0.0001 }, 1)
 
   // text beats
@@ -138,7 +144,7 @@ function setHud(floor: number, alt: number) {
   hudLast = key
   hud.floor.textContent = f
   hud.alt.textContent = `+${Math.max(0, Math.round(alt))} m`
-  hud.mark.style.bottom = `${Math.min(100, Math.max(0, alt / 720 * 100))}%`
+  hud.mark.style.bottom = `${Math.min(100, Math.max(0, alt / TOP * 100))}%`
 }
 
 // ------------------------------------------------------------------ projected labels
@@ -154,6 +160,7 @@ function place(el: HTMLElement, p: THREE.Vector3, cam: THREE.Camera, opacity: nu
 
 // ------------------------------------------------------------------ main loop
 let mode: 'story' | 'config' | 'off' = 'story'
+const CFG_PHASE = 1.55   // configurator: between sunset and blue hour, LEDs on
 let last = performance.now(), elapsed = 0
 const story = $('#historia'), cfgSec = $('#disena'), bar = $('#story-bar'), nav = $('.nav')
 const spots = $$('.spot'), tags = $$('.tag')
@@ -177,9 +184,9 @@ function frame() {
     world.activeScene = world.scene; world.activeCamera = world.camera
     world.renderer.toneMapping = THREE.AgXToneMapping
     world.setXray(0); world.setBuild(1); world.finish.uniforms.uFlash.value = 0
-    world.clouds = 0; world.finish.uniforms.uMist.value = 0; world.bloom.strength = 0.7
+    world.setExplode(0); world.setPhase(CFG_PHASE)
+    world.clouds = 0; world.finish.uniforms.uMist.value = 0; world.bloom.strength = world.bloomBase
     config.update(dt, isMobile())
-    world.cam.shift = isMobile() ? 0 : 0.2; world.cam.shiftY = isMobile() ? 0.2 : 0
     world.update(dt, elapsed)
     world.render()
     return
@@ -192,9 +199,8 @@ function frame() {
   world.setPhase(S.phase)
   world.towerSpin = S.spin
   world.autoSpin += dt * 0.045 * (S.spinRate - 1)   // spinRate 1 = normal idle rotation
-  world.setXray(S.xray); world.setBuild(S.build)
-  const halo = (world.halo.material as THREE.ShaderMaterial).uniforms.uI, halo2 = (world.halo2.material as THREE.ShaderMaterial).uniforms.uI
-  halo.value = 7 * crown.i; halo2.value = 5 * crown.i
+  world.setXray(S.xray); world.setExplode(S.explode); world.setBuild(S.build)
+  world.ribMat.uniforms.uBoost.value = flare.i
   const c = world.cam
   let alpha = S.alpha
   const wf = (S.align > 0.0001 || S.win > 0.0001) ? (world.tower.updateMatrixWorld(), world.windowFrame(WIN_FLOOR, WIN_TH)) : null
@@ -227,7 +233,7 @@ function frame() {
   } else {
     world.activeScene = world.scene; world.activeCamera = world.camera
     world.renderer.toneMapping = THREE.AgXToneMapping
-    world.bloom.strength = 0.7 - 0.3 * S.xray - 0.25 * (S.build < 1 ? 1 : 0)
+    world.bloom.strength = world.bloomBase * (1 - 0.35 * S.xray) * (S.build < 1 ? 0.7 : 1)
     const building = S.build < 1 && S.build > 0
     setHud(building ? S.build * HELICE.floors : c.py / HELICE.floorH, building ? S.build * heightOf(HELICE) : c.py)
   }
@@ -292,11 +298,11 @@ function intro() {
   const heroBeat = $('.pos-hero')
   gsap.set(heroBeat, { autoAlpha: 1 })
   const t = gsap.timeline({ delay: 0.25 })
-  if (reduced) { U.uIgnite.value = 1; U.uLed.value = 1; crown.i = 1 }
+  if (reduced) { U.uIgnite.value = 1; U.uLed.value = 1; flare.i = 1 }
   else {
     t.to(U.uIgnite, { value: 1, duration: 3.4, ease: 'power1.inOut' }, 0.2)
     t.to(U.uLed, { value: 1, duration: 2.6, ease: 'power2.inOut' }, 1.1)
-    t.to(crown, { i: 1.8, duration: 0.35, ease: 'power2.out' }, 3.3).to(crown, { i: 1, duration: 1.2, ease: 'power2.inOut' })
+    t.to(flare, { i: 1.9, duration: 0.35, ease: 'power2.out' }, 3.3).to(flare, { i: 1, duration: 1.2, ease: 'power2.inOut' })
   }
   t.fromTo('.pos-hero .ln > span', { yPercent: 110 }, { yPercent: 0, duration: 1.5, stagger: 0.13, ease: 'power4.out' }, reduced ? 0 : 2.3)
   t.fromTo('.pos-hero .lede, .pos-hero .cue', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.15, ease: 'power3.out' }, reduced ? 0 : 3.0)
@@ -304,4 +310,4 @@ function intro() {
 }
 
 boot()
-;(window as any).__nimbo = { get lenis() { return lenis }, tl, S, get world() { return world } }
+;(window as any).__nimbo = { get lenis() { return lenis }, tl, S, get world() { return world }, get config() { return config } }
