@@ -3,4 +3,4 @@
 //   Videojuegos  -> rosa   { accent: "#FF2E88", accentLight: "#FF8FC2" }
 //   (o el color de marca de la empresa protagonista, p. ej. verde Nvidia "#76B900"/"#A6F23A")
 //   Promos de DanIA Studio -> dorado de la web { accent: "#D4A537", accentLight: "#F2C94C" }
-export const THEME = { accent: "#4285F4", accentLight: "#8AB4F8" }; // azul de Google (Nano Banana 3, 9 dic)
+export const THEME = { accent: "#FF2E88", accentLight: "#FF8FC2" }; // rosa de videojuegos (votación del público de The Game Awards, 9 dic)

@@ -1,0 +1,75 @@
+{
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "Últimas horas para votar el premio del público de De Guéim Auórds, y solo quedan cinco juegos."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "finalistas",
+   "gap": 0.3,
+   "text": "GTA seis, Prágmata, Résident Ívil Réquiem, Zelda Ocarina of Taim y Uáderin Uéivs."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: se vota en su web oficial, a un solo juego, hasta las tres de la madrugada. Y la gala es la madrugada del viernes, gratis en Yutúb y Tuích."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: GTA seis parte como favorito, pero este premio lo ganan las comunidades que más se movilizan."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿A cuál votas tú? Te leo en comentarios."
+  }
+ ],
+ "display": [
+  {
+   "spoken": "De Guéim Auórds",
+   "display": "The Game Awards"
+  },
+  {
+   "spoken": "GTA seis",
+   "display": "GTA 6"
+  },
+  {
+   "spoken": "Prágmata",
+   "display": "Pragmata"
+  },
+  {
+   "spoken": "Résident Ívil Réquiem",
+   "display": "Resident Evil Requiem"
+  },
+  {
+   "spoken": "Ocarina of Taim",
+   "display": "Ocarina of Time"
+  },
+  {
+   "spoken": "Uáderin Uéivs",
+   "display": "Wuthering Waves"
+  },
+  {
+   "spoken": "las tres de la madrugada",
+   "display": "las 3:00 de la madrugada"
+  },
+  {
+   "spoken": "Yutúb",
+   "display": "YouTube"
+  },
+  {
+   "spoken": "Tuích",
+   "display": "Twitch"
+  }
+ ],
+ "imagenes": {
+  "urna": "futuristic transparent glass ballot box glowing from inside on a dark reflective floor, hot pink neon rim light, floating light particles, dark background with soft bokeh, cinematic product photography, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
