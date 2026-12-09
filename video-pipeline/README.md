@@ -131,7 +131,7 @@ Incluye cada corte entre escenas (fotogramas `sceneF(id)` −1, +4, +8 y +14) y 
 ```
 Deja `stories/<carpeta>/<Nombre>.mp4`, `.srt` y `<Nombre>-miniatura.jpg`. Comprueba que la duración es ≤ 35 s y mira la miniatura con Read.
 
-### 7. Entregar (en redes no se publica nada automáticamente; en YouTube se sube en privado, paso 8)
+### 7. Entregar (en redes no se publica nada automáticamente, salvo YouTube: se sube en público, paso 8)
 Con **SendUserFile** (status `proactive`) envía el `.mp4`, el `.srt` y la **miniatura** `.jpg`. En el mensaje, en español:
 1. La noticia en 2-3 líneas + **fuentes con enlace**.
 2. **Descripción para TikTok, siempre y lista para copiar** (5 dic: *«siempre con 5 hashtags, título y las menciones necesarias»*), en dos bloques de código:
@@ -141,14 +141,16 @@ Con **SendUserFile** (status `proactive`) envía el `.mp4`, el `.srt` y la **min
 3. **X**: un texto de ≤ 280 caracteres con 2-3 hashtags.
 4. Recordatorio: «Añade la canción de tendencia desde la app de TikTok y activa la etiqueta *Contenido generado por IA*».
 5. Cualquier duda sobre la noticia (dato sin confirmar, cifra que cambia rápido).
-6. El **enlace de YouTube** del paso 8 (privado) y cómo terminarlo: miniatura y visibilidad pública.
+6. El **enlace de YouTube** del paso 8 (ya público) y cómo ponerle la miniatura.
 
 No hagas commit de los vídeos ni de `stories/`.
 
-### 8. Subir a YouTube (privado, canal DanIA Studio)
+### 8. Subir a YouTube (público, canal DanIA Studio)
 Desde el 9 dic **cada vídeo se sube también a YouTube** (*«cada vídeo que crees también súbelo a YouTube»*), en
-**privado**: la conexión no puede poner la miniatura, así que el usuario la añade en YouTube Studio y lo publica (o pide
-«publícalo»). En las demás redes no se publica nada. Hazlo antes del mensaje de entrega para incluir el enlace.
+**público** (*«Necesito que se suba en público… necesito que lo vea la gente»*). La conexión no puede poner la miniatura,
+así que el usuario la añade después en YouTube Studio. En las demás redes no se publica nada. Súbelo solo con el vídeo
+final ya revisado (hojas de contacto, duración, miniatura), porque en cuanto sube lo ve todo el mundo, y antes del
+mensaje de entrega para incluir el enlace.
 1. `./yt-ligero.sh stories/<carpeta> <Nombre>` → `<Nombre>-youtube.mp4` (< 7 MB, HEVC a dos pasadas, SSIM ≈ 0,98) y su
    `sha256`. Hace falta porque el conector de Google Drive solo admite ~7 MB y la subida a YouTube pide un enlace público.
 2. **Google Drive** (conector): `create_file` con `title` «<Nombre> (temporal para YouTube).mp4», `contentMimeType`
@@ -162,13 +164,15 @@ Desde el 9 dic **cada vídeo se sube también a YouTube** (*«cada vídeo que cr
      fondo generadas con IA.» + `#Shorts` y los 5 hashtags.
    - `tags`: 6-8 palabras clave (marca, producto, tema, «noticias IA» o «videojuegos», «DanIA Studio»).
    - `category_id`: `"28"` (Ciencia y tecnología) en IA, `"20"` (Videojuegos) en videojuegos; `made_for_kids: false`;
-     `privacy_status: "private"`.
+     `privacy_status: "public"`.
 4. Drive: `trash_file` del archivo temporal (su enlace público sigue activo hasta que se vacía la papelera o pasan 30 días;
    es el mismo vídeo que irá a YouTube).
-5. En la entrega: el enlace, que está **privado**, y cómo terminarlo: YouTube Studio (en el ordenador; según informes
-   recientes, también en la app de Studio) → Contenido → Shorts → el vídeo → **Miniatura** → subir `<Nombre>-miniatura.jpg`
-   (9:16; el canal debe estar verificado) → visibilidad **Pública**. Si responde «publícalo»: `execute_action`
-   `update_video_details` con `video_id` y `privacy_status: "public"`.
+5. Comprueba que se ve: `curl -s -o /dev/null -w "%{http_code}" "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json"`
+   da `200` si es público (401/403 si sigue privado; mientras YouTube lo procesa puede tardar unos minutos).
+6. En la entrega: el enlace, que ya está **público**, y cómo ponerle la miniatura: YouTube Studio (en el ordenador; según
+   informes recientes, también en la app de Studio) → Contenido → Shorts → el vídeo → **Miniatura** → subir
+   `<Nombre>-miniatura.jpg` (9:16; el canal debe estar verificado). Si pide cambiar la visibilidad: `execute_action`
+   `update_video_details` con `video_id` y `privacy_status` (`public`, `unlisted` o `private`).
 
 Si falta una herramienta (Drive o Windsor.ai), la cuenta pide reconectar o falla un paso, dilo en la entrega y entrega lo
 demás igualmente.
