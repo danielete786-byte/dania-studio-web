@@ -234,7 +234,7 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const fGoo = Math.max(0, w("google") - 2);
   const fLan = w("lanza") - 2;
   const fNano = w("nano") - 2;
-  const f3 = w("3") - 2;
+  const f3 = w("nano") + 12; // «Nano Banana 3» es una sola palabra en la línea de tiempo: el «tres» suena ~0,4 s después
   const fImg = w("imagenes") - 2;
   const fEdi = w("edita") - 2;
   const fCap = w("capas") - 2;
@@ -407,7 +407,7 @@ const Capas: React.FC<SceneProps> = ({ startMs, dur }) => {
       {/* selección del objeto: mira de enfoque */}
       <TargetMark at={fObj} size={220} color={YEL} light={YEL_L} style={{ left: 540 - 110, top: ST_T + ST_H * 0.66 - 110 }} />
       {/* sello gta-fx traducido: «CONFIRMADO · Fuente: Blog de Google · Android Authority · Lanzamiento 8 dic. 2026» */}
-      <GtaFx name="ia9-sello" from={stampFrom} durationInFrames={Math.max(1, Math.min(stampLen, dur - stampFrom))} style={{ translate: "0 -40px" }} />
+      <GtaFx name="ia9-sello" from={stampFrom} durationInFrames={Math.max(1, Math.min(stampLen, dur - stampFrom))} style={{ scale: "0.7", transformOrigin: "66px 1413px", translate: "0 -138px" }} />
       {/* «LA IA RELLENA LO DE DETRÁS» */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 1000 }}>
         <Pill at={fRel} size={36} border={GREEN_L} glow={GREEN}>
@@ -775,14 +775,15 @@ const CUT_SFX: Record<string, string> = { lema: TRANS_SFX.iris, capas: TRANS_SFX
 
 export const SfxCues: React.FC = () => {
   const at = (segId: string, q: string, n = 0) => wordF(segId, q, 0, n);
+  const f3 = at("hook", "nano") + 14; // el «tres» de «Nano Banana 3»
   return (
     <>
       {/* gancho: obturador + golpe, el logo, el «3» y «edita por capas» */}
       <Sfx at={0} src="boom" volume={0.45} />
       <Sfx at={0} src={TRANS_SFX.iris} volume={0.42} />
       <Sfx at={Math.max(1, at("hook", "google"))} src="pop" volume={0.3} />
-      <Sfx at={at("hook", "3") - 6} src="riser" volume={0.2} />
-      <Sfx at={at("hook", "3") - 2} src="impact" volume={0.42} />
+      <Sfx at={f3 - 6} src="riser" volume={0.2} />
+      <Sfx at={f3 - 2} src="impact" volume={0.42} />
       <Sfx at={at("hook", "imagenes") - 2} src="blip" volume={0.26} />
       <Sfx at={at("hook", "edita") - 2} src="whoosh" volume={0.26} />
       <Sfx at={at("hook", "capas") - 2} src="stamp" volume={0.4} />
