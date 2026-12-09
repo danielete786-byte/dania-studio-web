@@ -166,7 +166,7 @@ type LayerStackProps = {
 const LayerStack: React.FC<LayerStackProps> = ({ left, top, w, h, explode, rx, ry, photo, tags = [0, 0, 0], obj = { x: 0.55, y: 0.62, o: 1, s: 1 }, hole = { x: 0.55, y: 0.62 }, fill = 0, holeOn = 0, sel = 0, text = "¡HOLA!" }) => {
   const frame = useCurrentFrame();
   const gap = 150 * explode;
-  const tagStyle = (bg: string, fg: string, o: number): React.CSSProperties => ({
+  const tagStyle = (bg: string, fg: string, o: number, pos: React.CSSProperties = {}): React.CSSProperties => ({
     position: "absolute",
     left: -18,
     top: -26,
@@ -182,6 +182,7 @@ const LayerStack: React.FC<LayerStackProps> = ({ left, top, w, h, explode, rx, r
     scale: String(0.6 + 0.4 * o),
     transformOrigin: "0 100%",
     whiteSpace: "nowrap",
+    ...pos,
   });
   const bw = 0.42 * w * obj.s; // tamaño del plátano
   const hw = 0.38 * w;
@@ -203,7 +204,7 @@ const LayerStack: React.FC<LayerStackProps> = ({ left, top, w, h, explode, rx, r
               </div>
             ) : null}
           </div>
-          <div style={tagStyle(BLUE, "#fff", tags[0])}>FONDO</div>
+          <div style={tagStyle(BLUE, "#fff", tags[0], { left: "auto", right: -18, transformOrigin: "100% 100%" })}>FONDO</div>
         </div>
         {/* OBJETOS: el plátano */}
         <div style={{ position: "absolute", inset: 0, transform: "translateZ(0px)", borderRadius: 22, border: `3px dashed rgba(255,224,138,${0.9 * explode})`, background: `rgba(251,188,5,${0.06 * explode})` }}>
@@ -211,7 +212,7 @@ const LayerStack: React.FC<LayerStackProps> = ({ left, top, w, h, explode, rx, r
             <Banana size={bw} />
             {sel > 0.01 ? <div style={{ position: "absolute", inset: -12, borderRadius: 18, border: `4px solid ${YEL}`, boxShadow: `0 0 24px ${YEL}`, opacity: sel }} /> : null}
           </div>
-          <div style={tagStyle(YEL, C.ink, tags[1])}>OBJETOS</div>
+          <div style={tagStyle(YEL, C.ink, tags[1], { top: "40%" })}>OBJETOS</div>
         </div>
         {/* TEXTO */}
         <div style={{ position: "absolute", inset: 0, transform: `translateZ(${gap}px)`, borderRadius: 22, border: `3px dashed rgba(129,230,160,${0.9 * explode})`, background: `rgba(52,168,83,${0.05 * explode})` }}>
@@ -345,7 +346,7 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
           <div style={{ marginTop: 12, fontFamily: FONT_HEAD, fontSize: 118, color: "#fff", background: BLUE, padding: "0 30px 10px", rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${BLUE}` }}>MENOS DE 1 MINUTO</div>
         </Slam>
       </div>
-      <CircleMark at={fMenos + 2} w={760} h={250} color={YEL_L} width={10} style={{ left: 160, top: 1040 }} />
+      <CircleMark at={fMenos + 2} w={530} h={248} color={YEL_L} width={10} style={{ left: 528, top: 1036 }} />
     </AbsoluteFill>
   );
 };
