@@ -1,0 +1,52 @@
+{
+  "segments": [
+    {
+      "id": "hook",
+      "gap": 0.25,
+      "text": "Nvidia deja a Jensen Huang con un sueldo de un dólar al año, y revela tres investigaciones en Estados Unidos."
+    },
+    {
+      "id": "lema",
+      "gap": 0.3,
+      "text": "Te lo cuento en menos de un minuto."
+    },
+    {
+      "id": "informe",
+      "gap": 0.3,
+      "text": "Su informe trimestral, entregado tarde, dice que tres agencias investigan asuntos ligados a Megaspeed."
+    },
+    {
+      "id": "util",
+      "gap": 0.3,
+      "text": "Lo útil: ese dólar de sueldo durará hasta dos mil veintiocho, y el informe ya recoge varias demandas de inversores."
+    },
+    {
+      "id": "opinion",
+      "gap": 0.3,
+      "text": "Mi opinión: el dólar es un gesto, porque su fortuna está en acciones; lo que de verdad puede doler son las investigaciones."
+    },
+    {
+      "id": "cierre",
+      "gap": 0.0,
+      "text": "¿Debería seguir Huang al frente? Te leo en comentarios."
+    }
+  ],
+  "display": [
+    {
+      "spoken": "un dólar",
+      "display": "1 dólar"
+    },
+    {
+      "spoken": "tres",
+      "display": "3"
+    },
+    {
+      "spoken": "dos mil veintiocho",
+      "display": "2028"
+    }
+  ],
+  "imagenes": {
+    "chip": "macro shot of a powerful AI graphics processor chip on a dark circuit board, glowing neon green circuit traces, tiny green particles of light, shallow depth of field, studio product photography, photorealistic, ultra detailed, no people, no text, no logos",
+    "evidencia": "a single computer chip sealed inside a transparent plastic evidence bag lying on a black metal table under a harsh spotlight, dark room, forensic investigation mood, green accent light, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no labels"
+  }
+}
