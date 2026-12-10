@@ -140,11 +140,12 @@ Con **SendUserFile** (status `proactive`) envía el `.mp4`, el `.srt` y la **min
    - **Título** (≤ 70 caracteres).
    - **Descripción** (150-400 caracteres sin contar menciones ni hashtags): la noticia en 2-3 frases fieles al vídeo, con las palabras que la gente busca (juego, marca o persona + lo que ha pasado); una línea **«📌 Lo útil: …»** (fecha, hora de España, precio, plataforma, dónde verlo o cómo conseguirlo); una línea **«💬 Mi opinión: …»** (la del vídeo); la pregunta del cierre + «Te leo en comentarios 👇»; luego las **menciones necesarias** (cuenta oficial de TikTok de la empresa o marca protagonista y del medio fuente) y al final **exactamente 5 hashtags** (empresa, tema, sector y formato).
    - Solo se mencionan cuentas **comprobadas**: las de `remotion/src/data/tiktok-handles.json`; si falta una, confírmala en la web o el centro de ayuda oficial de la empresa (o en el anuncio del propio medio) y añádela al archivo. Si no se puede confirmar, no se menciona y se avisa.
-3. **X**: el texto (≤ 280 caracteres, contando cada emoji como 2, con 2-3 hashtags) que se publica con el vídeo en el
-   paso 10, y la hora a la que sale.
+3. **X**: el texto (≤ 280 caracteres, contando cada emoji como 2, con 2-3 hashtags) y si se ha programado en X (paso 10:
+   solo los vídeos más importantes) con la hora a la que sale, o por qué no; y cuántas publicaciones quedan este mes.
 4. Recordatorio: «Añade la canción de tendencia desde la app de TikTok y activa la etiqueta *Contenido generado por IA*».
 5. Cualquier duda sobre la noticia (dato sin confirmar, cifra que cambia rápido).
-6. El **enlace de YouTube** del paso 8 (ya público) y cómo ponerle la miniatura.
+6. El **enlace de YouTube** del paso 8 (ya público) y cómo ponerle la miniatura; o, si ese vídeo no va a YouTube (paso 8:
+   uno al día), decirlo.
 7. **Comentario para fijar** (9 dic: *«añádele algún comentario intentando animar a la gente que conteste»*), listo para
    copiar en un bloque de código: una pregunta fácil de contestar sobre la noticia del vídeo (mejor con opciones o un
    número, para responder en un segundo), un toque personal y la invitación a contestar («os voy contestando»). La
@@ -182,11 +183,17 @@ mensaje de entrega para incluir el enlace.
    `<Nombre>-miniatura.jpg` (9:16; el canal debe estar verificado). Si pide cambiar la visibilidad: `execute_action`
    `update_video_details` con `video_id` y `privacy_status` (`public`, `unlisted` o `private`).
 
-**Límite de Windsor.ai (plan de prueba): 1 subida a YouTube al día** («daily YouTube upload limit for this team: 1 upload
-a day»; se reinicia a medianoche del Pacífico = 9:00 en España peninsular). El 9 dic el vídeo de la mañana gastó la del
-día y el de videojuegos no pudo subirse. Si `upload_video` da ese error: no lo reintentes, borra el temporal de Drive y
-di en la entrega que el vídeo no está en YouTube, a qué hora se puede subir y que, para subir los dos vídeos diarios, hace
-falta un plan de Windsor.ai con más subidas (o subirlo a mano desde la app de YouTube con el archivo de la entrega).
+**Un vídeo al día en YouTube** (10 dic, sin pagar plan: *«En YouTube sigue subiendo uno»*). El plan de prueba de
+Windsor.ai solo permite **1 subida a YouTube al día** («daily YouTube upload limit for this team: 1 upload a day»; se
+reinicia a medianoche del Pacífico = 9:00 en España peninsular). El 9 dic el vídeo de la mañana gastó la del día y el de
+videojuegos no pudo subirse. Por eso:
+- **IA (mañana)**: se sube siempre, a partir de las 9:00. Si el vídeo está listo antes, se entrega primero (diciendo que
+  YouTube va a partir de las 9:00) y, pasadas las 9:00, se sube y se manda un mensaje corto con el enlace.
+- **Videojuegos (tarde)**: no se sube a YouTube, salvo que ese día no se haya podido subir el de IA (mírese en la entrega
+  de la mañana). En la entrega se dice que no va a YouTube porque la subida del día es la del vídeo de IA.
+- Si `upload_video` da el error del límite: no lo reintentes, borra el temporal de Drive y di en la entrega que el vídeo
+  no está en YouTube y a qué hora se podría subir (o que se puede subir a mano desde la app de YouTube con el archivo de
+  la entrega).
 
 Si falta una herramienta (Drive o Windsor.ai), la cuenta pide reconectar o falla un paso, dilo en la entrega y entrega lo
 demás igualmente.
@@ -223,8 +230,18 @@ comentario para fijar lo pega el usuario) ni leer las respuestas dentro de un hi
    usuario deba mirar: un comentario para moderar, una pregunta sin respuesta o un fallo de la conexión.
 
 ### 10. Publicar en X (Typefully)
-Desde el 9 dic **cada vídeo se publica también en X** (*«Cada vídeo que crees, súbelo también a la cuenta de X»*) con el
-conector de Typefully. Hazlo después de YouTube y antes del mensaje de entrega.
+Desde el 9 dic los vídeos se publican también en X (*«Cada vídeo que crees, súbelo también a la cuenta de X»*) con el
+conector de Typefully, pero desde el 10 dic, sin pagar plan, **solo los más importantes** (*«No lo pagues, solo subiremos
+en X los 8 que consideremos más importantes»*): el plan gratuito de Typefully da **10 publicaciones al mes** y se renueva
+el día 1. Hazlo después de YouTube y antes del mensaje de entrega.
+0. **¿Va a X?** `get_social_set_details` (`381556`) → `publishing_quota` (`remaining`, `resets_at`). Publícalo solo si
+   `remaining` > 0 y la noticia es de las más importantes de la semana, no solo la del día: una empresa, un juego o una
+   persona muy conocidos con un anuncio, un lanzamiento, una cifra, una fecha o una polémica de primera línea que esté en
+   varios medios grandes (p. ej. un modelo nuevo de OpenAI o Google, Nvidia, la fecha o un retraso de GTA 6, los
+   ganadores de The Game Awards). Reparte el cupo hasta `resets_at`: unas 2 publicaciones por semana (con 8 para los 21
+   días que quedaban de diciembre, una cada 2-3 días); si se gasta una antes de tiempo, la siguiente, para una noticia aún
+   más fuerte. Ante la duda, no. Si no va a X, sáltate los pasos 1-4 y en la entrega da igualmente el texto para X, di
+   por qué no se ha publicado y cuántas quedan, y que, si el usuario lo pide, se programa al momento.
 1. `./x-video.sh stories/<carpeta> <Nombre>` → `<Nombre>-x.mp4` (720×1266, H.264 High en yuv420p a dos pasadas, AAC;
    ~9,2 MB para 35 s). X admite como mucho 1200×1900 en vertical, así que se recortan 10 px arriba y abajo; y **Typefully
    en el plan gratuito rechaza vídeos de más de 10 MB** («exceeds the 10 MB size limit for free users», 9 dic), así que
@@ -242,8 +259,9 @@ conector de Typefully. Hazlo después de YouTube y antes del mensaje de entrega.
    = dentro de 15 minutos, con zona horaria: `TZ=Europe/Madrid date -d '+15 min' +%Y-%m-%dT%H:%M:00%:z`. No uses
    `publish_at: "now"`: Typefully exige que el usuario confirme cada publicación inmediata, y una programada se puede
    cancelar.
-5. En la entrega: el texto, la hora a la que sale y que, si responde «cancela X» antes, se borra con `delete_draft`. Si
-   pide publicarlo ya y lo confirma, `edit_draft` con `publish_at: "now"` y `confirm_publish: true`.
+5. En la entrega: el texto, la hora a la que sale, cuántas publicaciones quedan este mes y que, si responde «cancela X»
+   antes, se borra con `delete_draft`. Si pide publicarlo ya y lo confirma, `edit_draft` con `publish_at: "now"` y
+   `confirm_publish: true`.
 
 Si falta el conector o falla un paso, dilo en la entrega y entrega lo demás igualmente.
 
