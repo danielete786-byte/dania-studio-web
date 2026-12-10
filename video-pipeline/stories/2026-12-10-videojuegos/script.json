@@ -1,0 +1,52 @@
+{
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "Esta noche se entregan De Guéim Auórds, y seis juegos pelean por el premio al mejor del año."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "nominados",
+   "gap": 0.3,
+   "text": "GTA seis, Résident Ívil Réquiem, Zelda Ocarina of Taim, Cero Cero Siete Ferst Láit, Cóntrol Résonant y Fántom Bléid Zíro."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: en España empieza a las dos de la madrugada del viernes, y se puede ver gratis en Yutúb, Tuích y Tiktok."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: GTA seis lo tiene casi hecho, pero Résident Ívil Réquiem es el que puede dar la campanada."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Cuál crees que gana? Te leo en comentarios."
+  }
+ ],
+ "display": [
+  {"spoken": "De Guéim Auórds", "display": "The Game Awards"},
+  {"spoken": "GTA seis", "display": "GTA 6"},
+  {"spoken": "Résident Ívil Réquiem", "display": "Resident Evil Requiem"},
+  {"spoken": "Ocarina of Taim", "display": "Ocarina of Time"},
+  {"spoken": "Cero Cero Siete Ferst Láit", "display": "007 First Light"},
+  {"spoken": "Cóntrol Résonant", "display": "Control Resonant"},
+  {"spoken": "Fántom Bléid Zíro", "display": "Phantom Blade Zero"},
+  {"spoken": "las dos de la madrugada", "display": "las 2:00 de la madrugada"},
+  {"spoken": "Yutúb", "display": "YouTube"},
+  {"spoken": "Tuích", "display": "Twitch"},
+  {"spoken": "Tiktok", "display": "TikTok"},
+  {"spoken": "seis", "display": "6"}
+ ],
+ "imagenes": {
+  "escenario": "grand empty awards ceremony theater stage at night, a tall golden trophy statue on a glossy black pedestal under dramatic spotlights, falling golden and magenta confetti, haze and light beams, deep pink and violet stage lights, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos, no screens with writing",
+  "noche": "cozy dark living room late at night lit only by the glow of a large wall television showing abstract pink and gold stage lights, a game controller and a bowl of popcorn on the sofa, magenta neon accent light, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no clock"
+ }
+}
