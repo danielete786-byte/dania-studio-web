@@ -1,0 +1,20 @@
+{
+  "display": [
+    {"spoken": "Clod", "display": "Claude"},
+    {"spoken": "Yéminai", "display": "Gemini"},
+    {"spoken": "Uórkspeis", "display": "Workspace"}
+  ],
+  "segments": [
+    {"id": "hook", "gap": 0.25, "text": "Google mete a Clod y a OpenAI dentro de Yéminai, su agente para empresas."},
+    {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+    {"id": "minis", "gap": 0.3, "text": "Ya llega a empresas de todo el mundo, y estrena los Minis: compañeros de IA con su propio correo."},
+    {"id": "util", "gap": 0.3, "text": "Lo útil: si tu empresa usa Google Uórkspeis, ya puede activar Clod, y OpenAI llega en prueba la semana que viene."},
+    {"id": "opinion", "gap": 0.3, "text": "Mi opinión: jugada maestra, porque nadie quiere casarse con un solo modelo."},
+    {"id": "cierre", "gap": 0.0, "text": "¿Dejarías trabajar a un Mini en tu equipo? Te leo en comentarios."}
+  ],
+  "imagenes": {
+    "oficina": "futuristic glass office at night with floating holographic AI assistant panels glowing in blue, violet and warm orange light above empty desks, city lights through tall windows, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no screens with writing",
+    "nucleo": "three glowing streams of light in blue, orange and white converging into one bright AI core sphere inside a dark futuristic server hall, volumetric light, reflections on a glossy floor, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+    "correo": "a glowing holographic envelope floating above a minimalist dark desk next to a closed laptop, soft blue and violet ambient light, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no screens with writing"
+  }
+}
