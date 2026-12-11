@@ -14,8 +14,8 @@
  * trofeo dorado (Trophy3D) que cae en «juego del año», récord con el trofeo y el logo en el cierre; los 8 premios se
  * encienden uno a uno con la voz, dirección de arte tachada (para Zelda, logo de Nintendo), 8 + 2 = 10 «récord histórico»,
  * tarjeta «MI OPINIÓN» con trofeos que se reparten, toque en SÍ y en NO (sin elegir) y dos efectos gta-fx en español
- * (sello «CONFIRMADO · The Game Awards · gala oficial · 10 dic. 2026» y misión «Lo útil · Phantom Blade Zero: mejor
- * acción → Pokémon Pokopia: mejor juego familiar»).
+ * (sello «CONFIRMADO · The Game Awards · gala oficial · 10 dic. 2026» y misión «Lo útil · Phantom Blade Zero» →
+ * «Pokémon Pokopia: mejor juego familiar»; el título largo se salía por los lados).
  * Logos reales: node src/tools/logos.mjs rockstargames nintendo (Pokémon y The Game Awards no están: se escriben).
  */
 import React from "react";
@@ -461,7 +461,7 @@ const RecordScene: React.FC<SceneProps> = ({ startMs, dur }) => {
 };
 
 // =====================================================================
-// 5. LO ÚTIL — misión gta-fx «Lo útil · Phantom Blade Zero: mejor acción» → «Pokémon Pokopia: mejor juego familiar»; dos
+// 5. LO ÚTIL — misión gta-fx «Lo útil · Phantom Blade Zero» → «Pokémon Pokopia: mejor juego familiar»; dos
 //    tarjetas de premiados para descubrir otros juegos (sobre los ocho trofeos dorados)
 // =====================================================================
 const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
