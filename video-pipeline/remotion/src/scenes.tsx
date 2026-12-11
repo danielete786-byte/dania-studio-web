@@ -45,6 +45,7 @@ const NO_L = "#F6A39B";
 const GOLD = "#FBBC04"; // amarillo Google
 const GOLD_L = "#FDE293";
 const BLUES: [string, string, string] = ["#FFFFFF", BLUE_L, BLUE];
+const GEMINI = "#3186FF"; // la estrella de Gemini en 3D, de un solo color (Logo3D no pinta su degradado de varios colores)
 const GEM_GRAD = `linear-gradient(90deg, ${BLUE} 0%, ${VIOLET} 100%)`;
 
 // transiciones del tema: «glitch» (modelos y software) en azul Google
@@ -219,7 +220,7 @@ const HookLogos: React.FC<{ fCla: number; fOpe: number; fDen: number; fGem: numb
       </Hero3D>
       {frame >= fGem - 4 ? (
         <Hero3D at={fGem - 4} spin={0} sway={0.4} float={0.05} turn={-2.4}>
-          <Logo3D slug="gemini" size={2.9} />
+          <Logo3D slug="gemini" size={2.9} color={GEMINI} />
         </Hero3D>
       ) : null}
       <Hero3D at={fCla} position={posC} scale={sc} spin={0} sway={0.35} float={0.04} turn={-1.4}>
@@ -572,7 +573,7 @@ const OrbitModels: React.FC<{ at: number }> = ({ at }) => {
         const a = (i / items.length) * Math.PI * 2 + t * 0.045;
         return (
           <Hero3D key={it.slug} at={at + 3 + i * 4} spin={0} sway={0.3} float={0.03} turn={-1.2} position={[Math.cos(a) * 2.5, Math.sin(a) * 0.35 - 0.05, Math.sin(a) * 1.5]}>
-            <Logo3D slug={it.slug} size={it.size} />
+            <Logo3D slug={it.slug} size={it.size} color={it.slug === "gemini" ? GEMINI : undefined} />
           </Hero3D>
         );
       })}
@@ -689,7 +690,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
       {/* logo real de Gemini en 3D y un Mini (ilustración) */}
       <Stage3D top={450} height={440} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={VIOLET_L}>
         <Hero3D at={-6} spin={0} sway={0.5} float={0.06} turn={-1.4} flips={[fEqu]} position={[-1.2, 0, 0]}>
-          <Logo3D slug="gemini" size={2.6} />
+          <Logo3D slug="gemini" size={2.6} color={GEMINI} />
         </Hero3D>
       </Stage3D>
       <div style={{ position: "absolute", left: 590, top: 520 + Math.sin(frame / 9) * 8, opacity: frame >= fMin ? 1 : 0, scale: String(popSpring(frame, fps, fMin)), rotate: `${Math.sin(frame / 11) * 5}deg` }}>
@@ -763,12 +764,12 @@ export const Thumbnail: React.FC = () => (
     <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
       <div style={{ marginTop: 22 }}>
-        <MetalText text="GEMINI" size={170} top="#FFFFFF" mid={BLUE_L} bot={BLUE} shineAt={-100} glow={BLUE} />
+        <MetalText text="GOOGLE" size={170} top="#FFFFFF" mid={BLUE_L} bot={BLUE} shineAt={-100} glow={BLUE} />
       </div>
     </div>
     <Stage3D left={40} top={560} width={1000} height={460} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={VIOLET_L}>
       <Hero3D at={-60} spin={0} float={0} rotation={[0.05, 0.32, 0]}>
-        <Logo3D slug="gemini" size={2.9} />
+        <Logo3D slug="gemini" size={2.9} color={GEMINI} />
       </Hero3D>
       <Hero3D at={-60} spin={0} float={0} position={[-3.3, -0.35, 0.4]} rotation={[0.05, 0.42, 0]}>
         <Logo3D slug="claude" size={1.65} />
