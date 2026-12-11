@@ -146,7 +146,7 @@ const HookModels: React.FC<{ fJue: number }> = ({ fJue }) => {
         <Logo3D slug="rockstargames" size={2.8} />
       </Hero3D>
       {frame >= fJue - 2 ? (
-        <Hero3D at={fJue - 2} spin={0.02} float={0.06} turn={-1.8} position={[0.55, 0.05, 0.6]} scale={1.18}>
+        <Hero3D at={fJue - 2} spin={0.02} float={0.06} turn={-1.8} position={[0.55, -0.08, 0.6]} scale={0.98}>
           <Trophy3D at={fJue - 2} accent={GOLD} />
         </Hero3D>
       ) : null}
@@ -166,7 +166,7 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const shA = useShake(fJue + 4, 10, 16);
   const shB = useShake(fOch + 2, 8, 12);
   const z = punch(frame, fps, fJue + 4, 0.05) * punch(frame, fps, fOch + 2, 0.04);
-  const STAGE_TOP = 420;
+  const STAGE_TOP = 476;
   return (
     <AbsoluteFill style={{ background: "#0a0410" }}>
       <AbsoluteFill style={{ scale: String(z), translate: `${shA.x + shB.x}px ${shA.y + shB.y}px` }}>
@@ -189,7 +189,7 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
           </Pill>
         </div>
         {/* logo real de Rockstar en 3D y el trofeo que cae en «juego del año» */}
-        <Stage3D top={STAGE_TOP} height={540} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={GOLD_L}>
+        <Stage3D top={STAGE_TOP} height={486} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={GOLD_L}>
           <HookModels fJue={fJue} />
         </Stage3D>
         <Shockwave at={fGta + 2} x={540} y={STAGE_TOP + 270} color={PINK_L} max={340} width={16} />
@@ -417,9 +417,9 @@ const RecordScene: React.FC<SceneProps> = ({ startMs, dur }) => {
         </div>
       </div>
       {/* fase B: 8 + 2 = 10, récord histórico */}
-      <Stage3D top={250} height={420} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={GOLD_L}>
+      <Stage3D top={262} height={410} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={GOLD_L}>
         {frame >= fDos - 4 ? (
-          <Hero3D at={fDos - 4} spin={0.025} float={0.06} turn={-1.6} scale={1.3} flips={[fRec]}>
+          <Hero3D at={fDos - 4} spin={0.025} float={0.06} turn={-1.6} scale={0.92} position={[0, -0.1, 0]} flips={[fRec]}>
             <Trophy3D at={fDos - 4} accent={GOLD} />
           </Hero3D>
         ) : null}
@@ -548,8 +548,8 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
         </div>
       </div>
       {/* el trofeo en 3D */}
-      <Stage3D top={330} height={440} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={GOLD_L}>
-        <Hero3D at={-4} spin={0.02} float={0.06} turn={-1.4} scale={1.35} flips={[fMer]}>
+      <Stage3D top={356} height={420} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={GOLD_L}>
+        <Hero3D at={-4} spin={0.02} float={0.06} turn={-1.4} scale={0.98} position={[0, -0.08, 0]} flips={[fMer]}>
           <Trophy3D at={-4} accent={GOLD} />
         </Hero3D>
       </Stage3D>
@@ -579,8 +579,8 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
         </Slam>
       </div>
       {[-2, -1, 1, 2].map((d, i) => (
-        <div key={d} style={{ position: "absolute", left: 540 - 36 + d * 230 * spread, top: 1080 - 90 * spread + Math.abs(d) * 30 * spread, opacity: spread, rotate: `${d * 8 * spread}deg`, filter: `drop-shadow(0 0 12px ${GOLD})` }}>
-          <TrophyIcon size={72} color={i % 2 ? GOLD : GOLD_L} />
+        <div key={d} style={{ position: "absolute", left: 540 - 46 + d * 205 * spread, top: 1176 + Math.abs(d) * 14 * spread, opacity: spread, rotate: `${d * 8 * spread}deg`, filter: `drop-shadow(0 0 12px ${GOLD})` }}>
+          <TrophyIcon size={92} color={i % 2 ? GOLD : GOLD_L} />
         </div>
       ))}
       <Shockwave at={fMer + 2} x={540} y={860} color={GOLD_L} max={480} />
@@ -617,7 +617,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
         <MaskLine delay={0} size={84} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22 }}>
           ¿Merecía GTA 6
         </MaskLine>
-        <MaskLine delay={Math.max(2, fJue - 4)} size={84} color={GOLD_L} shadow={C.ink}>
+        <MaskLine delay={Math.max(2, fJue - 4)} size={84} color={GOLD_L} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22 }}>
           el juego del año?
         </MaskLine>
       </div>
@@ -715,7 +715,7 @@ export const Thumbnail: React.FC = () => (
     <div style={{ position: "absolute", left: 0, right: 0, top: 1050, display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
       <div style={{ fontFamily: FONT_HEAD, fontSize: 136, lineHeight: 1.1, color: C.ink, background: GOLD_GRAD, padding: "0 48px 6px", borderRadius: 24, rotate: "-3deg", boxShadow: `0 14px 0 ${C.ink}, 0 0 80px ${GOLD}aa`, whiteSpace: "nowrap" }}>JUEGO DEL AÑO</div>
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.12, color: "#fff", background: PINK, padding: "0 34px 4px 22px", borderRadius: 16, rotate: "2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PINK}aa`, whiteSpace: "nowrap" }}>
-        <TrophyIcon size={80} />8 PREMIOS · RÉCORD
+        <TrophyIcon size={80} />8 PREMIOS EN UNA NOCHE
       </div>
       <div style={{ fontFamily: FONT_HEAD, fontSize: 60, lineHeight: 1, color: "#fff", WebkitTextStroke: `4px ${C.ink}`, paintOrder: "stroke", textShadow: `0 6px 0 ${C.ink}` }}>THE GAME AWARDS 2026</div>
     </div>
