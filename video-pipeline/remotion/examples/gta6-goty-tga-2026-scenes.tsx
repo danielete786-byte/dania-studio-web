@@ -496,11 +496,11 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
       {/* misión gta-fx traducida */}
       <GtaFx name="vj11-objetivo" from={fxFrom} durationInFrames={fxLen} style={{ translate: "0 20px" }} />
       {/* otros premiados para descubrir */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 690, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, letterSpacing: "0.06em", color: PINK_XL, opacity: frame >= fPha - 6 ? 1 : 0 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 736, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, letterSpacing: "0.06em", color: PINK_XL, opacity: frame >= fPha - 6 ? 1 : 0 }}>
         OTROS PREMIADOS PARA DESCUBRIR
       </div>
       {cards.map((k, i) => (
-        <div key={k.name} style={{ position: "absolute", left: 80, right: 80, top: 750 + i * 196, height: 172, borderRadius: 26, background: "rgba(16,6,24,0.9)", border: `3px solid ${k.cl}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 34px ${k.c}66`, display: "flex", alignItems: "center", gap: 22, padding: "0 28px", opacity: frame >= k.at ? 1 : 0, scale: String(popSpring(frame, fps, k.at)) }}>
+        <div key={k.name} style={{ position: "absolute", left: 80, right: 80, top: 796 + i * 196, height: 172, borderRadius: 26, background: "rgba(16,6,24,0.9)", border: `3px solid ${k.cl}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 34px ${k.c}66`, display: "flex", alignItems: "center", gap: 22, padding: "0 28px", opacity: frame >= k.at ? 1 : 0, scale: String(popSpring(frame, fps, k.at)) }}>
           <div style={{ scale: String(frame >= k.win ? popSpring(frame, fps, k.win) : 0.0001), rotate: `${Math.sin(frame / 6 + i) * 6}deg`, filter: `drop-shadow(0 0 14px ${GOLD})` }}>
             <TrophyIcon size={104} />
           </div>
@@ -617,7 +617,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
         <MaskLine delay={0} size={84} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22 }}>
           ¿Merecía GTA 6
         </MaskLine>
-        <MaskLine delay={Math.max(2, fJue - 4)} size={84} color={GOLD_L} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22 }}>
+        <MaskLine delay={Math.max(2, fJue - 4)} size={84} color={GOLD_L} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22, opacity: frame > Math.max(2, fJue - 4) ? 1 : 0 }}>
           el juego del año?
         </MaskLine>
       </div>
