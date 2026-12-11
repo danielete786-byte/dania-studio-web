@@ -160,7 +160,7 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const w = (q: string) => wordF("hook", q, startMs);
   const fGta = Math.max(0, w("gta") - 2);
   const fJue = w("juego") - 2;
-  const fGam = w("game") - 2;
+  const fGam = w("the") - 2;
   const fOch = w("8") - 2;
   const fNoc = w("noche") - 2;
   const shA = useShake(fJue + 4, 10, 16);
@@ -759,7 +759,7 @@ export const SfxCues: React.FC = () => {
       <Sfx at={at("hook", "juego") - 6} src="riser" volume={0.2} />
       <Sfx at={at("hook", "juego") + 2} src="impact" volume={0.45} />
       <Sfx at={at("hook", "juego") + 4} src="shimmer" volume={0.26} />
-      <Sfx at={at("hook", "game") - 2} src="blip" volume={0.24} />
+      <Sfx at={at("hook", "the") - 2} src="blip" volume={0.24} />
       <Sfx at={at("hook", "8") - 2} src="stamp" volume={0.4} />
       <Sfx at={at("hook", "noche") - 2} src="whoosh" volume={0.24} />
       {/* corte «pixel» en cada cambio de escena */}
