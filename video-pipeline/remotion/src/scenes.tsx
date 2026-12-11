@@ -388,7 +388,7 @@ const Minis: React.FC<SceneProps> = ({ startMs, dur }) => {
       <div style={{ position: "absolute", inset: 0, opacity: 1 - globeOut, translate: `0 ${-60 * globeOut}px` }}>
         <Stage3D top={250} height={480} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={BLUE_XL}>
           <Hero3D at={-4} spin={0} float={0.05} turn={-1.2} scale={Math.max(0.0001, 1 - 0.5 * globeOut)}>
-            <Globe3D at={-4} lit={lit} />
+            <Globe3D at={-4} lit={lit} radius={2.25} />
           </Hero3D>
         </Stage3D>
         <div style={{ position: "absolute", left: 0, right: 0, top: 718 }}>
@@ -494,10 +494,10 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
       {/* misión gta-fx traducida: «Lo útil · Claude, ya disponible» → «OpenAI, en prueba la semana que viene» */}
       <GtaFx name="ia11-objetivo" from={fxFrom} durationInFrames={fxLen} style={{ translate: "0 20px" }} />
       {/* al acabar la misión: el logo de OpenAI en 3D, «la semana que viene» */}
-      <Stage3D top={330} height={330} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={BLUE_XL}>
+      <Stage3D top={296} height={350} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={BLUE_XL}>
         {frame >= fOai3d ? (
           <Hero3D at={fOai3d} spin={0} sway={0.45} float={0.05} turn={-2}>
-            <Logo3D slug="openai" size={2.3} />
+            <Logo3D slug="openai" size={2.9} />
           </Hero3D>
         ) : null}
       </Stage3D>
@@ -560,19 +560,19 @@ const OrbitModels: React.FC<{ at: number }> = ({ at }) => {
   const frame = useCurrentFrame();
   const t = Math.max(0, frame - at);
   const items: { slug: string; size: number }[] = [
-    { slug: "gemini", size: 1.05 },
-    { slug: "claude", size: 1.0 },
-    { slug: "openai", size: 0.95 },
+    { slug: "gemini", size: 1.45 },
+    { slug: "claude", size: 1.4 },
+    { slug: "openai", size: 1.3 },
   ];
   return (
     <>
       <Hero3D at={at} spin={0.01} float={0.04} turn={-1}>
-        <NeuralCore3D at={at} accent={BLUE} light={BLUE_L} radius={1.15} />
+        <NeuralCore3D at={at} accent={BLUE} light={BLUE_L} radius={1.45} />
       </Hero3D>
       {items.map((it, i) => {
         const a = (i / items.length) * Math.PI * 2 + t * 0.045;
         return (
-          <Hero3D key={it.slug} at={at + 3 + i * 4} spin={0} sway={0.3} float={0.03} turn={-1.2} position={[Math.cos(a) * 2.5, Math.sin(a) * 0.35 - 0.05, Math.sin(a) * 1.5]}>
+          <Hero3D key={it.slug} at={at + 3 + i * 4} spin={0} sway={0.3} float={0.03} turn={-1.2} position={[Math.cos(a) * 3.0, Math.sin(a) * 0.35 - 0.05, Math.sin(a) * 1.5]}>
             <Logo3D slug={it.slug} size={it.size} color={it.slug === "gemini" ? GEMINI : undefined} />
           </Hero3D>
         );
@@ -611,7 +611,7 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
         </div>
       </div>
       {/* varios modelos alrededor de un núcleo: no casarse con uno */}
-      <Stage3D top={330} height={450} fov={30} camera={[0, 0.6, 10]} lookAt={[0, 0, 0]} fade={0} accent={BLUE} light={VIOLET_L}>
+      <Stage3D top={318} height={470} fov={30} camera={[0, 0.6, 8.6]} lookAt={[0, 0, 0]} fade={0} accent={BLUE} light={VIOLET_L}>
         <OrbitModels at={-4} />
       </Stage3D>
       {/* «JUGADA MAESTRA» */}
