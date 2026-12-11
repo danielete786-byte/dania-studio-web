@@ -1,0 +1,74 @@
+{
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "GTA seis es el juego del año en De Guéim Auórds: ocho premios en una sola noche."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "premios",
+   "gap": 0.3,
+   "text": "Gana dirección, narrativa, música, sonido, acción y aventura, voto del público e interpretación, por Lucía."
+  },
+  {
+   "id": "record",
+   "gap": 0.3,
+   "text": "Solo perdió dirección de arte, ante Zelda. Y con dos premios a más esperado, suma diez: récord histórico."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: Fántom Bléid Zíro ganó mejor acción, y Pokémon Pokopía, mejor juego familiar."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: merecido, aunque echo de menos más reparto."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Merecía GTA seis el juego del año? Te leo en comentarios."
+  }
+ ],
+ "display": [
+  {
+   "spoken": "GTA seis",
+   "display": "GTA 6"
+  },
+  {
+   "spoken": "De Guéim Auórds",
+   "display": "The Game Awards"
+  },
+  {
+   "spoken": "Fántom Bléid Zíro",
+   "display": "Phantom Blade Zero"
+  },
+  {
+   "spoken": "Pokopía",
+   "display": "Pokopia"
+  },
+  {
+   "spoken": "ocho",
+   "display": "8"
+  },
+  {
+   "spoken": "dos",
+   "display": "2"
+  },
+  {
+   "spoken": "diez",
+   "display": "10"
+  }
+ ],
+ "imagenes": {
+  "escenario": "grand awards ceremony stage at night seen from the empty audience, a tall golden trophy statue silhouette glowing at center stage, giant blank LED screens glowing magenta and pink, golden spotlight beams through haze, golden confetti falling, rows of empty red velvet seats, no people, no text, no logos, cinematic wide angle, photorealistic, ultra detailed",
+  "trofeos": "eight shiny golden award trophies lined up on a black glossy pedestal under pink and gold stage spotlights, reflections, floating golden confetti, dark background with bokeh, no people, no text, no logos, cinematic, photorealistic, ultra detailed",
+  "boulevard": "tropical ocean boulevard at night with tall palm trees, glowing pink and teal neon light reflected on wet asphalt, art deco buildings with blank facades, a retro sports convertible parked by the curb, golden confetti drifting in the air, no signs, no text, no logos, no people, cinematic wide shot, photorealistic, ultra detailed"
+ }
+}
