@@ -1,0 +1,69 @@
+{
+ "display": [
+  {
+   "spoken": "dos mil veintiocho",
+   "display": "2028"
+  },
+  {
+   "spoken": "trece",
+   "display": "13"
+  },
+  {
+   "spoken": "Báioshok",
+   "display": "BioShock"
+  },
+  {
+   "spoken": "Meménto Móri",
+   "display": "Memento Mori"
+  },
+  {
+   "spoken": "Dos Ká",
+   "display": "2K"
+  },
+  {
+   "spoken": "De Guéim Auórds",
+   "display": "The Game Awards"
+  },
+  {
+   "spoken": "rimeik",
+   "display": "remake"
+  }
+ ],
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "Dos Ká presenta Báioshok Meménto Móri: el primer Báioshok nuevo en trece años."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "estreno",
+   "gap": 0.3,
+   "text": "Lo estrenó en De Guéim Auórds con un primer tráiler. Pero no será el próximo en salir."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: antes llega un rimeik del primer Báioshok, a principios de dos mil veintiocho."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: el rimeik es buena idea, pero a Meménto Móri aún le queda mucho."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Jugarás el rimeik mientras esperas al nuevo? Te leo en comentarios."
+  }
+ ],
+ "imagenes": {
+  "ciudad": "an underwater art deco city of glowing towers seen through a huge round brass porthole window, deep teal ocean water, light rays from above, rising bubbles, pink neon reflections, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "cine": "a grand vintage art deco movie theater with red velvet seats and a glowing blank screen, pink and teal light beams through haze, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "faro": "a lonely art deco lighthouse on a small rocky island in a stormy night sea, warm light beam cutting through rain, dramatic clouds, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
