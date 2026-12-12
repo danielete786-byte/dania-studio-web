@@ -178,7 +178,7 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
             <Starburst at={fTre + 4} r={300} color={BRASS_L} />
             <Pill at={fPri} size={42} border={BRASS_L} glow={BRASS}>
               <span style={{ color: frame >= fNue ? "#fff" : "rgba(255,255,255,0.6)" }}>EL PRIMERO NUEVO EN</span>
-              <span style={{ fontFamily: FONT_HEAD, fontSize: 64, lineHeight: 1, color: C.ink, background: BRASS_GRAD, borderRadius: 12, padding: "0 14px 2px", minWidth: 150, textAlign: "center", opacity: frame >= fTre - 8 ? 1 : 0.25 }}>
+              <span style={{ fontFamily: FONT_HEAD, fontSize: 64, lineHeight: 1, color: C.ink, background: BRASS_GRAD, borderRadius: 12, padding: "0 14px 2px", minWidth: 150, textAlign: "center", opacity: frame >= fTre - 8 ? 1 : 0 }}>
                 {years} AÑOS
               </span>
             </Pill>
@@ -269,17 +269,17 @@ const Estreno: React.FC<SceneProps> = ({ startMs, dur }) => {
       <Bar active={1} />
       {/* FASE A: la claqueta (tráiler) */}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - phaseB, translate: `0 ${-60 * phaseB}px` }}>
-        <Stage3D top={262} height={390} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_XL}>
-          <Hero3D at={fEst - 4} spin={0} sway={0.4} float={0.05} turn={-1.2} scale={1.05}>
+        <Stage3D top={236} height={380} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_XL}>
+          <Hero3D at={fEst - 4} spin={0} sway={0.4} float={0.05} turn={-1.2} scale={1.45}>
             <Clapper3D at={fEst - 4} clap={fTra} accent={PINK} />
           </Hero3D>
         </Stage3D>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 664 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 600 }}>
           <Pill at={fTga} size={40} border={BRASS_L} glow={BRASS}>
             EN <span style={{ color: BRASS_L }}>THE GAME AWARDS</span>
           </Pill>
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 760, display: "flex", justifyContent: "center", opacity: frame >= fPri ? 1 : 0 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 690, display: "flex", justifyContent: "center", opacity: frame >= fPri ? 1 : 0 }}>
           <Slam at={fPri} from={2.4} dur={5} rotate={-4}>
             <div style={{ fontFamily: FONT_HEAD, fontSize: 92, lineHeight: 1.12, color: "#fff", background: PINK_GRAD, padding: "0 34px 4px", borderRadius: 18, rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PINK}99`, whiteSpace: "nowrap" }}>
               PRIMER <span style={{ color: frame >= fTra ? PINK_XL : "#fff" }}>TRÁILER</span>
@@ -287,8 +287,8 @@ const Estreno: React.FC<SceneProps> = ({ startMs, dur }) => {
           </Slam>
         </div>
       </div>
-      <Shockwave at={fTra + 2} x={540} y={457} color={PINK_L} max={420} />
-      <Sparks at={fTra + 2} x={540} y={457} n={24} seed="bsc" speed={24} colors={["#FFFFFF", PINK_L, BRASS_L]} />
+      <Shockwave at={fTra + 2} x={540} y={426} color={PINK_L} max={420} />
+      <Sparks at={fTra + 2} x={540} y={426} n={24} seed="bsc" speed={24} colors={["#FFFFFF", PINK_L, BRASS_L]} />
       {/* sello gta-fx traducido: «CONFIRMADO · Fuente: 2K · The Game Awards · Gala 10 dic. 2026» */}
       <GtaFx name="vj12-sello" from={stampFrom} durationInFrames={Math.max(1, Math.min(stampLen, dur - stampFrom))} style={{ scale: "0.7", transformOrigin: "66px 1413px", translate: "0 -118px" }} />
       {/* FASE B: «pero no será el próximo en salir» — la cola de lanzamientos */}
@@ -351,10 +351,10 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
       {/* misión gta-fx traducida: «Lo útil · Remake de BioShock» → «Llega a principios de 2028» */}
       <GtaFx name="vj12-objetivo" from={fxFrom} durationInFrames={fxLen} style={{ translate: "0 20px" }} />
       {/* la ciudad del primer BioShock en una tarjeta 3D: el remake */}
-      <Stage3D top={690} height={330} fov={30} camera={[0, 0, 10]} fade={0} accent={TEAL} light={TEAL_L}>
+      <Stage3D top={640} height={360} fov={30} camera={[0, 0, 10]} fade={0} accent={TEAL} light={TEAL_L}>
         {frame >= fRem - 4 ? (
           <Hero3D at={fRem - 4} spin={0} sway={0.45} float={0.05} turn={-1.4}>
-            <PhotoCard3D dir={IMG} name="ciudad" width={2.1} accent={BRASS_L} />
+            <PhotoCard3D dir={IMG} name="ciudad" width={2.7} accent={BRASS_L} />
           </Hero3D>
         ) : null}
       </Stage3D>
@@ -400,7 +400,9 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
   const sh = useShake(fBue + 2, 8, 12);
   const shM = useShake(fMuc + 2, 8, 12);
   const sand = lerp(frame, fMem, dur, 0, 1);
-  const flip = interpolate(frame, [fQue - 4, fQue + 6], [0, 1], { ...clamp, easing: EASE_MOVE });
+  // el reloj de arena NO se gira (la arena seguiría arriba: «aún le queda mucho»): solo tiembla al decir «queda»
+  const wob = frame >= fQue ? 12 * Math.sin((frame - fQue) / 2) * Math.exp(-(frame - fQue) / 12) : 0;
+  const flip = wob / 180;
   return (
     <AbsoluteFill style={{ translate: `${sh.x + shM.x}px ${sh.y + shM.y}px`, scale: String(punch(frame, fps, fBue + 2, 0.03) * punch(frame, fps, fMuc + 2, 0.03)) }}>
       <AbsoluteFill style={{ filter: "blur(3px)", scale: "1.05" }}>
@@ -457,8 +459,8 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const fNue = w("nuevo") - 2;
   const fTe = w("te") - 2;
   const fCom = w("comentarios");
-  const tapA = fNue + 6; // toca el SÍ
-  const tapB = tapA + 14; // y el NO: no elegimos por ti
+  const tapA = fNue + 2; // toca el SÍ
+  const tapB = tapA + 10; // y el NO (antes de que entre «TE LEO EN COMENTARIOS»): no elegimos por ti
   const tx = frame < tapA ? lerp(frame, fNue - 6, tapA - 2, 960, 300, EASE_MOVE) : lerp(frame, tapA + 4, tapB - 2, 300, 780, EASE_MOVE);
   const ty = frame < tapA ? lerp(frame, fNue - 6, tapA - 2, 1250, 1000, EASE_MOVE) : 1000;
   const press = (t: number) => interpolate(frame, [t - 2, t, t + 3, t + 9], [1, 0.86, 1.08, 1], clamp);
@@ -480,11 +482,11 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
       </div>
       {/* logo real de 2K en 3D y la ciudad del remake en una tarjeta 3D */}
       <Stage3D top={450} height={440} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_XL}>
-        <Hero3D at={-6} spin={0} sway={0.5} float={0.06} turn={-1.4} flips={[fNue]} position={[-1.9, 0, 0]}>
-          <Logo3D slug="2k" size={2.8} />
+        <Hero3D at={-6} spin={0} sway={0.5} float={0.06} turn={-1.4} flips={[fNue]} position={[-1.85, 0, 0]}>
+          <Logo3D slug="2k" size={3.3} />
         </Hero3D>
-        <Hero3D at={-2} spin={0} sway={0.4} float={0.06} turn={-1.6} position={[1.85, 0, 0]}>
-          <PhotoCard3D dir={IMG} name="ciudad" width={1.8} accent={BRASS_L} />
+        <Hero3D at={-2} spin={0} sway={0.4} float={0.06} turn={-1.6} position={[1.9, 0, 0]}>
+          <PhotoCard3D dir={IMG} name="ciudad" width={2.3} accent={BRASS_L} />
         </Hero3D>
       </Stage3D>
       <div style={{ position: "absolute", left: 70, right: 70, top: 915, display: "flex", gap: 30, justifyContent: "center" }}>
@@ -596,7 +598,7 @@ const CUT_SFX: Record<string, string> = { lema: TRANS_SFX.iris, estreno: TRANS_S
 
 export const SfxCues: React.FC = () => {
   const at = (segId: string, q: string, n = 0) => wordF(segId, q, 0, n);
-  const cTap = at("cierre", "nuevo") + 4;
+  const cTap = at("cierre", "nuevo"); // = tapA de la escena (fNue + 2)
   return (
     <>
       {/* gancho: iris + golpe, el logo de 2K, «Memento Mori» y el contador de 13 años */}
@@ -630,7 +632,7 @@ export const SfxCues: React.FC = () => {
       <Sfx at={at("opinion", "queda") - 2} src="tick" volume={0.3} />
       <Sfx at={at("opinion", "mucho") + 2} src="impact" volume={0.36} />
       <Sfx at={cTap} src="pop" volume={0.36} />
-      <Sfx at={cTap + 14} src="pop" volume={0.36} />
+      <Sfx at={cTap + 10} src="pop" volume={0.36} />
       <Sfx at={at("cierre", "te") - 2} src="impact" volume={0.35} />
       <Sfx at={at("cierre", "comentarios")} src="pop" volume={0.45} />
     </>
