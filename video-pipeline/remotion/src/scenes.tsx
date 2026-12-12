@@ -354,7 +354,7 @@ const Sentidos: React.FC<SceneProps> = ({ startMs, dur }) => {
             VÍDEO Y SONIDO, <span style={{ color: frame >= fNat ? GOLD_L : "#fff" }}>DE FORMA NATIVA</span>
           </Pill>
         </div>
-        <CircleMark at={fNat + 2} w={420} h={110} color={GOLD_L} width={8} style={{ left: 516, top: 650 }} />
+        <CircleMark at={fNat + 2} w={540} h={120} color={GOLD_L} width={8} style={{ left: 492, top: 640 }} />
       </div>
       <Shockwave at={fOye + 2} x={785} y={440} color={VIOLET_L} max={300} width={14} />
       {/* sello gta-fx traducido: «CONFIRMADO · Fuente: OpenAI · anuncio oficial · Anunciado 11 dic. 2026» */}
@@ -460,7 +460,7 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
             const at = w(p.q) - 2 + p.d;
             const on = frame >= at;
             return (
-              <div key={p.t} style={{ display: "flex", alignItems: "center", gap: 10, width: 286, height: 82, padding: "0 16px", borderRadius: 18, background: on ? "rgba(16,163,127,0.28)" : "rgba(255,255,255,0.06)", border: `3px solid ${on ? ACC_L : "rgba(255,255,255,0.2)"}`, boxShadow: on ? `0 0 22px ${ACC}aa` : "none", scale: String(on ? popSpring(frame, fps, at) : 1) }}>
+              <div key={p.t} style={{ display: "flex", alignItems: "center", gap: 10, width: 278, height: 82, padding: "0 16px", borderRadius: 18, background: on ? "rgba(16,163,127,0.28)" : "rgba(255,255,255,0.06)", border: `3px solid ${on ? ACC_L : "rgba(255,255,255,0.2)"}`, boxShadow: on ? `0 0 22px ${ACC}aa` : "none", scale: String(on ? popSpring(frame, fps, at) : 1) }}>
                 <CheckDot size={46} on={on} />
                 <div style={{ fontFamily: FONT_HEAD, fontSize: p.t.length > 8 ? 44 : 52, color: on ? "#fff" : "rgba(255,255,255,0.45)", whiteSpace: "nowrap" }}>{p.t}</div>
               </div>
@@ -508,8 +508,8 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
   // aguja: de BAJO (-90°) a CRÍTICO (+67°)
   const needle = interpolate(frame, [fPer, fRie, fCri + 4], [-88, -10, 67], { ...clamp, easing: EASE_MOVE }) + (frame > fCri + 4 ? Math.sin(frame / 2.2) * 1.6 : 0);
   const GX = 540;
-  const GY = 862;
-  const GR = 300;
+  const GY = 892;
+  const GR = 290;
   const arc = (i: number) => {
     const a0 = Math.PI + (i / 4) * Math.PI + 0.03;
     const a1 = Math.PI + ((i + 1) / 4) * Math.PI - 0.03;
@@ -557,8 +557,8 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
           ))}
           {LEVELS.map((l, i) => {
             const am = Math.PI + ((i + 0.5) / 4) * Math.PI;
-            const x = GX + Math.cos(am) * (GR + 70);
-            const y = GY + Math.sin(am) * (GR + 70);
+            const x = GX + Math.cos(am) * (GR + 64);
+            const y = GY + Math.sin(am) * (GR + 64);
             return (
               <text key={`t${l.t}`} x={x} y={y + 12} textAnchor="middle" fontFamily={FONT_HEAD} fontSize={i === 3 ? 46 : 38} fill={i === 3 && red ? "#fff" : "rgba(255,255,255,0.85)"} stroke={C.ink} strokeWidth={6} paintOrder="stroke">
                 {l.t}
@@ -579,13 +579,13 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
         ) : null}
       </Stage3D>
       {/* «CIBERSEGURIDAD» */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 924 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 954 }}>
         <Pill at={fCib} size={44} border={NO_L} glow={NO}>
           RIESGO <span style={{ color: NO_L }}>CRÍTICO</span> EN CIBERSEGURIDAD
         </Pill>
       </div>
       {/* «PRUDENCIA» con cinta de aviso */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1040, display: "flex", justifyContent: "center", opacity: frame >= fPru ? 1 : 0 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1070, display: "flex", justifyContent: "center", opacity: frame >= fPru ? 1 : 0 }}>
         <Slam at={fPru} from={2.4} dur={5} rotate={4}>
           <div style={{ display: "flex", alignItems: "center", gap: 16, fontFamily: FONT_HEAD, fontSize: 92, lineHeight: 1.12, color: C.ink, background: GOLD, padding: "0 34px 4px 22px", borderRadius: 14, rotate: "-2deg", border: `8px solid ${C.ink}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${GOLD}aa`, backgroundImage: `repeating-linear-gradient(-45deg, ${GOLD} 0 34px, ${GOLD_L} 34px 46px)`, whiteSpace: "nowrap" }}>
             <WarnIcon size={86} />
@@ -637,11 +637,11 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
       </div>
       {/* logo real de OpenAI y el núcleo neuronal en 3D */}
       <Stage3D top={450} height={440} fov={30} camera={[0, 0, 10]} fade={0} accent={ACC} light={ACC_XL}>
-        <Hero3D at={-6} spin={0} sway={0.5} float={0.06} turn={-1.4} flips={[fSol]} position={[-1.7, 0, 0]}>
-          <Logo3D slug="openai" size={2.4} />
+        <Hero3D at={-6} spin={0} sway={0.5} float={0.06} turn={-1.4} flips={[fSol]} position={[-1.9, 0, 0]}>
+          <Logo3D slug="openai" size={3.0} />
         </Hero3D>
-        <Hero3D at={-2} spin={0.02} float={0.06} turn={-1.6} position={[1.75, -0.05, 0]}>
-          <NeuralCore3D at={-2} accent={ACC} light={ACC_L} radius={1.25} />
+        <Hero3D at={-2} spin={0.02} float={0.06} turn={-1.6} position={[1.95, -0.05, 0]}>
+          <NeuralCore3D at={-2} accent={ACC} light={ACC_L} radius={1.5} />
         </Hero3D>
       </Stage3D>
       <div style={{ position: "absolute", left: 70, right: 70, top: 915, display: "flex", gap: 30, justifyContent: "center" }}>
