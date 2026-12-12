@@ -307,7 +307,7 @@ const Estreno: React.FC<SceneProps> = ({ startMs, dur }) => {
         <div style={{ position: "absolute", left: 300, right: 140, top: 368, height: 154, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 120, color: BRASS_L, opacity: drop, scale: String(0.6 + 0.4 * drop) }}>?</div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 880, display: "flex", justifyContent: "center", opacity: frame >= fPro - 2 ? 1 : 0 }}>
           <Slam at={fPro - 2} from={2.5} dur={5} rotate={6}>
-            <div style={{ fontFamily: FONT_HEAD, fontSize: 80, lineHeight: 1.12, color: C.ink, background: BRASS_GRAD, padding: "0 30px 4px", borderRadius: 14, rotate: "3deg", border: `6px solid ${C.ink}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BRASS}aa`, whiteSpace: "nowrap" }}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 72, lineHeight: 1.12, color: C.ink, background: BRASS_GRAD, padding: "0 30px 4px", borderRadius: 14, rotate: "3deg", border: `6px solid ${C.ink}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BRASS}aa`, whiteSpace: "nowrap" }}>
               NO SERÁ EL PRÓXIMO <span style={{ opacity: frame >= fSal ? 1 : 0.3 }}>EN SALIR</span>
             </div>
           </Slam>
@@ -568,9 +568,12 @@ export const Thumbnail: React.FC = () => (
       <Glow3D color={PINK} size={6} position={[0, 0, -1]} opacity={0.5} />
     </Stage3D>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1060, display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 150, lineHeight: 1.1, color: "#fff", background: PINK_GRAD, padding: "0 48px 6px", borderRadius: 24, rotate: "-3deg", boxShadow: `0 14px 0 ${C.ink}, 0 0 80px ${PINK}aa`, whiteSpace: "nowrap" }}>MEMENTO MORI</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 16, fontFamily: FONT_HEAD, fontSize: 62, lineHeight: 1.12, color: C.ink, background: BRASS_GRAD, padding: "0 34px 4px", borderRadius: 16, rotate: "2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BRASS}aa`, whiteSpace: "nowrap" }}>
-        EL PRIMERO EN 13 AÑOS · Y REMAKE EN 2028
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 140, lineHeight: 1.1, color: "#fff", background: PINK_GRAD, padding: "0 48px 6px", borderRadius: 24, rotate: "-3deg", boxShadow: `0 14px 0 ${C.ink}, 0 0 80px ${PINK}aa`, whiteSpace: "nowrap" }}>MEMENTO MORI</div>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 68, lineHeight: 1.12, color: C.ink, background: BRASS_GRAD, padding: "0 34px 4px", borderRadius: 16, rotate: "2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BRASS}aa`, whiteSpace: "nowrap" }}>
+        EL PRIMERO EN 13 AÑOS
+      </div>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 58, lineHeight: 1.12, color: "#fff", background: "rgba(14,4,20,0.88)", border: `4px solid ${PINK_L}`, padding: "0 30px 4px", borderRadius: 16, rotate: "-1deg", boxShadow: `0 0 40px ${PINK}88`, whiteSpace: "nowrap" }}>
+        Y ANTES, <span style={{ color: PINK_L }}>REMAKE EN 2028</span>
       </div>
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1600, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", opacity: 0.8 }}>
