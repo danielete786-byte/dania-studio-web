@@ -1,0 +1,20 @@
+{
+  "display": [
+    {"spoken": "yi pi ti seis punto tres Astra", "display": "GPT-6.3 Astra"},
+    {"spoken": "Chat yi pi ti", "display": "ChatGPT"},
+    {"spoken": "Códex", "display": "Codex"}
+  ],
+  "segments": [
+    {"id": "hook", "gap": 0.25, "text": "OpenAI lanza yi pi ti seis punto tres Astra, su nuevo modelo estrella."},
+    {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+    {"id": "sentidos", "gap": 0.3, "text": "Ve y oye vídeo de forma nativa, y en modo persistente aguanta más de un día con una tarea."},
+    {"id": "util", "gap": 0.3, "text": "Lo útil: empieza a llegar a Chat yi pi ti Plus y Pro, y a Códex; para desarrolladores, mismo precio."},
+    {"id": "opinion", "gap": 0.3, "text": "Mi opinión: impresiona, pero OpenAI lo marca como riesgo crítico en ciberseguridad: prudencia."},
+    {"id": "cierre", "gap": 0.0, "text": "¿Dejarías a una IA trabajando un día entero sola? Te leo en comentarios."}
+  ],
+  "imagenes": {
+    "nucleo": "a glowing translucent AI core sphere made of thin light filaments floating in a dark futuristic server hall, teal green and white volumetric light, reflections on a glossy black floor, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+    "sentidos": "holographic sound waves and floating translucent blank film frames orbiting a luminous crystal orb in a dark studio, teal green and violet light, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no screens with writing",
+    "escudo": "a translucent glowing digital shield made of hexagon cells in front of server racks in a dark data center, red warning light reflections mixed with teal light, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+  }
+}

@@ -3,4 +3,4 @@
 //   Videojuegos  -> rosa   { accent: "#FF2E88", accentLight: "#FF8FC2" }
 //   (o el color de marca de la empresa protagonista, p. ej. verde Nvidia "#76B900"/"#A6F23A")
 //   Promos de DanIA Studio -> dorado de la web { accent: "#D4A537", accentLight: "#F2C94C" }
-export const THEME = { accent: "#FF2E88", accentLight: "#FF8FC2" }; // rosa del canal (videojuegos: GTA 6, juego del año en The Game Awards, 11 dic)
+export const THEME = { accent: "#10A37F", accentLight: "#6FF2C8" }; // verde OpenAI/ChatGPT (IA: GPT-6.3 Astra, 12 dic)
