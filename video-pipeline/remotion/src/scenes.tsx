@@ -104,8 +104,9 @@ const Cracks: React.FC<{ at: number; seed: string; cx: number; cy: number; len: 
   const frame = useCurrentFrame();
   if (frame < at) return null;
   const paths = crackPaths(seed, n, cx, cy, len);
+  const settle = interpolate(frame, [at + 22, at + 40], [1, 0.45], clamp); // ya formadas, se quedan de fondo
   return (
-    <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
+    <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none", opacity: settle }}>
       <defs>
         <filter id={`ck${seed}`} x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="7" />
@@ -210,7 +211,7 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
           </Hero3D>
           <Glow3D color={red ? ALERT : BLUE} size={6} position={[0, 0, -1]} opacity={0.5} />
         </Stage3D>
-        <Cracks at={fCib + 2} seed="h1" cx={540} cy={STAGE_TOP + 290} len={320} n={9} />
+        <Cracks at={fCib + 2} seed="h1" cx={540} cy={STAGE_TOP + 290} len={260} n={9} />
         <Sparks at={fCib + 2} x={540} y={STAGE_TOP + 260} n={26} seed="mdc" speed={24} colors={["#FFFFFF", ALERT_L, GOLD]} />
         {/* «ESTADO DE EMERGENCIA» */}
         <div style={{ position: "absolute", left: 0, right: 0, top: 930, display: "flex", justifyContent: "center", opacity: frame >= fEme ? 1 : 0 }}>
@@ -356,6 +357,9 @@ const Primero: React.FC<SceneProps> = ({ startMs, dur }) => {
           />
         );
       })}
+      <div style={{ position: "absolute", left: 872, top: 360, width: 112, height: 112, borderRadius: 56, background: ALERT, border: "6px solid #fff", boxShadow: `0 8px 0 ${C.ink}, 0 0 40px ${ALERT}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 50, color: "#fff", rotate: "8deg", opacity: frame >= fDoc ? 1 : 0, scale: String(popSpring(frame, fps, fDoc)) }}>
+        +12
+      </div>
       <Shockwave at={fDoc + 2} x={540} y={615} color={ALERT_L} max={460} />
       {/* «MÁS DE UNA DOCENA DE ESTADOS» (cuando el sello ya se ha ido) */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 900, display: "flex", justifyContent: "center", opacity: frame >= fDoc - 2 ? 1 : 0 }}>
@@ -396,9 +400,9 @@ const Medidas: React.FC<SceneProps> = ({ startMs, dur }) => {
       <AiImageNote top={192} />
       <Bar active={2} />
       {/* pasillo de servidores en 3D: se apaga en «desconectó» */}
-      <Stage3D top={236} height={400} fov={30} camera={[0, 0.6, 10]} fade={0} accent={dark ? "#222a38" : BLUE} light={dark ? "#3a4252" : CYAN}>
-        <Hero3D at={fMar - 4} spin={0} sway={0.25} float={0.03} turn={-0.9} scale={0.95}>
-          <Server3D at={fMar - 4} accent={dark ? "#1c2230" : BLUE} racks={4} />
+      <Stage3D top={220} height={440} fov={30} camera={[0, 0.5, 8]} fade={0} accent={dark ? "#8A1A26" : BLUE} light={dark ? "#FF6B78" : CYAN}>
+        <Hero3D at={fMar - 4} spin={0} sway={0.25} float={0.03} turn={-0.9} scale={1.0}>
+          <Server3D at={fMar - 4} accent={dark ? "#8A1A26" : BLUE} racks={4} />
         </Hero3D>
       </Stage3D>
       {/* interruptor «PORTAL DEL PARO» → OFF */}
@@ -701,8 +705,8 @@ export const Thumbnail: React.FC = () => (
     </Stage3D>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1060, display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
       <div style={{ fontFamily: FONT_HEAD, fontSize: 98, lineHeight: 1.1, color: "#fff", background: ALERT_GRAD, padding: "0 38px 6px", borderRadius: 24, rotate: "-3deg", boxShadow: `0 14px 0 ${C.ink}, 0 0 80px ${ALERT}aa`, whiteSpace: "nowrap" }}>ESTADO DE EMERGENCIA</div>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 66, lineHeight: 1.12, color: C.ink, background: `linear-gradient(180deg, #FFFFFF, ${BLUE_L})`, padding: "0 34px 4px", borderRadius: 16, rotate: "2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BLUE}aa`, whiteSpace: "nowrap" }}>
-        POR CIBERATAQUES CON IA
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 58, lineHeight: 1.12, color: C.ink, background: `linear-gradient(180deg, #FFFFFF, ${BLUE_L})`, padding: "0 34px 4px", borderRadius: 16, rotate: "2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BLUE}aa`, whiteSpace: "nowrap" }}>
+        CIBERATAQUES ATRIBUIDOS A LA IA
       </div>
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1600, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", opacity: 0.8 }}>NOTICIA IA · EN MENOS DE 1 MINUTO</div>
