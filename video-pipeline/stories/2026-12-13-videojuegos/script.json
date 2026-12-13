@@ -1,0 +1,26 @@
+{
+ "display": [
+  {"spoken": "Símpson", "display": "Simpson"},
+  {"spoken": "Jit an Ran", "display": "Hit & Run"},
+  {"spoken": "Esprínfil", "display": "Springfield"},
+  {"spoken": "Áctivision", "display": "Activision"},
+  {"spoken": "De Guéim Auórds", "display": "The Game Awards"},
+  {"spoken": "Binox", "display": "Beenox"},
+  {"spoken": "veintitrés", "display": "23"},
+  {"spoken": "dos mil veintisiete", "display": "2027"},
+  {"spoken": "pe ce", "display": "PC"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Los Símpson: Jit an Ran vuelve: el clásico de conducir por Esprínfil tendrá nueva versión."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "anuncio", "gap": 0.3, "text": "Áctivision lo anunció en De Guéim Auórds, veintitrés años después del original, y lo desarrolla el estudio Binox."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: llega en verano de dos mil veintisiete a pe ce y consolas."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: si mantiene el humor y las misiones locas del original, será un bombazo."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Lo volverías a jugar? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "pueblo": "Colorful American suburban street at golden hour with small pastel houses, green lawns and a retro red sedan car parked by the curb, bright blue sky with puffy white clouds, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "central": "Nuclear power plant with two large cooling towers releasing steam at sunset, green glowing lights, dramatic orange and purple sky, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos",
+  "donut": "Giant pink frosted donut with colorful sprinkles on a retro diner counter, neon pink and yellow lights in the background, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
