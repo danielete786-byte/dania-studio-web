@@ -1,64 +1,65 @@
 /**
- * HISTORIA: «2K presenta BioShock Memento Mori: el primer BioShock nuevo en 13 años» (videojuegos · 12 dic 2026; anuncio
- * en The Game Awards, 10 dic. 2026 en Los Ángeles).
- * - 2K estrenó en The Game Awards el primer tráiler de BioShock: Memento Mori, el cuarto BioShock principal, 13 años
- *   después de BioShock Infinite. Pero no será el próximo en salir: antes llega un remake del primer BioShock, a
- *   principios de 2028 (VGC, GameSpot, Game Informer, ScreenRant, TechPowerUp y 80.lv, 11 dic. 2026).
- * - Detalle útil: el remake del primer BioShock llega antes, a principios de 2028; Memento Mori, después.
- * - Opinión del canal, dicha como opinión: «el remake es buena idea, pero a Memento Mori aún le queda mucho».
+ * HISTORIA: «Maryland declara el estado de emergencia por ciberataques que atribuye a la inteligencia artificial»
+ * (Noticia IA · 13 dic 2026; orden del viernes 11 dic. 2026).
+ * - El gobernador de Maryland, Wes Moore, declaró el 11 de diciembre el estado de emergencia por lo que llama
+ *   «incidentes de ciberseguridad coordinados impulsados por IA»: es el primer estado de EE. UU. que lo hace. Los ataques
+ *   han golpeado sistemas de más de una docena de estados. Maryland desconectó su portal del paro (BEACON) como
+ *   precaución y la orden permite activar los planes de emergencia y llamar a la Guardia Nacional (comunicado del
+ *   gobernador; The Hill, TIME, PBS NewsHour, The Daily Record, 11-12 dic. 2026).
+ * - Detalle útil (consejo práctico): si cae una web oficial, no pinches enlaces que prometan arreglarlo.
+ * - Opinión del canal, dicha como opinión: «es un aviso serio; la defensa tiene que ir tan rápido como la IA».
  *
- * Estilo v2 tematizado (tráiler → cortes «iris» de cine en el rosa del canal) y «publicación útil» (README): fotos UHD
- * generadas con IA en local (./img.sh: ciudad art déco bajo el mar tras un ojo de buey, cine art déco con la pantalla
- * encendida y faro en una isla de noche; parallax 2.5D, burbujas); 3D (models3d.tsx): logo real de 2K en 3D en el gancho,
- * el cierre y la miniatura, claqueta en 3D que se cierra en «tráiler» y tarjeta 3D con la ciudad para el remake; cola de
- * lanzamientos (1º remake · 2º Memento Mori), contador hasta 13 años, reloj de arena en la opinión, tarjeta «MI OPINIÓN»,
- * toque en SÍ y en NO (sin elegir) y dos efectos gta-fx en español (sello «CONFIRMADO · 2K · The Game Awards · 10 dic.
- * 2026» y misión «Lo útil · Remake de BioShock · Llega a principios de 2028»).
- * Logos reales: node src/tools/logos.mjs 2k (BioShock no está en ningún paquete: se escribe su nombre).
+ * Estilo v2 tematizado (ciberseguridad): cortes «glitch» azules (transitions.tsx) y alerta roja; fotos UHD generadas con
+ * IA en local (./img.sh: edificio de gobierno con cúpula bajo luces de emergencia, pasillo de servidores con alarmas y
+ * candado roto sobre un circuito; parallax 2.5D, photo.tsx); modelos 3D (models3d.tsx): candado que se abre en
+ * «ciberataques», pasillo de servidores que se apaga en «desconectó» y núcleo de IA frente al candado en el cierre;
+ * grietas, rejilla de casillas que se encienden en rojo, interruptor del portal del paro, mensaje trampa con «NO PINCHES»,
+ * carrera ataque-defensa, tarjeta «MI OPINIÓN», toque en SÍ y en NO y dos efectos gta-fx en español (sello
+ * «CONFIRMADO · Gobierno de Maryland · 11 dic. 2026» y misión «Lo útil · Si cae una web oficial»).
+ * Sin logo de empresa: la protagonista es un estado de EE. UU. (ningún paquete de logos lo tiene); se escribe su nombre.
  */
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
 import { CommentBubble } from "./art";
 import { MaskLine, punch, useShake } from "./components";
 import { Embers, lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, Starburst, TEAR, WhiteFlash } from "./fx";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, popSpring, wordF } from "./lib";
 import { GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
-import { Clapper3D, Glow3D, Hero3D, Logo3D, PhotoCard3D, Stage3D } from "./models3d";
+import { Glow3D, Hero3D, NeuralCore3D, Padlock3D, Server3D, Stage3D } from "./models3d";
 import { AiImageNote, Glint, UhdPhoto } from "./photo";
-import { CircleMark, makeEnter, TRANS_SFX } from "./transitions";
+import { CircleMark, Glitchy, makeEnter, TargetMark, TRANS_SFX } from "./transitions";
 
-const IMG = "2026-12-12-videojuegos"; // fotos de ./img.sh stories/2026-12-12-videojuegos (prompts en script.json → "imagenes")
+const IMG = "2026-12-13-ia"; // fotos de ./img.sh stories/2026-12-13-ia (prompts en script.json → "imagenes")
 
-const DATE = "12 DIC";
-const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="VIDEOJUEGOS" date={DATE} />;
-const PINK = "#FF2E88"; // acento del canal en videojuegos
-const PINK_L = "#FF8FC2";
-const PINK_XL = "#FFD1E6";
-const TEAL = "#2EE6D6"; // agua de la ciudad bajo el mar
-const TEAL_L = "#A8FFF6";
-const BRASS = "#E0B354"; // latón art déco
-const BRASS_L = "#FFE0A0";
+const DATE = "13 DIC";
+const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={5} label="NOTICIA IA" date={DATE} />;
+const BLUE = "#0B84F3"; // acento de las noticias de IA
+const BLUE_L = "#5CC2FF";
+const CYAN = "#5CE1FF";
+const ALERT = "#FF3B4E"; // alerta roja de emergencia
+const ALERT_L = "#FF9AA4";
+const GOLD = "#FFC94A";
+const LOCK = "#AFC3DD"; // acero azulado del candado
 const YES = "#2ECC71";
 const NO = "#FF4D4D";
 const NO_L = "#FF9C9C";
-const BUBBLES: [string, string, string] = ["#FFFFFF", TEAL_L, TEAL];
-const PINKS: [string, string, string] = ["#FFFFFF", PINK_L, PINK];
-const PINK_GRAD = `linear-gradient(90deg, ${PINK} 0%, #B0125C 100%)`;
-const BRASS_GRAD = `linear-gradient(180deg, ${BRASS_L}, ${BRASS})`;
+const ICE: [string, string, string] = ["#FFFFFF", BLUE_L, BLUE];
+const EMBERS_RED: [string, string, string] = ["#FFFFFF", ALERT_L, ALERT];
+const ALERT_GRAD = `linear-gradient(90deg, ${ALERT} 0%, #A3101F 100%)`;
 
-// transiciones del tema: «iris» (tráiler, cine) en rosa
-const Open = makeEnter("iris", 1, PINK, PINK_L, -3);
-const irisIn = makeEnter("iris", 1, PINK, PINK_L);
-const irisOut = makeEnter("iris", -1, PINK, PINK_L);
+// transiciones del tema: glitch azul (ciberseguridad), hacia arriba o hacia abajo
+const Open = makeEnter("glitch", 1, BLUE, CYAN, -3);
+const enterUp = makeEnter("glitch", 1, BLUE, CYAN);
+const enterDown = makeEnter("glitch", -1, BLUE, CYAN);
 
 const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSProperties; bg?: string; border?: string; size?: number; glow?: string; color?: string }> = ({
   children,
   at,
   style,
-  bg = "rgba(14,4,20,0.88)",
-  border = PINK_L,
+  bg = "rgba(4,12,28,0.88)",
+  border = BLUE_L,
   size = 40,
-  glow = PINK,
+  glow = BLUE,
   color = "#fff",
 }) => {
   const frame = useCurrentFrame();
@@ -72,6 +73,66 @@ const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSP
   );
 };
 
+// grietas que se dibujan desde un punto (como en anthropic-cifrado-scenes.tsx)
+const crackPaths = (seed: string, n: number, cx: number, cy: number, len: number) =>
+  Array.from({ length: n }, (_, i) => {
+    let x = cx;
+    let y = cy;
+    const a0 = (i / n) * Math.PI * 2 + random(`${seed}a${i}`) * 0.7;
+    const pts: number[][] = [[x, y]];
+    for (let k = 0; k < 6; k++) {
+      const a = a0 + (random(`${seed}${i}-${k}`) - 0.5) * 1.1;
+      const step = (len / 6) * (0.55 + random(`${seed}s${i}${k}`) * 0.9);
+      x += Math.cos(a) * step;
+      y += Math.sin(a) * step;
+      pts.push([x, y]);
+    }
+    return "M " + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ");
+  });
+
+const Cracks: React.FC<{ at: number; seed: string; cx: number; cy: number; len: number; n?: number; grow?: number; color?: string; width?: number }> = ({
+  at,
+  seed,
+  cx,
+  cy,
+  len,
+  n = 9,
+  grow = 10,
+  color = ALERT_L,
+  width = 6,
+}) => {
+  const frame = useCurrentFrame();
+  if (frame < at) return null;
+  const paths = crackPaths(seed, n, cx, cy, len);
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
+      <defs>
+        <filter id={`ck${seed}`} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="7" />
+        </filter>
+      </defs>
+      {paths.map((d, i) => {
+        const p = interpolate(frame - at - i * 0.6, [0, grow], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+        return (
+          <g key={i}>
+            <path d={d} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} fill="none" stroke={color} strokeWidth={width * 3} strokeLinecap="round" strokeLinejoin="round" opacity={0.55} filter={`url(#ck${seed})`} />
+            <path d={d} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} fill="none" stroke="#FFFFFF" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+// luz roja de emergencia que late en los bordes de la pantalla
+const AlarmGlow: React.FC<{ from: number; strength?: number }> = ({ from, strength = 1 }) => {
+  const frame = useCurrentFrame();
+  if (frame < from) return null;
+  const pulse = 0.5 + 0.5 * Math.sin(((frame - from) / 30) * Math.PI * 2 * 1.4);
+  const a = interpolate(frame, [from, from + 6], [0, 1], clamp) * (0.35 + 0.45 * pulse) * strength;
+  return <AbsoluteFill style={{ pointerEvents: "none", boxShadow: `inset 0 0 220px 40px rgba(255,40,60,${a.toFixed(3)})` }} />;
+};
+
 // ---------- iconos ----------
 const PinIcon: React.FC<{ size: number }> = ({ size }) => (
   <svg width={size} height={size} viewBox="0 0 40 40">
@@ -81,120 +142,107 @@ const PinIcon: React.FC<{ size: number }> = ({ size }) => (
   </svg>
 );
 
-const CheckBig: React.FC<{ size: number; on: number }> = ({ size, on }) => (
+const WarnIcon: React.FC<{ size: number; color?: string }> = ({ size, color = ALERT }) => (
   <svg width={size} height={size} viewBox="0 0 100 100" style={{ flex: "none" }}>
-    <circle cx={50} cy={50} r={44} fill={YES} stroke={C.ink} strokeWidth={6} />
-    <path d="M 27 52 L 43 68 L 74 34" fill="none" stroke="#fff" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - on} />
+    <path d="M 50 8 L 94 88 L 6 88 Z" fill={color} stroke={C.ink} strokeWidth={6} strokeLinejoin="round" />
+    <rect x={45} y={34} width={10} height={30} rx={4} fill="#fff" />
+    <circle cx={50} cy={75} r={6} fill="#fff" />
   </svg>
 );
 
-/** Reloj de arena: «aún le queda mucho» (la arena de arriba casi no baja). */
-const HourGlass: React.FC<{ size: number; t: number; flip: number }> = ({ size, t, flip }) => {
-  const top = 0.9 - 0.12 * t; // queda casi toda arriba
-  return (
-    <svg width={size} height={size * 1.3} viewBox="0 0 100 130" style={{ flex: "none", rotate: `${flip * 180}deg` }}>
-      <rect x={10} y={4} width={80} height={10} rx={4} fill={BRASS} stroke={C.ink} strokeWidth={4} />
-      <rect x={10} y={116} width={80} height={10} rx={4} fill={BRASS} stroke={C.ink} strokeWidth={4} />
-      <path d="M 20 14 L 80 14 Q 80 50 54 65 Q 80 80 80 116 L 20 116 Q 20 80 46 65 Q 20 50 20 14 Z" fill="rgba(168,255,246,0.18)" stroke="#fff" strokeWidth={4} strokeLinejoin="round" />
-      <clipPath id="hgTop">
-        <path d="M 20 14 L 80 14 Q 80 50 54 65 L 46 65 Q 20 50 20 14 Z" />
-      </clipPath>
-      <rect x={0} y={65 - 51 * top} width={100} height={51 * top} fill={PINK_L} clipPath="url(#hgTop)" />
-      <line x1={50} y1={64} x2={50} y2={112} stroke={PINK_L} strokeWidth={3} strokeDasharray="4 5" strokeDashoffset={-t * 60} />
-      <path d={`M 26 116 Q 50 ${116 - 14 * (1 - top)} 74 116 Z`} fill={PINK_L} />
-    </svg>
-  );
-};
+const ShieldIcon: React.FC<{ size: number; color?: string }> = ({ size, color = BLUE }) => (
+  <svg width={size} height={size * 1.15} viewBox="0 0 100 115" style={{ flex: "none" }}>
+    <path d="M 50 6 L 92 22 L 88 62 Q 82 92 50 108 Q 18 92 12 62 L 8 22 Z" fill={color} stroke={C.ink} strokeWidth={6} strokeLinejoin="round" />
+    <path d="M 50 22 L 56 40 L 75 40 L 60 51 L 66 70 L 50 58 L 34 70 L 40 51 L 25 40 L 44 40 Z" fill="#fff" />
+  </svg>
+);
 
 // cursor de toque (círculo blanco)
 const Tap: React.FC<{ x: number; y: number; down: boolean; opacity: number }> = ({ x, y, down, opacity }) => (
   <div style={{ position: "absolute", left: x - 38, top: y - 38, width: 76, height: 76, borderRadius: 38, background: "rgba(255,255,255,0.28)", border: "6px solid #fff", boxShadow: `0 0 0 4px ${C.ink}`, scale: String(down ? 0.8 : 1), opacity }} />
 );
 
-// marco art déco (latón) para las tarjetas
-const decoCard = (c: string): React.CSSProperties => ({
-  background: "linear-gradient(180deg, rgba(10,22,30,0.94), rgba(6,10,18,0.94))",
+const card = (c: string): React.CSSProperties => ({
+  background: "linear-gradient(180deg, rgba(8,16,32,0.94), rgba(4,8,18,0.94))",
   border: `4px solid ${c}`,
-  outline: `2px solid ${c}66`,
-  outlineOffset: 6,
   boxShadow: `0 10px 0 ${C.ink}, 0 0 40px ${c}55`,
 });
 
 // =====================================================================
-// 1. GANCHO — se abre con el iris rosa: «BIOSHOCK» cae sobre la ciudad bajo el mar, el logo real de 2K en 3D,
-//    «MEMENTO MORI» con estallido y el contador «EL PRIMERO NUEVO EN 13 AÑOS»
+// 1. GANCHO — se abre con el glitch azul: «MARYLAND» cae sobre el edificio de gobierno, «ESTADO DE EMERGENCIA» en rojo
+//    con la alarma latiendo, el candado 3D salta y se agrieta en «ciberataques» y «ATRIBUIDOS A LA IA»
 // =====================================================================
 const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("hook", q, startMs, n);
-  const f2k = Math.max(0, w("2k") - 2);
-  const fBio = w("bioshock") - 2;
-  const fMem = w("memento") - 2;
-  const fPri = w("primer") - 2;
-  const fNue = w("nuevo") - 2;
-  const fTre = w("13") - 2;
-  const shA = useShake(fMem + 2, 9, 14);
-  const shB = useShake(fTre + 4, 8, 12);
-  const z = punch(frame, fps, fMem + 2, 0.04) * punch(frame, fps, fTre + 4, 0.04);
-  const years = Math.round(interpolate(frame, [fTre - 8, fTre + 6], [0, 13], { ...clamp, easing: EASE_MOVE }));
+  const fMar = Math.max(0, w("maryland") - 2);
+  const fDec = w("declara") - 2;
+  const fEme = w("emergencia") - 2;
+  const fCib = w("ciberataques") - 2;
+  const fAtr = w("atribuye") - 2;
+  const fInt = w("inteligencia") - 2;
+  const shA = useShake(fEme + 2, 9, 14);
+  const shB = useShake(fCib + 4, 8, 12);
+  const z = punch(frame, fps, fEme + 2, 0.04) * punch(frame, fps, fCib + 4, 0.04);
   const STAGE_TOP = 372;
+  const red = frame >= fCib;
   return (
-    <AbsoluteFill style={{ background: "#03101a" }}>
+    <AbsoluteFill style={{ background: "#03060d" }}>
       <AbsoluteFill style={{ scale: String(z), translate: `${shA.x + shB.x}px ${shA.y + shB.y}px` }}>
         <Open>
-          <UhdPhoto dir={IMG} name="ciudad" dur={dur} zoom={[1.08, 1.22]} par={[-30, 28]} dim={0.48} tint={TEAL} />
-          <Embers n={34} seed="bsh" size={0.8} opacity={0.55} speed={1.1} palette={BUBBLES} />
-          <Glint at={fMem + 2} color={PINK_XL} />
+          <UhdPhoto dir={IMG} name="capitolio" dur={dur} zoom={[1.08, 1.22]} par={[-30, 28]} dim={0.5} tint={BLUE} />
+          <Embers n={30} seed="mdh" size={0.7} opacity={0.5} speed={1} palette={frame >= fEme ? EMBERS_RED : ICE} />
+          <Glint at={fEme + 2} color="rgba(255,154,164,0.3)" />
         </Open>
+        <AlarmGlow from={fEme} />
         <AiImageNote top={118} align="right" />
-        {/* «BIOSHOCK» cae desde el primer fotograma (no hay logo de BioShock en los paquetes: se escribe) */}
+        {/* «MARYLAND» cae desde el primer fotograma */}
         <div style={{ position: "absolute", left: 0, right: 0, top: 220, display: "flex", justifyContent: "center" }}>
           <Slam at={-5} from={1.7} dur={8}>
-            <MetalText text="BIOSHOCK" size={150} top="#FFFFFF" mid={BRASS_L} bot={BRASS} shineAt={fBio + 4} glow={PINK} />
+            <MetalText text="MARYLAND" size={150} top="#FFFFFF" mid={BLUE_L} bot={BLUE} shineAt={fMar + 6} glow={BLUE} />
           </Slam>
         </div>
-        {/* logo real de 2K en 3D */}
-        <Stage3D top={STAGE_TOP} height={540} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_XL}>
-          <Hero3D at={-4} spin={0} sway={0.5} float={0.06} turn={-1.6} flips={[fMem]}>
-            <Logo3D slug="2k" size={3.2} />
+        {/* candado 3D: salta en «ciberataques» */}
+        <Stage3D top={STAGE_TOP} height={520} fov={28} camera={[0, 0, 10]} fade={0} accent={red ? ALERT : BLUE} light={red ? ALERT_L : CYAN}>
+          <Hero3D at={-4} spin={0} sway={0.45} float={0.07} turn={-1.5} scale={1.35}>
+            <Padlock3D at={-4} open={fCib + 2} color={LOCK} accent={red ? ALERT : BLUE} />
           </Hero3D>
-          <Glow3D color={PINK} size={6} position={[0, 0, -1]} opacity={interpolate(frame, [f2k, f2k + 10], [0.2, 0.55], clamp)} />
+          <Glow3D color={red ? ALERT : BLUE} size={6} position={[0, 0, -1]} opacity={0.5} />
         </Stage3D>
-        <Shockwave at={f2k + 2} x={540} y={STAGE_TOP + 270} color={PINK_L} max={360} width={16} />
-        {/* «MEMENTO MORI» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 930, display: "flex", justifyContent: "center", opacity: frame >= fMem ? 1 : 0 }}>
-          <Slam at={fMem} from={2.6} dur={5} rotate={-6}>
-            <div style={{ fontFamily: FONT_HEAD, fontSize: 124, lineHeight: 1.12, color: "#fff", background: PINK_GRAD, padding: "0 42px 6px", borderRadius: 22, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px ${PINK}99`, whiteSpace: "nowrap" }}>
-              MEMENTO MORI
+        <Cracks at={fCib + 2} seed="h1" cx={540} cy={STAGE_TOP + 290} len={320} n={9} />
+        <Sparks at={fCib + 2} x={540} y={STAGE_TOP + 260} n={26} seed="mdc" speed={24} colors={["#FFFFFF", ALERT_L, GOLD]} />
+        {/* «ESTADO DE EMERGENCIA» */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 930, display: "flex", justifyContent: "center", opacity: frame >= fEme ? 1 : 0 }}>
+          <Slam at={fEme} from={2.6} dur={5} rotate={-6}>
+            <div style={{ fontFamily: FONT_HEAD, fontSize: 96, lineHeight: 1.12, color: "#fff", background: ALERT_GRAD, padding: "0 36px 6px", borderRadius: 20, rotate: "-3deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 70px ${ALERT}aa`, whiteSpace: "nowrap" }}>
+              ESTADO DE EMERGENCIA
             </div>
           </Slam>
         </div>
-        <Sparks at={fMem + 2} x={540} y={1000} n={28} seed="bsm" speed={26} colors={["#FFFFFF", PINK_L, BRASS_L]} />
-        <WhiteFlash at={fMem + 2} peak={0.22} />
-        {/* «EL PRIMERO NUEVO EN 13 AÑOS» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1112, display: "flex", justifyContent: "center" }}>
-          <div style={{ position: "relative" }}>
-            <Starburst at={fTre + 4} r={300} color={BRASS_L} />
-            <Pill at={fPri} size={42} border={BRASS_L} glow={BRASS}>
-              <span style={{ color: frame >= fNue ? "#fff" : "rgba(255,255,255,0.6)" }}>EL PRIMERO NUEVO EN</span>
-              <span style={{ fontFamily: FONT_HEAD, fontSize: 64, lineHeight: 1, color: C.ink, background: BRASS_GRAD, borderRadius: 12, padding: "0 14px 2px", minWidth: 150, textAlign: "center", opacity: frame >= fTre - 8 ? 1 : 0 }}>
-                {years} AÑOS
-              </span>
-            </Pill>
-          </div>
+        <Shockwave at={fEme + 2} x={540} y={990} color={ALERT_L} max={420} />
+        <WhiteFlash at={fEme + 2} peak={0.22} />
+        {/* «CIBERATAQUES ATRIBUIDOS A LA IA» */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1100, display: "flex", justifyContent: "center" }}>
+          <Pill at={fCib} size={36} border={CYAN} glow={BLUE}>
+            <span>CIBERATAQUES</span>
+            <span style={{ color: frame >= fAtr ? "#fff" : "rgba(255,255,255,0.35)" }}>ATRIBUIDOS A LA</span>
+            <Glitchy at={fInt} dur={12}>
+              <span style={{ display: "inline-block", fontFamily: FONT_HEAD, fontWeight: 400, fontSize: 56, lineHeight: 1, color: C.ink, background: `linear-gradient(180deg, ${CYAN}, ${BLUE_L})`, borderRadius: 12, padding: "2px 14px 4px", opacity: frame >= fInt ? 1 : 0 }}>IA</span>
+            </Glitchy>
+          </Pill>
         </div>
-        <Sparks at={fTre + 4} x={760} y={1150} n={20} seed="bst" speed={20} colors={["#FFFFFF", BRASS_L, PINK_L]} />
+        <Sparks at={fInt + 2} x={880} y={1140} n={18} seed="mdi" speed={18} colors={["#FFFFFF", CYAN, BLUE_L]} />
       </AbsoluteFill>
-      <div style={{ position: "absolute", inset: 0, translate: `${lerp(frame, -2, 6, -60, 0)}px 0` }}>
-        <HookBadge label="ÚLTIMA HORA" date="10 DIC 2026" />
+      <div style={{ position: "absolute", inset: 0, translate: `${lerp(frame, fDec - 8, fDec, -60, 0)}px 0` }}>
+        <HookBadge label="ÚLTIMA HORA" date="11 DIC 2026" />
       </div>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro rosa sobre el cine desenfocado)
+// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro azul sobre los servidores desenfocados)
 // =====================================================================
 const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
@@ -208,23 +256,23 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fMenos - 2, 0.05)) }}>
       <AbsoluteFill style={{ filter: "blur(5px)", scale: "1.08" }}>
-        <UhdPhoto dir={IMG} name="cine" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={PINK} />
+        <UhdPhoto dir={IMG} name="servidores" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={BLUE} />
       </AbsoluteFill>
       <SpeedLines cx={540} cy={600} />
       <div style={{ position: "absolute", left: 540 - 280, top: 300, width: 560, height: 600, scale: String(popSpring(frame, fps, 0)) }}>
         <svg width={560} height={600} viewBox="0 -40 560 600" style={{ overflow: "visible" }}>
           <rect x="250" y="-38" width="60" height="40" rx="8" fill="#fff" />
-          <circle cx="280" cy="280" r={R + 24} fill="#14040e" stroke="#fff" strokeWidth="10" />
-          <circle cx="280" cy="280" r={R} fill="none" stroke="#2a0b1c" strokeWidth="34" />
-          <circle cx="280" cy="280" r={R} fill="none" stroke={PINK} strokeWidth="34" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 14px ${PINK})` }} />
+          <circle cx="280" cy="280" r={R + 24} fill="#040a16" stroke="#fff" strokeWidth="10" />
+          <circle cx="280" cy="280" r={R} fill="none" stroke="#0b1a33" strokeWidth="34" />
+          <circle cx="280" cy="280" r={R} fill="none" stroke={BLUE} strokeWidth="34" strokeDasharray={L} strokeDashoffset={L * (1 - sweep * 0.92)} transform="rotate(-90 280 280)" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 14px ${BLUE})` }} />
           {Array.from({ length: 12 }, (_, i) => (
             <line key={i} x1="280" y1="70" x2="280" y2="95" stroke="#fff" strokeWidth="6" transform={`rotate(${i * 30} 280 280)`} />
           ))}
           {[5, 4, 3, 2, 1].map((k) => (
-            <line key={k} x1="280" y1="280" x2="280" y2="112" stroke={PINK_L} strokeWidth="10" strokeLinecap="round" opacity={0.1 * (6 - k)} transform={`rotate(${ang - k * 7} 280 280)`} />
+            <line key={k} x1="280" y1="280" x2="280" y2="112" stroke={BLUE_L} strokeWidth="10" strokeLinecap="round" opacity={0.1 * (6 - k)} transform={`rotate(${ang - k * 7} 280 280)`} />
           ))}
-          <line x1="280" y1="280" x2="280" y2="110" stroke={BRASS} strokeWidth="10" strokeLinecap="round" transform={`rotate(${ang} 280 280)`} />
-          <circle cx="280" cy="280" r="18" fill={BRASS} />
+          <line x1="280" y1="280" x2="280" y2="110" stroke={ALERT} strokeWidth="10" strokeLinecap="round" transform={`rotate(${ang} 280 280)`} />
+          <circle cx="280" cy="280" r="18" fill={ALERT} />
         </svg>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 930, display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -232,115 +280,185 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
           Te lo cuento en
         </MaskLine>
         <Slam at={fMenos - 2} from={2.3} dur={5} rotate={6}>
-          <div style={{ marginTop: 12, fontFamily: FONT_HEAD, fontSize: 118, color: "#fff", background: PINK, padding: "0 30px 10px", rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${PINK}` }}>MENOS DE 1 MINUTO</div>
+          <div style={{ marginTop: 12, fontFamily: FONT_HEAD, fontSize: 118, color: "#fff", background: BLUE, padding: "0 30px 10px", rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${BLUE}` }}>MENOS DE 1 MINUTO</div>
         </Slam>
       </div>
-      <CircleMark at={fMenos + 2} w={530} h={248} color={BRASS_L} width={10} style={{ left: 528, top: 1036 }} />
+      <CircleMark at={fMenos + 2} w={530} h={248} color={ALERT_L} width={10} style={{ left: 528, top: 1036 }} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 3. EL ESTRENO — sello gta-fx «CONFIRMADO · 2K · The Game Awards · 10 dic. 2026»; la claqueta en 3D se cierra en
-//    «tráiler» sobre el cine art déco; después «PERO NO SERÁ EL PRÓXIMO EN SALIR»: Memento Mori baja al segundo puesto
+// 3. EL PRIMERO — sello gta-fx «CONFIRMADO · Gobierno de Maryland · 11 dic. 2026»; «1º ESTADO EN HACERLO» y una rejilla de
+//    casillas que se encienden en rojo hasta «MÁS DE UNA DOCENA DE ESTADOS»
 // =====================================================================
-const Estreno: React.FC<SceneProps> = ({ startMs, dur }) => {
+const COLS = 10;
+const ROWS = 5;
+const DOT = 58;
+const GAP = 20;
+// doce casillas en rojo («más de una docena»), sin pretender que sean estados concretos: es una rejilla, no un mapa
+const HIT = [3, 8, 12, 17, 21, 26, 30, 34, 39, 41, 45, 48];
+const Primero: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const w = (q: string, n = 0) => wordF("estreno", q, startMs, n);
-  const fEst = Math.max(0, w("estreno") - 2);
-  const fTga = w("the") - 2;
-  const fPri = w("primer") - 2;
-  const fTra = w("trailer") - 2;
-  const fPer = w("pero") - 2;
-  const fPro = w("proximo") - 2;
-  const fSal = w("salir") - 2;
+  const w = (q: string, n = 0) => wordF("primero", q, startMs, n);
+  const fPri = Math.max(0, w("primer") - 2);
+  const fAta = w("ataques") - 2;
+  const fGol = w("golpeado") - 2;
+  const fDoc = w("docena") - 2;
+  const fEst = w("estados") - 2;
   const stampFrom = 2;
-  const stampLen = Math.min(76, Math.max(20, fPer - 6));
-  const sh = useShake(fTra + 2, 9, 14);
-  const shP = useShake(fPro + 2, 9, 14);
-  const phaseB = interpolate(frame, [fPer - 4, fPer + 6], [0, 1], { ...clamp, easing: EASE_MOVE });
-  const drop = interpolate(frame, [fPro, fPro + 10], [0, 1], { ...clamp, easing: Easing.bezier(0.5, 0, 0.3, 1.3) });
+  const stampLen = Math.min(76, Math.max(20, fDoc - 6 - stampFrom));
+  const sh = useShake(fDoc + 2, 8, 12);
+  const gridW = COLS * DOT + (COLS - 1) * GAP;
+  const gx = (1080 - gridW) / 2;
+  const gy = 430;
   return (
-    <AbsoluteFill style={{ translate: `${sh.x + shP.x}px ${sh.y + shP.y}px`, scale: String(punch(frame, fps, fTra + 2, 0.04) * punch(frame, fps, fPro + 2, 0.03)) }}>
-      <UhdPhoto dir={IMG} name="cine" dur={dur} zoom={[1.05, 1.2]} par={[24, -22]} dim={0.5} tint={PINK} />
-      <Embers n={16} seed="bse" size={0.55} opacity={0.45} speed={0.5} palette={PINKS} />
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fDoc + 2, 0.03)) }}>
+      <UhdPhoto dir={IMG} name="servidores" dur={dur} zoom={[1.05, 1.2]} par={[24, -22]} dim={0.6} tint={BLUE} />
+      <Embers n={16} seed="mdp" size={0.55} opacity={0.45} speed={0.5} palette={ICE} />
+      <AlarmGlow from={fGol} strength={0.7} />
       <AiImageNote top={192} />
       <Bar active={1} />
-      {/* FASE A: la claqueta (tráiler) */}
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - phaseB, translate: `0 ${-60 * phaseB}px` }}>
-        <Stage3D top={236} height={380} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_XL}>
-          <Hero3D at={fEst - 4} spin={0} sway={0.4} float={0.05} turn={-1.2} scale={1.45}>
-            <Clapper3D at={fEst - 4} clap={fTra} accent={PINK} />
-          </Hero3D>
-        </Stage3D>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 600 }}>
-          <Pill at={fTga} size={40} border={BRASS_L} glow={BRASS}>
-            EN <span style={{ color: BRASS_L }}>THE GAME AWARDS</span>
-          </Pill>
-        </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 690, display: "flex", justifyContent: "center", opacity: frame >= fPri ? 1 : 0 }}>
-          <Slam at={fPri} from={2.4} dur={5} rotate={-4}>
-            <div style={{ fontFamily: FONT_HEAD, fontSize: 92, lineHeight: 1.12, color: "#fff", background: PINK_GRAD, padding: "0 34px 4px", borderRadius: 18, rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PINK}99`, whiteSpace: "nowrap" }}>
-              PRIMER <span style={{ color: frame >= fTra ? PINK_XL : "#fff" }}>TRÁILER</span>
-            </div>
-          </Slam>
-        </div>
-      </div>
-      <Shockwave at={fTra + 2} x={540} y={426} color={PINK_L} max={420} />
-      <Sparks at={fTra + 2} x={540} y={426} n={24} seed="bsc" speed={24} colors={["#FFFFFF", PINK_L, BRASS_L]} />
-      {/* sello gta-fx traducido: «CONFIRMADO · Fuente: 2K · The Game Awards · Gala 10 dic. 2026» */}
-      <GtaFx name="vj12-sello" from={stampFrom} durationInFrames={Math.max(1, Math.min(stampLen, dur - stampFrom))} style={{ scale: "0.7", transformOrigin: "66px 1413px", translate: "0 -118px" }} />
-      {/* FASE B: «pero no será el próximo en salir» — la cola de lanzamientos */}
-      <div style={{ position: "absolute", inset: 0, opacity: phaseB }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 268, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, letterSpacing: "0.16em", color: BRASS_L }}>PRÓXIMO EN SALIR</div>
-        {[0, 1].map((slot) => (
-          <div key={slot} style={{ position: "absolute", left: 110, right: 110, top: 340 + slot * 250, height: 210, borderRadius: 26, ...decoCard(slot === 0 ? BRASS_L : "rgba(255,255,255,0.35)") }}>
-            <div style={{ position: "absolute", left: 28, top: 36, fontFamily: FONT_HEAD, fontSize: 120, lineHeight: 1, color: slot === 0 ? BRASS_L : "rgba(255,255,255,0.5)" }}>{slot + 1}º</div>
+      {/* «1º ESTADO EN HACERLO» */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", justifyContent: "center", opacity: frame >= fPri ? 1 : 0 }}>
+        <Slam at={fPri} from={2.4} dur={5} rotate={-4}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: FONT_HEAD, fontSize: 84, lineHeight: 1.1, color: "#fff", background: `linear-gradient(90deg, ${BLUE}, #0757A8)`, padding: "0 34px 4px", borderRadius: 18, rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BLUE}99`, whiteSpace: "nowrap" }}>
+            <span style={{ color: GOLD }}>1º</span> ESTADO EN HACERLO
           </div>
-        ))}
-        {/* la tarjeta de Memento Mori baja del 1º al 2º puesto */}
-        <div style={{ position: "absolute", left: 300, right: 140, top: 368 + 250 * drop, height: 154, borderRadius: 18, background: PINK_GRAD, boxShadow: `0 8px 0 ${C.ink}, 0 0 40px ${PINK}99`, display: "flex", alignItems: "center", justifyContent: "center", rotate: `${-2 + 4 * drop}deg` }}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 76, color: "#fff", whiteSpace: "nowrap" }}>MEMENTO MORI</div>
-        </div>
-        {/* el hueco del 1º queda para la sorpresa (siguiente escena) */}
-        <div style={{ position: "absolute", left: 300, right: 140, top: 368, height: 154, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 120, color: BRASS_L, opacity: drop, scale: String(0.6 + 0.4 * drop) }}>?</div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 880, display: "flex", justifyContent: "center", opacity: frame >= fPro - 2 ? 1 : 0 }}>
-          <Slam at={fPro - 2} from={2.5} dur={5} rotate={6}>
-            <div style={{ fontFamily: FONT_HEAD, fontSize: 72, lineHeight: 1.12, color: C.ink, background: BRASS_GRAD, padding: "0 30px 4px", borderRadius: 14, rotate: "3deg", border: `6px solid ${C.ink}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BRASS}aa`, whiteSpace: "nowrap" }}>
-              NO SERÁ EL PRÓXIMO <span style={{ opacity: frame >= fSal ? 1 : 0.3 }}>EN SALIR</span>
-            </div>
-          </Slam>
-        </div>
+        </Slam>
       </div>
-      <Shockwave at={fPro + 2} x={540} y={620} color={BRASS_L} max={380} />
+      {/* rejilla: las casillas se encienden en rojo con «golpeado» */}
+      <div style={{ position: "absolute", left: gx - 26, top: gy - 26, width: gridW + 52, height: ROWS * DOT + (ROWS - 1) * GAP + 52, borderRadius: 26, ...card(frame >= fGol ? ALERT_L : BLUE_L), opacity: frame >= fAta - 4 ? 1 : 0, scale: String(popSpring(frame, fps, fAta - 4)) }} />
+      {Array.from({ length: COLS * ROWS }, (_, i) => {
+        const cx = gx + (i % COLS) * (DOT + GAP);
+        const cy = gy + Math.floor(i / COLS) * (DOT + GAP);
+        const k = HIT.indexOf(i);
+        const hitAt = k >= 0 ? fGol + Math.round((k / HIT.length) * Math.max(6, fDoc - fGol + 4)) : 1e9;
+        const on = frame >= hitAt;
+        const p = interpolate(frame, [hitAt, hitAt + 5], [0, 1], clamp);
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: cx,
+              top: cy,
+              width: DOT,
+              height: DOT,
+              borderRadius: 12,
+              background: on ? ALERT : "rgba(92,194,255,0.16)",
+              border: `3px solid ${on ? "#fff" : "rgba(92,194,255,0.45)"}`,
+              boxShadow: on ? `0 0 ${18 + 20 * (1 - p)}px ${ALERT}` : "none",
+              scale: String(on ? 1 + 0.35 * (1 - p) : 1),
+              opacity: frame >= fAta - 2 + Math.floor(i / COLS) ? 1 : 0,
+            }}
+          />
+        );
+      })}
+      <Shockwave at={fDoc + 2} x={540} y={615} color={ALERT_L} max={460} />
+      {/* «MÁS DE UNA DOCENA DE ESTADOS» (cuando el sello ya se ha ido) */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 900, display: "flex", justifyContent: "center", opacity: frame >= fDoc - 2 ? 1 : 0 }}>
+        <Slam at={fDoc - 2} from={2.5} dur={5} rotate={5}>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 66, lineHeight: 1.12, color: "#fff", background: ALERT_GRAD, padding: "0 30px 4px", borderRadius: 16, rotate: "2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${ALERT}aa`, whiteSpace: "nowrap" }}>
+            MÁS DE UNA DOCENA <span style={{ opacity: frame >= fEst ? 1 : 0.3 }}>DE ESTADOS</span>
+          </div>
+        </Slam>
+      </div>
+      {/* sello gta-fx traducido: «CONFIRMADO · Fuente: Gobierno de Maryland · Orden · 11 dic. 2026» */}
+      <GtaFx name="ia13-sello" from={stampFrom} durationInFrames={Math.max(1, Math.min(stampLen, dur - stampFrom))} style={{ scale: "0.7", transformOrigin: "66px 1413px", translate: "0 -118px" }} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 4. LO ÚTIL — misión gta-fx «Lo útil · Remake de BioShock» → «Llega a principios de 2028»; la ciudad bajo el mar en una
-//    tarjeta 3D (el remake del primero) y la cola: 1º remake · principios de 2028, 2º Memento Mori · después
+// 4. LAS MEDIDAS — el pasillo de servidores en 3D se apaga en «desconectó» (interruptor del portal del paro a OFF) y la
+//    orden permite llamar a la Guardia Nacional (escudo)
+// =====================================================================
+const Medidas: React.FC<SceneProps> = ({ startMs, dur }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const w = (q: string, n = 0) => wordF("medidas", q, startMs, n);
+  const fMar = Math.max(0, w("maryland") - 2);
+  const fDes = w("desconecto") - 2;
+  const fPar = w("paro") - 2;
+  const fOrd = w("orden") - 2;
+  const fGua = w("guardia") - 2;
+  const fNac = w("nacional") - 2;
+  const off = interpolate(frame, [fDes, fDes + 6], [0, 1], { ...clamp, easing: EASE_MOVE });
+  const dark = off > 0.5;
+  const sh = useShake(fDes + 4, 8, 12);
+  const shG = useShake(fGua + 2, 8, 12);
+  const knobX = interpolate(off, [0, 1], [96, 8]);
+  return (
+    <AbsoluteFill style={{ translate: `${sh.x + shG.x}px ${sh.y + shG.y}px`, scale: String(punch(frame, fps, fGua + 2, 0.03)) }}>
+      <UhdPhoto dir={IMG} name="servidores" dur={dur} zoom={[1.18, 1.3]} par={[-20, 20]} dim={0.55 + 0.25 * off} tint={BLUE} />
+      <AiImageNote top={192} />
+      <Bar active={2} />
+      {/* pasillo de servidores en 3D: se apaga en «desconectó» */}
+      <Stage3D top={236} height={400} fov={30} camera={[0, 0.6, 10]} fade={0} accent={dark ? "#222a38" : BLUE} light={dark ? "#3a4252" : CYAN}>
+        <Hero3D at={fMar - 4} spin={0} sway={0.25} float={0.03} turn={-0.9} scale={0.95}>
+          <Server3D at={fMar - 4} accent={dark ? "#1c2230" : BLUE} racks={4} />
+        </Hero3D>
+      </Stage3D>
+      {/* interruptor «PORTAL DEL PARO» → OFF */}
+      <div style={{ position: "absolute", left: 140, right: 140, top: 660, height: 150, borderRadius: 26, ...card(dark ? ALERT_L : BLUE_L), opacity: frame >= fMar ? 1 : 0, scale: String(popSpring(frame, fps, fMar)), display: "flex", alignItems: "center", gap: 26, padding: "0 30px" }}>
+        <div style={{ position: "relative", width: 180, height: 96, borderRadius: 48, background: dark ? "#3a1016" : YES, border: `5px solid ${C.ink}`, flex: "none", boxShadow: "inset 0 4px 0 rgba(255,255,255,0.25)" }}>
+          <div style={{ position: "absolute", left: knobX, top: 6, width: 74, height: 74, borderRadius: 37, background: "#fff", border: `4px solid ${C.ink}` }} />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 60, lineHeight: 1.05, color: "#fff", whiteSpace: "nowrap", opacity: frame >= fPar - 4 || dark ? 1 : 0.85 }}>PORTAL DEL PARO</div>
+          <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 30, letterSpacing: "0.08em", color: dark ? ALERT_L : "#9BE7A9", whiteSpace: "nowrap" }}>{dark ? "● DESCONECTADO" : "● EN LÍNEA"}</div>
+        </div>
+      </div>
+      <Shockwave at={fDes + 4} x={290} y={735} color={ALERT_L} max={300} width={14} />
+      {/* la orden permite llamar a la Guardia Nacional */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 862, display: "flex", justifyContent: "center" }}>
+        <Pill at={fOrd} size={36} border={GOLD} glow={GOLD}>
+          LA ORDEN PERMITE LLAMAR A LA
+        </Pill>
+      </div>
+      <div style={{ position: "absolute", left: 540, top: 1022, width: 0, height: 0 }}>
+        <Starburst at={fGua + 2} r={300} color={GOLD} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 960, display: "flex", justifyContent: "center", opacity: frame >= fGua ? 1 : 0 }}>
+        <Slam at={fGua} from={2.5} dur={5} rotate={-5}>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, fontFamily: FONT_HEAD, fontSize: 96, lineHeight: 1.1, color: "#fff", background: `linear-gradient(90deg, ${BLUE}, #0757A8)`, padding: "6px 36px 8px 24px", borderRadius: 20, rotate: "-2deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 60px ${BLUE}aa`, whiteSpace: "nowrap" }}>
+            <ShieldIcon size={92} color={GOLD} />
+            GUARDIA <span style={{ opacity: frame >= fNac ? 1 : 0.35 }}>NACIONAL</span>
+          </div>
+        </Slam>
+      </div>
+      <Sparks at={fGua + 2} x={540} y={1030} n={22} seed="mdg" speed={22} colors={["#FFFFFF", GOLD, BLUE_L]} />
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================
+// 5. LO ÚTIL — misión gta-fx «Lo útil · Si cae una web oficial» → «No pinches enlaces que prometan arreglarlo»; un mensaje
+//    trampa con enlace, un dedo que se acerca… y «NO PINCHES EL ENLACE» lo tacha
 // =====================================================================
 const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("util", q, startMs, n);
   const fUti = Math.max(0, w("util") - 2);
-  const fAnt = w("antes") - 2;
-  const fRem = w("remake") - 2;
-  const fPri = w("primer") - 2;
-  const fPrc = w("principios") - 2;
-  const f28 = w("2028") - 2;
+  const fCae = w("cae") - 2;
+  const fWeb = w("web") - 2;
+  const fPin = w("pinches") - 2;
+  const fEnl = w("enlaces") - 2;
+  const fArr = w("arreglarlo") - 2;
   const fxFrom = Math.max(0, fUti + 2);
   const fxLen = Math.max(1, Math.min(147, dur - fxFrom));
-  const sh = useShake(f28 + 2, 8, 12);
+  const sh = useShake(fPin + 2, 8, 12);
+  const fingerY = interpolate(frame, [fPin - 12, fPin - 1], [1250, 960], { ...clamp, easing: EASE_MOVE });
+  const fingerX = interpolate(frame, [fPin - 12, fPin - 1], [900, 720], { ...clamp, easing: EASE_MOVE });
   return (
-    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, f28 + 2, 0.03)) }}>
-      <UhdPhoto dir={IMG} name="faro" dur={dur} zoom={[1.12, 1.26]} par={[-24, 24]} dim={0.55} tint={TEAL} />
-      <Embers n={14} seed="bsu" size={0.55} opacity={0.45} speed={0.5} palette={BUBBLES} />
+    <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px`, scale: String(punch(frame, fps, fPin + 2, 0.03)) }}>
+      <UhdPhoto dir={IMG} name="candado" dur={dur} zoom={[1.12, 1.26]} par={[-24, 24]} dim={0.55} tint={BLUE} />
+      <Embers n={14} seed="mdu" size={0.55} opacity={0.45} speed={0.5} palette={ICE} />
       <AiImageNote top={192} />
-      <Bar active={2} />
+      <Bar active={3} />
       {/* etiqueta «LO ÚTIL» (consejo de TikTok: detalles útiles) */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", scale: String(popSpring(frame, fps, 0)) }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: FONT_HEAD, fontSize: 60, color: C.ink, background: C.yellow, padding: "0 30px 4px 18px", borderRadius: 14, rotate: "-2deg", boxShadow: `0 8px 0 ${C.ink}, 0 0 40px rgba(255,210,63,0.5)` }}>
@@ -348,145 +466,157 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
           LO ÚTIL
         </div>
       </div>
-      {/* misión gta-fx traducida: «Lo útil · Remake de BioShock» → «Llega a principios de 2028» */}
-      <GtaFx name="vj12-objetivo" from={fxFrom} durationInFrames={fxLen} style={{ translate: "0 20px" }} />
-      {/* la ciudad del primer BioShock en una tarjeta 3D: el remake */}
-      <Stage3D top={640} height={360} fov={30} camera={[0, 0, 10]} fade={0} accent={TEAL} light={TEAL_L}>
-        {frame >= fRem - 4 ? (
-          <Hero3D at={fRem - 4} spin={0} sway={0.45} float={0.05} turn={-1.4}>
-            <PhotoCard3D dir={IMG} name="ciudad" width={2.7} accent={BRASS_L} />
-          </Hero3D>
-        ) : null}
-      </Stage3D>
-      {/* la cola de lanzamientos */}
-      {[
-        { at: fAnt, n: "1º", t: "REMAKE", s: "PRINCIPIOS DE 2028", c: BRASS_L, on: f28, x: 70 },
-        { at: fAnt + 6, n: "2º", t: "MEMENTO MORI", s: "DESPUÉS", c: PINK_L, on: 1e9, x: 560 },
-      ].map((b, i) => (
-        <div key={b.n} style={{ position: "absolute", left: b.x, top: 1040, width: 450, height: 150, borderRadius: 22, ...decoCard(b.c), opacity: frame >= b.at ? 1 : 0, scale: String(popSpring(frame, fps, b.at)), display: "flex", alignItems: "center", gap: 14, padding: "0 18px" }}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 84, lineHeight: 1, color: b.c }}>{b.n}</div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <div style={{ fontFamily: FONT_HEAD, fontSize: i === 0 ? 54 : 46, lineHeight: 1.05, color: "#fff", whiteSpace: "nowrap", opacity: i === 1 || frame >= fRem ? 1 : 0.25 }}>{b.t}</div>
-            <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: i === 0 ? 26 : 28, color: frame >= b.on ? C.ink : b.c, background: frame >= b.on ? BRASS_GRAD : "transparent", borderRadius: 8, padding: "2px 8px", alignSelf: "flex-start", whiteSpace: "nowrap", opacity: i === 1 || frame >= fPrc ? 1 : 0.25 }}>
-              {b.s}
-            </div>
-          </div>
+      {/* misión gta-fx traducida: «Lo útil · Si cae una web oficial» → «No pinches enlaces que prometan arreglarlo» */}
+      <GtaFx name="ia13-objetivo" from={fxFrom} durationInFrames={fxLen} style={{ translate: "0 20px" }} />
+      {/* web oficial caída */}
+      <div style={{ position: "absolute", left: 120, right: 120, top: 700, height: 96, borderRadius: 18, ...card(frame >= fCae ? ALERT_L : BLUE_L), display: "flex", alignItems: "center", gap: 16, padding: "0 24px", opacity: frame >= fWeb - 2 ? 1 : 0, scale: String(popSpring(frame, fps, fWeb - 2)) }}>
+        <WarnIcon size={58} />
+        <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", whiteSpace: "nowrap" }}>
+          WEB OFICIAL · <span style={{ color: ALERT_L }}>NO DISPONIBLE</span>
         </div>
-      ))}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1000, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 28, letterSpacing: "0.08em", color: TEAL_L, opacity: frame >= fPri ? 0.95 : 0 }}>
-        REMAKE DEL PRIMER BIOSHOCK (2007)
       </div>
-      <Shockwave at={f28 + 2} x={295} y={1115} color={BRASS_L} max={300} width={14} />
-      <Sparks at={f28 + 2} x={295} y={1115} n={20} seed="bs8" speed={20} colors={["#FFFFFF", BRASS_L, PINK_L]} />
-      {/* degradado inferior: deja leer los subtítulos sobre la foto */}
-      <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(3,8,14,0) 66%, rgba(3,8,14,0.7) 75%, rgba(3,8,14,0.85) 100%)" }} />
+      {/* mensaje trampa con enlace */}
+      <div style={{ position: "absolute", left: 120, right: 120, top: 830, borderRadius: 26, background: "rgba(255,255,255,0.96)", border: `4px solid ${C.ink}`, boxShadow: `0 10px 0 ${C.ink}`, padding: "18px 26px", opacity: frame >= fPin - 14 ? 1 : 0, scale: String(popSpring(frame, fps, fPin - 14)), rotate: "-1deg" }}>
+        <div style={{ fontFamily: FONT_BODY, fontWeight: 800, fontSize: 32, color: "#1a1f2b", lineHeight: 1.25 }}>⚠️ Tu trámite ha fallado. Arréglalo aquí:</div>
+        <div style={{ fontFamily: FONT_BODY, fontWeight: 800, fontSize: 32, color: "#1F6FEB", textDecoration: "underline", marginTop: 6 }}>enlace-para-arreglarlo…</div>
+      </div>
+      {frame >= fPin - 12 && frame < fPin + 10 ? <Tap x={fingerX} y={fingerY} down={frame >= fPin - 2 && frame < fPin + 3} opacity={interpolate(frame, [fPin + 2, fPin + 10], [1, 0], clamp)} /> : null}
+      {/* «NO PINCHES» tacha el mensaje */}
+      {frame >= fPin ? (
+        <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+          {[
+            [170, 840, 910, 990],
+            [910, 840, 170, 990],
+          ].map(([x1, y1, x2, y2], i) => {
+            const p = interpolate(frame - fPin - i * 3, [0, 6], [0, 1], clamp);
+            return <line key={i} x1={x1} y1={y1} x2={x1 + (x2 - x1) * p} y2={y1 + (y2 - y1) * p} stroke={NO} strokeWidth={26} strokeLinecap="round" style={{ filter: `drop-shadow(0 0 12px ${NO})` }} />;
+          })}
+        </svg>
+      ) : null}
+      <TargetMark at={fPin} size={260} color={NO} light={NO_L} style={{ left: 540 - 130, top: 915 - 130 }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1070, display: "flex", justifyContent: "center", opacity: frame >= fPin ? 1 : 0 }}>
+        <Slam at={fPin} from={2.4} dur={5} rotate={6}>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 92, lineHeight: 1.12, color: "#fff", background: ALERT_GRAD, padding: "0 34px 4px", borderRadius: 16, rotate: "3deg", border: `6px solid ${C.ink}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${ALERT}aa`, whiteSpace: "nowrap" }}>
+            NO PINCHES <span style={{ opacity: frame >= fEnl ? 1 : 0.35 }}>EL ENLACE</span>
+          </div>
+        </Slam>
+      </div>
+      <Sparks at={fArr} x={540} y={1120} n={16} seed="mda" speed={18} colors={["#FFFFFF", ALERT_L, GOLD]} />
+      <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(3,6,14,0) 66%, rgba(3,6,14,0.7) 75%, rgba(3,6,14,0.85) 100%)" }} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 5. MI OPINIÓN — «el remake es buena idea» (✓) «pero a Memento Mori aún le queda mucho» (reloj de arena)
+// 6. MI OPINIÓN — «es un aviso serio» (triángulo de alerta) y «la defensa tiene que ir tan rápido como la IA» (carrera)
 // =====================================================================
 const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("opinion", q, startMs, n);
-  const fRem = Math.max(0, w("remake") - 2);
-  const fBue = w("buena") - 2;
-  const fPer = w("pero") - 2;
-  const fMem = w("memento") - 2;
-  const fQue = w("queda") - 2;
-  const fMuc = w("mucho") - 2;
-  const sh = useShake(fBue + 2, 8, 12);
-  const shM = useShake(fMuc + 2, 8, 12);
-  const sand = lerp(frame, fMem, dur, 0, 1);
-  // el reloj de arena NO se gira (la arena seguiría arriba: «aún le queda mucho»): solo tiembla al decir «queda»
-  const wob = frame >= fQue ? 12 * Math.sin((frame - fQue) / 2) * Math.exp(-(frame - fQue) / 12) : 0;
-  const flip = wob / 180;
+  const fAvi = Math.max(0, w("aviso") - 2);
+  const fSer = w("serio") - 2;
+  const fDef = w("defensa") - 2;
+  const fRap = w("rapido") - 2;
+  const fIa = w("ia") - 2;
+  const sh = useShake(fSer + 2, 8, 12);
+  const shR = useShake(fIa + 2, 8, 12);
+  // la IA (ataque) va por delante; la defensa la alcanza en «tan rápido como la IA»
+  const atk = interpolate(frame, [fDef - 6, fDef + 18], [0.15, 0.82], { ...clamp, easing: EASE_MOVE });
+  const def = interpolate(frame, [fDef - 6, fDef + 10, fRap, fIa + 4], [0.1, 0.4, 0.55, 0.82], { ...clamp, easing: EASE_MOVE });
+  const even = frame >= fIa + 4;
+  const TRACK = 900;
   return (
-    <AbsoluteFill style={{ translate: `${sh.x + shM.x}px ${sh.y + shM.y}px`, scale: String(punch(frame, fps, fBue + 2, 0.03) * punch(frame, fps, fMuc + 2, 0.03)) }}>
+    <AbsoluteFill style={{ translate: `${sh.x + shR.x}px ${sh.y + shR.y}px`, scale: String(punch(frame, fps, fSer + 2, 0.03) * punch(frame, fps, fIa + 4, 0.03)) }}>
       <AbsoluteFill style={{ filter: "blur(3px)", scale: "1.05" }}>
-        <UhdPhoto dir={IMG} name="ciudad" dur={dur} zoom={[1.15, 1.28]} par={[0, 0]} dim={0.6} tint={PINK} />
+        <UhdPhoto dir={IMG} name="capitolio" dur={dur} zoom={[1.15, 1.28]} par={[0, 0]} dim={0.62} tint={BLUE} />
       </AbsoluteFill>
-      <Embers n={14} seed="bso" size={0.5} opacity={0.4} speed={0.5} palette={BUBBLES} />
+      <Embers n={14} seed="mdo" size={0.5} opacity={0.4} speed={0.5} palette={ICE} />
       <AiImageNote top={192} />
-      <Bar active={3} />
+      <Bar active={4} />
       {/* tarjeta «MI OPINIÓN» (consejo de TikTok: da tu opinión sincera) */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center", scale: String(popSpring(frame, fps, 0)) }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: FONT_HEAD, fontSize: 62, color: "#fff", background: PINK, padding: "0 32px 4px 14px", borderRadius: 16, rotate: "2deg", boxShadow: `0 8px 0 ${C.ink}, 0 0 44px ${PINK}` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: FONT_HEAD, fontSize: 62, color: "#fff", background: BLUE, padding: "0 32px 4px 14px", borderRadius: 16, rotate: "2deg", boxShadow: `0 8px 0 ${C.ink}, 0 0 44px ${BLUE}` }}>
           <div style={{ width: 70, height: 70, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <CommentBubble w={64} />
           </div>
           MI OPINIÓN
         </div>
       </div>
-      {/* dos tarjetas art déco */}
+      {/* «AVISO SERIO» */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 380, display: "flex", justifyContent: "center", alignItems: "center", gap: 24, opacity: frame >= fAvi ? 1 : 0, scale: String(popSpring(frame, fps, fAvi)) }}>
+        <WarnIcon size={150} />
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 110, lineHeight: 1, color: "#fff", textShadow: `0 8px 0 ${C.ink}, 0 0 40px ${ALERT}` }}>
+          AVISO <span style={{ color: frame >= fSer ? ALERT_L : "rgba(255,255,255,0.35)" }}>SERIO</span>
+        </div>
+      </div>
+      <Shockwave at={fSer + 2} x={540} y={455} color={ALERT_L} max={360} />
+      {/* la carrera: ataques con IA contra defensa */}
       {[
-        { at: fRem, x: 70, c: BRASS_L, t: "REMAKE", s: "BUENA IDEA", sAt: fBue },
-        { at: fPer, x: 560, c: PINK_L, t: "MEMENTO MORI", s: "AÚN LE QUEDA MUCHO", sAt: fQue },
-      ].map((b, i) => (
-        <div key={b.t} style={{ position: "absolute", left: b.x, top: 400, width: 450, height: 560, borderRadius: 30, ...decoCard(b.c), opacity: frame >= b.at ? 1 : 0, scale: String(popSpring(frame, fps, b.at)) }}>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 30, textAlign: "center", fontFamily: FONT_HEAD, fontSize: i === 0 ? 84 : 66, lineHeight: 1.05, color: b.c, whiteSpace: "nowrap" }}>{b.t}</div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 150, display: "flex", justifyContent: "center" }}>
-            {i === 0 ? (
-              <span style={{ scale: String(frame >= fBue ? popSpring(frame, fps, fBue) : 0.6), opacity: frame >= fBue ? 1 : 0.3 }}>
-                <CheckBig size={210} on={interpolate(frame, [fBue, fBue + 8], [0, 1], clamp)} />
-              </span>
-            ) : (
-              <HourGlass size={170} t={sand} flip={flip} />
-            )}
-          </div>
-          <div style={{ position: "absolute", left: 16, right: 16, bottom: 34, display: "flex", justifyContent: "center", opacity: frame >= b.sAt ? 1 : 0, scale: String(popSpring(frame, fps, b.sAt)) }}>
-            <div style={{ fontFamily: FONT_HEAD, fontSize: i === 0 ? 58 : 44, lineHeight: 1.1, color: i === 0 ? "#fff" : C.ink, background: i === 0 ? YES : BRASS_GRAD, borderRadius: 14, padding: "2px 18px 4px", whiteSpace: "nowrap", boxShadow: `0 6px 0 ${C.ink}` }}>{b.s}</div>
+        { label: "ATAQUES CON IA", c: ALERT, cl: ALERT_L, v: atk, at: fDef - 6, icon: "IA" },
+        { label: "DEFENSA", c: BLUE, cl: BLUE_L, v: def, at: fDef, icon: "" },
+      ].map((r) => (
+        <div key={r.label} style={{ position: "absolute", left: 90, top: r.icon ? 640 : 830, width: TRACK, height: 160, opacity: frame >= r.at ? 1 : 0, scale: String(popSpring(frame, fps, r.at)) }}>
+          <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, letterSpacing: "0.08em", color: r.cl }}>{r.label}</div>
+          <div style={{ position: "absolute", left: 0, top: 56, width: TRACK, height: 86, borderRadius: 43, background: "rgba(255,255,255,0.08)", border: `3px solid ${r.cl}66` }} />
+          <div style={{ position: "absolute", left: 0, top: 56, width: Math.max(86, TRACK * r.v), height: 86, borderRadius: 43, background: `linear-gradient(90deg, ${r.c}55, ${r.c})`, boxShadow: `0 0 30px ${r.c}` }} />
+          <div style={{ position: "absolute", left: Math.max(0, TRACK * r.v - 92), top: 50, width: 98, height: 98, borderRadius: 49, background: "#fff", border: `6px solid ${r.c}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 46, color: r.c }}>
+            {r.icon ? r.icon : <ShieldIcon size={58} color={BLUE} />}
           </div>
         </div>
       ))}
-      <Shockwave at={fBue + 2} x={295} y={680} color="#9BE7A9" max={340} />
-      <Sparks at={fBue + 2} x={295} y={680} n={22} seed="bsb" speed={22} colors={["#FFFFFF", "#9BE7A9", BRASS_L]} />
-      <Shockwave at={fMuc + 2} x={785} y={680} color={PINK_L} max={340} />
+      {/* «TAN RÁPIDO COMO LA IA» cuando la defensa alcanza a la IA */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1030, display: "flex", justifyContent: "center", opacity: frame >= fRap ? 1 : 0 }}>
+        <Slam at={fRap} from={2.4} dur={5} rotate={-5}>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 84, lineHeight: 1.12, color: C.ink, background: even ? `linear-gradient(180deg, #CFF7DC, ${YES})` : `linear-gradient(180deg, #FFFFFF, ${BLUE_L})`, padding: "0 30px 4px", borderRadius: 16, rotate: "-2deg", border: `6px solid ${C.ink}`, boxShadow: `0 10px 0 ${C.ink}`, whiteSpace: "nowrap" }}>
+            TAN RÁPIDO COMO LA IA
+          </div>
+        </Slam>
+      </div>
+      <Sparks at={fIa + 4} x={830} y={880} n={22} seed="mdr" speed={22} colors={["#FFFFFF", BLUE_L, YES]} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 6. CIERRE — ¿Jugarás el remake mientras esperas al nuevo? logo de 2K y la ciudad en 3D + toque en SÍ y en NO
+// 7. CIERRE — ¿Tu país está preparado para algo así? núcleo de IA frente al candado en 3D + toque en SÍ y en NO
 // =====================================================================
 const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string) => wordF("cierre", q, startMs);
-  const fEsp = w("esperas") - 2;
-  const fNue = w("nuevo") - 2;
+  const fPre = w("preparado") - 2;
+  const fAsi = w("asi") - 2;
   const fTe = w("te") - 2;
   const fCom = w("comentarios");
-  const tapA = fNue + 2; // toca el SÍ
+  const tapA = fAsi + 2; // toca el SÍ
   const tapB = tapA + 10; // y el NO (antes de que entre «TE LEO EN COMENTARIOS»): no elegimos por ti
-  const tx = frame < tapA ? lerp(frame, fNue - 6, tapA - 2, 960, 300, EASE_MOVE) : lerp(frame, tapA + 4, tapB - 2, 300, 780, EASE_MOVE);
-  const ty = frame < tapA ? lerp(frame, fNue - 6, tapA - 2, 1250, 1000, EASE_MOVE) : 1000;
+  const tx = frame < tapA ? lerp(frame, fAsi - 6, tapA - 2, 960, 300, EASE_MOVE) : lerp(frame, tapA + 4, tapB - 2, 300, 780, EASE_MOVE);
+  const ty = frame < tapA ? lerp(frame, fAsi - 6, tapA - 2, 1250, 1000, EASE_MOVE) : 1000;
   const press = (t: number) => interpolate(frame, [t - 2, t, t + 3, t + 9], [1, 0.86, 1.08, 1], clamp);
   const sh = useShake(fTe, 8, 12);
-  const line2 = Math.max(2, fEsp - 6);
+  const line2 = Math.max(2, fPre - 2);
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <UhdPhoto dir={IMG} name="ciudad" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.56} tint={TEAL} />
-      <Embers n={18} seed="bsz" size={0.55} opacity={0.45} speed={0.7} palette={BUBBLES} />
+      <UhdPhoto dir={IMG} name="capitolio" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.56} tint={BLUE} />
+      <Embers n={18} seed="mdz" size={0.55} opacity={0.45} speed={0.7} palette={ICE} />
       <AiImageNote top={192} />
-      <Bar active={4} />
+      <Bar active={5} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center" }}>
-        <MaskLine delay={0} size={86} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22 }}>
-          ¿Jugarás el remake
+        <MaskLine delay={0} size={84} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22 }}>
+          ¿Tu país está preparado
         </MaskLine>
-        <MaskLine delay={line2} size={80} color={PINK_L} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22, opacity: frame > line2 ? 1 : 0 }}>
-          mientras esperas al nuevo?
+        <MaskLine delay={line2} size={84} color={BLUE_L} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22, opacity: frame > line2 ? 1 : 0 }}>
+          para algo así?
         </MaskLine>
       </div>
-      {/* logo real de 2K en 3D y la ciudad del remake en una tarjeta 3D */}
-      <Stage3D top={450} height={440} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_XL}>
-        <Hero3D at={-6} spin={0} sway={0.5} float={0.06} turn={-1.4} flips={[fNue]} position={[-1.85, 0, 0]}>
-          <Logo3D slug="2k" size={3.3} />
+      {/* núcleo de IA (ataque, rojo) frente al candado (defensa) en 3D */}
+      <Stage3D top={450} height={440} fov={30} camera={[0, 0, 10]} fade={0} accent={BLUE} light={CYAN}>
+        <Hero3D at={-6} spin={0} sway={0.5} float={0.06} turn={-1.4} position={[-1.9, 0, 0]}>
+          <NeuralCore3D at={-6} accent={ALERT} light={ALERT_L} radius={1.35} />
         </Hero3D>
-        <Hero3D at={-2} spin={0} sway={0.4} float={0.06} turn={-1.6} position={[1.9, 0, 0]}>
-          <PhotoCard3D dir={IMG} name="ciudad" width={2.3} accent={BRASS_L} />
+        <Hero3D at={-2} spin={0} sway={0.4} float={0.06} turn={-1.6} position={[1.95, 0, 0]} scale={0.95}>
+          <Padlock3D at={-2} color={LOCK} accent={BLUE} />
         </Hero3D>
       </Stage3D>
       <div style={{ position: "absolute", left: 70, right: 70, top: 915, display: "flex", gap: 30, justifyContent: "center" }}>
@@ -518,8 +648,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
       </div>
       <Shockwave at={tapA} x={300} y={995} color="#9BE7A9" max={260} width={18} />
       <Shockwave at={tapB} x={780} y={995} color={NO_L} max={260} width={18} />
-      {frame >= fNue - 6 && frame < tapB + 16 ? <Tap x={tx} y={ty} down={(frame >= tapA - 2 && frame < tapA + 4) || (frame >= tapB - 2 && frame < tapB + 4)} opacity={interpolate(frame, [tapB + 8, tapB + 16], [1, 0], clamp)} /> : null}
-      {/* burbujas que suben: detrás de la etiqueta */}
+      {frame >= fAsi - 6 && frame < tapB + 16 ? <Tap x={tx} y={ty} down={(frame >= tapA - 2 && frame < tapA + 4) || (frame >= tapB - 2 && frame < tapB + 4)} opacity={interpolate(frame, [tapB + 8, tapB + 16], [1, 0], clamp)} /> : null}
       {[0, 1, 2].map((k) => {
         const t0 = fCom + k * 5;
         const p = lerp(frame, t0, t0 + 40, 0, 1, Easing.bezier(0.2, 0.6, 0.4, 1));
@@ -533,7 +662,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
       })}
       <div style={{ position: "absolute", left: 0, right: 0, top: 1112, display: "flex", justifyContent: "center" }}>
         <Slam at={fTe} from={2.4} dur={5} rotate={-8}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.15, color: "#fff", background: PINK, padding: "0 30px 4px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PINK}` }}>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.15, color: "#fff", background: BLUE, padding: "0 30px 4px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BLUE}` }}>
             TE LEO EN COMENTARIOS
           </div>
         </Slam>
@@ -542,7 +671,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
         <CommentBubble w={130} />
       </div>
       <div style={{ position: "absolute", left: 50, right: 50, top: 1226, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 19, lineHeight: 1.3, color: "#fff", opacity: lerp(frame, 10, 20, 0, 0.8) }}>
-        Fuentes: 2K en The Game Awards (10 dic. 2026), recogido por VGC, GameSpot, Game Informer y ScreenRant
+        Fuentes: Gobierno de Maryland (11 dic. 2026), The Hill, TIME y PBS NewsHour
       </div>
     </AbsoluteFill>
   );
@@ -552,85 +681,88 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
 // MINIATURA (portada TikTok 1080×1920; zona clave y 240-1680)
 // =====================================================================
 export const Thumbnail: React.FC = () => (
-  <AbsoluteFill style={{ background: "#03101a" }}>
-    <UhdPhoto dir={IMG} name="ciudad" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.38} tint={TEAL} />
+  <AbsoluteFill style={{ background: "#03060d" }}>
+    <UhdPhoto dir={IMG} name="capitolio" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.4} tint={BLUE} />
+    <AbsoluteFill style={{ boxShadow: "inset 0 0 260px 60px rgba(255,40,60,0.55)" }} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
       <div style={{ marginTop: 22 }}>
-        <MetalText text="BIOSHOCK" size={170} top="#FFFFFF" mid={BRASS_L} bot={BRASS} shineAt={-100} glow={PINK} />
+        <MetalText text="MARYLAND" size={164} top="#FFFFFF" mid={BLUE_L} bot={BLUE} shineAt={-100} glow={BLUE} />
       </div>
     </div>
-    <Stage3D left={40} top={560} width={1000} height={460} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_XL}>
-      <Hero3D at={-60} spin={0} float={0} position={[-2.0, 0, 0.3]} rotation={[0.05, 0.38, 0]}>
-        <Logo3D slug="2k" size={2.8} />
+    <Stage3D left={40} top={560} width={1000} height={460} fov={30} camera={[0, 0, 10]} fade={0} accent={ALERT} light={ALERT_L}>
+      <Hero3D at={-60} spin={0} float={0} position={[-1.95, 0, 0.3]} rotation={[0.05, 0.3, 0]}>
+        <NeuralCore3D at={-60} accent={ALERT} light={ALERT_L} radius={1.4} />
       </Hero3D>
-      <Hero3D at={-60} spin={0} float={0} position={[1.9, -0.05, 0]} rotation={[0.08, -0.42, 0.04]}>
-        <PhotoCard3D dir={IMG} name="ciudad" width={2.0} accent={BRASS_L} />
+      <Hero3D at={-60} spin={0} float={0} position={[1.9, -0.05, 0]} rotation={[0.08, -0.42, 0.04]} scale={1.05}>
+        <Padlock3D at={-60} open={-50} color={LOCK} accent={ALERT} />
       </Hero3D>
-      <Glow3D color={PINK} size={6} position={[0, 0, -1]} opacity={0.5} />
+      <Glow3D color={ALERT} size={6} position={[0, 0, -1]} opacity={0.5} />
     </Stage3D>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1060, display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 140, lineHeight: 1.1, color: "#fff", background: PINK_GRAD, padding: "0 48px 6px", borderRadius: 24, rotate: "-3deg", boxShadow: `0 14px 0 ${C.ink}, 0 0 80px ${PINK}aa`, whiteSpace: "nowrap" }}>MEMENTO MORI</div>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 68, lineHeight: 1.12, color: C.ink, background: BRASS_GRAD, padding: "0 34px 4px", borderRadius: 16, rotate: "2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BRASS}aa`, whiteSpace: "nowrap" }}>
-        EL PRIMERO EN 13 AÑOS
-      </div>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 58, lineHeight: 1.12, color: "#fff", background: "rgba(14,4,20,0.88)", border: `4px solid ${PINK_L}`, padding: "0 30px 4px", borderRadius: 16, rotate: "-1deg", boxShadow: `0 0 40px ${PINK}88`, whiteSpace: "nowrap" }}>
-        Y ANTES, <span style={{ color: PINK_L }}>REMAKE EN 2028</span>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 98, lineHeight: 1.1, color: "#fff", background: ALERT_GRAD, padding: "0 38px 6px", borderRadius: 24, rotate: "-3deg", boxShadow: `0 14px 0 ${C.ink}, 0 0 80px ${ALERT}aa`, whiteSpace: "nowrap" }}>ESTADO DE EMERGENCIA</div>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 66, lineHeight: 1.12, color: C.ink, background: `linear-gradient(180deg, #FFFFFF, ${BLUE_L})`, padding: "0 34px 4px", borderRadius: 16, rotate: "2deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${BLUE}aa`, whiteSpace: "nowrap" }}>
+        POR CIBERATAQUES CON IA
       </div>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1600, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", opacity: 0.8 }}>
-      VIDEOJUEGOS · EN MENOS DE 1 MINUTO
-    </div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1600, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 34, color: "#fff", opacity: 0.8 }}>NOTICIA IA · EN MENOS DE 1 MINUTO</div>
     <AiImageNote top={1662} text="IMAGEN DE FONDO GENERADA CON IA" />
   </AbsoluteFill>
 );
 
 export const SCENES: SceneDef[] = [
   { key: "hook", firstSeg: "hook", C: Hook },
-  { key: "lema", firstSeg: "lema", C: Lema, Enter: irisIn, overlap: TEAR, sfx: null },
-  { key: "estreno", firstSeg: "estreno", C: Estreno, Enter: irisOut, overlap: TEAR, sfx: null },
-  { key: "util", firstSeg: "util", C: Util, Enter: irisIn, overlap: TEAR, sfx: null },
-  { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: irisOut, overlap: TEAR, sfx: null },
-  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: irisIn, overlap: TEAR, sfx: null },
+  { key: "lema", firstSeg: "lema", C: Lema, Enter: enterUp, overlap: TEAR, sfx: null },
+  { key: "primero", firstSeg: "primero", C: Primero, Enter: enterDown, overlap: TEAR, sfx: null },
+  { key: "medidas", firstSeg: "medidas", C: Medidas, Enter: enterUp, overlap: TEAR, sfx: null },
+  { key: "util", firstSeg: "util", C: Util, Enter: enterDown, overlap: TEAR, sfx: null },
+  { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: enterUp, overlap: TEAR, sfx: null },
+  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: enterDown, overlap: TEAR, sfx: null },
 ];
 
-const CUT_SFX: Record<string, string> = { lema: TRANS_SFX.iris, estreno: TRANS_SFX.iris, util: TRANS_SFX.iris, opinion: TRANS_SFX.iris, cierre: TRANS_SFX.iris };
+const CUT_SFX: Record<string, string> = {
+  lema: TRANS_SFX.glitch,
+  primero: TRANS_SFX.glitch,
+  medidas: TRANS_SFX.glitch,
+  util: TRANS_SFX.glitch,
+  opinion: TRANS_SFX.glitch,
+  cierre: TRANS_SFX.glitch,
+};
 
 export const SfxCues: React.FC = () => {
   const at = (segId: string, q: string, n = 0) => wordF(segId, q, 0, n);
-  const cTap = at("cierre", "nuevo"); // = tapA de la escena (fNue + 2)
+  const cTap = at("cierre", "asi"); // = tapA de la escena (fAsi + 2)
   return (
     <>
-      {/* gancho: iris + golpe, el logo de 2K, «Memento Mori» y el contador de 13 años */}
+      {/* gancho: glitch + golpe, «estado de emergencia», el candado que salta y «IA» */}
       <Sfx at={0} src="boom" volume={0.45} />
-      <Sfx at={0} src={TRANS_SFX.iris} volume={0.42} />
-      <Sfx at={Math.max(1, at("hook", "2k"))} src="pop" volume={0.3} />
-      <Sfx at={at("hook", "bioshock") - 2} src="whoosh" volume={0.28} />
-      <Sfx at={at("hook", "memento") - 6} src="riser" volume={0.2} />
-      <Sfx at={at("hook", "memento")} src="impact" volume={0.42} />
-      <Sfx at={at("hook", "primer") - 2} src="blip" volume={0.26} />
-      <Sfx at={at("hook", "13") - 8} src="tick" volume={0.26} />
-      <Sfx at={at("hook", "13") + 2} src="shimmer" volume={0.3} />
-      {/* corte «iris» (obturador) en cada cambio de escena */}
+      <Sfx at={0} src={TRANS_SFX.glitch} volume={0.42} />
+      <Sfx at={at("hook", "declara") - 2} src="whoosh" volume={0.26} />
+      <Sfx at={at("hook", "emergencia") - 6} src="riser" volume={0.2} />
+      <Sfx at={at("hook", "emergencia")} src="impact" volume={0.42} />
+      <Sfx at={at("hook", "ciberataques")} src="lock" volume={0.36} />
+      <Sfx at={at("hook", "inteligencia")} src="glitch" volume={0.3} />
+      {/* corte «glitch» en cada cambio de escena */}
       {Object.entries(CUT_SFX).map(([id, src]) => (
         <Sfx key={id} at={sceneF(id) - 1} src={src} volume={0.5} />
       ))}
       <Sfx at={at("lema", "menos") - 2} src="stamp" volume={0.45} />
       <Sfx at={at("lema", "minuto")} src="ding" volume={0.28} />
-      <Sfx at={sceneF("estreno") + 14} src="stamp" volume={0.4} />
-      <Sfx at={at("estreno", "the") - 2} src="whoosh" volume={0.26} />
-      <Sfx at={at("estreno", "trailer")} src="impact" volume={0.4} />
-      <Sfx at={at("estreno", "pero") - 2} src="whoosh_down" volume={0.3} />
-      <Sfx at={at("estreno", "proximo")} src="stamp" volume={0.4} />
+      <Sfx at={sceneF("primero") + 14} src="stamp" volume={0.4} />
+      <Sfx at={at("primero", "primer") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("primero", "golpeado") - 2} src="blip" volume={0.3} />
+      <Sfx at={at("primero", "docena")} src="impact" volume={0.38} />
+      <Sfx at={at("medidas", "desconecto")} src="whoosh_down" volume={0.34} />
+      <Sfx at={at("medidas", "orden") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("medidas", "guardia")} src="impact" volume={0.38} />
       <Sfx at={at("util", "util") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("util", "antes") - 2} src="blip" volume={0.28} />
-      <Sfx at={at("util", "remake") - 2} src="whoosh" volume={0.28} />
-      <Sfx at={at("util", "2028")} src="ding" volume={0.32} />
+      <Sfx at={at("util", "web") - 2} src="blip" volume={0.28} />
+      <Sfx at={at("util", "pinches") - 12} src="whoosh" volume={0.26} />
+      <Sfx at={at("util", "pinches")} src="stamp" volume={0.42} />
       <Sfx at={at("opinion", "opinion") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("opinion", "buena")} src="ding" volume={0.3} />
-      <Sfx at={at("opinion", "pero") - 2} src="whoosh_down" volume={0.28} />
-      <Sfx at={at("opinion", "queda") - 2} src="tick" volume={0.3} />
-      <Sfx at={at("opinion", "mucho") + 2} src="impact" volume={0.36} />
+      <Sfx at={at("opinion", "serio")} src="impact" volume={0.34} />
+      <Sfx at={at("opinion", "defensa") - 2} src="whoosh" volume={0.28} />
+      <Sfx at={at("opinion", "ia") + 2} src="ding" volume={0.3} />
       <Sfx at={cTap} src="pop" volume={0.36} />
       <Sfx at={cTap + 10} src="pop" volume={0.36} />
       <Sfx at={at("cierre", "te") - 2} src="impact" volume={0.35} />

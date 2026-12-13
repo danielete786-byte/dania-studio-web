@@ -1,0 +1,19 @@
+{
+ "display": [
+  {"spoken": "Máriland", "display": "Maryland"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Máriland declara el estado de emergencia por ciberataques que atribuye a la inteligencia artificial."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "primero", "gap": 0.3, "text": "Es el primer estado que lo hace: los ataques ya han golpeado a más de una docena de estados."},
+  {"id": "medidas", "gap": 0.3, "text": "Máriland desconectó su portal del paro, y la orden permite llamar a la Guardia Nacional."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: si cae una web oficial, no pinches enlaces que prometan arreglarlo."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: es un aviso serio; la defensa tiene que ir tan rápido como la IA."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Tu país está preparado para algo así? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "servidores": "a dark government data center aisle with rows of server racks, red warning lights flashing and cold blue glow, light haze, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "capitolio": "a neoclassical government building with a white dome at night under a stormy sky, red and blue emergency light glow reflecting on wet stone steps, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "candado": "a broken steel padlock lying on a dark circuit board with glowing blue traces and small red sparks, macro photography, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
