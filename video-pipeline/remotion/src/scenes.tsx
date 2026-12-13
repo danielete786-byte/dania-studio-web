@@ -397,7 +397,7 @@ const Anuncio: React.FC<SceneProps> = ({ startMs, dur }) => {
   const fDev = w("desarrolla") - 2;
   const fBee = w("beenox") - 2;
   const stampFrom = 2;
-  const stampLen = Math.min(76, Math.max(20, f23 - 10));
+  const stampLen = Math.min(76, Math.max(60, f23 - 4)); // 2 s: se va justo cuando entra el contador grande
   const sh = useShake(fAnu + 2, 8, 12);
   const shB = useShake(fBee + 2, 9, 14);
   const phaseB = interpolate(frame, [f23 - 8, f23 + 2], [0, 1], { ...clamp, easing: EASE_MOVE });
@@ -411,17 +411,17 @@ const Anuncio: React.FC<SceneProps> = ({ startMs, dur }) => {
       <Bar active={1} />
       {/* FASE A: Activision lo anunció en The Game Awards (la claqueta se cierra en «anunció») */}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - phaseB, translate: `0 ${-60 * phaseB}px` }}>
-        <Stage3D top={236} height={340} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={YELLOW_L}>
-          <Hero3D at={fAct - 4} spin={0} sway={0.4} float={0.05} turn={-1.2} scale={1.35}>
+        <Stage3D top={232} height={330} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={YELLOW_L}>
+          <Hero3D at={fAct - 4} spin={0} sway={0.4} float={0.05} turn={-1.2} scale={1.6}>
             <Clapper3D at={fAct - 4} clap={fAnu + 2} accent={PINK} />
           </Hero3D>
         </Stage3D>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 588, display: "flex", justifyContent: "center", opacity: frame >= fAct ? 1 : 0, scale: String(popSpring(frame, fps, fAct)) }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 568, display: "flex", justifyContent: "center", opacity: frame >= fAct ? 1 : 0, scale: String(popSpring(frame, fps, fAct)) }}>
           <div style={{ padding: "18px 38px", borderRadius: 24, background: "rgba(14,4,20,0.88)", border: `4px solid ${PINK_L}`, boxShadow: `0 0 40px ${PINK}88` }}>
             <ActivisionMark w={380} />
           </div>
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 744 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 712 }}>
           <Pill at={fTga} size={40} border={YELLOW} glow={YELLOW}>
             EN <span style={{ color: YELLOW }}>THE GAME AWARDS</span>
           </Pill>
@@ -447,20 +447,20 @@ const Anuncio: React.FC<SceneProps> = ({ startMs, dur }) => {
         <div style={{ position: "absolute", left: 440 + trip * 200 - 56, top: 424 }}>
           <Car w={112} spin={trip * 900} />
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 580, display: "flex", justifyContent: "center", opacity: frame >= f23 - 6 ? 1 : 0 }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 610, display: "flex", justifyContent: "center", opacity: frame >= f23 - 6 ? 1 : 0 }}>
           <Slam at={f23 - 6} from={2.2} dur={5} rotate={-4}>
             <div style={{ display: "flex", alignItems: "center", gap: 24, rotate: "-2deg" }}>
-              <span style={{ fontFamily: FONT_HEAD, fontSize: 150, lineHeight: 1.05, color: C.ink, background: YELLOW_GRAD, borderRadius: 20, padding: "0 22px 4px", minWidth: 230, textAlign: "center", border: `6px solid ${C.ink}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${YELLOW}aa` }}>{years}</span>
+              <span style={{ fontFamily: FONT_HEAD, fontSize: 176, lineHeight: 1.05, color: C.ink, background: YELLOW_GRAD, borderRadius: 22, padding: "0 24px 4px", minWidth: 262, textAlign: "center", border: `6px solid ${C.ink}`, boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${YELLOW}aa` }}>{years}</span>
               <span style={{ display: "flex", flexDirection: "column", fontFamily: FONT_HEAD, lineHeight: 1.02, color: "#fff", textShadow: `0 6px 0 ${C.ink}` }}>
-                <span style={{ fontSize: 92 }}>AÑOS</span>
-                <span style={{ fontSize: 76, color: frame >= fDes ? PINK_L : "rgba(255,255,255,0.35)" }}>DESPUÉS</span>
+                <span style={{ fontSize: 108 }}>AÑOS</span>
+                <span style={{ fontSize: 90, color: frame >= fDes ? PINK_L : "rgba(255,255,255,0.35)" }}>DESPUÉS</span>
               </span>
             </div>
           </Slam>
         </div>
       </div>
-      <Shockwave at={f23 + 10} x={420} y={670} color={YELLOW_L} max={360} />
-      <Sparks at={f23 + 10} x={420} y={670} n={20} seed="hr23" speed={20} colors={["#FFFFFF", YELLOW_L, PINK_L]} />
+      <Shockwave at={f23 + 10} x={400} y={712} color={YELLOW_L} max={380} />
+      <Sparks at={f23 + 10} x={400} y={712} n={20} seed="hr23" speed={20} colors={["#FFFFFF", YELLOW_L, PINK_L]} />
       {/* FASE C: lo desarrolla Beenox */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 848, textAlign: "center", fontFamily: FONT_BODY, fontWeight: 900, fontSize: 38, letterSpacing: "0.06em", color: YELLOW_L, textShadow: `0 4px 0 ${C.ink}`, opacity: frame >= fDev ? 1 : 0, translate: `0 ${lerp(frame, fDev, fDev + 8, 20, 0, EASE_MOVE)}px` }}>
         LO DESARROLLA EL ESTUDIO
@@ -513,7 +513,7 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
       {/* mando 3D: pulsa botones en «PC» y en «consolas» */}
       <Stage3D left={20} top={690} width={540} height={360} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={YELLOW_L}>
         {frame >= fLle - 4 ? (
-          <Hero3D at={fLle - 4} spin={0} sway={0.45} float={0.05} turn={-1.4} scale={0.95}>
+          <Hero3D at={fLle - 4} spin={0} sway={0.45} float={0.05} turn={-1.4} scale={1.2}>
             <Gamepad3D at={fLle - 4} accent={PINK} press={[fPc + 2, fCon + 2]} />
           </Hero3D>
         ) : null}
@@ -569,7 +569,7 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
         </div>
       </div>
       {/* la lista «SI MANTIENE…» */}
-      <div style={{ position: "absolute", left: 90, right: 90, top: 384, height: 462, borderRadius: 30, ...toonCard(YELLOW), opacity: frame >= fMan - 4 ? 1 : 0, scale: String(popSpring(frame, fps, fMan - 4)) }}>
+      <div style={{ position: "absolute", left: 90, right: 90, top: 384, height: 462, borderRadius: 30, ...toonCard(YELLOW), opacity: frame >= fMan - 10 ? 1 : 0, scale: String(popSpring(frame, fps, fMan - 10)) }}>
         <div style={{ position: "absolute", left: 0, right: 0, top: 22, textAlign: "center", fontFamily: FONT_HEAD, fontSize: 64, lineHeight: 1.1, color: YELLOW }}>SI MANTIENE…</div>
         {[
           { t: "EL HUMOR", at: fHum, on: fHum + 4, size: 84 },
@@ -593,7 +593,7 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Kaboom w={600} h={262} spikes={14} fill={YELLOW} />
         </div>
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 132, lineHeight: 1, color: C.ink, paddingBottom: 10 }}>BOMBAZO</div>
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEAD, fontSize: 124, lineHeight: 1, color: C.ink, paddingBottom: 10 }}>BOMBAZO</div>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 862, display: "flex", justifyContent: "center", opacity: frame >= fSer ? 1 : 0, scale: String(popSpring(frame, fps, fSer)) }}>
         <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 40, letterSpacing: "0.08em", color: "#fff", background: "rgba(14,4,20,0.92)", border: `4px solid ${PINK_L}`, borderRadius: 999, padding: "6px 28px", boxShadow: `0 6px 0 ${C.ink}` }}>SERÁ UN…</div>
@@ -639,7 +639,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
       {/* logo real de Activision en 3D y la calle de Springfield en una tarjeta 3D */}
       <Stage3D top={470} height={420} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={YELLOW_L}>
         <Hero3D at={-6} spin={0} sway={0.35} float={0.06} turn={-1.4} flips={[fJug]} position={[-2.0, 0, 0]}>
-          <Logo3D slug="activision" size={4.4} />
+          <Logo3D slug="activision" size={4.9} />
         </Hero3D>
         <Hero3D at={-2} spin={0} sway={0.4} float={0.06} turn={-1.6} position={[2.3, 0, 0]}>
           <PhotoCard3D dir={IMG} name="pueblo" width={2.5} accent={YELLOW} />
@@ -718,10 +718,10 @@ export const Thumbnail: React.FC = () => (
       </div>
     </div>
     <Stage3D left={40} top={716} width={1000} height={370} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={YELLOW_L}>
-      <Hero3D at={-60} spin={0} float={0} position={[-1.9, 0.1, 0.3]} rotation={[0.05, 0.32, 0]}>
+      <Hero3D at={-60} spin={0} float={0} position={[-2.25, 0.1, 0.3]} rotation={[0.05, 0.32, 0]}>
         <Logo3D slug="activision" size={5.2} />
       </Hero3D>
-      <Hero3D at={-60} spin={0} float={0} position={[2.7, -0.15, 0]} rotation={[0.4, -0.45, 0.12]} scale={0.62}>
+      <Hero3D at={-60} spin={0} float={0} position={[3.15, -0.15, 0]} rotation={[0.4, -0.45, 0.12]} scale={0.62}>
         <Gamepad3D at={-60} accent={PINK} />
       </Hero3D>
       <Glow3D color={PINK} size={6} position={[0, 0, -1]} opacity={0.5} />
