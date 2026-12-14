@@ -1,0 +1,23 @@
+{
+ "display": [
+  {"spoken": "Góldman Sacs", "display": "Goldman Sachs"},
+  {"spoken": "Góldman", "display": "Goldman"},
+  {"spoken": "Blúmberg", "display": "Bloomberg"},
+  {"spoken": "tréiding", "display": "trading"},
+  {"spoken": "diez por ciento", "display": "10 %"},
+  {"spoken": "dos mil veintiocho", "display": "2028"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Góldman Sacs estudia contratar al menos un diez por ciento menos de banqueros júnior por la inteligencia artificial."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "informe", "gap": 0.3, "text": "Lo adelantó Blúmberg, y el banco responde que no ha hecho cambios importantes en su contratación de verano."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: afectaría sobre todo a asesoría y financiación, no a tréiding, y a las prácticas de dos mil veintiocho."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: la IA no cierra la puerta, pero sube el listón; si estudias finanzas, aprende a usarla ya."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Crees que la IA quitará empleos de entrada? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "torre": "a glass skyscraper of an investment bank in a financial district at blue hour, city lights reflecting on the facade, low angle, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "parque": "an empty trading floor at night with rows of desks and many glowing monitors showing abstract blue line charts, light haze, cool blue light, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "maletin": "a black leather briefcase on a polished dark marble desk next to a glowing blue computer chip, dramatic rim light, macro product photography, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
