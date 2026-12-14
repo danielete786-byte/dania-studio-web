@@ -1,0 +1,81 @@
+{
+ "display": [
+  {
+   "spoken": "Jálo Cámpein Ivólvd",
+   "display": "Halo: Campaign Evolved"
+  },
+  {
+   "spoken": "Jálo",
+   "display": "Halo"
+  },
+  {
+   "spoken": "Fáirfait",
+   "display": "Firefight"
+  },
+  {
+   "spoken": "PlayStation cinco",
+   "display": "PlayStation 5"
+  },
+  {
+   "spoken": "siete de la tarde",
+   "display": "19:00"
+  },
+  {
+   "spoken": "pe ce",
+   "display": "PC"
+  },
+  {
+   "spoken": "quince",
+   "display": "15"
+  },
+  {
+   "spoken": "diez",
+   "display": "10"
+  },
+  {
+   "spoken": "nueve",
+   "display": "9"
+  },
+  {
+   "spoken": "cuatro",
+   "display": "4"
+  }
+ ],
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "Jálo Cámpein Ivólvd recibe mañana Fáirfait gratis: el modo cooperativo de oleadas, para hasta cuatro jugadores."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "datos",
+   "gap": 0.3,
+   "text": "Es gratis para quien ya tenga el juego, con diez mapas y nueve modos."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: llega el quince de diciembre a las siete de la tarde, hora peninsular, en PlayStation cinco, Xbox Series y pe ce."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: es justo lo que le faltaba para rejugarlo; junta ya a tu escuadra."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Lo vas a jugar mañana con amigos? Te leo en comentarios."
+  }
+ ],
+ "imagenes": {
+  "arena": "Futuristic sci-fi battle arena on a massive ring-shaped alien world, metallic structures and glowing blue energy barriers at dusk, the ring arching into the sky, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "oleada": "Alien drop ships with purple glowing lights descending over a rocky canyon at night, dramatic storm clouds, sci-fi, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos",
+  "armeria": "Futuristic military armory with sci-fi rifles and glowing ammunition crates on metal racks, cold blue and green lighting, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
