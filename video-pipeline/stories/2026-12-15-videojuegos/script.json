@@ -1,0 +1,28 @@
+{
+ "display": [
+  {"spoken": "Métroid Rávenus", "display": "Metroid Ravenous"},
+  {"spoken": "Métroid", "display": "Metroid"},
+  {"spoken": "Rávenus", "display": "Ravenous"},
+  {"spoken": "Dairect", "display": "Direct"},
+  {"spoken": "Dairéct", "display": "Direct"},
+  {"spoken": "Sámus", "display": "Samus"},
+  {"spoken": "Switch dos", "display": "Switch 2"},
+  {"spoken": "tres de la tarde", "display": "15:00"},
+  {"spoken": "siete", "display": "7"},
+  {"spoken": "veintiocho", "display": "28"},
+  {"spoken": "quince", "display": "15"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Nintendo anuncia un Dairect solo para Métroid Rávenus, el nuevo juego de Sámus para Switch dos."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: es el siete de enero a las tres de la tarde, hora peninsular, y durará unos quince minutos."},
+  {"id": "juego", "gap": 0.3, "text": "El juego sale el veintiocho de enero: Sámus queda atrapada en una luna desconocida y puede devorar a sus enemigos."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: dedicarle un Dairect entero es muy buena señal. Yo me pondría una alarma."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Lo verás en directo? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "luna": "the surface of a desolate alien moon at night, jagged dark rocks and craters, strange glowing magenta bioluminescent plants, a huge ringed gas giant planet rising in a pink and violet sky, thin mist, cinematic wide shot, photorealistic, ultra detailed, no people, no creatures, no text, no logos",
+  "pasillos": "a dark labyrinth of sci-fi corridors inside an ancient alien structure, organic biomechanical walls with ribbed textures, glowing magenta and pink light strips, dense fog, deep perspective, cinematic, photorealistic, ultra detailed, no people, no creatures, no text, no logos",
+  "sala": "a cozy dark living room at night with a large television glowing pink and violet light, a modern handheld game console resting on the coffee table, soft bokeh city lights through the window, cinematic, photorealistic, ultra detailed, no people, no text on screen, no logos"
+ }
+}
