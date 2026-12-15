@@ -3,4 +3,4 @@
 //   Videojuegos  -> rosa   { accent: "#FF2E88", accentLight: "#FF8FC2" }
 //   (o el color de marca de la empresa protagonista, p. ej. verde Nvidia "#76B900"/"#A6F23A")
 //   Promos de DanIA Studio -> dorado de la web { accent: "#D4A537", accentLight: "#F2C94C" }
-export const THEME = { accent: "#FF2E88", accentLight: "#FF8FC2" }; // rosa del canal en videojuegos (Halo: Campaign Evolved recibe Firefight gratis, 14 dic)
+export const THEME = { accent: "#4285F4", accentLight: "#8AB4F8" }; // azul Google (el nuevo agente de Gemini llama, vigila precios y compra por ti, 15 dic)

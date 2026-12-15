@@ -1,0 +1,22 @@
+{
+ "display": [
+  {"spoken": "Yéminai", "display": "Gemini"},
+  {"spoken": "Yemínai", "display": "Gemini"},
+  {"spoken": "Yeminai", "display": "Gemini"},
+  {"spoken": "Jeminai", "display": "Gemini"},
+  {"spoken": "cinco", "display": "5"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Google renueva su agente de Yéminai: ahora llama a negocios, vigila precios y compra por ti."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "demo", "gap": 0.3, "text": "En la demo, llamó a cinco tiendas de neumáticos a la vez para pedir precio."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: es gratis, pero solo en Estados Unidos, Canadá, Australia y Corea del Sur; a España aún no llega."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: que llame por ti es genial, pero ponle siempre un límite de gasto."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Dejarías que una IA comprara por ti? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "red": "a vast dark futuristic digital landscape with glowing blue and violet data streams flowing toward a bright light on the horizon, volumetric light, light haze, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "taller": "a modern tire shop garage at dusk with neat stacks of new tires on metal racks and warm overhead lights, wet asphalt reflections at the open door, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "movil": "a modern smartphone lying on a dark wooden desk with soft blue and violet light glowing from its screen, next to a small paper shopping bag, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
