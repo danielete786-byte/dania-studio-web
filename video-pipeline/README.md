@@ -144,8 +144,8 @@ Con **SendUserFile** (status `proactive`) envía el `.mp4`, el `.srt` y la **min
    solo los vídeos más importantes) con la hora a la que sale, o por qué no; y cuántas publicaciones quedan este mes.
 4. Recordatorio: «Añade la canción de tendencia desde la app de TikTok y activa la etiqueta *Contenido generado por IA*».
 5. Cualquier duda sobre la noticia (dato sin confirmar, cifra que cambia rápido).
-6. El **enlace de YouTube** del paso 8 (ya público) y cómo ponerle la miniatura; o, si ese vídeo no va a YouTube (paso 8:
-   uno al día), decirlo.
+6. El **enlace de YouTube** del paso 8 (ya público) y si se le ha puesto la miniatura (o por qué no, con la ruta manual);
+   o, si ese vídeo no va a YouTube (paso 8: uno al día), decirlo.
 7. **Comentario para fijar** (9 dic: *«añádele algún comentario intentando animar a la gente que conteste»*), listo para
    copiar en un bloque de código: una pregunta fácil de contestar sobre la noticia del vídeo (mejor con opciones o un
    número, para responder en un segundo), un toque personal y la invitación a contestar («os voy contestando»). La
@@ -156,8 +156,8 @@ No hagas commit de los vídeos ni de `stories/`.
 
 ### 8. Subir a YouTube (público, canal DanIA Studio)
 Desde el 9 dic **cada vídeo se sube también a YouTube** (*«cada vídeo que crees también súbelo a YouTube»*), en
-**público** (*«Necesito que se suba en público… necesito que lo vea la gente»*). La conexión no puede poner la miniatura,
-así que el usuario la añade después en YouTube Studio. En las demás redes no se publica nada. Súbelo solo con el vídeo
+**público** (*«Necesito que se suba en público… necesito que lo vea la gente»*), y desde el 15 dic **con su miniatura
+puesta** (*«ponla tú en cada vídeo cuando esté verificado»*, paso 6). En las demás redes no se publica nada. Súbelo solo con el vídeo
 final ya revisado (hojas de contacto, duración, miniatura), porque en cuanto sube lo ve todo el mundo, y antes del
 mensaje de entrega para incluir el enlace.
 1. `./yt-ligero.sh stories/<carpeta> <Nombre>` → `<Nombre>-youtube.mp4` (< 7 MB, HEVC a dos pasadas, SSIM ≈ 0,98) y su
@@ -178,9 +178,19 @@ mensaje de entrega para incluir el enlace.
    es el mismo vídeo que irá a YouTube).
 5. Comprueba que se ve: `curl -s -o /dev/null -w "%{http_code}" "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json"`
    da `200` si es público (401/403 si sigue privado; mientras YouTube lo procesa puede tardar unos minutos).
-6. En la entrega: el enlace, que ya está **público**, y cómo ponerle la miniatura: YouTube Studio (en el ordenador; según
-   informes recientes, también en la app de Studio) → Contenido → Shorts → el vídeo → **Miniatura** → subir
-   `<Nombre>-miniatura.jpg` (9:16; el canal debe estar verificado). Si pide cambiar la visibilidad: `execute_action`
+6. **Miniatura** (15 dic): Drive `create_file` de `<Nombre>-miniatura.jpg` con `contentMimeType` `image/jpeg`,
+   `disableConversionToGoogleType: true` y `base64Content` = `sha256:<hash>:<ruta absoluta de la .jpg>` (YouTube admite
+   hasta 2 MB; las nuestras pesan ~0,4 MB) y `share_file` igual que el vídeo; después la herramienta de Windsor.ai
+   `youtube_update_video_thumbnail` con `account` `174015`, el `video_id` que devolvió `upload_video` e `image_url`
+   `https://drive.usercontent.google.com/download?id=<ID de Drive>&export=download&confirm=t`; y `trash_file` del
+   temporal. Gasta 50 unidades de la cuota diaria de la API de YouTube, no la subida del día. Si YouTube la rechaza con
+   «doesn't have permissions to upload and set custom video thumbnails», el canal aún no está verificado (el 15 dic no lo
+   estaba): no lo reintentes, borra el temporal y dilo en una línea en la entrega, con la ruta manual del paso 7 y el
+   recordatorio de verificarlo en https://www.youtube.com/verify. Cuando el usuario diga que ya está verificado, ofrécete
+   a ponérsela a los vídeos que se quedaron sin ella.
+7. En la entrega: el enlace, que ya está **público**, y si la miniatura está puesta. Si no se pudo (paso 6), la ruta
+   manual: YouTube Studio (en el ordenador; según informes recientes, también en la app de Studio) → Contenido → Shorts →
+   el vídeo → **Miniatura** → subir `<Nombre>-miniatura.jpg` (9:16; el canal debe estar verificado). Si pide cambiar la visibilidad: `execute_action`
    `update_video_details` con `video_id` y `privacy_status` (`public`, `unlisted` o `private`).
 
 **Un vídeo al día en YouTube** (10 dic, sin pagar plan: *«En YouTube sigue subiendo uno»*). El plan de prueba de
@@ -188,7 +198,8 @@ Windsor.ai solo permite **1 subida a YouTube al día** («daily YouTube upload l
 reinicia a medianoche del Pacífico = 9:00 en España peninsular). El 9 dic el vídeo de la mañana gastó la del día y el de
 videojuegos no pudo subirse. Por eso:
 - **IA (mañana)**: se sube siempre, a partir de las 9:00. Si el vídeo está listo antes, se entrega primero (diciendo que
-  YouTube va a partir de las 9:00) y, pasadas las 9:00, se sube y se manda un mensaje corto con el enlace.
+  YouTube va a partir de las 9:00) y, pasadas las 9:00, se sube, se le pone la miniatura y se manda un mensaje corto
+  con el enlace.
 - **Videojuegos (tarde)**: no se sube a YouTube, salvo que ese día no se haya podido subir el de IA (mírese en la entrega
   de la mañana). En la entrega se dice que no va a YouTube porque la subida del día es la del vídeo de IA.
 - Si `upload_video` da el error del límite: no lo reintentes, borra el temporal de Drive y di en la entrega que el vídeo
