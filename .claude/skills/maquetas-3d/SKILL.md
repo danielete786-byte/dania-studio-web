@@ -13,9 +13,10 @@ Una maqueta convierte una captura o un vídeo plano en un objeto. El efecto «ci
 |---|---|---|---|
 | **A. Móvil CSS** (`assets/PhoneMockup.tsx`) | Rejillas de portfolio, varios móviles, vídeos verticales | Mínimo (sin WebGL) | Se inclina con el ratón |
 | **B. Escena three.js** (`references/escena-threejs.md`) | Un único protagonista: portada o sección hero de producto | Alto (WebGL, postprocesado) | Cámara con scroll, flotación |
+| **D. Modelo realista** (`references/coche-threejs.md`) | Un producto real (coche, zapatilla…) que **es** la historia de la página | Alto (≲3 MB de modelo + three en chunk aparte) | Historia con scroll, girar arrastrando, colores |
 | **C. Ultramock** (externo) | Imagen fija muy pulida, rápido, sin código | Una imagen | No |
 
-Por defecto, A. Usa B solo si esa maqueta es el momento estrella de la página. Usa C si el usuario prefiere hacer la imagen él mismo o se necesita una imagen estática para redes.
+Por defecto, A. Usa B solo si esa maqueta es el momento estrella de la página; D cuando el protagonista es un objeto físico con modelo glTF. Usa C si el usuario prefiere hacer la imagen él mismo o se necesita una imagen estática para redes.
 
 ## 2. Prepara el contenido de la pantalla
 
@@ -44,6 +45,10 @@ Lo que va en la pantalla manda: una captura borrosa arruina la mejor maqueta.
 ## 4. Camino B: escena three.js
 
 Sigue `references/escena-threejs.md`: crea `escenaMovil.ts`, cárgalo con `lazy()`, pon como `fondo` el color de la sección y anima la cámara con ScrollTrigger. Ten siempre una imagen de respaldo si WebGL falla (puede ser una captura de la propia escena).
+
+### Camino D: modelo realista
+
+Sigue `references/coche-threejs.md` (hecho con el coche de NÁCAR): limpia y comprime el glTF con un script, encuadra contra el hueco de un dibujo SVG que hace de marcador y de respaldo, y anima con shaders parcheados. Si lo publicas como artefacto, recuerda que no sirve `.glb` y que su CSP bloquea `fetch('data:…')`.
 
 ## 5. Camino C: Ultramock
 

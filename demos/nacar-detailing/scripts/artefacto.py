@@ -22,6 +22,23 @@ pagina = f"""<title>NÁCAR Detailing</title>
 {''.join(f'<script type="module" src="{j}"></script>' for j in js)}
 """
 (out / "index.html").write_text(pagina)
+
+# Los artefactos no sirven .glb: el coche 3D se publica como glTF en JSON con el binario incrustado
+# (base64) y la portada se apunta a ese archivo. GLTFLoader distingue el formato por el contenido.
+glb = out / "modelos" / "coche-concepto.glb"
+if glb.exists():
+    import base64, json, struct
+    datos = glb.read_bytes()
+    largo = struct.unpack("<I", datos[12:16])[0]
+    gltf = json.loads(datos[20:20 + largo])
+    binario = datos[20 + largo + 8:20 + largo + 8 + gltf["buffers"][0]["byteLength"]]
+    gltf["buffers"][0]["uri"] = "data:application/octet-stream;base64," + base64.b64encode(binario).decode()
+    (glb.parent / "coche-concepto.gltf.json").write_text(json.dumps(gltf, separators=(",", ":")))
+    glb.unlink()
+    for js in (out / "assets").glob("index-*.js"):
+        texto = js.read_text()
+        assert "./modelos/coche-concepto.glb" in texto, "no encuentro la URL del modelo en el JS"
+        js.write_text(texto.replace("./modelos/coche-concepto.glb", "./modelos/coche-concepto.gltf.json"))
 for f in sorted(out.rglob("*")):
     if f.is_file():
         print(f"{f.relative_to(out)}  {f.stat().st_size // 1024} KB")

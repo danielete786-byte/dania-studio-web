@@ -1,7 +1,7 @@
 // Monta el coche 3D de la portada sobre un <canvas> y lo mueve con el progreso del scroll.
 // Solo dibuja cuando se ve y cuando algo cambia (o mientras hay espuma o agua animándose).
 import {
-  Box3, Material, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, Object3D, PerspectiveCamera,
+  Box3, LoadingManager, Material, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, Object3D, PerspectiveCamera,
   Scene, WebGLRenderer,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -14,6 +14,7 @@ import { estadoEn } from './linea'
 import { PALETA, aplicarAcabado, crearUniforms, ensuciar, type ColorId } from './pintura'
 import { crearEntorno, crearSuelo } from './taller'
 import { crearCortina } from './agua'
+import { sinDataUri } from './urls'
 
 export type Opciones = {
   lienzo: HTMLCanvasElement
@@ -100,8 +101,13 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
   }
   const pedir = () => { if (!raf && vivo && visible) { ultimo = performance.now(); raf = requestAnimationFrame(fotograma) } }
 
-  // Carga del modelo
-  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(o.url, gltf => {
+  // Carga del modelo. Los data: pasan a blob: porque algunas CSP (la del visor de artefactos) bloquean fetch('data:…').
+  const blobs: string[] = []
+  const soltarBlobs = () => { blobs.forEach(b => URL.revokeObjectURL(b)); blobs.length = 0 }
+  const gestor = new LoadingManager()
+  gestor.setURLModifier(url => { const r = sinDataUri(url); if (r !== url) blobs.push(r); return r })
+  new GLTFLoader(gestor).setMeshoptDecoder(MeshoptDecoder).load(o.url, gltf => {
+    soltarBlobs()
     if (!vivo) return
     const coche = gltf.scene
     coche.traverse(obj => {
@@ -140,7 +146,7 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
     renderer.render(escena, camara); sucio = false
     o.alCargar()
     pedir()
-  }, undefined, e => { if (vivo) o.alFallar(e) })
+  }, undefined, e => { soltarBlobs(); if (vivo) o.alFallar(e) })
 
   // Visibilidad, tamaño y arrastre
   const io = new IntersectionObserver(([ent]) => { visible = ent.isIntersecting; if (visible) { sucio = true; pedir() } })
