@@ -1,0 +1,25 @@
+{
+ "display": [
+  {"spoken": "Líria cuatro", "display": "Lyria 4"},
+  {"spoken": "Líria", "display": "Lyria"},
+  {"spoken": "Flou Miúsic", "display": "Flow Music"},
+  {"spoken": "Yéminai", "display": "Gemini"},
+  {"spoken": "Yemínai", "display": "Gemini"},
+  {"spoken": "Yeminai", "display": "Gemini"},
+  {"spoken": "Jeminai", "display": "Gemini"},
+  {"spoken": "Últra", "display": "Ultra"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Google lanza Líria cuatro, una IA de música que planifica la canción antes de crearla."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "plan", "gap": 0.3, "text": "Primero decide el ritmo, los instrumentos y la letra de cada parte, y luego puedes cambiar solo el estribillo sin rehacerla entera."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: ya está en Google Flou Miúsic, también en el plan gratis; en la app de Yéminai, de momento solo con Últra."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: editar por partes es justo lo que le faltaba a la música con IA."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Harías una canción con IA? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "estudio": "a dark professional music recording studio at night with a large mixing console covered in glowing blue and violet LED meters, studio monitor speakers, acoustic panels, light haze, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "ondas": "abstract glowing sound waves made of thin luminous blue and magenta light ribbons flowing through a dark space, soft particles, depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "escenario": "an empty concert stage at night with blue and violet spotlight beams cutting through haze, tall speaker stacks and a lone microphone stand, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
