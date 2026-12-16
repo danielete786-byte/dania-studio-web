@@ -1,0 +1,14 @@
+coche-concepto.glb
+==================
+
+Modelo: «Car Concept», de Eric Chadwick / Darmstadt Graphics Group GmbH (2024),
+publicado en Khronos glTF-Sample-Assets:
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+Basado en un modelo de dominio público (CC0) de Unity Fan.
+
+Licencia: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Cambios hechos para NÁCAR (scripts/preparar_coche.mjs): se quitan las variantes de material y el
+logo de Khronos (matrícula sustituida por una placa «NÁCAR», sin emisivas con el logo), se renombran
+materiales, se unen piezas, se quitan tangentes y se comprime (meshopt + WebP).
