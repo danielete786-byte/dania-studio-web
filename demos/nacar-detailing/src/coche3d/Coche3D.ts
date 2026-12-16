@@ -7,8 +7,9 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { ajustes, type Calidad } from './calidad'
-import { encuadrar, type Zona } from './encuadre'
+import { cajaDe, encuadrar, type Zona } from './encuadre'
 import { crearEspuma } from './espuma'
+import { crearManta } from './manta'
 import { estadoEn } from './linea'
 import { PALETA, aplicarAcabado, crearUniforms, ensuciar, type ColorId } from './pintura'
 import { crearEntorno, crearSuelo } from './taller'
@@ -31,6 +32,7 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
   const renderer = new WebGLRenderer({ canvas: o.lienzo, antialias: o.calidad !== 'baja', alpha: true, powerPreference: 'high-performance' })
   renderer.setClearColor(0x000000, 0)
   renderer.toneMapping = NeutralToneMapping
+  renderer.toneMappingExposure = 1.25
   renderer.setPixelRatio(Math.min(devicePixelRatio, aj.pixelRatioMax))
   const escena = new Scene()
   escena.environment = crearEntorno(renderer)
@@ -119,13 +121,16 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
       })
     })
     escena.add(coche)
-    caja = new Box3().setFromObject(coche)
+    caja = cajaDe(coche)
     u = crearUniforms(caja.min.z, caja.max.z)
     for (const m of [...mats.p1, ...mats.p2]) ensuciar(m, u)
     coche.traverse(obj => { const m = obj as Mesh; if (m.isMesh && (m.material as Material).name === 'cristal') ensuciar(m.material as MeshPhysicalMaterial, u!) })
     pintar(colorActual)
     const cuerpos: Mesh[] = []
     coche.traverse(obj => { const m = obj as Mesh; if (m.isMesh && ['pintura-1', 'pintura-2'].includes((m.material as Material).name)) cuerpos.push(m) })
+    const cristales: Mesh[] = []
+    coche.traverse(obj => { const m = obj as Mesh; if (m.isMesh && (m.material as Material).name === 'cristal') cristales.push(m) })
+    escena.add(crearManta([...cuerpos, ...cristales], u, caja.min.y, caja.max.y))
     escena.add(crearEspuma(cuerpos, aj.burbujas, aj.segmentos, u))
     cortina = crearCortina(caja, u); escena.add(cortina)
     suelo = crearSuelo(aj.reflejoSuelo, caja); escena.add(suelo)
@@ -161,7 +166,7 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
   o.lienzo.addEventListener('pointercancel', arriba)
 
   if (new URLSearchParams(location.search).has('depurar'))
-    Object.assign(window, { __coche3d: { renderer, escena, camara, get listo() { return listo }, get p() { return p } } })
+    Object.assign(window, { __coche3d: { renderer, escena, camara, get listo() { return listo }, get p() { return p }, get caja() { return caja } } })
 
   return {
     progreso(v) { p = v; aplicar(); pedir() },

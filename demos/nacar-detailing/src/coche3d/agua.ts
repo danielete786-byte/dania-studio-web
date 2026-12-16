@@ -24,7 +24,8 @@ export function crearCortina(caja: Box3, u: Uniforms): Object3D {
         float chorro = smoothstep(0.5, 0.0, abs(x - 0.5 - (h(col) - 0.5) * 0.4)) * (0.35 + 0.65 * h(col + 3.1));
         float ola = 0.55 + 0.45 * sin((vUv.y * 9.0 + uTiempo * (5.0 + 3.0 * h(col + 7.0))) + h(col) * 6.28);
         float borde = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x) * smoothstep(1.0, 0.72, vUv.y);
-        float a = chorro * ola * borde * 0.55;
+        float bruma = smoothstep(0.45, 0.0, vUv.y) * 0.22;                      // agua pulverizada abajo
+        float a = (chorro * ola * 0.8 + bruma) * borde;
         gl_FragColor = vec4(uColor * a, a);
       }`,
     transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide,

@@ -3,7 +3,25 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import cocheSvg from './coche.svg?raw'
 import { pasos } from './datos'
+import { elegirCalidad, type Calidad } from './coche3d/calidad'
+import { PALETA, type ColorId } from './coche3d/paleta'
+import type { ControlCoche3D } from './coche3d/Coche3D'
 gsap.registerPlugin(ScrollTrigger)
+
+// ¿Se monta el coche 3D y con qué detalle? (?calidad=alta|media|baja|svg lo fuerza, para probar)
+function detectarCalidad(reducido: boolean): Calidad {
+  const forzada = new URLSearchParams(location.search).get('calidad')
+  if (forzada === 'alta' || forzada === 'media' || forzada === 'baja' || forzada === 'svg') return forzada
+  let webgl2 = false
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    webgl2 = !!gl
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  } catch { webgl2 = false }
+  const memoria = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+  return elegirCalidad({ webgl2, reducido, ancho: innerWidth, nucleos: navigator.hardwareConcurrency || undefined, memoria })
+}
+const URL_MODELO = () => new URLSearchParams(location.search).get('modelo') === 'roto' ? './modelos/no-existe.glb' : './modelos/coche-concepto.glb'
 
 const NS = 'http://www.w3.org/2000/svg'
 // Perfil superior de la carrocería (coordenadas del SVG) para posar la espuma encima
@@ -83,10 +101,47 @@ function TechoLed() {
   )
 }
 
+// Muestras de pintura del final del lavado
+function Muestras({ color, elegir, className }: { color: ColorId; elegir: (id: ColorId) => void; className: string }) {
+  return (
+    <div className={`items-center justify-end gap-1 md:gap-2 ${className}`}>
+      <span className="mr-1 hidden text-xs text-niebla sm:inline">Arrastra el coche para girarlo ·</span>
+      <span className="mr-1 text-xs font-semibold text-perla">{PALETA[color].nombre}</span>
+      {(Object.keys(PALETA) as ColorId[]).map(id => (
+        <button key={id} type="button" aria-label={`Pintura ${PALETA[id].nombre}`} aria-pressed={color === id} onClick={() => elegir(id)}
+          className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-perla">
+          <span className={`block h-7 w-7 rounded-full border transition-transform duration-300 hover:scale-110 ${color === id ? 'scale-110 border-perla' : 'border-linea'}`}
+            style={{ background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), ${PALETA[id].muestra} 48%, ${PALETA[id].muestra})` }} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function Hero() {
   const seccion = useRef<HTMLElement>(null), lienzo = useRef<HTMLDivElement>(null)
   const [paso, setPaso] = useState(0)
   const [reducido] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [calidad] = useState(() => detectarCalidad(reducido))
+  const lienzo3d = useRef<HTMLCanvasElement>(null), coche = useRef<ControlCoche3D | null>(null), progreso = useRef(0)
+  const [listo3d, setListo3d] = useState(false)
+  const [color, setColor] = useState<ColorId>('grafito')
+  const elegirColor = (id: ColorId) => { setColor(id); coche.current?.color(id) }
+
+  // Coche 3D: three.js y el modelo solo se descargan si el equipo puede con ello
+  useEffect(() => {
+    if (calidad === 'svg') return
+    let cancelado = false
+    import('./coche3d/Coche3D').then(({ montarCoche3D }) => {
+      if (cancelado) return
+      coche.current = montarCoche3D({
+        lienzo: lienzo3d.current!, zona: () => lienzo.current!.getBoundingClientRect(), calidad, url: URL_MODELO(),
+        alCargar: () => { coche.current?.progreso(progreso.current); setListo3d(true) },
+        alFallar: e => console.warn('Coche 3D no disponible; se queda el dibujo.', e),
+      })
+    }).catch(e => console.warn('Coche 3D no disponible; se queda el dibujo.', e))
+    return () => { cancelado = true; coche.current?.destruir(); coche.current = null }
+  }, [calidad])
 
   useEffect(() => {
     const svg = lienzo.current!.querySelector('svg')!
@@ -102,6 +157,7 @@ export default function Hero() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
+        onUpdate: () => { progreso.current = tl.progress(); coche.current?.progreso(progreso.current) },
         scrollTrigger: { trigger: seccion.current, start: 'top top', end: 'bottom bottom', scrub: 0.6,
           onUpdate: s => { const p = s.progress, n = p < 0.05 ? 0 : p < 0.46 ? 1 : p < 0.79 ? 2 : 3
             if (n !== actual) { actual = n; setPaso(n) } } },
@@ -133,8 +189,12 @@ export default function Hero() {
     <section ref={seccion} aria-label="El ritual en cuatro pasos" className={reducido ? '' : 'h-[230vh] md:h-[300vh]'}>
       <div className={`${reducido ? 'relative' : 'sticky top-0'} fondo-aurora flex h-[100svh] min-h-[600px] max-h-[1000px] flex-col overflow-hidden bg-grafito`}>
         <TechoLed />
+        {calidad !== 'svg' && (
+          <canvas ref={lienzo3d} aria-hidden className={`absolute inset-0 h-full w-full ${paso === 3 && listo3d ? 'cursor-grab active:cursor-grabbing' : ''}`}
+            style={{ touchAction: 'pan-y' }} />
+        )}
         <div className="capa grano" />
-        <div className="canal relative mx-auto flex w-full max-w-contenido flex-1 flex-col pt-24 md:pt-28">
+        <div className="canal pointer-events-none relative mx-auto flex w-full max-w-contenido flex-1 flex-col pt-24 md:pt-28">
           <p className="etiqueta">Atelier de detailing · Valencia</p>
           <h1 className="ancho mt-5 text-display">
             Triple espuma.<br />Brillo de <span className="font-serif font-normal italic tracking-normal" style={{ fontStretch: '100%' }}>espejo</span>.
@@ -142,9 +202,22 @@ export default function Hero() {
           <p className="parrafo mt-6 max-w-[34ch] text-lg text-niebla">Lavado a mano en cuatro fases para coches que no pasan por un túnel. Baja para verlo.</p>
           {/* El coche ocupa el alto que dejan libre el titular y los pasos (alto = 0.42 × ancho, con el reflejo).
               En móvil sobresale un poco del margen para ganar tamaño; el reflejo del suelo pasa por debajo de los pasos. */}
-          <div ref={lienzo} className="pointer-events-none mt-auto self-center" style={{ width: 'min(calc(100% + 40px), 1020px, calc((100svh - 490px) * 2.4))', marginBottom: 'calc(min(100%, 1020px) * -0.055)' }}
+          {/* En móvil las muestras van encima del coche (debajo taparían las ruedas); el hueco se reserva para que el coche no salte */}
+          {calidad !== 'svg' && (
+            <div className="mt-auto md:hidden" style={{ visibility: listo3d && paso === 3 ? 'visible' : 'hidden' }}>
+              {listo3d && paso === 3 && <Muestras color={color} elegir={elegirColor} className="aparecer flex" />}
+              {!(listo3d && paso === 3) && <div className="h-10" />}
+            </div>
+          )}
+          <div ref={lienzo} className={`pointer-events-none self-center transition-opacity duration-500 ${calidad !== 'svg' ? 'md:mt-auto' : 'mt-auto'}`}
+            style={{ width: 'min(calc(100% + 40px), 1020px, calc((100svh - 490px) * 2.4))', marginBottom: 'calc(min(100%, 1020px) * -0.055)', opacity: listo3d ? 0 : 1 }}
             dangerouslySetInnerHTML={{ __html: cocheSvg }} />
         </div>
+        <div className="relative">
+        {listo3d && paso === 3 && (
+          <Muestras color={color} elegir={elegirColor}
+            className="canal aparecer pointer-events-none absolute inset-x-0 bottom-full mx-auto hidden w-full max-w-contenido pb-1 md:flex" />
+        )}
         <ol className="canal relative mx-auto grid w-full max-w-contenido grid-cols-4 gap-3 pb-8 pt-4 md:gap-6">
           {pasos.map((p, i) => (
             <li key={p.n} aria-current={i === paso ? 'step' : undefined}
@@ -155,6 +228,7 @@ export default function Hero() {
             </li>
           ))}
         </ol>
+        </div>
         <p className="canal relative mx-auto -mt-4 w-full max-w-contenido pb-6 text-sm text-perla md:hidden" aria-live="polite">
           {pasos[paso].titulo} · <span className="text-niebla">{pasos[paso].dato}</span>
         </p>

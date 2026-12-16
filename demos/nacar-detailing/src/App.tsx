@@ -238,6 +238,11 @@ export default function App() {
       </main>
       <footer className="canal border-t border-linea py-8 text-center text-xs text-niebla">
         NÁCAR es un taller ficticio: una demo para probar cinco skills de diseño web. Los precios y datos son de ejemplo.
+        <span className="mt-2 block">
+          Coche 3D: «Car Concept» de Eric Chadwick / Darmstadt Graphics Group (Khronos glTF Sample Assets),{' '}
+          <a className="underline decoration-linea underline-offset-2 hover:text-perla" href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noreferrer">CC BY 4.0</a>,
+          modificado: sin logos, otra matrícula y comprimido.
+        </span>
       </footer>
     </>
   )

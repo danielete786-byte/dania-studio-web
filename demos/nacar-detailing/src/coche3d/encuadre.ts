@@ -1,11 +1,14 @@
 // Coloca la cámara para que el coche entero quepa, lo más grande posible, en una zona de la pantalla
 // (la que ocupaba el SVG), sea cual sea el ángulo de la órbita y el tamaño de la ventana.
-import { Box3, PerspectiveCamera, Vector3 } from 'three'
+import { Box3, Object3D, PerspectiveCamera, Vector3 } from 'three'
 
 export type Zona = { x0: number; x1: number; y0: number; y1: number }   // coordenadas NDC (-1..1)
 
 const ELEVACION = (14 * Math.PI) / 180
 const ANCHO_NOMINAL = 1000                     // tamaño «virtual» para setViewOffset (solo importa la proporción)
+
+/** Caja exacta (vértice a vértice). La rápida de three se infla con las piezas giradas del modelo cuantizado. */
+export const cajaDe = (obj: Object3D): Box3 => new Box3().setFromObject(obj, true)
 
 const esquinasDe = (c: Box3) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => new Vector3(
   i & 1 ? c.max.x : c.min.x, i & 2 ? c.max.y : c.min.y, i & 4 ? c.max.z : c.min.z))

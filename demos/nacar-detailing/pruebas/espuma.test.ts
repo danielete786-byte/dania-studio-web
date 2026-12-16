@@ -27,7 +27,7 @@ test('crea las burbujas pedidas', () => {
 })
 
 test('todas las burbujas están pegadas a la carrocería', () => {
-  const amplia = caja.clone().expandByScalar(0.12)
+  const amplia = caja.clone().expandByScalar(0.075)
   for (const p of posiciones()) assert.ok(amplia.containsPoint(p), `burbuja fuera: ${p.toArray()}`)
 })
 

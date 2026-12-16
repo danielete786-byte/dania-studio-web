@@ -11,18 +11,21 @@ const R_HEX = 0.38, ALTO_TECHO = 4
 
 export function crearEntorno(renderer: WebGLRenderer): Texture {
   const sala = new Scene()
-  sala.add(new Mesh(new BoxGeometry(30, 12, 30), new MeshBasicMaterial({ color: new Color('#101218'), side: BackSide })))
+  sala.add(new Mesh(new BoxGeometry(30, 12, 30).translate(0, 5.99, 0), new MeshBasicMaterial({ color: new Color('#2A2D36'), side: BackSide })))
+  const suelo = new Mesh(new PlaneGeometry(30, 30), new MeshBasicMaterial({ color: new Color('#16181E') }))
+  suelo.rotation.x = -Math.PI / 2; suelo.position.y = 0.001
+  sala.add(suelo)
   // Rejilla de hexágonos (misma proporción que el techo LED dibujado en la portada)
   const w = Math.sqrt(3) * R_HEX, anillos = []
   for (let fila = -12; fila <= 12; fila++)
     for (let col = -10; col <= 10; col++) {
-      const g = new RingGeometry(R_HEX - 0.035, R_HEX, 6, 1).rotateX(Math.PI / 2).rotateY(Math.PI / 6)
+      const g = new RingGeometry(R_HEX - 0.06, R_HEX, 6, 1).rotateX(Math.PI / 2).rotateY(Math.PI / 6)
       anillos.push(g.translate(col * w + (fila % 2 ? w / 2 : 0), ALTO_TECHO, fila * 1.5 * R_HEX))
     }
-  sala.add(new Mesh(mergeGeometries(anillos), new MeshBasicMaterial({ color: new Color(5, 5.2, 5.6), side: BackSide })))
+  sala.add(new Mesh(mergeGeometries(anillos), new MeshBasicMaterial({ color: new Color(9, 9.3, 10), side: BackSide })))
   // Dos tiras de luz a los lados: dibujan las líneas largas de brillo en los costados
   for (const x of [-6, 6]) {
-    const tira = new Mesh(new PlaneGeometry(9, 0.35), new MeshBasicMaterial({ color: new Color(3, 3.1, 3.4) }))
+    const tira = new Mesh(new PlaneGeometry(12, 0.9), new MeshBasicMaterial({ color: new Color(4, 4.1, 4.4) }))
     tira.position.set(x, 1.7, 0); tira.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2
     sala.add(tira)
   }
@@ -47,7 +50,7 @@ const SHADER_REFLEJO = {
       c += (texture2D(tDiffuse, uv + vec2(px.x, 0.)) + texture2D(tDiffuse, uv - vec2(px.x, 0.))
           + texture2D(tDiffuse, uv + vec2(0., px.y)) + texture2D(tDiffuse, uv - vec2(0., px.y))) * 0.16;
       float fundido = 1.0 - smoothstep(uRadio * 0.35, uRadio, length(vPos.xz));
-      gl_FragColor = vec4(c.rgb * uReflejo * fundido, c.a * uReflejo * fundido);
+      gl_FragColor = vec4(c.rgb, c.a * uReflejo * fundido);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,

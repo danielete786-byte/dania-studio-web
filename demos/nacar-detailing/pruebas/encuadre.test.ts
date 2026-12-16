@@ -35,3 +35,16 @@ test('el morro queda a la derecha de la pantalla', () => {
   const morro = new Vector3(0, 0.6, 2.4).project(camara), trasera = new Vector3(0, 0.6, -1.9).project(camara)
   assert.ok(morro.x > trasera.x)
 })
+
+test('la caja del coche es la de sus vértices aunque las piezas vengan giradas (modelo cuantizado)', async () => {
+  const { Mesh, Group, BoxGeometry } = await import('three')
+  const { cajaDe } = await import('../src/coche3d/encuadre.ts')
+  // Una pieza de 2×1×4 m girada 45° y escalada, como las mallas cuantizadas del GLB
+  const pieza = new Mesh(new BoxGeometry(1, 0.5, 2))
+  pieza.scale.setScalar(2); pieza.rotation.y = Math.PI / 4
+  const coche = new Group(); coche.add(pieza)
+  const c = cajaDe(coche)
+  const exacto = (Math.SQRT2 / 2) * (2 + 4) / 2   // semiextensión en x y z del rectángulo 2×4 girado 45°
+  assert.ok(Math.abs(c.max.x - exacto) < 1e-6, `max.x=${c.max.x}`)
+  assert.ok(Math.abs(c.max.y - 0.5) < 1e-6, `max.y=${c.max.y}`)
+})

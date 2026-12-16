@@ -32,16 +32,17 @@ export function crearEspuma(cuerpos: Mesh[], n: number, segmentos: number, u: Un
     f.s.sample(p, nrm)
     p.applyMatrix4(f.malla.matrixWorld); nrm.applyMatrix3(f.normal).normalize()
     if (nrm.y < -0.3) continue                    // los bajos no se cubren: la espuma resbala
-    const r = 0.025 + 0.085 * Math.pow(rnd(), 2.6)  // muchas pequeñas, pocas grandes
-    puntos.push({ p: p.clone().addScaledVector(nrm, 0.6 * r), r, largo: Math.min(1, Math.max(0, (p.z - zT) / (zM - zT))) })
+    const r = 0.012 + 0.045 * Math.pow(rnd(), 2.6)  // muchas pequeñas, pocas grandes
+    // separadas de la carrocería lo justo para asomar por encima de la manta
+    puntos.push({ p: p.clone().addScaledVector(nrm, 0.035 + 0.4 * r), r, largo: Math.min(1, Math.max(0, (p.z - zT) / (zM - zT))) })
   }
   const yMin = Math.min(...puntos.map(b => b.p.y)), yMax = Math.max(...puntos.map(b => b.p.y))
 
   const geo = new SphereGeometry(1, segmentos, Math.max(6, Math.round(segmentos * 0.75)))
   const aparece = new Float32Array(n), largo = new Float32Array(n)
   const mat = new MeshPhysicalMaterial({
-    roughness: 0.35, sheen: 1, sheenColor: new Color('#ffffff'), sheenRoughness: 0.4,
-    iridescence: 0.45, iridescenceIOR: 1.3, envMapIntensity: 0.9,
+    roughness: 0.14, sheen: 1, sheenColor: new Color('#ffffff'), sheenRoughness: 0.3,
+    iridescence: 0.8, iridescenceIOR: 1.3, envMapIntensity: 1.1,
   })
   const malla = new InstancedMesh(geo, mat, n)
   const m4 = new Matrix4(), q = new Quaternion(), esc = new Vector3(), color = new Color()
@@ -64,6 +65,8 @@ export function crearEspuma(cuerpos: Mesh[], n: number, segmentos: number, u: Un
         float crece = smoothstep(aAparece, aAparece + 0.12, uEspuma) * (1.0 - lavado);
         transformed *= crece * (1.0 + 0.05 * sin(uTiempo * 2.2 + aLargo * 23.0 + aAparece * 11.0));
         transformed.y -= 0.25 * lavado / max(length(instanceMatrix[0].xyz), 1e-4);`)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n#ifdef USE_COLOR\ndiffuseColor.rgb = mix(vColor, vec3(1.0), 0.4);   // pastel, como la manta\ntotalEmissiveRadiance += diffuseColor.rgb * 0.3;\n#endif')
   }
   malla.frustumCulled = false
   return malla

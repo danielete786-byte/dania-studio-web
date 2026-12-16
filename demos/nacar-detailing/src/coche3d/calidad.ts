@@ -11,9 +11,9 @@ export function elegirCalidad(c: Capacidades): Calidad {
 }
 
 const TABLA: Record<Exclude<Calidad, 'svg'>, Ajustes> = {
-  alta: { pixelRatioMax: 2, burbujas: 1800, segmentos: 12, reflejoSuelo: true },
-  media: { pixelRatioMax: 1.5, burbujas: 1100, segmentos: 10, reflejoSuelo: true },
-  baja: { pixelRatioMax: 1, burbujas: 600, segmentos: 8, reflejoSuelo: false },
+  alta: { pixelRatioMax: 2, burbujas: 1500, segmentos: 10, reflejoSuelo: true },
+  media: { pixelRatioMax: 1.5, burbujas: 950, segmentos: 8, reflejoSuelo: true },
+  baja: { pixelRatioMax: 1, burbujas: 450, segmentos: 7, reflejoSuelo: false },
 }
 
 export const ajustes = (c: Exclude<Calidad, 'svg'>): Ajustes => TABLA[c]
