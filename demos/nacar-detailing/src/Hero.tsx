@@ -137,7 +137,7 @@ export default function Hero() {
       coche.current = montarCoche3D({
         lienzo: lienzo3d.current!, zona: () => lienzo.current!.getBoundingClientRect(), calidad, url: URL_MODELO(),
         alCargar: () => { coche.current?.progreso(progreso.current); setListo3d(true) },
-        alFallar: e => console.warn('Coche 3D no disponible; se queda el dibujo.', e),
+        alFallar: e => { setListo3d(false); console.warn('Coche 3D no disponible; se queda el dibujo.', e) },
       })
     }).catch(e => console.warn('Coche 3D no disponible; se queda el dibujo.', e))
     return () => { cancelado = true; coche.current?.destruir(); coche.current = null }

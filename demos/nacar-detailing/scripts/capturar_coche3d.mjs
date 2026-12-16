@@ -39,13 +39,18 @@ try {
     page.on('pageerror', e => errores.push(e.message))
     await page.goto(`${BASE}/?depurar&calidad=alta`)
     await page.waitForFunction(() => window.__coche3d?.listo, null, { timeout: 120000 })
+    const triangulos = {}
     for (const p of PUNTOS) {
       await ir(page, p)
       await esperar(2500)
       await page.screenshot({ path: path.join(salida, `${nombre}-${String(p).replace('.', '_')}.png`) })
       const info = await page.evaluate(() => { const r = window.__coche3d.renderer.info.render; return { llamadas: r.calls, triangulos: r.triangles } })
       console.log(nombre, 'p=' + p, JSON.stringify(info))
+      triangulos[p] = info.triangulos
     }
+    // Sin espuma (polvo y brillo final) no se dibujan la manta ni las burbujas: es lo que más pesa en el móvil
+    for (const p of [0, 1].filter(v => v in triangulos && 0.3 in triangulos))
+      if (!(triangulos[p] < triangulos[0.3] * 0.75)) fallos.push(`${nombre}: en p=${p} se dibujan ${triangulos[p]} triángulos, casi como con espuma (${triangulos[0.3]})`)
     if (nombre === 'escritorio' && PUNTOS.includes(1)) {
       // Final del lavado: cambiar de color y girar arrastrando
       await page.getByRole('button', { name: 'Pintura Nácar' }).click()
@@ -73,6 +78,23 @@ try {
     if (f2 !== f1) fallos.push(`${nombre}: sigue dibujando fuera de vista (${f2 - f1} fotogramas)`)
     if (errores.length) fallos.push(`${nombre}: errores de consola: ${errores.join(' | ')}`)
     await page.close()
+  }
+  // Contexto WebGL perdido (pasa en móviles): vuelve el SVG en vez de un hueco vacío
+  if (COMPLETA || process.argv.includes('--contexto')) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errores = []
+  page.on('pageerror', e => errores.push(e.message))
+  await page.goto(`${BASE}/?depurar&calidad=alta`)
+  await page.waitForFunction(() => window.__coche3d?.listo, null, { timeout: 120000 })
+  const opacidadSvg = () => page.evaluate(() => getComputedStyle(document.querySelector('.coche').parentElement).opacity)
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.coche').parentElement).opacity === '0', null, { timeout: 20000 })
+  await page.evaluate(() => window.__coche3d.renderer.getContext().getExtension('WEBGL_lose_context').loseContext())
+  let svg = await opacidadSvg()
+  for (let i = 0; i < 20 && svg !== '1'; i++) { await esperar(500); svg = await opacidadSvg() }
+  console.log('contexto perdido: opacidad del SVG =', svg)
+  if (svg !== '1') fallos.push('contexto WebGL perdido: el SVG no vuelve')
+  if (errores.length) fallos.push('contexto perdido: errores sin capturar: ' + errores.join(' | '))
+  await page.close()
   }
   // Modelo que no carga: se queda el SVG
   if (COMPLETA) {

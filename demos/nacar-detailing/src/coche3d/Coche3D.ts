@@ -27,6 +27,8 @@ export type Opciones = {
 export type ControlCoche3D = { progreso(p: number): void; color(id: ColorId): void; destruir(): void }
 
 const ALTO_COCHE = 0.74   // parte del rectángulo del SVG que ocupa la carrocería (el resto es su reflejo)
+// Hay espuma a la vista: desde que empieza a crecer hasta que el aclarado pasa del morro (manta y burbujas ya no se ven)
+const conEspuma = (e: ReturnType<typeof estadoEn>) => e.espuma > 0 && e.frente < 1.08
 
 export function montarCoche3D(o: Opciones): ControlCoche3D {
   const aj = ajustes(o.calidad)
@@ -43,7 +45,7 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
   let giro = 0, giroObjetivo = 0, ultimo = performance.now(), raf = 0
   let caja: Box3 | null = null
   let u: ReturnType<typeof crearUniforms> | null = null
-  let suelo: Object3D | null = null, cortina: Object3D | null = null
+  let suelo: Object3D | null = null, cortina: Object3D | null = null, manta: Object3D | null = null, burbujas: Object3D | null = null
   const mats = { p1: [] as MeshPhysicalMaterial[], p2: [] as MeshPhysicalMaterial[], tapiceria: [] as MeshStandardMaterial[], faro: [] as MeshStandardMaterial[], piloto: [] as MeshStandardMaterial[] }
 
   const pintar = (id: ColorId) => {
@@ -75,6 +77,9 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
       const [zT, zM] = u.uLargo.value
       cortina.position.z = zT + e.frente * (zM - zT)
     }
+    // Sin espuma no se dibujan: son casi la mitad de los triángulos y en el giro final cada fotograma cuenta
+    if (manta) manta.visible = conEspuma(e)
+    if (burbujas) burbujas.visible = conEspuma(e)
     if (!e.interactivo) giroObjetivo = 0
     encuadrar(camara, caja, zonaNdc(), e.orbita + giro)
     sucio = true
@@ -93,7 +98,7 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
     if (!vivo || !visible) return
     const dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora
     const e = estadoEn(p)
-    const animado = (e.espuma > 0 && e.frente < 1.08) || Math.abs(giroObjetivo - giro) > 1e-3
+    const animado = conEspuma(e) || Math.abs(giroObjetivo - giro) > 1e-3
     if (u && animado) { u.uTiempo.value += dt; sucio = true }
     if (Math.abs(giroObjetivo - giro) > 1e-4) { giro += (giroObjetivo - giro) * Math.min(1, dt * 8); aplicar() }
     if (sucio && listo) { renderer.render(escena, camara); sucio = false }
@@ -136,8 +141,8 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
     coche.traverse(obj => { const m = obj as Mesh; if (m.isMesh && ['pintura-1', 'pintura-2'].includes((m.material as Material).name)) cuerpos.push(m) })
     const cristales: Mesh[] = []
     coche.traverse(obj => { const m = obj as Mesh; if (m.isMesh && (m.material as Material).name === 'cristal') cristales.push(m) })
-    escena.add(crearManta([...cuerpos, ...cristales], u, caja.min.y, caja.max.y))
-    escena.add(crearEspuma(cuerpos, aj.burbujas, aj.segmentos, u))
+    manta = crearManta([...cuerpos, ...cristales], u, caja.min.y, caja.max.y); escena.add(manta)
+    burbujas = crearEspuma(cuerpos, aj.burbujas, aj.segmentos, u); escena.add(burbujas)
     cortina = crearCortina(caja, u); escena.add(cortina)
     suelo = crearSuelo(aj.reflejoSuelo, caja); escena.add(suelo)
     ajustarTamano()
@@ -147,6 +152,15 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
     o.alCargar()
     pedir()
   }, undefined, e => { soltarBlobs(); if (vivo) o.alFallar(e) })
+
+  // Contexto WebGL perdido (el móvil lo recupera para otra app, falta memoria…): se para y vuelve el dibujo
+  const perdido = () => {
+    if (!vivo) return
+    vivo = false
+    if (raf) { cancelAnimationFrame(raf); raf = 0 }
+    o.alFallar(new Error('Se perdió el contexto WebGL'))
+  }
+  o.lienzo.addEventListener('webglcontextlost', perdido)
 
   // Visibilidad, tamaño y arrastre
   const io = new IntersectionObserver(([ent]) => { visible = ent.isIntersecting; if (visible) { sucio = true; pedir() } })
@@ -185,6 +199,7 @@ export function montarCoche3D(o: Opciones): ControlCoche3D {
       o.lienzo.removeEventListener('pointermove', mover)
       o.lienzo.removeEventListener('pointerup', arriba)
       o.lienzo.removeEventListener('pointercancel', arriba)
+      o.lienzo.removeEventListener('webglcontextlost', perdido)
       escena.traverse(obj => {
         const m = obj as Mesh
         if (m.isMesh) { m.geometry.dispose(); for (const mat of [m.material].flat()) mat.dispose() }
