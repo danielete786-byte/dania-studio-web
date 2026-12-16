@@ -1,0 +1,57 @@
+{
+ "display": [
+  {
+   "spoken": "dos mil veintiséis",
+   "display": "2026"
+  },
+  {
+   "spoken": "siete de la tarde",
+   "display": "19:00"
+  },
+  {
+   "spoken": "diecisiete",
+   "display": "17"
+  },
+  {
+   "spoken": "cuatro",
+   "display": "4"
+  }
+ ],
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "Steam ya tiene listo tu resumen de dos mil veintiséis, y el jueves empiezan sus rebajas de invierno."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "replay",
+   "gap": 0.3,
+   "text": "Te enseña tus juegos más jugados, tus logros y, como novedad, los conjuntos de logros que completaste."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: las rebajas empiezan el jueves diecisiete a las siete de la tarde, hora de España, y duran hasta el cuatro de enero."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: es el momento de vaciar tu lista de deseados, pero ponte un límite antes."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Vas a comprar algo en estas rebajas? Te leo en comentarios."
+  }
+ ],
+ "imagenes": {
+  "escritorio": "a cozy gaming PC desk setup at night, a glowing tower PC with blue and pink RGB lights, mechanical keyboard, mouse and headphones, a large monitor glowing with abstract blue light, snowy window in the background, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "nieve": "a snowy winter night city street seen through a warm window, falling snow, blue and magenta neon shop lights reflecting on wet pavement, bokeh, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "regalos": "a pile of wrapped gift boxes in dark blue and pink paper with glowing ribbons, fairy lights and falling snowflakes on a dark background, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
