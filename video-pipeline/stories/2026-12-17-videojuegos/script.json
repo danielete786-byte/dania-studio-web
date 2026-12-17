@@ -1,0 +1,52 @@
+{
+ "display": [
+  {"spoken": "Sávi Entertéinment", "display": "Savvy Entertainment"},
+  {"spoken": "Sávi", "display": "Savvy"},
+  {"spoken": "Entertéinment", "display": "Entertainment"},
+  {"spoken": "Ándru Uílson", "display": "Andrew Wilson"},
+  {"spoken": "Ándru", "display": "Andrew"},
+  {"spoken": "Uílson", "display": "Wilson"},
+  {"spoken": "Mónopoli Go", "display": "Monopoly GO"},
+  {"spoken": "Mónopoli", "display": "Monopoly"},
+  {"spoken": "Pokémon Go", "display": "Pokémon GO"},
+  {"spoken": "E A", "display": "EA"}
+ ],
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "Arabia Saudí junta E A con la empresa de Pokémon Go en un nuevo gigante de los videojuegos."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "dato",
+   "gap": 0.3,
+   "text": "Se llama Sávi Entertéinment, la dirigirá Ándru Uílson, el jefe de E A, y también suma Mónopoli Go."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: aún falta el visto bueno de los reguladores y cada empresa seguirá por separado, así que tus juegos no cambian de momento."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: tanto poder en un solo dueño no suele traer juegos más baratos."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Te preocupa que un mismo dueño tenga tantos juegos? Te leo en comentarios."
+  }
+ ],
+ "imagenes": {
+  "torre": "a futuristic glass skyscraper boardroom at night high above a glowing desert metropolis, long dark polished table, warm gold and magenta city lights through floor-to-ceiling windows, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "mandos": "a modern game controller and a smartphone lying side by side on a dark glossy table next to a stack of gold coins, magenta and blue rim light, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "arena": "an empty esports arena with a huge stage, giant glowing screens and rows of empty seats, pink and blue stage lights cutting through haze, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "desierto": "a modern desert city skyline at dusk with glowing skyscrapers rising from golden sand dunes, pink and orange sky, light haze, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
