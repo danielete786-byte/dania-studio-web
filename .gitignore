@@ -2,3 +2,7 @@ node_modules
 dist
 shots
 *.log
+
+# renders de las cinemáticas
+cinematics/*/out/
+__pycache__/

@@ -1,0 +1,397 @@
+{
+ "fps": 24,
+ "duration": 64,
+ "shots": [
+  {
+   "name": "S01 apertura",
+   "start": 0,
+   "dur": 4,
+   "timeScale": 1
+  },
+  {
+   "name": "S02 escamas",
+   "start": 4,
+   "dur": 3,
+   "timeScale": 1
+  },
+  {
+   "name": "S03 contrapicado",
+   "start": 7,
+   "dur": 3,
+   "timeScale": 1
+  },
+  {
+   "name": "S04 ojo",
+   "start": 10,
+   "dur": 2,
+   "timeScale": 1
+  },
+  {
+   "name": "S05 irrupcion",
+   "start": 12,
+   "dur": 3,
+   "timeScale": 1
+  },
+  {
+   "name": "S06 orbita",
+   "start": 15,
+   "dur": 4,
+   "timeScale": 1
+  },
+  {
+   "name": "S07 rugido musgo",
+   "start": 19,
+   "dur": 2,
+   "timeScale": 1
+  },
+  {
+   "name": "S08 rugido jade",
+   "start": 21,
+   "dur": 2,
+   "timeScale": 1
+  },
+  {
+   "name": "S09 embestida",
+   "start": 23,
+   "dur": 1,
+   "timeScale": 1
+  },
+  {
+   "name": "S10 choque",
+   "start": 24,
+   "dur": 2.5,
+   "timeScale": 1
+  },
+  {
+   "name": "S11 persecucion",
+   "start": 26.5,
+   "dur": 2.5,
+   "timeScale": 1
+  },
+  {
+   "name": "S12 de frente",
+   "start": 29,
+   "dur": 2,
+   "timeScale": 1
+  },
+  {
+   "name": "S13 espiral",
+   "start": 31,
+   "dur": 3,
+   "timeScale": 1
+  },
+  {
+   "name": "S14 dentro",
+   "start": 34,
+   "dur": 2,
+   "timeScale": 1
+  },
+  {
+   "name": "S15 cenital",
+   "start": 36,
+   "dur": 3,
+   "timeScale": 1
+  },
+  {
+   "name": "S16 mordisco",
+   "start": 39,
+   "dur": 3,
+   "timeScale": 1
+  },
+  {
+   "name": "S17 tormenta",
+   "start": 42,
+   "dur": 4,
+   "timeScale": 1
+  },
+  {
+   "name": "S18 picado",
+   "start": 46,
+   "dur": 4,
+   "timeScale": 0.3
+  },
+  {
+   "name": "S19 impacto",
+   "start": 50,
+   "dur": 1.5,
+   "timeScale": 1
+  },
+  {
+   "name": "S20 victoria",
+   "start": 51.5,
+   "dur": 3.5,
+   "timeScale": 1
+  },
+  {
+   "name": "S21 ascenso",
+   "start": 55,
+   "dur": 4,
+   "timeScale": 1
+  },
+  {
+   "name": "S22 titulo",
+   "start": 59,
+   "dur": 5,
+   "timeScale": 1
+  }
+ ],
+ "events": [
+  {
+   "t": 0.55,
+   "type": "lightning",
+   "seed": 11,
+   "width": 1.6,
+   "branches": 6,
+   "power": 1.2,
+   "shot": "S01 apertura"
+  },
+  {
+   "t": 2.7,
+   "type": "lightning",
+   "seed": 12,
+   "width": 1.2,
+   "branches": 4,
+   "power": 0.6,
+   "shot": "S01 apertura"
+  },
+  {
+   "t": 8.6,
+   "type": "lightning",
+   "seed": 13,
+   "width": 1.1,
+   "branches": 4,
+   "power": 0.5,
+   "shot": "S03 contrapicado"
+  },
+  {
+   "t": 12.41,
+   "type": "burst",
+   "shot": "S05 irrupcion"
+  },
+  {
+   "t": 12.81,
+   "type": "lightning",
+   "seed": 21,
+   "width": 1.4,
+   "branches": 6,
+   "power": 1.1,
+   "shot": "S05 irrupcion"
+  },
+  {
+   "t": 12.86,
+   "type": "roar",
+   "who": "moss",
+   "shot": "S05 irrupcion"
+  },
+  {
+   "t": 17,
+   "type": "lightning",
+   "seed": 31,
+   "width": 1.2,
+   "branches": 5,
+   "power": 0.7,
+   "shot": "S06 orbita"
+  },
+  {
+   "t": 19.25,
+   "type": "roar",
+   "who": "moss",
+   "shot": "S07 rugido musgo"
+  },
+  {
+   "t": 21.2,
+   "type": "roar",
+   "who": "jade",
+   "shot": "S08 rugido jade"
+  },
+  {
+   "t": 23.1,
+   "type": "whoosh",
+   "shot": "S09 embestida"
+  },
+  {
+   "t": 24.5,
+   "type": "impact",
+   "white": 0.85,
+   "whiteDecay": 0.16,
+   "shake": 4,
+   "shakeDecay": 0.45,
+   "shot": "S10 choque"
+  },
+  {
+   "t": 24.5,
+   "type": "sparks",
+   "count": 900,
+   "speed": 42,
+   "spread": 1,
+   "seed": 41,
+   "life": 1.4,
+   "gravity": 9,
+   "shot": "S10 choque",
+   "pos": [
+    0,
+    59,
+    9
+   ]
+  },
+  {
+   "t": 24.52,
+   "type": "sparks",
+   "count": 500,
+   "speed": 28,
+   "spread": 1.4,
+   "seed": 42,
+   "life": 1,
+   "gravity": 6,
+   "shot": "S10 choque",
+   "pos": [
+    0,
+    59,
+    9
+   ]
+  },
+  {
+   "t": 26.8,
+   "type": "whoosh",
+   "shot": "S11 persecucion"
+  },
+  {
+   "t": 28.1,
+   "type": "roar",
+   "who": "moss",
+   "gain": 0.6,
+   "shot": "S11 persecucion"
+  },
+  {
+   "t": 29.6,
+   "type": "roar",
+   "who": "moss",
+   "gain": 0.7,
+   "shot": "S12 de frente"
+  },
+  {
+   "t": 31.4,
+   "type": "whoosh",
+   "shot": "S13 espiral"
+  },
+  {
+   "t": 34.9,
+   "type": "roar",
+   "who": "jade",
+   "gain": 0.6,
+   "shot": "S14 dentro"
+  },
+  {
+   "t": 40,
+   "type": "bite",
+   "shake": 1.8,
+   "shakeDecay": 0.3,
+   "shot": "S16 mordisco"
+  },
+  {
+   "t": 40.02,
+   "type": "sparks",
+   "count": 260,
+   "speed": 14,
+   "spread": 1.5,
+   "seed": 61,
+   "life": 0.8,
+   "gravity": 8,
+   "shot": "S16 mordisco",
+   "pos": [
+    82.605,
+    60.029,
+    -67.315
+   ]
+  },
+  {
+   "t": 40.15,
+   "type": "roar",
+   "who": "jade",
+   "shot": "S16 mordisco"
+  },
+  {
+   "t": 40.45,
+   "type": "lightning",
+   "seed": 62,
+   "width": 1.6,
+   "branches": 7,
+   "power": 1.3,
+   "shot": "S16 mordisco"
+  },
+  {
+   "t": 42.7,
+   "type": "lightning",
+   "seed": 71,
+   "width": 2.4,
+   "branches": 8,
+   "power": 1.2,
+   "shot": "S17 tormenta"
+  },
+  {
+   "t": 44.5,
+   "type": "lightning",
+   "seed": 72,
+   "width": 2,
+   "branches": 6,
+   "power": 0.9,
+   "shot": "S17 tormenta"
+  },
+  {
+   "t": 45.4,
+   "type": "lightning",
+   "seed": 73,
+   "width": 1.6,
+   "branches": 4,
+   "power": 0.6,
+   "shot": "S17 tormenta"
+  },
+  {
+   "t": 46.2,
+   "type": "slowmo",
+   "shot": "S18 picado"
+  },
+  {
+   "t": 48.6,
+   "type": "lightning",
+   "seed": 81,
+   "width": 1.6,
+   "branches": 6,
+   "power": 0.9,
+   "shot": "S18 picado"
+  },
+  {
+   "t": 50,
+   "type": "impact",
+   "big": true,
+   "white": 1,
+   "whiteDecay": 0.13,
+   "shake": 6,
+   "shakeDecay": 0.55,
+   "shot": "S19 impacto"
+  },
+  {
+   "t": 50,
+   "type": "sparks",
+   "count": 1400,
+   "speed": 55,
+   "spread": 1.6,
+   "seed": 91,
+   "life": 1.6,
+   "gravity": 10,
+   "shot": "S19 impacto",
+   "pos": [
+    30,
+    46,
+    20
+   ]
+  },
+  {
+   "t": 52.7,
+   "type": "roar",
+   "who": "jade",
+   "big": true,
+   "shot": "S20 victoria"
+  }
+ ]
+}
