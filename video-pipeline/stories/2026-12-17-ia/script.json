@@ -1,0 +1,18 @@
+{
+ "display": [
+  {"spoken": "veinte", "display": "20"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Anthropic, OpenAI y Meta destapan una red rusa que usaba la IA y empleos falsos para llevar extranjeros a la guerra."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "red", "gap": 0.3, "text": "Prometían trabajos civiles y buen sueldo en unos veinte países, y usaban la IA para el papeleo. Ya les han cerrado las cuentas."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: si te ofrecen trabajo fuera con sueldo alto y visado exprés, comprueba la empresa antes de mandar tus datos."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: tres rivales unidos contra esto es justo lo que hacía falta."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Te ha llegado alguna oferta de trabajo sospechosa? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "oficina": "a dark empty office at night with rows of computer monitors glowing red and cold blue, tangled cables, papers on desks, ominous atmosphere, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "aeropuerto": "an empty airport departure gate at night, rows of seats, huge rainy windows with a parked airplane outside, cold blue light with red reflections, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "red": "an abstract digital globe made of glowing red and blue network lines and nodes floating in darkness, data connections across continents, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
