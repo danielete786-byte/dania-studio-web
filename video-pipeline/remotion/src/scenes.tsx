@@ -1,24 +1,26 @@
 /**
- * HISTORIA: «Arabia Saudí junta EA con la empresa de Pokémon GO en un nuevo gigante de los videojuegos» (videojuegos ·
- * 17 dic 2026).
- * - Comunicado oficial del PIF (fondo soberano de Arabia Saudí, 16 dic. 2026): relanza Savvy Games Group como Savvy
- *   Entertainment e integra en él a Electronic Arts, junto a Scopely (Monopoly GO!, Pokémon GO) y ESL FACEIT Group.
- *   Andrew Wilson, consejero delegado de EA, dirigirá el grupo sin dejar EA. Falta la aprobación de los reguladores y,
- *   según lo publicado, EA y Scopely seguirán funcionando como empresas separadas que mantienen su identidad.
- *   Cobertura: TheWrap, Insider Gaming, GamesHub, TalkEsport y US News (16 dic. 2026).
- * - Detalle útil (qué cambia para el jugador): falta el visto bueno de los reguladores y cada empresa seguirá por separado,
- *   así que tus juegos no cambian de momento.
- * - Opinión del canal, dicha como opinión: «tanto poder en un solo dueño no suele traer juegos más baratos».
+ * HISTORIA: «Mistral lanza Mistral 5: sus nuevos modelos abiertos, entrenados por primera vez junto a Nvidia» (IA ·
+ * 18 dic 2026).
+ * - Fichas oficiales de Mistral en Hugging Face (lanzamiento: 17 dic. 2026): Mistral 5 Nano Preview (95.200 millones de
+ *   parámetros, 6.700 millones activos; funciona con una sola gráfica H100 o H200) y Mistral 5 Flash Preview (422.100
+ *   millones, 24.100 millones activos; puntos fuertes: agentes y programación; pide 8 H100, 4 H200 o 2 B200). Los dos
+ *   leen hasta 1 millón de tokens, aceptan texto e imagen y hablan unos 50 idiomas (español incluido). Nano es «el primer
+ *   modelo que preentrenamos junto a NVIDIA» (Nemotron Coalition). Licencia abierta (MIT modificada): quien facture más
+ *   de 1.000 millones de dólares al año o lo venda como servicio necesita un acuerdo aparte con Mistral.
+ *   Cobertura: The Next Web y Trending Topics (17 dic. 2026).
+ * - Detalle útil: se descargan gratis en Hugging Face y hablan español, aunque piden gráficas de centro de datos.
+ * - Opinión del canal, dicha como opinión: «es una gran noticia que Europa compita en IA abierta, aunque sea de la mano
+ *   de Nvidia».
  *
- * Estilo v2 tematizado (negocio y concentración: cortes «bars» que suben, en rosa videojuegos) y «publicación útil»:
- * fotos UHD generadas con IA en local (./img.sh: ciudad del desierto al atardecer, sala de juntas en lo alto de una torre,
- * mando y móvil junto a monedas y estadio de esports vacío; parallax 2.5D, photo.tsx); modelos 3D (models3d.tsx): el logo
- * real de EA en 3D (gancho, cierre y miniatura), mando 3D («tus juegos no cambian») y monedas 3D («tanto poder»);
- * organigrama del nuevo grupo con los logos reales de EA, ESL y FACEIT (Scopely escrito: ningún paquete tiene su logo),
- * tarjeta «MI OPINIÓN», toque en SÍ y en NO y dos efectos gta-fx en español (sello «Comunicado oficial · CONFIRMADO ·
- * Fuente: PIF, fondo de Arabia Saudí · 16 dic. 2026» y misión «Lo útil · Sin cambios → Falta el visto bueno de los
- * reguladores»).
- * Logos reales: node src/tools/logos.mjs ea faceit eslgaming.
+ * Estilo v2 tematizado (modelos de IA: cortes «glitch», en el naranja de Mistral) y «publicación útil»: fotos UHD
+ * generadas con IA en local (./img.sh: centro de datos naranja, gráfica de centro de datos en macro, tejados de una
+ * ciudad europea con estelas de datos y viento dorado sobre campos de lavanda de la Provenza, el «mistral»; parallax
+ * 2.5D, photo.tsx); modelos 3D (models3d.tsx): el logo real de Mistral en 3D (gancho, opinión, cierre y miniatura),
+ * dos núcleos neuronales 3D (Nano pequeño, Flash grande) y el chip 3D con el logo de Nvidia («gráficas de centro de
+ * datos»); logos reales de Mistral, Nvidia y Hugging Face; anillo de estrellas de la UE; tarjeta «MI OPINIÓN», toque en
+ * SÍ y en NO y dos efectos gta-fx en español (sello «Lanzamiento oficial · CONFIRMADO · Fuente: Mistral, ficha oficial ·
+ * Hugging Face · 17 dic. 2026» y misión «Lo útil · Gratis → Descárgalo en Hugging Face»).
+ * Logos reales: node src/tools/logos.mjs mistral nvidia huggingface.
  */
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
@@ -27,30 +29,31 @@ import { MaskLine, punch, useShake } from "./components";
 import { lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, Starburst, TEAR, WhiteFlash } from "./fx";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, popSpring, wordF } from "./lib";
 import { BrandLogo, GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
-import { Coins3D, Gamepad3D, Glow3D, Hero3D, Logo3D, Stage3D } from "./models3d";
+import { Chip3D, Glow3D, Hero3D, Logo3D, NeuralCore3D, Stage3D } from "./models3d";
 import { AiImageNote, Glint, UhdPhoto } from "./photo";
-import { CircleMark, makeEnter, PixelBurst, TRANS_SFX } from "./transitions";
+import { CircleMark, Glitchy, makeEnter, TargetMark, TRANS_SFX } from "./transitions";
 
-const IMG = "2026-12-17-videojuegos"; // fotos de ./img.sh stories/2026-12-17-videojuegos (prompts en script.json → "imagenes")
+const IMG = "2026-12-18-ia"; // fotos de ./img.sh stories/2026-12-18-ia (prompts en script.json → "imagenes")
 
-const DATE = "17 DIC";
-const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="VIDEOJUEGOS" date={DATE} />;
-const PINK = "#FF2E88";
-const PINK_L = "#FF8FC2";
-const GOLD = "#FFD23F";
-const GOLD_L = "#FFE99A";
-const RED = "#FF3B5C";
+const DATE = "18 DIC";
+const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="NOTICIA IA" date={DATE} />;
+const OR = "#FF6A00"; // naranja Mistral
+const OR_L = "#FFB547";
+const YEL = "#FFD23F";
+const YEL_L = "#FFE99A";
+const NV = "#76B900"; // verde Nvidia
+const NV_L = "#A6F23A";
+const HF = "#FFD21E"; // amarillo Hugging Face
 const YES = "#2ECC71";
 const YES_L = "#9BE7A9";
 const NO = "#FF4D4D";
 const NO_L = "#FF9C9C";
-const INK_GRAD = "linear-gradient(90deg, #2A0A1C 0%, #4A1033 100%)";
-const GOLD_GRAD = `linear-gradient(180deg, #FFF6C9, ${GOLD})`;
+const GOLD_GRAD = `linear-gradient(180deg, #FFF6C9, ${YEL})`;
 
-// transiciones del tema: velas de bolsa «bars» que suben (nace un gigante), en rosa videojuegos
-const Open = makeEnter("bars", 1, PINK, PINK_L, -3);
-const barsUp = makeEnter("bars", 1, PINK, PINK_L);
-const barsDown = makeEnter("bars", -1, PINK, PINK_L);
+// transiciones del tema: «glitch» (modelos de IA), en el naranja de Mistral; alterna el sentido en cada corte
+const Open = makeEnter("glitch", 1, OR, OR_L, -3);
+const glitchIn = makeEnter("glitch", 1, OR, OR_L);
+const glitchBack = makeEnter("glitch", -1, OR, OR_L);
 
 const Pill: React.FC<{
   children: React.ReactNode;
@@ -61,7 +64,7 @@ const Pill: React.FC<{
   size?: number;
   glow?: string;
   color?: string;
-}> = ({ children, at, style, bg = "rgba(26,8,18,0.9)", border = PINK_L, size = 40, glow = PINK, color = "#fff" }) => {
+}> = ({ children, at, style, bg = "rgba(26,12,4,0.9)", border = OR_L, size = 40, glow = OR, color = "#fff" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return (
@@ -97,14 +100,6 @@ const Pill: React.FC<{
   );
 };
 
-const PinIcon: React.FC<{ size: number }> = ({ size }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40">
-    <circle cx={20} cy={14} r={10} fill={C.red} stroke={C.ink} strokeWidth={3} />
-    <circle cx={16.5} cy={10.5} r={3} fill="#fff" opacity={0.8} />
-    <path d="M 20 24 L 20 38" stroke={C.ink} strokeWidth={4} strokeLinecap="round" />
-  </svg>
-);
-
 // cursor de toque (círculo blanco)
 const Tap: React.FC<{
   x: number;
@@ -130,261 +125,177 @@ const Tap: React.FC<{
 );
 
 const card = (c: string): React.CSSProperties => ({
-  background: "linear-gradient(180deg, rgba(40,10,28,0.95), rgba(18,6,14,0.95))",
+  background: "linear-gradient(180deg, rgba(42,20,6,0.95), rgba(18,9,3,0.95))",
   border: `4px solid ${c}`,
   boxShadow: `0 10px 0 ${C.ink}, 0 0 40px ${c}55`,
 });
 
-/** «Junta»: dos flechas que entran desde los lados y se encuentran en el centro. */
-const JoinArrows: React.FC<{ at: number; until: number; y: number }> = ({ at, until, y }) => {
+// anillo de 12 estrellas de la UE que aparecen una a una y giran despacio
+const starPts = (R: number, r: number) =>
+  Array.from({ length: 10 }, (_, k) => {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    const d = k % 2 === 0 ? R : r;
+    return `${(Math.cos(a) * d).toFixed(1)},${(Math.sin(a) * d).toFixed(1)}`;
+  }).join(" ");
+const STAR = starPts(26, 11);
+const EuStars: React.FC<{ at: number; cx: number; cy: number; r: number }> = ({ at, cx, cy, r }) => {
   const frame = useCurrentFrame();
-  if (frame < at || frame > until + 8) return null;
-  const p = interpolate(frame, [at, at + 8], [0, 1], {
-    ...clamp,
-    easing: EASE_MOVE,
-  });
-  const op = interpolate(frame, [until, until + 8], [1, 0], clamp);
-  const arrow = (flip: boolean) => (
-    <svg
-      width={190}
-      height={110}
-      viewBox="0 0 190 110"
-      style={{
-        scale: flip ? "-1 1" : undefined,
-        filter: `drop-shadow(0 0 18px ${PINK})`,
-      }}
-    >
-      <path d="M 0 32 L 110 32 L 110 6 L 186 55 L 110 104 L 110 78 L 0 78 Z" fill={PINK} stroke="#fff" strokeWidth={6} strokeLinejoin="round" />
-    </svg>
-  );
+  if (frame < at) return null;
+  const rot = ((frame - at) * 0.5 * Math.PI) / 180;
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        top: y - 55,
-        height: 110,
-        opacity: op,
-        pointerEvents: "none",
-      }}
-    >
-      <div style={{ position: "absolute", left: lerp(p, 0, 1, -200, 330), top: 0 }}>{arrow(false)}</div>
-      <div style={{ position: "absolute", left: lerp(p, 0, 1, 1090, 560), top: 0 }}>{arrow(true)}</div>
-    </div>
+    <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
+      {Array.from({ length: 12 }, (_, i) => {
+        const s = interpolate(frame, [at + i * 1.5, at + i * 1.5 + 7], [0, 1], {
+          ...clamp,
+          easing: Easing.bezier(0.34, 1.56, 0.64, 1),
+        });
+        const a = (i / 12) * Math.PI * 2 - Math.PI / 2 + rot;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        return (
+          <polygon
+            key={i}
+            points={STAR}
+            transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`}
+            fill={YEL}
+            style={{ filter: `drop-shadow(0 0 10px ${YEL})` }}
+          />
+        );
+      })}
+    </svg>
   );
 };
 
 // =====================================================================
-// 1. GANCHO — se abre con las velas «bars»: el fondo de Arabia Saudí; en «junta» dos flechas se encuentran; el logo real
-//    de EA en 3D a la izquierda y la empresa de Pokémon GO (Scopely) a la derecha; en «gigante» se juntan en un solo
-//    bloque y cae «GIGANTE» metálico con onda, chispas y destello; «DE LOS VIDEOJUEGOS»
+// 1. GANCHO — se abre con el «glitch» naranja: el logo real de Mistral en 3D (empieza en el centro y sube en «cinco»);
+//    cae «MISTRAL 5» metálico con onda, chispas y destello; «MODELOS ABIERTOS» y «ENTRENADOS CON NVIDIA» (logo real,
+//    glitch) con la pegatina «POR 1ª VEZ»
 // =====================================================================
 const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("hook", q, startMs, n);
-  const fJun = w("junta") - 2;
-  const fEa = w("ea") - 2;
-  const fEmp = w("empresa") - 2;
-  const fPok = w("pokemon") - 2;
-  const fNue = w("nuevo") - 2;
-  const fGig = w("gigante") - 2;
-  const fVid = w("videojuegos") - 2;
-  const shA = useShake(fGig + 2, 10, 14);
-  const z = punch(frame, fps, fGig + 2, 0.045) * punch(frame, fps, fEa + 2, 0.02);
-  // en «gigante» EA y la empresa de Pokémon GO se acercan y quedan dentro del mismo marco
-  const join = interpolate(frame, [fGig - 4, fGig + 6], [0, 1], {
-    ...clamp,
-    easing: EASE_MOVE,
-  });
-  const lift = interpolate(frame, [fNue - 8, fNue + 3], [250, 0], {
+  const fCin = w("5") - 2;
+  const fMod = w("modelos") - 2;
+  const fAbi = w("abiertos") - 2;
+  const fEnt = w("entrenados") - 2;
+  const fPri = w("primera") - 2;
+  const fNvi = w("nvidia") - 2;
+  const shA = useShake(fCin + 2, 10, 14);
+  const z = punch(frame, fps, fCin + 2, 0.045) * punch(frame, fps, fNvi + 2, 0.02);
+  const lift = interpolate(frame, [fCin - 8, fCin + 3], [220, 0], {
     ...clamp,
     easing: EASE_MOVE,
   });
   return (
-    <AbsoluteFill style={{ background: "#12040C" }}>
+    <AbsoluteFill style={{ background: "#120802" }}>
       <AbsoluteFill style={{ scale: String(z), translate: `${shA.x}px ${shA.y}px` }}>
         <Open>
-          <UhdPhoto dir={IMG} name="desierto" dur={dur} zoom={[1.08, 1.24]} par={[-30, 28]} dim={0.5} tint={PINK} />
-          <Glint at={fGig + 2} color={GOLD_L} />
+          <UhdPhoto dir={IMG} name="centro" dur={dur} zoom={[1.08, 1.24]} par={[-30, 28]} dim={0.5} tint={OR} />
+          <Glint at={fCin + 2} color={YEL_L} />
         </Open>
         <AiImageNote top={118} align="right" />
-        {/* quién: el fondo de Arabia Saudí */}
+        {/* quién: Mistral AI, la empresa francesa */}
         <div style={{ position: "absolute", left: 0, right: 0, top: 236 }}>
-          <Pill at={2} size={40} border={GOLD_L} glow={GOLD}>
-            🏦 FONDO DE ARABIA SAUDÍ (PIF)
+          <Pill at={2} size={40} border={YEL_L} glow={OR}>
+            🇫🇷 MISTRAL AI · LA IA FRANCESA
           </Pill>
         </div>
-        {/* EA y la empresa de Pokémon GO empiezan en el centro y suben en «nuevo gigante» para dejar sitio al titular */}
+        {/* el logo real de Mistral en 3D: empieza en el centro y sube en «cinco» para dejar sitio al titular */}
         <AbsoluteFill style={{ translate: `0 ${lift}px` }}>
-          {/* «junta» */}
-          <JoinArrows at={fJun} until={fEa + 2} y={540} />
-          {/* marco del nuevo gigante */}
           <div
             style={{
               position: "absolute",
-              left: 40,
-              top: 318,
-              width: 1000,
-              height: 444,
-              borderRadius: 34,
-              border: `6px solid ${PINK_L}`,
-              background: `${PINK}14`,
-              boxShadow: `0 0 60px ${PINK}, inset 0 0 60px ${PINK}55`,
-              opacity: join,
-              scale: String(
-                interpolate(frame, [fGig - 4, fGig + 6], [1.14, 1], {
-                  ...clamp,
-                  easing: EASE_MOVE,
-                }),
-              ),
+              left: 190,
+              top: 320,
+              width: 700,
+              height: 420,
+              background: "radial-gradient(closest-side, rgba(18,8,2,0.72), rgba(18,8,2,0))",
             }}
           />
-          {/* EA: logo real en 3D */}
-          <Stage3D left={30 + join * 36} top={330} width={520} height={420} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_L}>
-            {frame >= fEa - 4 ? (
-              <Hero3D at={fEa - 4} spin={0} sway={0.35} float={0.05} turn={-1.4} flips={[fGig + 2]}>
-                <Logo3D slug="ea" size={3.6} />
-              </Hero3D>
-            ) : null}
-            <Glow3D color={PINK} size={7} position={[0, 0, -1.4]} opacity={frame >= fEa ? 0.45 : 0} />
+          <Stage3D top={310} height={440} fov={30} camera={[0, 0, 10]} fade={0} accent={OR} light={OR_L}>
+            <Hero3D at={-4} spin={0} sway={0.35} float={0.05} turn={-1.4} flips={[fCin + 2]}>
+              <Logo3D slug="mistral" size={3.6} />
+            </Hero3D>
+            <Glow3D color={OR} size={7} position={[0, 0, -1.4]} opacity={0.45} />
           </Stage3D>
-          {/* «+» */}
-          <div
-            style={{
-              position: "absolute",
-              left: 505 - 50,
-              top: 470,
-              width: 100,
-              textAlign: "center",
-              fontFamily: FONT_HEAD,
-              fontSize: 120,
-              lineHeight: 1,
-              color: "#fff",
-              textShadow: `0 6px 0 ${C.ink}, 0 0 30px ${PINK}`,
-              opacity: frame >= fEmp ? 1 : 0,
-              scale: String(popSpring(frame, fps, fEmp)),
-            }}
-          >
-            +
-          </div>
-          {/* la empresa de Pokémon GO (Scopely) */}
-          <div
-            style={{
-              position: "absolute",
-              left: 590 - join * 36,
-              top: 378,
-              width: 420,
-              height: 324,
-              borderRadius: 28,
-              ...card(PINK_L),
-              padding: "20px 26px",
-              display: "flex",
-              flexDirection: "column",
-              gap: 12,
-              opacity: frame >= fEmp ? 1 : 0,
-              scale: String(popSpring(frame, fps, fEmp)),
-            }}
-          >
-            <div
-              style={{
-                fontFamily: FONT_BODY,
-                fontWeight: 900,
-                fontSize: 30,
-                letterSpacing: "0.12em",
-                color: PINK_L,
-              }}
-            >
-              📱 SCOPELY
-            </div>
-            <div style={{ height: 3, background: `${PINK_L}55`, borderRadius: 2 }} />
-            <div
-              style={{
-                fontFamily: FONT_HEAD,
-                fontSize: 86,
-                lineHeight: 0.98,
-                color: "#fff",
-                opacity: frame >= fPok ? 1 : 0.18,
-                scale: String(frame >= fPok ? interpolate(frame, [fPok, fPok + 3, fPok + 8], [1, 1.06, 1], clamp) : 1),
-                transformOrigin: "0 50%",
-              }}
-            >
-              POKÉMON
-              <br />
-              <span style={{ color: GOLD }}>GO</span>
-            </div>
-            <div
-              style={{
-                fontFamily: FONT_BODY,
-                fontWeight: 800,
-                fontSize: 26,
-                letterSpacing: "0.06em",
-                color: "#fff",
-                opacity: 0.75,
-              }}
-            >
-              JUEGOS PARA MÓVIL
-            </div>
-          </div>
         </AbsoluteFill>
-        {/* «NUEVO» */}
-        <div
-          style={{
-            position: "absolute",
-            left: 96,
-            top: 742,
-            opacity: frame >= fNue ? 1 : 0,
-          }}
-        >
-          <Slam at={fNue} from={2.4} dur={5} rotate={-10}>
-            <div
-              style={{
-                fontFamily: FONT_HEAD,
-                fontSize: 52,
-                lineHeight: 1.15,
-                color: C.ink,
-                background: GOLD_GRAD,
-                padding: "0 22px 4px",
-                borderRadius: 12,
-                rotate: "-8deg",
-                border: `4px solid ${C.ink}`,
-                boxShadow: `0 8px 0 ${C.ink}, 0 0 34px ${GOLD}aa`,
-              }}
-            >
-              NUEVO
-            </div>
-          </Slam>
-        </div>
-        {/* «GIGANTE» cae */}
+        {/* «MISTRAL 5» cae */}
         <div
           style={{
             position: "absolute",
             left: 0,
             right: 0,
-            top: 790,
+            top: 735,
             display: "flex",
             justifyContent: "center",
-            opacity: frame >= fGig ? 1 : 0,
+            opacity: frame >= fCin ? 1 : 0,
           }}
         >
           <div style={{ position: "relative" }}>
-            <Starburst at={fGig + 2} r={300} color={GOLD_L} />
-            <Slam at={fGig} from={2.2} dur={6}>
-              <MetalText text="GIGANTE" size={176} top="#FFFFFF" mid={PINK_L} bot={PINK} shineAt={fGig + 6} glow={PINK} />
+            <Starburst at={fCin + 2} r={300} color={YEL_L} />
+            <Slam at={fCin} from={2.2} dur={6}>
+              <MetalText text="MISTRAL 5" size={176} top="#FFFFFF" mid={OR_L} bot={OR} shineAt={fCin + 6} glow={OR} />
             </Slam>
           </div>
         </div>
-        <Shockwave at={fGig + 2} x={540} y={890} color={PINK_L} max={440} width={18} />
-        <WhiteFlash at={fGig + 2} peak={0.22} />
-        <Sparks at={fGig + 2} x={540} y={890} n={26} seed="v17s" speed={22} colors={["#FFFFFF", PINK_L, GOLD_L]} />
-        {/* «DE LOS VIDEOJUEGOS» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1030 }}>
-          <Pill at={fVid} size={50} border="#ffffff" glow={PINK}>
-            🎮 DE LOS VIDEOJUEGOS
+        <Shockwave at={fCin + 2} x={540} y={830} color={OR_L} max={440} width={18} />
+        <WhiteFlash at={fCin + 2} peak={0.22} />
+        <Sparks at={fCin + 2} x={540} y={830} n={26} seed="ia18s" speed={22} colors={["#FFFFFF", OR_L, YEL_L]} />
+        {/* «modelos abiertos» */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 935 }}>
+          <Pill at={fMod} size={50} border="#ffffff" glow={OR}>
+            🧠 MODELOS
+            <span
+              style={{
+                color: YEL,
+                opacity: frame >= fAbi ? 1 : 0,
+                scale: String(frame >= fAbi ? popSpring(frame, fps, fAbi) : 0.6),
+              }}
+            >
+              🔓 ABIERTOS
+            </span>
           </Pill>
         </div>
-        <PixelBurst at={fVid + 2} x={840} y={1070} seed="v17p" n={20} colors={["#FFFFFF", PINK_L, GOLD_L]} />
+        {/* «entrenados por primera vez junto a Nvidia» */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1050 }}>
+          <Glitchy at={fNvi} dur={10} style={{ display: "block" }}>
+            <Pill at={fEnt} size={44} border={NV_L} glow={NV}>
+              🤝 ENTRENADOS CON
+              <span
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  opacity: frame >= fNvi ? 1 : 0.15,
+                }}
+              >
+                <BrandLogo slug="nvidia" size={40} color={NV_L} />
+                <span style={{ color: NV_L }}>NVIDIA</span>
+              </span>
+            </Pill>
+          </Glitchy>
+        </div>
+        <div style={{ position: "absolute", left: 690, top: 1112, opacity: frame >= fPri ? 1 : 0 }}>
+          <Slam at={fPri} from={2.4} dur={5} rotate={10}>
+            <div
+              style={{
+                fontFamily: FONT_HEAD,
+                fontSize: 44,
+                lineHeight: 1.15,
+                color: C.ink,
+                background: GOLD_GRAD,
+                padding: "0 18px 4px",
+                borderRadius: 12,
+                rotate: "6deg",
+                border: `4px solid ${C.ink}`,
+                boxShadow: `0 8px 0 ${C.ink}, 0 0 30px ${YEL}aa`,
+              }}
+            >
+              POR 1ª VEZ
+            </div>
+          </Slam>
+        </div>
       </AbsoluteFill>
       <div
         style={{
@@ -393,14 +304,14 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
           translate: `${lerp(frame, -2, 6, -60, 0)}px 0`,
         }}
       >
-        <HookBadge label="ÚLTIMA HORA" date="16 DIC 2026" />
+        <HookBadge label="ÚLTIMA HORA" date="17 DIC 2026" />
       </div>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro rosa sobre la sala de juntas desenfocada)
+// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro naranja sobre la gráfica desenfocada)
 // =====================================================================
 const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
@@ -419,7 +330,7 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
       }}
     >
       <AbsoluteFill style={{ filter: "blur(5px)", scale: "1.08" }}>
-        <UhdPhoto dir={IMG} name="torre" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={PINK} />
+        <UhdPhoto dir={IMG} name="grafica" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={OR} />
       </AbsoluteFill>
       <SpeedLines cx={540} cy={600} />
       <div
@@ -434,29 +345,29 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
       >
         <svg width={560} height={600} viewBox="0 -40 560 600" style={{ overflow: "visible" }}>
           <rect x="250" y="-38" width="60" height="40" rx="8" fill="#fff" />
-          <circle cx="280" cy="280" r={R + 24} fill="#1a0812" stroke="#fff" strokeWidth="10" />
-          <circle cx="280" cy="280" r={R} fill="none" stroke="#3a1428" strokeWidth="34" />
+          <circle cx="280" cy="280" r={R + 24} fill="#1a0c04" stroke="#fff" strokeWidth="10" />
+          <circle cx="280" cy="280" r={R} fill="none" stroke="#3a1c08" strokeWidth="34" />
           <circle
             cx="280"
             cy="280"
             r={R}
             fill="none"
-            stroke={PINK}
+            stroke={OR}
             strokeWidth="34"
             strokeDasharray={L}
             strokeDashoffset={L * (1 - sweep * 0.92)}
             transform="rotate(-90 280 280)"
             strokeLinecap="round"
-            style={{ filter: `drop-shadow(0 0 14px ${PINK})` }}
+            style={{ filter: `drop-shadow(0 0 14px ${OR})` }}
           />
           {Array.from({ length: 12 }, (_, i) => (
             <line key={i} x1="280" y1="70" x2="280" y2="95" stroke="#fff" strokeWidth="6" transform={`rotate(${i * 30} 280 280)`} />
           ))}
           {[5, 4, 3, 2, 1].map((k) => (
-            <line key={k} x1="280" y1="280" x2="280" y2="112" stroke={PINK_L} strokeWidth="10" strokeLinecap="round" opacity={0.1 * (6 - k)} transform={`rotate(${ang - k * 7} 280 280)`} />
+            <line key={k} x1="280" y1="280" x2="280" y2="112" stroke={OR_L} strokeWidth="10" strokeLinecap="round" opacity={0.1 * (6 - k)} transform={`rotate(${ang - k * 7} 280 280)`} />
           ))}
-          <line x1="280" y1="280" x2="280" y2="110" stroke={GOLD} strokeWidth="10" strokeLinecap="round" transform={`rotate(${ang} 280 280)`} />
-          <circle cx="280" cy="280" r="18" fill={GOLD} />
+          <line x1="280" y1="280" x2="280" y2="110" stroke={YEL} strokeWidth="10" strokeLinecap="round" transform={`rotate(${ang} 280 280)`} />
+          <circle cx="280" cy="280" r="18" fill={YEL} />
         </svg>
       </div>
       <div
@@ -480,232 +391,206 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
               fontFamily: FONT_HEAD,
               fontSize: 118,
               color: "#fff",
-              background: PINK,
+              background: OR,
               padding: "0 30px 10px",
               rotate: "-2deg",
-              boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${PINK}`,
+              boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${OR}`,
             }}
           >
             MENOS DE 1 MINUTO
           </div>
         </Slam>
       </div>
-      <CircleMark at={fMenos + 2} w={530} h={248} color={GOLD} width={10} style={{ left: 510, top: 1036 }} />
+      <CircleMark at={fMenos + 2} w={530} h={248} color={YEL} width={10} style={{ left: 510, top: 1036 }} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 3. EL NUEVO GRUPO — sello gta-fx «CONFIRMADO · Fuente: PIF, fondo de Arabia Saudí · 16 dic. 2026»; organigrama de
-//    Savvy Entertainment (EA, Scopely y ESL FACEIT con sus logos reales), tarjeta del CEO (Andrew Wilson, jefe de EA) y
-//    «+ MONOPOLY GO»
+// 3. SON DOS — sello gta-fx «CONFIRMADO · Fuente: Mistral, ficha oficial · Hugging Face · 17 dic. 2026»; dos tarjetas
+//    con núcleos neuronales 3D: NANO (pequeño, «1 sola gráfica») y FLASH («el grande», agentes y programar); al final
+//    «los dos: 1 millón de tokens · texto e imagen»
 // =====================================================================
-const COMPANIES = [
-  { k: "ea", name: "EA", sub: "FC · BATTLEFIELD · LOS SIMS", logos: ["ea"] },
-  { k: "scopely", name: "SCOPELY", sub: "POKÉMON GO", logos: [] as string[] },
-  {
-    k: "eslfaceit",
-    name: "ESL FACEIT",
-    sub: "ESPORTS",
-    logos: ["eslgaming", "faceit"],
-  },
+const MODELS = [
+  { k: "nano", name: "NANO", params: "95.200", radius: 1.25, left: 40 },
+  { k: "flash", name: "FLASH", params: "422.100", radius: 2.05, left: 560 },
 ];
 
 const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("dato", q, startMs, n);
-  const fSav = Math.max(4, w("savvy") - 2);
-  const fEnt = fSav + 16; // «Savvy Entertainment» es una sola palabra en la línea de tiempo
-  const fWil = w("andrew") - 2;
-  const fJef = w("jefe") - 2;
-  const fEa = w("ea") - 2;
-  const fMon = w("monopoly") - 2;
-  // el sello gta-fx entero (entra, se lee y se funde solo en ~76 fotogramas); la tarjeta del CEO cae cuando ya se ha ido
+  const fDos = Math.max(2, w("dos") - 2);
+  const fNan = w("nano") - 2;
+  const fSol = w("sola") - 2;
+  const fFla = w("flash") - 2;
+  const fGrd = w("grande") - 2;
+  const fAge = w("agentes") - 2;
+  const fPro = w("programar") - 2;
+  // el sello gta-fx entero (entra, se lee y se funde solo en ~76 fotogramas) bajo las tarjetas
   const stampFrom = 0;
   const stampLen = 76;
-  const fCeo = Math.max(fWil, stampFrom + stampLen - 2);
-  const chipAt = (i: number) => fEnt + 2 + i * 5;
-  const sh = useShake(fMon + 2, 8, 12);
+  const fTok = Math.max(stampFrom + stampLen, fSol + 10); // en cuanto se va el sello
+  const sh = useShake(fGrd + 2, 8, 12);
+  const appear = [fNan, fFla];
   return (
     <AbsoluteFill
       style={{
         translate: `${sh.x}px ${sh.y}px`,
-        scale: String(punch(frame, fps, fMon + 2, 0.03)),
+        scale: String(punch(frame, fps, fGrd + 2, 0.03)),
       }}
     >
-      <UhdPhoto dir={IMG} name="torre" dur={dur} zoom={[1.12, 1.26]} par={[-24, 24]} dim={0.58} tint={PINK} />
+      <UhdPhoto dir={IMG} name="grafica" dur={dur} zoom={[1.12, 1.26]} par={[-24, 24]} dim={0.6} tint={OR} />
       <AiImageNote top={192} />
       <Bar active={1} />
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 236,
-          display: "flex",
-          justifyContent: "center",
-          scale: String(popSpring(frame, fps, 0)),
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            fontFamily: FONT_HEAD,
-            fontSize: 56,
-            color: "#fff",
-            background: INK_GRAD,
-            border: `4px solid ${PINK_L}`,
-            padding: "0 30px 4px 20px",
-            borderRadius: 14,
-            rotate: "-2deg",
-            boxShadow: `0 8px 0 ${C.ink}, 0 0 40px ${PINK}88`,
-          }}
-        >
-          🏢 EL NUEVO GRUPO SE LLAMA
-        </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 236 }}>
+        <Pill at={fDos} size={44}>
+          🧠 SON <span style={{ color: YEL }}>2</span> MODELOS
+        </Pill>
       </div>
-      {/* nombre del grupo */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 336,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          opacity: frame >= fSav ? 1 : 0,
-        }}
-      >
-        <div style={{ position: "relative" }}>
-          <Starburst at={fSav + 2} r={240} color={GOLD_L} />
-          <Slam at={fSav} from={2.2} dur={6}>
-            <MetalText text="SAVVY" size={128} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={fSav + 6} glow={GOLD} />
-          </Slam>
-        </div>
-        <div
-          style={{
-            marginTop: -6,
-            fontFamily: FONT_HEAD,
-            fontSize: 60,
-            letterSpacing: "0.08em",
-            color: "#fff",
-            textShadow: `0 5px 0 ${C.ink}, 0 0 30px ${PINK}`,
-            opacity: frame >= fEnt ? 1 : 0,
-            scale: String(popSpring(frame, fps, fEnt)),
-          }}
-        >
-          ENTERTAINMENT
-        </div>
-      </div>
-      {/* líneas del organigrama */}
-      <svg width={1080} height={70} style={{ position: "absolute", left: 0, top: 540, overflow: "visible" }}>
-        {[0, 1, 2].map((i) => {
-          const p = interpolate(frame, [chipAt(i) - 4, chipAt(i) + 2], [0, 1], clamp);
-          const x = 210 + i * 330;
-          return (
-            <path
-              key={i}
-              d={`M 540 0 L 540 22 L ${x} 22 L ${x} 56`}
-              fill="none"
-              stroke={PINK_L}
-              strokeWidth={6}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray={600}
-              strokeDashoffset={600 * (1 - p)}
-              style={{ filter: `drop-shadow(0 0 8px ${PINK})` }}
-            />
-          );
-        })}
-      </svg>
-      {/* las tres empresas */}
-      <div
-        style={{
-          position: "absolute",
-          left: 50,
-          right: 50,
-          top: 600,
-          display: "flex",
-          gap: 30,
-        }}
-      >
-        {COMPANIES.map((co, i) => {
-          const hot = (co.k === "ea" && frame >= fJef && frame < fEa + 24) || (co.k === "scopely" && frame >= fMon);
-          return (
+      {MODELS.map((m, i) => {
+        const a = appear[i];
+        const big = i === 1;
+        const c = big ? YEL_L : OR_L;
+        return (
+          <div
+            key={m.k}
+            style={{
+              position: "absolute",
+              left: m.left,
+              top: 320,
+              width: 480,
+              height: 460,
+              borderRadius: 30,
+              ...card(c),
+              opacity: frame >= a ? 1 : 0,
+              scale: String(popSpring(frame, fps, a)),
+            }}
+          >
             <div
-              key={co.k}
               style={{
-                flex: 1,
-                height: 200,
-                borderRadius: 24,
-                ...card(hot ? GOLD : PINK_L),
-                padding: "14px 10px",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 8,
-                opacity: frame >= chipAt(i) ? 1 : 0,
-                scale: String(popSpring(frame, fps, chipAt(i)) * (hot ? interpolate(frame, [fJef, fJef + 3, fJef + 8], [1, 1.06, 1], clamp) : 1)),
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: 16,
+                textAlign: "center",
+                fontFamily: FONT_BODY,
+                fontWeight: 900,
+                fontSize: 26,
+                letterSpacing: "0.14em",
+                color: OR_L,
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  gap: 16,
-                  alignItems: "center",
-                  height: 74,
-                }}
-              >
-                {co.logos.length ? (
-                  co.logos.map((s) => <BrandLogo key={s} slug={s} size={co.logos.length > 1 ? 58 : 74} color="#FFFFFF" />)
-                ) : (
-                  <div
-                    style={{
-                      fontFamily: FONT_HEAD,
-                      fontSize: 30,
-                      color: PINK_L,
-                      letterSpacing: "0.1em",
-                    }}
-                  >
-                    📱 MÓVIL
-                  </div>
-                )}
-              </div>
-              <div
-                style={{
-                  fontFamily: FONT_HEAD,
-                  fontSize: 48,
-                  lineHeight: 1,
-                  color: "#fff",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {co.name}
-              </div>
-              <div
-                style={{
-                  fontFamily: FONT_BODY,
-                  fontWeight: 900,
-                  fontSize: 20,
-                  letterSpacing: "0.04em",
-                  color: hot ? GOLD : PINK_L,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {co.sub}
-              </div>
+              MISTRAL 5
             </div>
-          );
-        })}
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: 46,
+                textAlign: "center",
+                fontFamily: FONT_HEAD,
+                fontSize: 84,
+                lineHeight: 1,
+                color: "#fff",
+                textShadow: `0 6px 0 ${C.ink}, 0 0 30px ${OR}`,
+              }}
+            >
+              {m.name}
+            </div>
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: 302,
+                textAlign: "center",
+                fontFamily: FONT_HEAD,
+                fontSize: 58,
+                lineHeight: 1,
+                color: big ? YEL : OR_L,
+              }}
+            >
+              {m.params}
+            </div>
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: 360,
+                textAlign: "center",
+                fontFamily: FONT_BODY,
+                fontWeight: 800,
+                fontSize: 22,
+                letterSpacing: "0.06em",
+                color: "#fff",
+                opacity: 0.8,
+              }}
+            >
+              MILLONES DE PARÁMETROS
+            </div>
+          </div>
+        );
+      })}
+      {/* núcleos neuronales 3D: Nano pequeño, Flash grande */}
+      {MODELS.map((m, i) => (
+        <Stage3D key={m.k} left={m.left} top={456} width={480} height={170} fov={30} camera={[0, 0, 10]} fade={0} accent={OR} light={OR_L}>
+          {frame >= appear[i] - 2 ? (
+            <Hero3D at={appear[i] - 2} spin={0.6} float={0.05} sway={0.2}>
+              <NeuralCore3D at={appear[i]} accent={i === 1 ? YEL : OR} light={i === 1 ? YEL_L : OR_L} radius={m.radius} />
+            </Hero3D>
+          ) : null}
+          <Glow3D color={i === 1 ? YEL : OR} size={4.5} position={[0, 0, -1.2]} opacity={frame >= appear[i] ? 0.4 : 0} />
+        </Stage3D>
+      ))}
+      {/* Nano: «1 sola gráfica» */}
+      <div style={{ position: "absolute", left: 40, width: 480, top: 712 }}>
+        <Pill at={fSol} size={30} border={NV_L} glow={NV} style={{}}>
+          🖥️ 1 SOLA GRÁFICA
+        </Pill>
       </div>
-      {/* sello gta-fx traducido: «Comunicado oficial · CONFIRMADO · Fuente: PIF, fondo de Arabia Saudí · 16 dic. 2026» */}
+      {/* Flash: «el grande», agentes y programar */}
+      <div style={{ position: "absolute", left: 830, top: 286, opacity: frame >= fGrd ? 1 : 0 }}>
+        <Slam at={fGrd} from={2.4} dur={5} rotate={10}>
+          <div
+            style={{
+              fontFamily: FONT_HEAD,
+              fontSize: 40,
+              lineHeight: 1.15,
+              color: C.ink,
+              background: GOLD_GRAD,
+              padding: "0 16px 4px",
+              borderRadius: 12,
+              rotate: "8deg",
+              border: `4px solid ${C.ink}`,
+              boxShadow: `0 8px 0 ${C.ink}, 0 0 30px ${YEL}aa`,
+            }}
+          >
+            EL GRANDE
+          </div>
+        </Slam>
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 560,
+          width: 480,
+          top: 712,
+          display: "flex",
+          justifyContent: "center",
+          gap: 10,
+        }}
+      >
+        <Pill at={fAge} size={26} border={YEL_L} glow={YEL}>
+          🤖 AGENTES
+          <span style={{ opacity: frame >= fPro ? 1 : 0.15 }}>· 💻 PROGRAMAR</span>
+        </Pill>
+      </div>
+      {/* sello gta-fx traducido: «Lanzamiento oficial · CONFIRMADO · Fuente: Mistral, ficha oficial · Hugging Face · 17 dic. 2026» */}
       <GtaFx
-        name="vj17-sello"
+        name="ia18-sello"
         from={stampFrom}
         durationInFrames={Math.max(1, Math.min(stampLen, dur - stampFrom))}
         style={{
@@ -714,330 +599,161 @@ const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
           translate: "0 -118px",
         }}
       />
-      {/* cuando se va el sello: el CEO */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 846,
-          display: "flex",
-          justifyContent: "center",
-          opacity: frame >= fCeo ? 1 : 0,
-        }}
-      >
-        <Slam at={fCeo} from={2.3} dur={5} rotate={-4}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 18,
-              fontFamily: FONT_HEAD,
-              fontSize: 66,
-              lineHeight: 1.12,
-              color: "#fff",
-              background: INK_GRAD,
-              border: `5px solid ${PINK_L}`,
-              padding: "4px 30px 8px 22px",
-              borderRadius: 18,
-              rotate: "-2deg",
-              boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PINK}88`,
-              whiteSpace: "nowrap",
-            }}
-          >
-            <span
-              style={{
-                fontSize: 34,
-                color: C.ink,
-                background: GOLD,
-                padding: "2px 12px",
-                borderRadius: 10,
-              }}
-            >
-              CEO
-            </span>
-            ANDREW WILSON
-          </div>
-        </Slam>
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 966 }}>
-        <Pill at={Math.max(fJef, fCeo + 4)} size={38} border={PINK_L} glow={PINK}>
-          👔 EL JEFE DE <BrandLogo slug="ea" size={46} color="#FFFFFF" />
+      {/* cuando el sello se ha ido: lo que comparten los dos */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 880 }}>
+        <Pill at={fTok} size={40} border="#ffffff" glow={OR}>
+          📄 LOS DOS: <span style={{ color: YEL }}>1 MILLÓN</span> DE TOKENS
         </Pill>
       </div>
-      {/* «y también suma Monopoly GO» */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 1090,
-          display: "flex",
-          justifyContent: "center",
-          opacity: frame >= fMon ? 1 : 0,
-        }}
-      >
-        <div style={{ position: "relative" }}>
-          <Starburst at={fMon + 2} r={240} color={GOLD_L} />
-          <Slam at={fMon} from={2.4} dur={5} rotate={5}>
-            <div
-              style={{
-                fontFamily: FONT_HEAD,
-                fontSize: 70,
-                lineHeight: 1.12,
-                color: C.ink,
-                background: GOLD_GRAD,
-                padding: "0 30px 6px",
-                borderRadius: 18,
-                rotate: "-2deg",
-                border: `6px solid ${C.ink}`,
-                boxShadow: `0 12px 0 ${C.ink}, 0 0 50px ${GOLD}aa`,
-                whiteSpace: "nowrap",
-              }}
-            >
-              🎲 + MONOPOLY GO
-            </div>
-          </Slam>
-        </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 990 }}>
+        <Pill at={fTok + 12} size={36} border={OR_L} glow={OR}>
+          💬 TEXTO + 🖼️ IMAGEN
+        </Pill>
       </div>
-      <AbsoluteFill
-        style={{
-          background: "linear-gradient(to bottom, rgba(18,4,12,0) 66%, rgba(18,4,12,0.6) 78%, rgba(18,4,12,0.85) 100%)",
-        }}
-      />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 4. LO ÚTIL — misión gta-fx «Sin cambios → Falta el visto bueno de los reguladores»; reguladores pendientes, cada empresa
-//    por separado y «TUS JUEGOS: SIN CAMBIOS (de momento)»; mando 3D cuando termina la misión
+// 4. LO ÚTIL — misión gta-fx «Lo útil · Gratis → Descárgalo en Hugging Face»; logo real de Hugging Face, «HABLAN
+//    ESPAÑOL» y aviso «PIDEN GRÁFICAS DE CENTRO DE DATOS» (Nano: 1 H100 · Flash: 8 H100) con el chip 3D de Nvidia
 // =====================================================================
 const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("util", q, startMs, n);
   const fUti = Math.max(0, w("util") - 2);
-  const fReg = w("reguladores") - 2;
-  const fCad = w("cada") - 2;
-  const fSep = w("separado") - 2;
-  const fJue = w("juegos") - 2;
-  const fCam = w("cambian") - 2;
-  const fMom = w("momento") - 2;
+  const fHug = w("hugging") - 2;
+  const fEsp = w("espanol") - 2;
+  const fAun = w("aunque") - 2;
+  const fGra = w("graficas") - 2;
+  const fCen = w("centro") - 2;
+  const fDat = w("datos") - 2;
   const fxFrom = Math.max(0, fUti + 2);
   const fxLen = Math.max(1, Math.min(147, dur - fxFrom));
   const fxEnd = fxFrom + fxLen;
-  const split = interpolate(frame, [fSep - 2, fSep + 8], [0, 1], {
-    ...clamp,
-    easing: Easing.bezier(0.34, 1.56, 0.64, 1),
-  });
-  const sh = useShake(fCam + 2, 8, 12);
+  const fChip = Math.min(fxEnd - 6, Math.max(fGra - 2, fxEnd - 30));
+  const sh = useShake(fGra + 2, 8, 12);
   return (
     <AbsoluteFill
       style={{
         translate: `${sh.x}px ${sh.y}px`,
-        scale: String(punch(frame, fps, fCam + 2, 0.03)),
+        scale: String(punch(frame, fps, fGra + 2, 0.03)),
       }}
     >
-      <UhdPhoto dir={IMG} name="mandos" dur={dur} zoom={[1.12, 1.26]} par={[-24, 24]} dim={0.55} tint={PINK} />
+      <UhdPhoto dir={IMG} name="centro" dur={dur} zoom={[1.28, 1.4]} par={[24, -24]} dim={0.62} tint={OR} />
       <AiImageNote top={192} />
       <Bar active={2} />
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 236,
-          display: "flex",
-          justifyContent: "center",
-          scale: String(popSpring(frame, fps, 0)),
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            fontFamily: FONT_HEAD,
-            fontSize: 60,
-            color: C.ink,
-            background: C.yellow,
-            padding: "0 30px 4px 18px",
-            borderRadius: 14,
-            rotate: "-2deg",
-            boxShadow: `0 8px 0 ${C.ink}, 0 0 40px rgba(255,210,63,0.5)`,
-          }}
-        >
-          <PinIcon size={54} />
-          LO ÚTIL
-        </div>
-      </div>
-      {/* misión gta-fx traducida: «Lo útil · Sin cambios» → «Falta el visto bueno de los reguladores» */}
-      <GtaFx name="vj17-objetivo" from={fxFrom} durationInFrames={fxLen} style={{ translate: "0 20px" }} />
-      {/* cuando termina la misión: el mando 3D (tus juegos) */}
-      <Stage3D top={330} height={440} fov={30} camera={[0, 0, 10]} fade={0} accent={YES} light={PINK_L}>
-        {frame >= fxEnd - 6 ? (
-          <Hero3D at={fxEnd - 6} spin={0} sway={0.35} float={0.05} turn={-1.1} scale={1.15} rotation={[0.25, 0, 0]}>
-            <Gamepad3D at={fxEnd - 6} accent={frame >= fCam ? YES : PINK} press={[fCam]} />
-          </Hero3D>
-        ) : null}
-        {frame >= fxEnd - 6 ? <Glow3D color={frame >= fCam ? YES : PINK} size={7} position={[0, 0, -1.4]} opacity={0.4} /> : null}
-      </Stage3D>
-      {/* reguladores: pendiente */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 800 }}>
-        <Pill at={fReg} size={44} border={GOLD_L} glow={GOLD}>
-          ⚖️ REGULADORES: <span style={{ color: GOLD }}>FALTA SU OK</span>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 236 }}>
+        <Pill at={fxEnd - 4} size={44} border={YEL_L} glow={YEL}>
+          📌 LO ÚTIL
         </Pill>
       </div>
-      {/* cada empresa, por separado */}
+      {/* misión gta-fx traducida: «Lo útil · Gratis» → «Descárgalo en Hugging Face» */}
+      <GtaFx name="ia18-objetivo" from={fxFrom} durationInFrames={fxLen} style={{ translate: "0 20px" }} />
+      {/* cuando termina la misión: el chip 3D con el logo de Nvidia («gráficas de centro de datos») */}
+      <Stage3D top={330} height={440} fov={30} camera={[0, 3.2, 8.2]} lookAt={[0, 0, 0]} fade={0} accent={NV} light={NV_L}>
+        {frame >= fChip ? (
+          <Hero3D at={fChip} spin={0.035} float={0.05} turn={-1.2} scale={1.05}>
+            <Chip3D at={fChip} accent={NV} logo="nvidia" />
+          </Hero3D>
+        ) : null}
+        {frame >= fChip ? <Glow3D color={NV} size={7} position={[0, 0, -1.4]} opacity={0.4} /> : null}
+      </Stage3D>
+      <TargetMark at={Math.max(fCen, fChip + 8)} size={400} color={NV_L} light="#ffffff" style={{ left: 540 - 200, top: 560 - 200 }} />
+      {/* Hugging Face */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 800 }}>
+        <Pill at={fHug} size={46} border={HF} glow={HF}>
+          ⬇️
+          <BrandLogo slug="huggingface" size={46} color={HF} />
+          HUGGING FACE · <span style={{ color: YES_L }}>GRATIS</span>
+        </Pill>
+      </div>
+      {/* hablan español */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 905 }}>
+        <Pill at={fEsp} size={42} border="#ffffff" glow={OR}>
+          🇪🇸 HABLAN ESPAÑOL <span style={{ color: OR_L, fontSize: 30 }}>· ~50 IDIOMAS</span>
+        </Pill>
+      </div>
+      {/* aviso: piden gráficas de centro de datos */}
       <div
         style={{
           position: "absolute",
-          left: 0,
-          right: 0,
-          top: 916,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 10,
-          opacity: frame >= fCad ? 1 : 0,
-          scale: String(popSpring(frame, fps, fCad)),
+          left: 110,
+          width: 860,
+          top: 1012,
+          borderRadius: 26,
+          ...card(NV_L),
+          padding: "14px 26px 16px",
+          opacity: frame >= fAun ? 1 : 0,
+          scale: String(popSpring(frame, fps, fAun)),
         }}
       >
-        <div style={{ display: "flex", gap: 10 + split * 34 }}>
-          {[
-            { t: "EA", logo: "ea" },
-            { t: "SCOPELY", logo: "" },
-            { t: "ESL FACEIT", logo: "faceit" },
-          ].map((b, i) => (
-            <div
-              key={b.t}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                fontFamily: FONT_HEAD,
-                fontSize: 44,
-                lineHeight: 1,
-                color: "#fff",
-                background: "rgba(26,8,18,0.92)",
-                border: `4px solid ${PINK_L}`,
-                borderRadius: 16,
-                padding: "10px 20px 12px",
-                rotate: `${(i - 1) * split * 4}deg`,
-                boxShadow: `0 8px 0 ${C.ink}, 0 0 30px ${PINK}66`,
-                whiteSpace: "nowrap",
-              }}
-            >
-              {b.logo ? <BrandLogo slug={b.logo} size={40} color="#FFFFFF" /> : null}
-              {b.t}
-            </div>
-          ))}
-        </div>
         <div
           style={{
             fontFamily: FONT_BODY,
             fontWeight: 900,
-            fontSize: 30,
-            letterSpacing: "0.08em",
+            fontSize: 32,
             color: "#fff",
-            background: PINK,
-            padding: "4px 18px",
-            borderRadius: 10,
-            opacity: frame >= fSep ? 1 : 0,
+            textAlign: "center",
           }}
         >
-          CADA UNA, POR SEPARADO
+          ⚠️ PIDEN <span style={{ color: NV_L }}>GRÁFICAS DE CENTRO DE DATOS</span>
+        </div>
+        <div style={{ display: "flex", justifyContent: "center", gap: 26, marginTop: 12 }}>
+          {[
+            { t: "NANO", v: "1 × H100", at: Math.max(fGra, fAun + 4) },
+            { t: "FLASH", v: "8 × H100", at: Math.max(fDat, fGra + 6) },
+          ].map((r) => (
+            <div
+              key={r.t}
+              style={{
+                display: "flex",
+                alignItems: "baseline",
+                gap: 12,
+                fontFamily: FONT_HEAD,
+                fontSize: 50,
+                lineHeight: 1.1,
+                color: "#fff",
+                opacity: frame >= r.at ? 1 : 0.12,
+                scale: String(frame >= r.at ? interpolate(frame, [r.at, r.at + 3, r.at + 8], [1, 1.08, 1], clamp) : 1),
+              }}
+            >
+              <span style={{ color: OR_L, fontSize: 34 }}>{r.t}</span>
+              {r.v}
+            </div>
+          ))}
         </div>
       </div>
-      {/* tus juegos, sin cambios (de momento) */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 1100,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: 16,
-          opacity: frame >= fJue ? 1 : 0,
-        }}
-      >
-        <Slam at={fJue} from={2.3} dur={5} rotate={-4}>
-          <div
-            style={{
-              fontFamily: FONT_HEAD,
-              fontSize: 64,
-              lineHeight: 1.12,
-              color: "#fff",
-              background: `linear-gradient(90deg, ${YES} 0%, #1FAF5C 100%)`,
-              padding: "0 28px 6px",
-              borderRadius: 18,
-              rotate: "-2deg",
-              border: `6px solid ${C.ink}`,
-              boxShadow: `0 12px 0 ${C.ink}, 0 0 50px ${YES}aa`,
-              whiteSpace: "nowrap",
-            }}
-          >
-            🎮 TUS JUEGOS: <span style={{ opacity: frame >= fCam ? 1 : 0.2 }}>IGUAL</span>
-          </div>
-        </Slam>
-        <div
-          style={{
-            fontFamily: FONT_HEAD,
-            fontSize: 38,
-            lineHeight: 1.15,
-            color: C.ink,
-            background: GOLD_GRAD,
-            padding: "2px 16px 4px",
-            borderRadius: 10,
-            rotate: "4deg",
-            opacity: frame >= fMom ? 1 : 0,
-            scale: String(frame >= fMom ? popSpring(frame, fps, fMom) : 0),
-            whiteSpace: "nowrap",
-          }}
-        >
-          DE MOMENTO
-        </div>
-      </div>
-      <AbsoluteFill
-        style={{
-          background: "linear-gradient(to bottom, rgba(18,4,12,0) 68%, rgba(18,4,12,0.55) 78%, rgba(18,4,12,0.8) 100%)",
-        }}
-      />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 5. MI OPINIÓN — «tanto poder en un solo dueño no suele traer juegos más baratos»: monedas 3D que crecen, «TANTO PODER»,
-//    «EN 1 SOLO DUEÑO» y «JUEGOS MÁS BARATOS» tachado
+// 5. MI OPINIÓN — «es una gran noticia que Europa compita en IA abierta, aunque sea de la mano de Nvidia»: el logo de
+//    Mistral en 3D rodeado por las estrellas de la UE, «¡GRAN NOTICIA!» → «EUROPA COMPITE», «EN IA ABIERTA» y «DE LA MANO
+//    DE NVIDIA»
 // =====================================================================
 const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("opinion", q, startMs, n);
-  const fTan = w("tanto") - 2;
-  const fPod = w("poder") - 2;
-  const fSol = w("solo") - 2;
-  const fDue = w("dueno") - 2;
-  const fSue = w("suele") - 2;
-  const fBar = w("baratos") - 2;
-  const strike = interpolate(frame, [fBar + 2, fBar + 10], [0, 1], {
-    ...clamp,
-    easing: EASE_MOVE,
-  });
-  const shP = useShake(fPod + 2, 9, 12);
+  const fGran = w("gran") - 2;
+  const fEur = w("europa") - 2;
+  const fCom = w("compita") - 2;
+  const fAbi = w("abierta") - 2;
+  const fMan = w("mano") - 2;
+  const fNvi = w("nvidia") - 2;
+  const shP = useShake(fCom + 2, 9, 12);
   return (
     <AbsoluteFill
       style={{
         translate: `${shP.x}px ${shP.y}px`,
-        scale: String(punch(frame, fps, fPod + 2, 0.03)),
+        scale: String(punch(frame, fps, fCom + 2, 0.03)),
       }}
     >
       <AbsoluteFill style={{ filter: "blur(3px)", scale: "1.05" }}>
-        <UhdPhoto dir={IMG} name="arena" dur={dur} zoom={[1.15, 1.28]} par={[0, 0]} dim={0.6} tint={PINK} />
+        <UhdPhoto dir={IMG} name="europa" dur={dur} zoom={[1.15, 1.28]} par={[0, 0]} dim={0.58} tint={OR} />
       </AbsoluteFill>
       <AiImageNote top={192} />
       <Bar active={3} />
@@ -1061,11 +777,11 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
             fontFamily: FONT_HEAD,
             fontSize: 62,
             color: "#fff",
-            background: PINK,
+            background: OR,
             padding: "0 32px 4px 14px",
             borderRadius: 16,
             rotate: "2deg",
-            boxShadow: `0 8px 0 ${C.ink}, 0 0 44px ${PINK}`,
+            boxShadow: `0 8px 0 ${C.ink}, 0 0 44px ${OR}`,
           }}
         >
           <div
@@ -1082,131 +798,100 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
           MI OPINIÓN
         </div>
       </div>
-      {/* monedas 3D: el poder que se acumula */}
-      <Stage3D top={350} height={440} fov={30} camera={[0, 0.4, 10]} fade={0} accent={GOLD} light={PINK_L}>
-        {frame >= fTan - 4 ? (
-          <Hero3D at={fTan - 4} spin={0} sway={0.3} float={0.04} turn={-0.8} position={[0, -0.45, 0]} rotation={[0.42, 0, 0]} scale={1.55}>
-            <Coins3D stacks={[3, 5, 8]} at={fTan - 2} stagger={3} symbol="€" spacing={1.4} />
-          </Hero3D>
-        ) : null}
-        <Glow3D color={GOLD} size={6} position={[0, 0, -1.2]} opacity={frame >= fPod ? 0.45 : 0.2} />
+      {/* el logo de Mistral en 3D y, en «Europa», el anillo de estrellas */}
+      <div
+        style={{
+          position: "absolute",
+          left: 200,
+          top: 360,
+          width: 680,
+          height: 400,
+          background: "radial-gradient(closest-side, rgba(18,8,2,0.7), rgba(18,8,2,0))",
+        }}
+      />
+      <Stage3D top={350} height={420} fov={30} camera={[0, 0, 10]} fade={0} accent={OR} light={OR_L}>
+        <Hero3D at={-4} spin={0} sway={0.3} float={0.05} turn={-1.2} flips={[fEur + 2]}>
+          <Logo3D slug="mistral" size={2.6} />
+        </Hero3D>
+        <Glow3D color={OR} size={6} position={[0, 0, -1.2]} opacity={0.4} />
       </Stage3D>
-      <Shockwave at={fPod + 4} x={540} y={580} color={GOLD_L} max={420} width={18} />
-      <Sparks at={fPod + 4} x={540} y={580} n={22} seed="v17o" speed={20} colors={["#FFFFFF", GOLD_L, PINK_L]} />
-      {/* «TANTO PODER» */}
+      <EuStars at={fEur} cx={540} cy={565} r={195} />
+      <Shockwave at={fCom + 4} x={540} y={870} color={OR_L} max={420} width={18} />
+      <Sparks at={fCom + 4} x={540} y={870} n={22} seed="ia18o" speed={20} colors={["#FFFFFF", YEL_L, OR_L]} />
+      {/* «gran noticia» → «EUROPA COMPITE» */}
+      {frame < fCom ? (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 812 }}>
+          <Pill at={fGran} size={56} border={YEL_L} glow={YEL}>
+            👍 ¡GRAN NOTICIA!
+          </Pill>
+        </div>
+      ) : null}
       <div
         style={{
           position: "absolute",
           left: 0,
           right: 0,
-          top: 800,
+          top: 796,
           display: "flex",
           justifyContent: "center",
-          opacity: frame >= fPod ? 1 : 0,
+          opacity: frame >= fCom ? 1 : 0,
         }}
       >
-        <Slam at={fPod} from={2.2} dur={6}>
-          <MetalText text="TANTO PODER" size={130} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={fPod + 6} glow={GOLD} />
+        <Slam at={fCom} from={2.2} dur={6}>
+          <MetalText text="EUROPA COMPITE" size={116} top="#FFFFFF" mid={OR_L} bot={OR} shineAt={fCom + 6} glow={OR} />
         </Slam>
       </div>
-      {/* «EN 1 SOLO DUEÑO» */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 962 }}>
-        <Pill at={Math.min(fSol, fDue)} size={46} border={PINK_L} glow={PINK}>
-          👑 EN <span style={{ color: GOLD }}>1</span> SOLO DUEÑO
+      {/* «en IA abierta» */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 950 }}>
+        <Pill at={fAbi} size={46} border="#ffffff" glow={OR}>
+          🔓 EN <span style={{ color: YEL }}>IA ABIERTA</span>
         </Pill>
       </div>
-      {/* «juegos más baratos», tachado */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 1090,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: 18,
-          opacity: frame >= fSue ? 1 : 0,
-        }}
-      >
-        <div
-          style={{
-            fontFamily: FONT_HEAD,
-            fontSize: 40,
-            lineHeight: 1.1,
-            color: "#fff",
-            background: RED,
-            padding: "4px 16px 6px",
-            borderRadius: 12,
-            rotate: "-4deg",
-            border: `4px solid ${C.ink}`,
-            scale: String(popSpring(frame, fps, fSue)),
-            whiteSpace: "nowrap",
-          }}
-        >
-          NO SUELE TRAER
-        </div>
-        <div style={{ position: "relative", opacity: frame >= fBar - 6 ? 1 : 0 }}>
-          <Slam at={fBar - 6} from={2.2} dur={5} rotate={3}>
-            <div
+      {/* «aunque sea de la mano de Nvidia» */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1060 }}>
+        <Glitchy at={fNvi} dur={10} style={{ display: "block" }}>
+          <Pill at={fMan} size={44} border={NV_L} glow={NV}>
+            🤝 DE LA MANO DE
+            <span
               style={{
-                position: "relative",
-                fontFamily: FONT_HEAD,
-                fontSize: 58,
-                lineHeight: 1.12,
-                color: C.ink,
-                background: "#FFFFFF",
-                padding: "0 24px 6px",
-                borderRadius: 16,
-                rotate: "-2deg",
-                border: `5px solid ${C.ink}`,
-                boxShadow: `0 10px 0 ${C.ink}`,
-                whiteSpace: "nowrap",
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                opacity: frame >= fNvi ? 1 : 0.15,
               }}
             >
-              🏷️ JUEGOS MÁS BARATOS
-              <div
-                style={{
-                  position: "absolute",
-                  left: 14,
-                  top: "50%",
-                  height: 10,
-                  width: `calc(${strike * 100}% - 28px)`,
-                  background: RED,
-                  borderRadius: 5,
-                  rotate: "-3deg",
-                  boxShadow: `0 0 16px ${RED}`,
-                }}
-              />
-            </div>
-          </Slam>
-        </div>
+              <BrandLogo slug="nvidia" size={40} color={NV_L} />
+              <span style={{ color: NV_L }}>NVIDIA</span>
+            </span>
+          </Pill>
+        </Glitchy>
       </div>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 6. CIERRE — ¿Te preocupa que un mismo dueño tenga tantos juegos? logo 3D de EA + toque en SÍ y en NO
+// 6. CIERRE — «¿Probarías una IA europea en vez de las americanas? Te leo en comentarios» (viento dorado sobre la
+//    Provenza: el «mistral»), logo de Mistral en 3D, toque en SÍ y en NO
 // =====================================================================
 const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("cierre", q, startMs, n);
-  const fDue = w("dueno") - 2;
-  const fJue = w("juegos") - 2;
+  const fVez = w("vez") - 4;
+  const fAme = w("americanas") - 2;
   const fTe = w("leo") - 6;
   const fCom = w("comentarios");
-  const tapA = fJue + 6; // toca el SÍ
+  const tapA = fAme + 6; // toca el SÍ
   const tapB = tapA + 12; // y el NO: no elegimos por ti
-  const tx = frame < tapA ? lerp(frame, fJue - 4, tapA - 2, 960, 300, EASE_MOVE) : lerp(frame, tapA + 4, tapB - 2, 300, 780, EASE_MOVE);
-  const ty = frame < tapA ? lerp(frame, fJue - 4, tapA - 2, 1250, 1000, EASE_MOVE) : 1000;
+  const tx = frame < tapA ? lerp(frame, fAme - 4, tapA - 2, 960, 300, EASE_MOVE) : lerp(frame, tapA + 4, tapB - 2, 300, 780, EASE_MOVE);
+  const ty = frame < tapA ? lerp(frame, fAme - 4, tapA - 2, 1250, 1000, EASE_MOVE) : 1000;
   const press = (t: number) => interpolate(frame, [t - 2, t, t + 3, t + 9], [1, 0.86, 1.08, 1], clamp);
   const sh = useShake(fTe, 8, 12);
-  const line2 = Math.max(2, fDue - 2);
+  const line2 = Math.max(2, fVez);
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <UhdPhoto dir={IMG} name="desierto" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.6} tint={PINK} />
+      <UhdPhoto dir={IMG} name="viento" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.6} tint={OR} />
       <AiImageNote top={192} />
       <Bar active={4} />
       <div
@@ -1219,12 +904,12 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
         }}
       >
         <MaskLine delay={0} size={76} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22 }}>
-          ¿Te preocupa que un mismo
+          ¿Probarías una IA europea
         </MaskLine>
         <MaskLine
           delay={line2}
           size={76}
-          color={PINK_L}
+          color={OR_L}
           shadow={C.ink}
           style={{
             paddingTop: 22,
@@ -1232,16 +917,25 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
             opacity: frame > line2 ? 1 : 0,
           }}
         >
-          dueño tenga tantos juegos?
+          en vez de las americanas?
         </MaskLine>
       </div>
-      {/* el logo real de EA en 3D */}
-      <div style={{ position: "absolute", left: 170, top: 420, width: 740, height: 470, background: "radial-gradient(closest-side, rgba(18,4,12,0.78), rgba(18,4,12,0))" }} />
-      <Stage3D top={440} height={430} fov={30} camera={[0, 0, 10]} fade={0} accent={PINK} light={PINK_L}>
+      {/* el logo real de Mistral en 3D */}
+      <div
+        style={{
+          position: "absolute",
+          left: 170,
+          top: 420,
+          width: 740,
+          height: 470,
+          background: "radial-gradient(closest-side, rgba(18,8,2,0.78), rgba(18,8,2,0))",
+        }}
+      />
+      <Stage3D top={440} height={430} fov={30} camera={[0, 0, 10]} fade={0} accent={OR} light={OR_L}>
         <Hero3D at={-4} spin={0} sway={0.35} float={0.05} turn={-1.2}>
-          <Logo3D slug="ea" size={3.4} />
+          <Logo3D slug="mistral" size={3.4} />
         </Hero3D>
-        <Glow3D color={PINK} size={7} position={[0, 0, -1.2]} opacity={0.45} />
+        <Glow3D color={OR} size={7} position={[0, 0, -1.2]} opacity={0.45} />
       </Stage3D>
       <div
         style={{
@@ -1282,7 +976,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
       </div>
       <Shockwave at={tapA} x={300} y={995} color={YES_L} max={260} width={18} />
       <Shockwave at={tapB} x={780} y={995} color={NO_L} max={260} width={18} />
-      {frame >= fJue - 4 && frame < tapB + 16 ? (
+      {frame >= fAme - 4 && frame < tapB + 16 ? (
         <Tap x={tx} y={ty} down={(frame >= tapA - 2 && frame < tapA + 4) || (frame >= tapB - 2 && frame < tapB + 4)} opacity={interpolate(frame, [tapB + 8, tapB + 16], [1, 0], clamp)} />
       ) : null}
       {[0, 1, 2].map((k) => {
@@ -1323,11 +1017,11 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
               fontSize: 76,
               lineHeight: 1.15,
               color: "#fff",
-              background: PINK,
+              background: OR,
               padding: "0 30px 4px",
               borderRadius: 16,
               rotate: "-2deg",
-              boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PINK}`,
+              boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${OR}`,
             }}
           >
             TE LEO EN COMENTARIOS
@@ -1360,7 +1054,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
           opacity: lerp(frame, 10, 20, 0, 0.8),
         }}
       >
-        Fuentes: comunicado del PIF; TheWrap, Insider Gaming, GamesHub y US News (16 dic. 2026)
+        Fuentes: fichas oficiales de Mistral en Hugging Face; The Next Web y Trending Topics (17 dic. 2026)
       </div>
     </AbsoluteFill>
   );
@@ -1370,9 +1064,9 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
 // MINIATURA (portada TikTok 1080×1920; zona clave y 240-1680)
 // =====================================================================
 export const Thumbnail: React.FC = () => (
-  <AbsoluteFill style={{ background: "#12040C" }}>
-    <UhdPhoto dir={IMG} name="desierto" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.42} tint={PINK} />
-    <AbsoluteFill style={{ boxShadow: "inset 0 0 260px 60px rgba(255,46,136,0.28)" }} />
+  <AbsoluteFill style={{ background: "#120802" }}>
+    <UhdPhoto dir={IMG} name="centro" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.42} tint={OR} />
+    <AbsoluteFill style={{ boxShadow: "inset 0 0 260px 60px rgba(255,106,0,0.28)" }} />
     <div
       style={{
         position: "absolute",
@@ -1400,34 +1094,43 @@ export const Thumbnail: React.FC = () => (
         ● ÚLTIMA HORA
       </div>
       <div style={{ marginTop: 14 }}>
-        <MetalText text="NUEVO GIGANTE" size={150} top="#FFFFFF" mid={PINK_L} bot={PINK} shineAt={-100} glow={PINK} />
+        <MetalText text="MISTRAL 5" size={170} top="#FFFFFF" mid={OR_L} bot={OR} shineAt={-100} glow={OR} />
       </div>
       <div
         style={{
           marginTop: -2,
           fontFamily: FONT_HEAD,
-          fontSize: 60,
+          fontSize: 58,
           letterSpacing: "0.04em",
           color: "#FFFFFF",
-          textShadow: `0 5px 0 ${C.ink}, 0 0 34px ${PINK}`,
+          textShadow: `0 5px 0 ${C.ink}, 0 0 34px ${OR}`,
         }}
       >
-        DE LOS VIDEOJUEGOS
+        LA IA ABIERTA DE EUROPA
       </div>
     </div>
-    <div style={{ position: "absolute", left: 120, top: 630, width: 840, height: 520, background: "radial-gradient(closest-side, rgba(18,4,12,0.82), rgba(18,4,12,0))" }} />
-    <Stage3D left={40} top={660} width={1000} height={460} fov={30} camera={[0, 0.2, 10]} fade={0} accent={PINK} light={PINK_L}>
+    <div
+      style={{
+        position: "absolute",
+        left: 120,
+        top: 640,
+        width: 840,
+        height: 520,
+        background: "radial-gradient(closest-side, rgba(18,8,2,0.82), rgba(18,8,2,0))",
+      }}
+    />
+    <Stage3D left={40} top={670} width={1000} height={460} fov={30} camera={[0, 0.2, 10]} fade={0} accent={OR} light={OR_L}>
       <Hero3D at={-60} spin={0} float={0} rotation={[0.05, -0.3, 0]}>
-        <Logo3D slug="ea" size={3.4} />
+        <Logo3D slug="mistral" size={3.9} />
       </Hero3D>
-      <Glow3D color={PINK} size={8} position={[0, 0, -1.4]} opacity={0.5} />
+      <Glow3D color={OR} size={8} position={[0, 0, -1.4]} opacity={0.5} />
     </Stage3D>
     <div
       style={{
         position: "absolute",
         left: 0,
         right: 0,
-        top: 1150,
+        top: 1160,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -1440,32 +1143,35 @@ export const Thumbnail: React.FC = () => (
           fontSize: 100,
           lineHeight: 1.1,
           color: "#fff",
-          background: PINK,
+          background: OR,
           padding: "0 40px 6px",
           borderRadius: 24,
           rotate: "-3deg",
           border: `6px solid ${C.ink}`,
-          boxShadow: `0 14px 0 ${C.ink}, 0 0 80px ${PINK}aa`,
+          boxShadow: `0 14px 0 ${C.ink}, 0 0 80px ${OR}aa`,
           whiteSpace: "nowrap",
         }}
       >
-        EA + POKÉMON GO
+        NANO + FLASH
       </div>
       <div
         style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
           fontFamily: FONT_HEAD,
-          fontSize: 58,
+          fontSize: 56,
           lineHeight: 1.12,
           color: C.ink,
           background: GOLD_GRAD,
           padding: "0 30px 4px",
           borderRadius: 16,
           rotate: "2deg",
-          boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${GOLD}aa`,
+          boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${YEL}aa`,
           whiteSpace: "nowrap",
         }}
       >
-        SAVVY ENTERTAINMENT
+        ENTRENADOS CON <BrandLogo slug="nvidia" size={48} color={C.ink} /> NVIDIA
       </div>
     </div>
     <div
@@ -1482,7 +1188,7 @@ export const Thumbnail: React.FC = () => (
         opacity: 0.8,
       }}
     >
-      VIDEOJUEGOS · EN MENOS DE 1 MINUTO
+      NOTICIA IA · EN MENOS DE 1 MINUTO
     </div>
     <AiImageNote top={1662} text="IMAGEN DE FONDO GENERADA CON IA" />
   </AbsoluteFill>
@@ -1494,7 +1200,7 @@ export const SCENES: SceneDef[] = [
     key: "lema",
     firstSeg: "lema",
     C: Lema,
-    Enter: barsUp,
+    Enter: glitchIn,
     overlap: TEAR,
     sfx: null,
   },
@@ -1502,7 +1208,7 @@ export const SCENES: SceneDef[] = [
     key: "dato",
     firstSeg: "dato",
     C: Dato,
-    Enter: barsUp,
+    Enter: glitchBack,
     overlap: TEAR,
     sfx: null,
   },
@@ -1510,7 +1216,7 @@ export const SCENES: SceneDef[] = [
     key: "util",
     firstSeg: "util",
     C: Util,
-    Enter: barsUp,
+    Enter: glitchIn,
     overlap: TEAR,
     sfx: null,
   },
@@ -1518,7 +1224,7 @@ export const SCENES: SceneDef[] = [
     key: "opinion",
     firstSeg: "opinion",
     C: Opinion,
-    Enter: barsDown,
+    Enter: glitchBack,
     overlap: TEAR,
     sfx: null,
   },
@@ -1526,57 +1232,62 @@ export const SCENES: SceneDef[] = [
     key: "cierre",
     firstSeg: "cierre",
     C: Cierre,
-    Enter: barsUp,
+    Enter: glitchIn,
     overlap: TEAR,
     sfx: null,
   },
 ];
 
 const CUT_SFX: Record<string, string> = {
-  lema: TRANS_SFX.bars,
-  dato: TRANS_SFX.bars,
-  util: TRANS_SFX.bars,
-  opinion: TRANS_SFX.bars,
-  cierre: TRANS_SFX.bars,
+  lema: TRANS_SFX.glitch,
+  dato: TRANS_SFX.glitch,
+  util: TRANS_SFX.glitch,
+  opinion: TRANS_SFX.glitch,
+  cierre: TRANS_SFX.glitch,
 };
 
 export const SfxCues: React.FC = () => {
   const at = (segId: string, q: string, n = 0) => wordF(segId, q, 0, n);
-  const cTap = at("cierre", "juegos") + 4; // = tapA de la escena (fJue + 6)
+  const cTap = at("cierre", "americanas") + 4; // = tapA de la escena (fAme + 6)
+  const dTok = Math.max(sceneF("dato") + 76, at("dato", "sola") + 8);
   return (
     <>
-      {/* gancho: velas + golpe, fondo saudí, «junta», EA, Pokémon GO, «NUEVO», «GIGANTE», «DE LOS VIDEOJUEGOS» */}
+      {/* gancho: glitch + golpe, logo de Mistral, «MISTRAL 5», «MODELOS ABIERTOS», «ENTRENADOS CON NVIDIA», «POR 1ª VEZ» */}
       <Sfx at={0} src="boom" volume={0.45} />
-      <Sfx at={0} src={TRANS_SFX.bars} volume={0.42} />
-      <Sfx at={at("hook", "junta") - 2} src="whoosh" volume={0.3} />
-      <Sfx at={at("hook", "ea") - 2} src="pop" volume={0.26} />
-      <Sfx at={at("hook", "empresa") - 2} src="pop" volume={0.26} />
-      <Sfx at={at("hook", "nuevo") - 2} src="stamp" volume={0.34} />
-      <Sfx at={at("hook", "gigante") - 6} src="riser" volume={0.2} />
-      <Sfx at={at("hook", "gigante")} src="impact" volume={0.44} />
-      <Sfx at={at("hook", "videojuegos") - 2} src="blip" volume={0.3} />
-      {/* corte «bars» en cada cambio de escena */}
+      <Sfx at={0} src={TRANS_SFX.glitch} volume={0.42} />
+      <Sfx at={at("hook", "5") - 6} src="riser" volume={0.2} />
+      <Sfx at={at("hook", "5")} src="impact" volume={0.44} />
+      <Sfx at={at("hook", "modelos") - 2} src="pop" volume={0.26} />
+      <Sfx at={at("hook", "abiertos") - 2} src="blip" volume={0.26} />
+      <Sfx at={at("hook", "entrenados") - 2} src="whoosh" volume={0.3} />
+      <Sfx at={at("hook", "primera") - 2} src="stamp" volume={0.34} />
+      <Sfx at={at("hook", "nvidia") - 2} src="glitch" volume={0.3} />
+      {/* corte «glitch» en cada cambio de escena */}
       {Object.entries(CUT_SFX).map(([id, src]) => (
         <Sfx key={id} at={sceneF(id) - 1} src={src} volume={0.5} />
       ))}
       <Sfx at={at("lema", "menos") - 2} src="stamp" volume={0.45} />
       <Sfx at={at("lema", "minuto")} src="ding" volume={0.28} />
       <Sfx at={sceneF("dato") + 12} src="stamp" volume={0.4} />
-      <Sfx at={Math.max(4, at("dato", "savvy") - 2)} src="impact" volume={0.34} />
-      <Sfx at={Math.max(4, at("dato", "savvy") - 2) + 18} src="pop" volume={0.24} />
-      <Sfx at={Math.max(4, at("dato", "savvy") - 2) + 23} src="pop" volume={0.24} />
-      <Sfx at={Math.max(4, at("dato", "savvy") - 2) + 28} src="pop" volume={0.24} />
-      <Sfx at={Math.max(at("dato", "andrew") - 2, sceneF("dato") + 74)} src="whoosh" volume={0.3} />
-      <Sfx at={at("dato", "monopoly") - 2} src="impact" volume={0.36} />
+      <Sfx at={at("dato", "nano") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("dato", "sola") - 2} src="blip" volume={0.28} />
+      <Sfx at={at("dato", "flash") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("dato", "grande") - 2} src="impact" volume={0.34} />
+      <Sfx at={at("dato", "agentes") - 2} src="pop" volume={0.24} />
+      <Sfx at={at("dato", "programar") - 2} src="pop" volume={0.24} />
+      <Sfx at={dTok} src="whoosh" volume={0.28} />
       <Sfx at={at("util", "util") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("util", "reguladores") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("util", "separado") - 2} src="whoosh" volume={0.28} />
-      <Sfx at={at("util", "juegos") - 2} src="stamp" volume={0.38} />
-      <Sfx at={at("util", "momento") - 2} src="ding" volume={0.3} />
+      <Sfx at={at("util", "hugging") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("util", "espanol") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("util", "aunque") - 2} src="whoosh" volume={0.28} />
+      <Sfx at={at("util", "graficas") - 2} src="impact" volume={0.34} />
+      <Sfx at={at("util", "datos") - 2} src="blip" volume={0.28} />
       <Sfx at={at("opinion", "opinion") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("opinion", "poder") - 2} src="impact" volume={0.38} />
-      <Sfx at={at("opinion", "dueno") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("opinion", "baratos")} src="whoosh" volume={0.3} />
+      <Sfx at={at("opinion", "gran") - 2} src="pop" volume={0.26} />
+      <Sfx at={at("opinion", "europa") - 2} src="whoosh" volume={0.3} />
+      <Sfx at={at("opinion", "compita") - 2} src="impact" volume={0.38} />
+      <Sfx at={at("opinion", "abierta") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("opinion", "nvidia") - 2} src="glitch" volume={0.28} />
       <Sfx at={cTap} src="pop" volume={0.36} />
       <Sfx at={cTap + 12} src="pop" volume={0.36} />
       <Sfx at={at("cierre", "leo") - 6} src="impact" volume={0.35} />

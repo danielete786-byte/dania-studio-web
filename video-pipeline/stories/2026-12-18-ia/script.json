@@ -1,0 +1,20 @@
+{
+ "display": [
+  {"spoken": "Jáguin Feis", "display": "Hugging Face"},
+  {"spoken": "cinco", "display": "5"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Mistral lanza Mistral cinco: sus nuevos modelos abiertos, entrenados por primera vez junto a Nvidia."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "dato", "gap": 0.3, "text": "Son dos: Nano, que funciona con una sola gráfica, y Flash, el grande, pensado para agentes y programar."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: se descargan gratis en Jáguin Feis y hablan español, aunque piden gráficas de centro de datos."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: es una gran noticia que Europa compita en IA abierta, aunque sea de la mano de Nvidia."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Probarías una IA europea en vez de las americanas? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "centro": "a vast futuristic AI data center interior at night, endless rows of server racks with glowing warm orange and amber lights, reflective floor, volumetric haze, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "grafica": "macro shot of a powerful data center graphics accelerator card with a large metallic heatsink on a dark workbench, glowing orange circuit traces, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "europa": "aerial night view of old European city rooftops with a winding river and stone bridges, glowing orange data light trails flowing through the streets, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "viento": "a golden wind storm sweeping over lavender fields in Provence at sunset, swirling streams of glowing light particles in the air, dramatic sky, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
