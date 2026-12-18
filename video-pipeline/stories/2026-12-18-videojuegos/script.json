@@ -1,0 +1,62 @@
+{
+ "display": [
+  {
+   "spoken": "Dairéct",
+   "display": "Direct"
+  },
+  {
+   "spoken": "Yutúb",
+   "display": "YouTube"
+  },
+  {
+   "spoken": "dos mil veintisiete",
+   "display": "2027"
+  },
+  {
+   "spoken": "veintidós",
+   "display": "22"
+  },
+  {
+   "spoken": "tres de la tarde",
+   "display": "15:00"
+  }
+ ],
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "Nintendo anuncia un Dairéct de la película de Zelda: el martes enseñará su mundo en imagen real."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "dato",
+   "gap": 0.3,
+   "text": "La película llega en dos mil veintisiete, y ojo: en este Dairéct no habrá información de juegos."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: el martes veintidós a las tres de la tarde, hora de España, en Yutúb y en la web de Nintendo."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: me ilusiona, pero en imagen real Zelda se arriesga mucho más que Mario."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Vas a ver el Dairéct de Zelda? Te leo en comentarios."
+  }
+ ],
+ "imagenes": {
+  "reino": "a vast fantasy kingdom at sunrise, an ancient stone castle on a cliff above green rolling hills, a winding river and misty valleys, golden light rays, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos",
+  "bosque": "an enchanted ancient forest with giant mossy trees, soft sun rays through morning fog and floating glowing particles, pink and gold light, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "cine": "an empty luxurious movie theater with rows of red velvet seats facing a large glowing blank screen, pink and gold light beams through haze, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "ruinas": "ancient overgrown stone ruins with tall carved arches on a grassy plateau under a dramatic pink and orange sunset sky, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
