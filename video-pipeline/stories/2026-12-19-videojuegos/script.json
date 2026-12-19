@@ -1,0 +1,27 @@
+{
+ "display": [
+  {"spoken": "Cero cero siete", "display": "007"},
+  {"spoken": "Férst Láit", "display": "First Light"},
+  {"spoken": "Ái Óu Interáctiv", "display": "IO Interactive"},
+  {"spoken": "Yéims Bond", "display": "James Bond"},
+  {"spoken": "cinco millones", "display": "5 millones"},
+  {"spoken": "Pe Ese Cinco", "display": "PS5"},
+  {"spoken": "Pe Ce", "display": "PC"},
+  {"spoken": "Switch dos", "display": "Switch 2"},
+  {"spoken": "dieciocho", "display": "18"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Cero cero siete Férst Láit tendrá secuela: Ái Óu Interáctiv confirma que Yéims Bond volverá en un nuevo juego."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "dato", "gap": 0.3, "text": "El primero ya supera los cinco millones de copias, pero la secuela aún no tiene fecha ni plataformas."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: el primero ya está en Pe Ese Cinco, Xbox y Pe Ce, y llega a Switch dos el dieciocho de marzo."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: que se tomen su tiempo; prefiero un Bond pulido a uno con prisas."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Te pillarías la secuela el primer día? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "casino": "a luxurious vintage casino at night, an empty green baccarat table with neat stacks of chips and playing cards, warm golden chandeliers, pink and gold rim light, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "coche": "a sleek classic silver sports coupe parked in a wet cobblestone alley at night, neon pink reflections in puddles, light fog, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no license plate",
+  "gadgets": "a secret agent gadget workbench in a dark high-tech lab, a luxury wristwatch, a fountain pen and a small grappling device on black velvet, pink and gold accent lights, cinematic macro shot, photorealistic, ultra detailed, no people, no text, no logos",
+  "ciudad": "a night city skyline seen from a rooftop helipad, glowing windows and a river with bridges, dramatic clouds lit pink and gold, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
