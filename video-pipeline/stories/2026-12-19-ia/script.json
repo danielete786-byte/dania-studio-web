@@ -1,0 +1,22 @@
+{
+ "display": [
+  {"spoken": "Yéminai", "display": "Gemini"},
+  {"spoken": "Fámili Link", "display": "Family Link"},
+  {"spoken": "mil millones", "display": "1.000 millones"},
+  {"spoken": "trece", "display": "13"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Google acepta pagar mil millones de dólares: Estados Unidos le acusa de abrir Yéminai a niños sin permiso de sus padres."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "dato", "gap": 0.3, "text": "Son menores de trece años, y es la mayor sanción por privacidad infantil del país. Google no admite culpa, pero borrará sus datos."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: con Fámili Link los padres ya pueden apagar Yéminai, y los colegios podrán quitar la IA del buscador."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: la IA para niños debería venir apagada de serie, no al revés."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Dejarías a tus hijos usar Yéminai? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "habitacion": "a cozy child's bedroom at night, a glowing tablet lying on the bed among plush toys, soft blue light from the screen, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "tribunal": "a grand empty federal courtroom with polished wooden benches and a raised judge's bench, cool blue morning light through tall windows, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "aula": "an empty modern school classroom with open laptops on the desks, morning sunlight through large windows, blue accents, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "datos": "a dark digital tunnel with streams of glowing blue data particles and floating translucent padlock shapes, deep blue and violet light, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
