@@ -1,0 +1,70 @@
+{
+ "display": [
+  {
+   "spoken": "GTA seis",
+   "display": "GTA 6"
+  },
+  {
+   "spoken": "Sircána",
+   "display": "Circana"
+  },
+  {
+   "spoken": "diez",
+   "display": "10"
+  },
+  {
+   "spoken": "siete mil ciento cuarenta millones",
+   "display": "7.140 millones"
+  },
+  {
+   "spoken": "treinta y uno por ciento",
+   "display": "31 %"
+  },
+  {
+   "spoken": "Pe Ese Cinco",
+   "display": "PS5"
+  },
+  {
+   "spoken": "Pe Ce",
+   "display": "PC"
+  }
+ ],
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.25,
+   "text": "GTA seis ya es el mayor lanzamiento de la historia en Estados Unidos, según Sircána."
+  },
+  {
+   "id": "lema",
+   "gap": 0.3,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "dato",
+   "gap": 0.3,
+   "text": "Y con solo diez días a la venta. Además, fue el mejor noviembre registrado: siete mil ciento cuarenta millones de dólares, un treinta y uno por ciento más."
+  },
+  {
+   "id": "util",
+   "gap": 0.3,
+   "text": "Lo útil: en Pe Ce sigue sin fecha; solo está en Pe Ese Cinco y Xbox Series."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.3,
+   "text": "Mi opinión: con estas cifras, llegar a Pe Ce es cuestión de tiempo."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Ya te has comprado GTA seis? Te leo en comentarios."
+  }
+ ],
+ "imagenes": {
+  "avenida": "a tropical oceanfront avenue at dusk with art deco hotels glowing in pink and teal neon, tall palm trees and a vintage convertible car parked by the curb, wet asphalt reflections, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no license plate",
+  "playa": "an aerial view of a tropical city beach at golden hour, turquoise water, white sand, skyscrapers and palm trees, pink and orange sky, cinematic drone shot, photorealistic, ultra detailed, no people, no text, no logos",
+  "grafica": "a glowing holographic bar chart rising sharply upward above a dark glossy desk, the tallest bar shining bright pink, golden light particles, dark studio background, cinematic, photorealistic, ultra detailed, no people, no text, no numbers, no logos",
+  "mando": "a sleek black modern game controller resting on a pile of shiny gold coins on a dark table, pink neon rim light, shallow depth of field, cinematic macro shot, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
