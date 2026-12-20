@@ -78,7 +78,9 @@
   "mistral": "sin comprobar: mistral.ai no está entre los sitios a los que llega este entorno y no hay otra fuente oficial a mano (18 dic. 2026); vale también para Mistral AI y Le Chat/Vibe",
   "thenextweb": "sin comprobar: thenextweb.com no está entre los sitios a los que llega este entorno (18 dic. 2026)",
   "trendingtopics": "sin comprobar: trendingtopics.eu no está entre los sitios a los que llega este entorno (18 dic. 2026)",
-  "iointeractive": "sin comprobar: la web de IO Interactive (ioi.dk) no enlaza ninguna cuenta de TikTok (19 dic. 2026); para 007 First Light usa @007gameioi"
+  "iointeractive": "sin comprobar: la web de IO Interactive (ioi.dk) no enlaza ninguna cuenta de TikTok (19 dic. 2026); para 007 First Light usa @007gameioi",
+  "faa": "sin comprobar: la web de la FAA (faa.gov) no se puede cargar desde aquí y no hay anuncio oficial de su cuenta de TikTok (20 dic. 2026)",
+  "newyorktimes": "sin comprobar: nytimes.com no se puede cargar desde aquí para confirmar su cuenta de TikTok (20 dic. 2026)"
  },
  "ap": {
   "handle": "@apnews",

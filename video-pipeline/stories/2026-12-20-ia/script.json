@@ -1,0 +1,20 @@
+{
+ "display": [
+  {"spoken": "efe a a", "display": "FAA"},
+  {"spoken": "Niu Yorc Taims", "display": "New York Times"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Una IA podría dirigir aviones en Estados Unidos: según el Niu Yorc Taims, la efe a a ya lo estudia."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "dato", "gap": 0.3, "text": "Sería a gran altitud, y los humanos solo entrarían en emergencias. La efe a a niega que quiera sustituir a los controladores."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: si vuelas estas fiestas, nada cambia. Hoy su IA solo propone desvíos."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: que ayude la IA, pero que decida siempre un humano."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Te subirías a un avión guiado por una IA? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "torre": "an airport air traffic control tower at blue hour with glowing windows, runway lights stretching into the distance, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "radar": "a dark empty air traffic control room with glowing abstract radar screens and green and blue sweeping flight tracks, cool blue ambient light, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "crucero": "a plain white commercial airliner without markings cruising high above a sea of clouds at sunset, long contrails, deep blue sky, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "pista": "an airport runway at night with rows of blue and white lights converging to the horizon, light fog, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}

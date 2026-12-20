@@ -1,26 +1,27 @@
 /**
- * HISTORIA: «007 First Light tendrá secuela: IO Interactive confirma que James Bond volverá en un nuevo juego»
- * (videojuegos · 19 dic 2026; el comunicado es del 18 dic.: en las últimas 24 h no hubo nada más importante y confirmado).
- * - Comunicado oficial de IO Interactive (18 dic. 2026), recogido por VGC, Gematsu, GamesRadar, Nintendo Life y Game
- *   Developer: IO Interactive, junto con Amazon MGM Studios, confirma que la secuela de 007 First Light está en
- *   desarrollo (la desarrolla y la edita IOI). El primero salió el 27 de mayo de 2026 en PS5, Xbox Series X|S y PC, es el
- *   juego que más rápido se ha vendido en la historia de IOI y ha superado los 5 millones de copias (a 15 dic. 2026).
- *   La secuela no tiene fecha, título ni plataformas. La versión de Switch 2 sale el 18 de marzo de 2027 (IOI, 14 oct.).
- * - Detalle útil: el primero ya está en PS5, Xbox y PC, y llega a Switch 2 el 18 de marzo.
- * - Opinión del canal, dicha como opinión: «que se tomen su tiempo; prefiero un Bond pulido a uno con prisas».
+ * HISTORIA: «Una IA podría dirigir aviones en Estados Unidos: según The New York Times, la FAA ya lo estudia»
+ * (IA · 20 dic 2026; el informe del NYT es del 18 dic.: en las últimas 24 h no hubo nada más sólido en IA).
+ * - The New York Times (18 dic. 2026), recogido por CTV News, Gizmodo, Simple Flying, One Mile at a Time, Mediaite y Free
+ *   Malaysia Today: altos cargos de la FAA (con su administrador, Bryan Bedford) impulsan que la IA asuma parte del trabajo
+ *   de los controladores; el subjefe de tráfico aéreo, Chris Wilbanks, habló de dejar que la IA dirija aviones a gran
+ *   altitud y que los humanos intervengan en emergencias. Está en una fase temprana y sin calendario. La FAA responde que
+ *   es «categóricamente falso» que vaya a sustituir a los controladores por IA. Su herramienta de IA actual, SMART (en todo
+ *   el país desde el 10 nov.), solo propone desvíos (por tormentas o retrasos) y decide una persona.
+ * - Detalle útil: si vuelas estas fiestas no cambia nada: hoy la IA de la FAA solo propone desvíos.
+ * - Opinión del canal, dicha como opinión: «que ayude la IA, pero que decida siempre un humano».
  *
- * Estilo v2 tematizado (cine y espías: cortes «iris» de diafragma, en el rosa del canal de videojuegos) y «publicación
- * útil»: fotos UHD generadas con IA en local (./img.sh: casino de época, deportivo plateado en un callejón mojado, mesa
- * de gadgets de espía y ciudad de noche desde una azotea; parallax 2.5D, photo.tsx); modelos 3D (models3d.tsx): la
- * claqueta 3D («toma 2»: tendrá secuela; gancho, cierre y miniatura), el trofeo 3D («más de 5 millones de copias») y un
- * mando 3D genérico («llega a Switch 2»); logos reales de PlayStation, Xbox y Nintendo Switch; reloj de arena («que se
- * tomen su tiempo»), calendario «18 MARZO 2027», tarjeta «MI OPINIÓN», toque en SÍ y en NO y dos efectos gta-fx en
- * español (sello «James Bond · CONFIRMADO · Fuente: IO Interactive · Comunicado · 18 dic. 2026 · 007 First Light tendrá
- * secuela», variante 1, y misión «Lo útil · 007 First Light → Llega a Switch 2 el 18 de marzo.», variante 1).
- * Ojo: renderizar los efectos con --variables '{"variant": "1", "bg": "none"}' (la variante 0 es la plantilla en inglés).
+ * Estilo v2 tematizado (informe de prensa: cortes «scan» de escáner; aviones y vuelos: cortes «warp»; en azul IA) y
+ * «publicación útil»: fotos UHD generadas con IA en local (./img.sh: torre de control al anochecer, sala de radar vacía,
+ * avión sin marcas sobre las nubes y pista de noche; parallax 2.5D, photo.tsx); modelos 3D (models3d.tsx): un avión 3D
+ * (icono genérico mdi:airplane extruido; la FAA no tiene logo en los paquetes de logos) sobre un radar que barre (gancho,
+ * cierre y miniatura) y el núcleo neuronal 3D de la IA con el avión dando vueltas a su alrededor (el dato) y en la opinión;
+ * logo real de The New York Times (fuente del informe); altímetro, tarjeta «HUMANOS: SOLO EN EMERGENCIAS», tarjeta de
+ * embarque «SIN CAMBIOS» y radar con el desvío que propone la IA; tarjeta «MI OPINIÓN», toque en SÍ y en NO y dos efectos
+ * gta-fx en español (sello «La FAA · LO NIEGA · Fuente: FAA (EE. UU.) · Respuesta · 18 dic. 2026 · ¿Sustituir a los
+ * controladores con IA? «Categóricamente falso»», variante 1, y misión «Lo útil · ¿Vuelas estas fiestas? → Nada cambia: la
+ * IA solo propone desvíos»). Ojo: renderizar los gta-fx con --variables '{"variant": "1", "bg": "none"}'.
  * Sin garras ni arañazos (no es una noticia de acción ni de monstruos).
- * Logos reales: node src/tools/logos.mjs playstation xbox nintendoswitch (IO Interactive no está en los paquetes de
- * logos: se escribe el nombre «IO INTERACTIVE»). Sin imágenes oficiales: el servidor de imágenes de IOI no es accesible.
+ * Logos: node src/tools/logos.mjs avion=mdi:airplane newyorktimes
  */
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
@@ -29,30 +30,30 @@ import { MaskLine, punch, useShake } from "./components";
 import { lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, Starburst, TEAR, WhiteFlash } from "./fx";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, popSpring, wordF } from "./lib";
 import { BrandLogo, GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
-import { Clapper3D, Gamepad3D, Glow3D, Hero3D, Stage3D, Trophy3D } from "./models3d";
+import { Glow3D, Hero3D, Logo3D, NeuralCore3D, Stage3D } from "./models3d";
 import { AiImageNote, Glint, UhdPhoto } from "./photo";
 import { CircleMark, makeEnter, TargetMark, TRANS_SFX } from "./transitions";
 
-const IMG = "2026-12-19-videojuegos"; // fotos de ./img.sh stories/2026-12-19-videojuegos (prompts en script.json → "imagenes")
+const IMG = "2026-12-20-ia"; // fotos de ./img.sh stories/2026-12-20-ia (prompts en script.json → "imagenes")
 
-const DATE = "19 DIC";
-const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="VIDEOJUEGOS" date={DATE} />;
-const PK = "#FF2E88"; // rosa del canal de videojuegos
-const PK_L = "#FF8FC2";
+const DATE = "20 DIC";
+const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={4} label="NOTICIA IA" date={DATE} />;
+const AB = "#0B84F3"; // azul IA
+const AB_L = "#5CC2FF";
+const RADAR = "#3DFFA8"; // verde de pantalla de radar
 const GOLD = "#FFD23F";
 const GOLD_L = "#FFE99A";
-const NRED = "#E60012"; // rojo Nintendo
 const YES = "#2ECC71";
 const YES_L = "#9BE7A9";
 const NO = "#FF4D4D";
 const NO_L = "#FF9C9C";
 const GOLD_GRAD = `linear-gradient(180deg, #FFF6C9, ${GOLD})`;
-const BG = "#14060d";
+const BG = "#060b18";
 
-// transiciones del tema: «iris» (cine y espías), en rosa; alterna el sentido en cada corte
-const Open = makeEnter("iris", 1, PK, PK_L, -3);
-const irisIn = makeEnter("iris", 1, PK, PK_L);
-const irisBack = makeEnter("iris", -1, PK, PK_L);
+// transiciones del tema: «scan» (informe de prensa) y «warp» (aviones, vuelo), en azul IA; alterna el sentido
+const Open = makeEnter("scan", 1, AB, AB_L, -3);
+const warpIn = makeEnter("warp", 1, AB, AB_L);
+const scanBack = makeEnter("scan", -1, AB, AB_L);
 
 const Pill: React.FC<{
   children: React.ReactNode;
@@ -63,7 +64,7 @@ const Pill: React.FC<{
   size?: number;
   glow?: string;
   color?: string;
-}> = ({ children, at, style, bg = "rgba(28,8,18,0.9)", border = PK_L, size = 40, glow = PK, color = "#fff" }) => {
+}> = ({ children, at, style, bg = "rgba(8,16,34,0.9)", border = AB_L, size = 40, glow = AB, color = "#fff" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return (
@@ -124,7 +125,7 @@ const Tap: React.FC<{
 );
 
 const card = (c: string): React.CSSProperties => ({
-  background: "linear-gradient(180deg, rgba(44,12,30,0.95), rgba(20,6,13,0.95))",
+  background: "linear-gradient(180deg, rgba(14,26,52,0.95), rgba(6,11,24,0.95))",
   border: `4px solid ${c}`,
   boxShadow: `0 10px 0 ${C.ink}, 0 0 40px ${c}55`,
 });
@@ -151,129 +152,194 @@ const Sticker: React.FC<{ at: number; text: string; rotate?: number; size?: numb
   </Slam>
 );
 
-// reloj de arena (la opinión: «que se tomen su tiempo»); p = arena caída (0-1)
-const Hourglass: React.FC<{ p: number; w: number }> = ({ p, w }) => {
-  const ys = 34 + 92 * p; // superficie de la arena de arriba
-  const half = Math.max(0, 54 - (ys - 34) * 0.5);
-  const pile = 62 * p;
+// pantalla de radar: anillos, haz que barre en el sentido del reloj y ecos que se encienden cuando pasa el haz
+const BLIPS: { a: number; d: number }[] = [
+  { a: 35, d: 0.55 },
+  { a: 140, d: 0.78 },
+  { a: 215, d: 0.42 },
+  { a: 300, d: 0.7 },
+  { a: 250, d: 0.86 },
+];
+const Radar: React.FC<{ cx: number; cy: number; r: number; at?: number; color?: string; opacity?: number; speed?: number }> = ({
+  cx,
+  cy,
+  r,
+  at = 0,
+  color = RADAR,
+  opacity = 1,
+  speed = 5,
+}) => {
+  const frame = useCurrentFrame();
+  const t = frame - at;
+  const ang = (((t * speed) % 360) + 360) % 360;
+  const on = interpolate(t, [0, 10], [0, 1], clamp);
+  const wedge = 0.75;
   return (
-    <svg width={w} height={w * 1.4} viewBox="0 0 200 280" style={{ overflow: "visible" }}>
-      <defs>
-        <linearGradient id="vj19sand" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={GOLD_L} />
-          <stop offset="1" stopColor={GOLD} />
-        </linearGradient>
-      </defs>
-      <path d="M40 22 L160 22 Q160 92 108 140 Q160 188 160 258 L40 258 Q40 188 92 140 Q40 92 40 22 Z" fill="rgba(255,255,255,0.1)" />
-      {p < 0.99 ? <polygon points={`${100 - half},${ys} ${100 + half},${ys} 104,136 96,136`} fill="url(#vj19sand)" /> : null}
-      {p > 0.01 && p < 0.98 ? <rect x="98" y="136" width="4" height={252 - pile - 136} fill={GOLD_L} /> : null}
-      {p > 0.02 ? <path d={`M${100 - pile * 0.95} 252 Q100 ${252 - pile * 1.25} ${100 + pile * 0.95} 252 Z`} fill="url(#vj19sand)" /> : null}
-      <path d="M40 22 L160 22 Q160 92 108 140 Q160 188 160 258 L40 258 Q40 188 92 140 Q40 92 40 22 Z" fill="none" stroke="#fff" strokeWidth="7" />
-      <rect x="22" y="6" width="156" height="20" rx="9" fill={PK} stroke={C.ink} strokeWidth="4" />
-      <rect x="22" y="254" width="156" height="20" rx="9" fill={PK} stroke={C.ink} strokeWidth="4" />
+    <svg
+      width={2 * r}
+      height={2 * r}
+      viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`}
+      style={{
+        position: "absolute",
+        left: cx - r,
+        top: cy - r,
+        overflow: "visible",
+        opacity: on * opacity,
+        scale: String(0.85 + 0.15 * on),
+      }}
+    >
+      <circle r={r} fill="rgba(2,14,18,0.62)" stroke={color} strokeWidth={5} />
+      {[0.34, 0.67].map((k) => (
+        <circle key={k} r={r * k} fill="none" stroke={color} strokeOpacity={0.4} strokeWidth={2.5} />
+      ))}
+      <line x1={-r} y1={0} x2={r} y2={0} stroke={color} strokeOpacity={0.25} strokeWidth={2} />
+      <line x1={0} y1={-r} x2={0} y2={r} stroke={color} strokeOpacity={0.25} strokeWidth={2} />
+      <g transform={`rotate(${ang})`}>
+        <path d={`M0 0 L${r} 0 A${r} ${r} 0 0 0 ${r * Math.cos(-wedge)} ${r * Math.sin(-wedge)} Z`} fill={color} fillOpacity={0.22} />
+        <line x1={0} y1={0} x2={r} y2={0} stroke={color} strokeWidth={4} />
+      </g>
+      {BLIPS.map((b, i) => {
+        const since = (((ang - b.a) % 360) + 360) % 360;
+        const glow = Math.max(0.15, 1 - since / 200);
+        const x = Math.cos((b.a * Math.PI) / 180) * r * b.d;
+        const y = Math.sin((b.a * Math.PI) / 180) * r * b.d;
+        return <circle key={i} cx={x} cy={y} r={Math.max(6, r * 0.04)} fill={color} opacity={glow} />;
+      })}
     </svg>
   );
 };
 
+// altímetro: la barra se llena y el avión sube hasta «GRAN ALTITUD»
+const Altimeter: React.FC<{ at: number; left: number; top: number; h: number }> = ({ at, left, top, h }) => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [at, at + 18], [0, 1], { ...clamp, easing: EASE_MOVE });
+  const on = interpolate(frame, [at - 4, at + 2], [0, 1], clamp);
+  return (
+    <div style={{ position: "absolute", left, top, width: 130, height: h, opacity: on }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 52,
+          top: 0,
+          bottom: 0,
+          width: 18,
+          borderRadius: 9,
+          background: "rgba(255,255,255,0.14)",
+          border: `3px solid ${AB_L}`,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 55,
+          bottom: 3,
+          width: 12,
+          height: Math.max(0, p * (h - 6)),
+          borderRadius: 6,
+          background: `linear-gradient(0deg, ${AB}, ${AB_L})`,
+          boxShadow: `0 0 20px ${AB}`,
+        }}
+      />
+      {Array.from({ length: 9 }, (_, i) => (
+        <div
+          key={i}
+          style={{
+            position: "absolute",
+            left: 78,
+            top: (h * i) / 8 - 2,
+            width: i % 2 ? 16 : 30,
+            height: 4,
+            borderRadius: 2,
+            background: "#ffffffaa",
+          }}
+        />
+      ))}
+      <div style={{ position: "absolute", left: 30, top: h * (1 - p) - 34, fontSize: 56, rotate: "-45deg" }}>✈️</div>
+    </div>
+  );
+};
+
 // =====================================================================
-// 1. GANCHO — se abre con el iris rosa sobre el casino: «007» metálico cae desde el primer fotograma con onda, chispas y
-//    destello; «FIRST LIGHT»; la claqueta 3D da el golpe en «secuela» («¡TENDRÁ SECUELA!»); «IO INTERACTIVE LO CONFIRMA» y
-//    «JAMES BOND VUELVE · NUEVO JUEGO»
+// 1. GANCHO — se abre con el escáner «scan» azul sobre la torre de control: un avión 3D sobre un radar que barre (da una
+//    vuelta en «IA»); cae «IA» metálico con onda y destello; «DIRIGIENDO AVIONES»; «SEGÚN THE NEW YORK TIMES» con su logo;
+//    «¡LA FAA YA LO ESTUDIA!»
 // =====================================================================
 const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("hook", q, startMs, n);
-  const fFir = Math.max(4, w("first") - 2);
-  const fSec = w("secuela") - 2;
-  const fIo = w("io") - 2;
-  const fCon = w("confirma") - 2;
-  const fJam = w("james") - 2;
-  const fVol = w("volvera") - 2;
-  const fJue = w("juego") - 2;
-  const fClap = Math.max(fFir + 4, fSec - 12);
-  const shA = useShake(fSec + 2, 10, 14);
-  const z = punch(frame, fps, 3, 0.04) * punch(frame, fps, fSec + 2, 0.045) * punch(frame, fps, fJue + 2, 0.02);
+  const fIa = Math.max(3, w("ia") - 2);
+  const fDir = w("dirigir") - 2;
+  const fAvi = w("aviones") - 2;
+  const fSeg = w("segun") - 2;
+  const fNyt = w("new") - 2;
+  const fFaa = w("faa") - 2;
+  const fEst = w("estudia") - 2;
+  const shA = useShake(fIa + 2, 10, 14);
+  const z = punch(frame, fps, fIa + 2, 0.045) * punch(frame, fps, fEst + 2, 0.02);
   return (
     <AbsoluteFill style={{ background: BG }}>
       <AbsoluteFill style={{ scale: String(z), translate: `${shA.x}px ${shA.y}px` }}>
         <Open>
-          <UhdPhoto dir={IMG} name="casino" dur={dur} zoom={[1.08, 1.24]} par={[-30, 28]} dim={0.5} tint={PK} />
-          <Glint at={fSec + 2} color={GOLD_L} />
+          <UhdPhoto dir={IMG} name="torre" dur={dur} zoom={[1.08, 1.24]} par={[-30, 28]} dim={0.5} tint={AB} />
+          <Glint at={fIa + 2} color={AB_L} />
         </Open>
         <AiImageNote top={118} align="right" />
-        {/* quién: IO Interactive (no está en los paquetes de logos: se escribe el nombre), comunicado oficial */}
+        {/* dónde: EE. UU., control aéreo */}
         <div style={{ position: "absolute", left: 0, right: 0, top: 236 }}>
-          <Pill at={2} size={40} border="#ffffff" glow={PK}>
-            📣 IO INTERACTIVE · <span style={{ color: PK_L }}>COMUNICADO OFICIAL</span>
+          <Pill at={2} size={40} border="#ffffff" glow={AB}>
+            🇺🇸 EE. UU. · <span style={{ color: AB_L }}>CONTROL AÉREO</span>
           </Pill>
         </div>
-        {/* «007» cae desde el primer fotograma */}
+        {/* el radar barre y el avión 3D vuela encima (vuelta completa en «IA») */}
+        <Radar cx={540} cy={528} r={215} at={0} />
+        <Stage3D top={318} height={420} fov={30} camera={[0, 0, 10]} fade={0} accent={AB} light={AB_L}>
+          <Hero3D at={-4} spin={0} sway={0.35} float={0.06} tilt={-0.3} turn={-1.4} flips={[fIa + 2]} rotation={[0, 0, 0.4]}>
+            <Logo3D slug="avion" size={3.1} />
+          </Hero3D>
+          <Glow3D color={AB} size={6} position={[0, 0, -1.4]} opacity={0.4} />
+        </Stage3D>
+        {/* «IA» cae */}
         <div
           style={{
             position: "absolute",
             left: 0,
             right: 0,
-            top: 316,
+            top: 712,
             display: "flex",
             justifyContent: "center",
+            opacity: frame >= fIa ? 1 : 0,
           }}
         >
           <div style={{ position: "relative" }}>
-            <Starburst at={3} r={330} color={GOLD_L} />
-            <Slam at={0} from={2.2} dur={6}>
-              <MetalText text="007" size={270} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={8} glow={PK} />
+            <Starburst at={fIa + 2} r={260} color={AB_L} />
+            <Slam at={fIa} from={2.2} dur={6}>
+              <MetalText text="IA" size={210} top="#FFFFFF" mid={AB_L} bot={AB} shineAt={fIa + 6} glow={AB} />
             </Slam>
           </div>
         </div>
-        <Shockwave at={3} x={540} y={470} color={PK_L} max={460} width={18} />
-        <WhiteFlash at={3} peak={0.2} />
-        <Sparks at={3} x={540} y={470} n={26} seed="vj19s" speed={22} colors={["#FFFFFF", PK_L, GOLD_L]} />
-        {/* «First Light» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 622, textAlign: "center" }}>
-          <MaskLine delay={fFir} size={92} color={PK_L} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22 }}>
-            FIRST LIGHT
-          </MaskLine>
-        </div>
-        {/* la claqueta 3D («toma 2»): golpea en «secuela» */}
-        <div
-          style={{
-            position: "absolute",
-            left: 50,
-            top: 750,
-            width: 560,
-            height: 320,
-            background: "radial-gradient(closest-side, rgba(20,6,13,0.72), rgba(20,6,13,0))",
-            opacity: frame >= fClap ? 1 : 0,
-          }}
-        />
-        <Stage3D left={40} top={736} width={580} height={340} fov={30} camera={[0, 0.3, 10]} fade={0} accent={PK} light={PK_L}>
-          {frame >= fClap ? (
-            <Hero3D at={fClap} spin={0} sway={0.3} float={0.05} turn={-0.9} scale={1.25}>
-              <Clapper3D at={fClap} clap={fSec + 2} accent={PK} />
-            </Hero3D>
-          ) : null}
-          <Glow3D color={PK} size={6} position={[0, 0, -1.4]} opacity={frame >= fClap ? 0.42 : 0} />
-        </Stage3D>
-        <div style={{ position: "absolute", left: 520, top: 858, opacity: frame >= fSec ? 1 : 0 }}>
-          <Sticker at={fSec} text="¡TENDRÁ SECUELA!" rotate={-6} size={50} />
-        </div>
-        <Shockwave at={fSec + 2} x={330} y={900} color={GOLD_L} max={360} width={16} />
-        <Sparks at={fSec + 2} x={330} y={900} n={20} seed="vj19c" speed={20} colors={["#FFFFFF", GOLD_L, PK_L]} />
-        {/* «IO Interactive confirma» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1082 }}>
-          <Pill at={fIo} size={42} border="#ffffff" glow={PK}>
-            ✅ IO INTERACTIVE
-            <span style={{ color: PK_L, opacity: frame >= fCon ? 1 : 0.15 }}>LO CONFIRMA</span>
+        <Shockwave at={fIa + 2} x={540} y={830} color={AB_L} max={440} width={18} />
+        <WhiteFlash at={fIa + 2} peak={0.22} />
+        <Sparks at={fIa + 2} x={540} y={830} n={24} seed="ia20s" speed={22} colors={["#FFFFFF", AB_L, RADAR]} />
+        {/* «podría dirigir aviones» */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 960 }}>
+          <Pill at={fDir} size={48} border={GOLD_L} glow={GOLD}>
+            🛫 DIRIGIENDO
+            <span style={{ color: GOLD, opacity: frame >= fAvi ? 1 : 0.12 }}>AVIONES</span>
           </Pill>
         </div>
-        {/* «que James Bond volverá en un nuevo juego» */}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1172 }}>
-          <Pill at={fJam} size={38} border={GOLD_L} glow={GOLD}>
-            🕵️ JAMES BOND
-            <span style={{ color: GOLD, opacity: frame >= fVol ? 1 : 0.15 }}>VUELVE</span>
-            <span style={{ opacity: frame >= fJue ? 1 : 0.15 }}>· NUEVO JUEGO</span>
+        {/* «según The New York Times» */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1072 }}>
+          <Pill at={fSeg} size={38} border="#ffffff" glow={AB}>
+            📰 SEGÚN
+            <span style={{ display: "flex", alignItems: "center", gap: 10, opacity: frame >= fNyt ? 1 : 0.12 }}>
+              <BrandLogo slug="newyorktimes" size={44} />
+              THE NEW YORK TIMES
+            </span>
           </Pill>
+        </div>
+        <div style={{ position: "absolute", left: 92, top: 598, opacity: frame >= fFaa ? 1 : 0 }}>
+          <Sticker at={fFaa} text="¡LA FAA YA LO ESTUDIA!" rotate={-7} />
         </div>
       </AbsoluteFill>
       <div
@@ -290,7 +356,7 @@ const Hook: React.FC<SceneProps> = ({ startMs, dur }) => {
 };
 
 // =====================================================================
-// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro rosa sobre la mesa de gadgets desenfocada)
+// 2. LEMA — «Te lo cuento en menos de un minuto» (cronómetro azul sobre la sala de radar desenfocada)
 // =====================================================================
 const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
@@ -309,7 +375,7 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
       }}
     >
       <AbsoluteFill style={{ filter: "blur(5px)", scale: "1.08" }}>
-        <UhdPhoto dir={IMG} name="gadgets" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={PK} />
+        <UhdPhoto dir={IMG} name="radar" dur={dur} zoom={[1.2, 1.3]} par={[0, 0]} dim={0.5} tint={AB} />
       </AbsoluteFill>
       <SpeedLines cx={540} cy={600} />
       <div
@@ -324,26 +390,26 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
       >
         <svg width={560} height={600} viewBox="0 -40 560 600" style={{ overflow: "visible" }}>
           <rect x="250" y="-38" width="60" height="40" rx="8" fill="#fff" />
-          <circle cx="280" cy="280" r={R + 24} fill="#1a0812" stroke="#fff" strokeWidth="10" />
-          <circle cx="280" cy="280" r={R} fill="none" stroke="#3a1226" strokeWidth="34" />
+          <circle cx="280" cy="280" r={R + 24} fill="#0a1226" stroke="#fff" strokeWidth="10" />
+          <circle cx="280" cy="280" r={R} fill="none" stroke="#14244a" strokeWidth="34" />
           <circle
             cx="280"
             cy="280"
             r={R}
             fill="none"
-            stroke={PK}
+            stroke={AB}
             strokeWidth="34"
             strokeDasharray={L}
             strokeDashoffset={L * (1 - sweep * 0.92)}
             transform="rotate(-90 280 280)"
             strokeLinecap="round"
-            style={{ filter: `drop-shadow(0 0 14px ${PK})` }}
+            style={{ filter: `drop-shadow(0 0 14px ${AB})` }}
           />
           {Array.from({ length: 12 }, (_, i) => (
             <line key={i} x1="280" y1="70" x2="280" y2="95" stroke="#fff" strokeWidth="6" transform={`rotate(${i * 30} 280 280)`} />
           ))}
           {[5, 4, 3, 2, 1].map((k) => (
-            <line key={k} x1="280" y1="280" x2="280" y2="112" stroke={PK_L} strokeWidth="10" strokeLinecap="round" opacity={0.1 * (6 - k)} transform={`rotate(${ang - k * 7} 280 280)`} />
+            <line key={k} x1="280" y1="280" x2="280" y2="112" stroke={AB_L} strokeWidth="10" strokeLinecap="round" opacity={0.1 * (6 - k)} transform={`rotate(${ang - k * 7} 280 280)`} />
           ))}
           <line x1="280" y1="280" x2="280" y2="110" stroke={GOLD} strokeWidth="10" strokeLinecap="round" transform={`rotate(${ang} 280 280)`} />
           <circle cx="280" cy="280" r="18" fill={GOLD} />
@@ -370,10 +436,10 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
               fontFamily: FONT_HEAD,
               fontSize: 118,
               color: "#fff",
-              background: PK,
+              background: AB,
               padding: "0 30px 10px",
               rotate: "-2deg",
-              boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${PK}`,
+              boxShadow: `0 10px 0 ${C.ink}, 0 0 60px ${AB}`,
             }}
           >
             MENOS DE 1 MINUTO
@@ -386,189 +452,174 @@ const Lema: React.FC<SceneProps> = ({ startMs, dur }) => {
 };
 
 // =====================================================================
-// 3. EL DATO — sello gta-fx «James Bond · CONFIRMADO · Fuente: IO Interactive · Comunicado · 18 dic. 2026»; el trofeo 3D y
-//    «+5 MILLONES» metálico («de copias»); y la tarjeta «LA SECUELA, POR AHORA: SIN FECHA · NI PLATAFORMAS»
+// 3. EL DATO — «A GRAN ALTITUD»: el altímetro se llena y el avión 3D da vueltas alrededor del núcleo neuronal 3D de la IA;
+//    «HUMANOS: SOLO EN 🚨 EMERGENCIAS» (la sirena parpadea); sello gta-fx «La FAA · LO NIEGA · «Categóricamente falso»»
 // =====================================================================
 const Dato: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("dato", q, startMs, n);
-  const fPri = Math.max(2, w("primero") - 2);
-  const fSup = w("supera") - 2;
-  const f5 = w("5") - 2;
-  const fCop = w("copias") - 2;
-  const fPer = w("pero") - 2;
-  const fSec = w("secuela") - 2;
-  const fFec = w("fecha") - 2;
-  const fPla = w("plataformas") - 2;
-  // el sello gta-fx entero (entra, se lee y se funde solo en ~76 fotogramas) en la mitad de abajo
-  const stampFrom = 0;
-  const stampLen = 76;
-  const fCard = Math.max(stampFrom + stampLen + 2, fPer); // la tarjeta de la secuela, cuando el sello ya se ha ido
-  const fTro = Math.max(fPri + 2, fSup - 4);
-  const sh = useShake(f5 + 2, 9, 12);
-  const sh2 = useShake(fPla + 2, 7, 10);
+  const fGran = Math.max(2, w("gran") - 2);
+  const fHum = w("humanos") - 2;
+  const fEme = w("emergencias") - 2;
+  const fFaa = w("faa") - 2;
+  // el sello gta-fx entero (entra, se lee y se funde solo en ~76 fotogramas), en «La FAA niega…»
+  const stampFrom = Math.max(fEme + 12, fFaa - 4);
+  const stampLen = Math.max(1, Math.min(76, dur - stampFrom));
+  const sh = useShake(fGran + 2, 8, 12);
+  const sh2 = useShake(fEme + 2, 8, 10);
+  const th = (frame - 2) / 16; // el avión orbita alrededor de la IA
+  const siren = frame >= fEme ? 0.5 + 0.5 * Math.sin((frame - fEme) / 2.2) : 0;
   return (
     <AbsoluteFill
       style={{
         translate: `${sh.x + sh2.x}px ${sh.y + sh2.y}px`,
-        scale: String(punch(frame, fps, f5 + 2, 0.03) * punch(frame, fps, fPla + 2, 0.02)),
+        scale: String(punch(frame, fps, fGran + 2, 0.03) * punch(frame, fps, fEme + 2, 0.02)),
       }}
     >
-      <UhdPhoto dir={IMG} name="coche" dur={dur} zoom={[1.12, 1.26]} par={[-24, 24]} dim={0.55} tint={PK} />
+      <UhdPhoto dir={IMG} name="crucero" dur={dur} zoom={[1.12, 1.26]} par={[-24, 24]} dim={0.55} tint={AB} />
       <AiImageNote top={192} />
       <Bar active={1} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 236 }}>
-        <Pill at={fPri} size={42}>
-          🎮 EL PRIMERO: <span style={{ color: PK_L }}>007 FIRST LIGHT</span>
+        <Pill at={fGran} size={46}>
+          ⬆️ A <span style={{ color: GOLD }}>GRAN ALTITUD</span>
         </Pill>
       </div>
-      {/* el trofeo 3D: entra en «supera» */}
+      <Altimeter at={fGran} left={70} top={340} h={330} />
+      {/* la IA (núcleo neuronal 3D) y el avión 3D que gira a su alrededor */}
       <div
         style={{
           position: "absolute",
-          left: 240,
-          top: 310,
-          width: 600,
-          height: 300,
-          background: "radial-gradient(closest-side, rgba(20,6,13,0.7), rgba(20,6,13,0))",
+          left: 190,
+          top: 320,
+          width: 700,
+          height: 380,
+          background: "radial-gradient(closest-side, rgba(6,11,24,0.7), rgba(6,11,24,0))",
         }}
       />
-      <Stage3D top={300} height={300} fov={30} camera={[0, 0.2, 10]} fade={0} accent={GOLD} light={PK_L}>
-        {frame >= fTro ? (
-          <Hero3D at={fTro} spin={0} sway={0.35} float={0.05} turn={-1.0} scale={1.0} flips={[f5 + 2]}>
-            <Trophy3D at={fTro} accent={PK} />
-          </Hero3D>
-        ) : null}
-        <Glow3D color={GOLD} size={5} position={[0, 0, -1.4]} opacity={frame >= fTro ? 0.4 : 0} />
+      <Stage3D top={316} height={380} fov={30} camera={[0, 0.6, 10]} lookAt={[0, 0, 0]} fade={0} accent={AB} light={AB_L}>
+        <Hero3D at={2} spin={0.01} float={0.04} turn={-1.0} scale={0.95}>
+          <NeuralCore3D at={2} accent={AB} light={AB_L} radius={1.75} />
+        </Hero3D>
+        <Hero3D
+          at={2}
+          spin={0}
+          float={0}
+          tilt={-0.25}
+          turn={0}
+          position={[3.1 * Math.cos(th), 0.4 * Math.sin(th), 1.5 * Math.sin(th)]}
+          rotation={[0, 0, Math.atan2(0.4 * Math.cos(th), -3.1 * Math.sin(th)) - Math.PI / 4]}
+        >
+          <Logo3D slug="avion" size={1.95} />
+        </Hero3D>
       </Stage3D>
       <div
         style={{
           position: "absolute",
           left: 0,
           right: 0,
-          top: 590,
+          top: 640,
           display: "flex",
           justifyContent: "center",
-          opacity: frame >= f5 ? 1 : 0,
+          opacity: frame >= 4 ? 1 : 0,
+          scale: String(popSpring(frame, fps, 4)),
         }}
       >
-        <div style={{ position: "relative" }}>
-          <Starburst at={f5 + 2} r={240} color={GOLD_L} />
-          <Slam at={f5} from={2.2} dur={6}>
-            <MetalText text="+5 MILLONES" size={112} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={f5 + 6} glow={PK} />
-          </Slam>
+        <div
+          style={{
+            fontFamily: FONT_HEAD,
+            fontSize: 44,
+            color: "#fff",
+            background: AB,
+            padding: "0 22px 2px",
+            borderRadius: 10,
+            boxShadow: `0 6px 0 ${C.ink}, 0 0 30px ${AB}`,
+            letterSpacing: "0.04em",
+          }}
+        >
+          🤖 LA IA DIRIGIRÍA
         </div>
       </div>
-      <Shockwave at={f5 + 2} x={540} y={650} color={GOLD_L} max={380} width={16} />
-      <Sparks at={f5 + 2} x={540} y={650} n={20} seed="vj19d" speed={20} colors={["#FFFFFF", GOLD_L, PK_L]} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 726 }}>
-        <Pill at={fCop} size={34} border={GOLD_L} glow={GOLD}>
-          📀 DE COPIAS VENDIDAS <span style={{ color: GOLD, fontSize: 26 }}>(A 15 DIC.)</span>
-        </Pill>
+      {/* «los humanos solo entrarían en emergencias» */}
+      <div
+        style={{
+          position: "absolute",
+          left: 60,
+          width: 960,
+          top: 708,
+          height: 100,
+          borderRadius: 26,
+          ...card(AB_L),
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 16,
+          fontFamily: FONT_BODY,
+          fontWeight: 900,
+          fontSize: 40,
+          color: "#fff",
+          whiteSpace: "nowrap",
+          opacity: frame >= fHum ? 1 : 0,
+          scale: String(popSpring(frame, fps, fHum)),
+        }}
+      >
+        🎧 HUMANOS: SOLO EN
+        <span
+          style={{
+            color: "#fff",
+            background: frame >= fEme ? `rgba(255,77,77,${0.55 + 0.45 * siren})` : "transparent",
+            boxShadow: frame >= fEme ? `0 0 ${18 + 22 * siren}px ${NO}` : "none",
+            padding: "2px 14px",
+            borderRadius: 12,
+            opacity: frame >= fEme ? 1 : 0.15,
+          }}
+        >
+          🚨 EMERGENCIAS
+        </span>
       </div>
-      {/* sello gta-fx traducido: «James Bond · CONFIRMADO · Fuente: IO Interactive · Comunicado · 18 dic. 2026» */}
+      {/* sello gta-fx traducido: «La FAA · LO NIEGA · Fuente: FAA (EE. UU.) · Respuesta · 18 dic. 2026» */}
       <GtaFx
-        name="vj19-sello"
+        name="ia20-sello"
         from={stampFrom}
-        durationInFrames={Math.max(1, Math.min(stampLen, dur - stampFrom))}
+        durationInFrames={stampLen}
         style={{
           scale: "0.7",
           transformOrigin: "66px 1413px",
           translate: "0 -118px",
         }}
       />
-      {/* cuando el sello se ha ido: «pero la secuela aún no tiene fecha ni plataformas» */}
-      <div
-        style={{
-          position: "absolute",
-          left: 90,
-          width: 900,
-          top: 900,
-          height: 300,
-          borderRadius: 30,
-          ...card(PK_L),
-          opacity: frame >= fCard ? 1 : 0,
-          scale: String(popSpring(frame, fps, fCard)),
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: 26,
-            textAlign: "center",
-            whiteSpace: "nowrap",
-            fontFamily: FONT_BODY,
-            fontWeight: 900,
-            fontSize: 40,
-            color: "#fff",
-            opacity: frame >= fSec ? 1 : 0.15,
-          }}
-        >
-          🎬 LA SECUELA, POR AHORA:
-        </div>
-        {[
-          { t: "❓ SIN FECHA", at: fFec, top: 96 },
-          { t: "🎮 NI PLATAFORMAS", at: fPla, top: 186 },
-        ].map((r) => (
-          <div
-            key={r.t}
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              top: r.top,
-              textAlign: "center",
-              whiteSpace: "nowrap",
-              fontFamily: FONT_HEAD,
-              fontSize: 72,
-              lineHeight: 1.0,
-              color: PK_L,
-              textShadow: `0 5px 0 ${C.ink}`,
-              opacity: frame >= r.at ? 1 : 0.15,
-              scale: String(frame >= r.at ? interpolate(frame, [r.at, r.at + 3, r.at + 8], [1, 1.08, 1], clamp) : 1),
-            }}
-          >
-            {r.t}
-          </div>
-        ))}
-      </div>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 4. LO ÚTIL — misión gta-fx «Lo útil · 007 First Light → Llega a Switch 2 el 18 de marzo.»; «YA DISPONIBLE» con los
-//    logos reales de PlayStation y Xbox y «PC» (se encienden al nombrarlos); el calendario «18 MARZO 2027» con el logo
-//    real de Nintendo Switch (marcado) y el mando 3D que pulsa en «18» y «marzo»
+// 4. LO ÚTIL — misión gta-fx «Lo útil · ¿Vuelas estas fiestas? → Nada cambia: la IA solo propone desvíos»; tarjeta de
+//    embarque con el sello «SIN CAMBIOS» y el radar de la IA de hoy, que dibuja el desvío alrededor de una tormenta;
+//    «DECIDE UNA PERSONA»
 // =====================================================================
 const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("util", q, startMs, n);
   const fUti = Math.max(0, w("util") - 2);
-  const fEst = w("esta") - 2;
-  const fPs = w("ps5") - 2;
-  const fXb = w("xbox") - 2;
-  const fPc = w("pc") - 2;
-  const fSw = w("switch") - 2;
-  const f18 = w("18") - 2;
-  const fMar = w("marzo") - 2;
+  const fVue = w("vuelas") - 2;
+  const fNad = w("nada") - 2;
+  const fHoy = w("hoy") - 2;
+  const fPro = w("propone") - 2;
+  const fDes = w("desvios") - 2;
   const fxFrom = Math.max(0, fUti + 2);
   const fxLen = Math.max(1, Math.min(147, dur - fxFrom));
   const fxEnd = fxFrom + fxLen;
-  const fPad = Math.max(fxFrom + 100, fSw); // el mando 3D, cuando la misión ya se ha recogido arriba a la izquierda
-  const sh = useShake(f18 + 2, 8, 12);
+  const sh = useShake(fNad + 4, 8, 12);
+  const route = interpolate(frame, [fPro, fPro + 14], [0, 1], { ...clamp, easing: EASE_MOVE });
   return (
     <AbsoluteFill
       style={{
         translate: `${sh.x}px ${sh.y}px`,
-        scale: String(punch(frame, fps, f18 + 2, 0.03)),
+        scale: String(punch(frame, fps, fNad + 4, 0.03)),
       }}
     >
-      <UhdPhoto dir={IMG} name="ciudad" dur={dur} zoom={[1.15, 1.3]} par={[24, -24]} dim={0.6} tint={PK} />
+      <UhdPhoto dir={IMG} name="pista" dur={dur} zoom={[1.15, 1.3]} par={[24, -24]} dim={0.6} tint={AB} />
       <AiImageNote top={192} />
       <Bar active={2} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 236 }}>
@@ -576,183 +627,158 @@ const Util: React.FC<SceneProps> = ({ startMs, dur }) => {
           📌 LO ÚTIL
         </Pill>
       </div>
-      {/* misión gta-fx traducida: «Lo útil · 007 First Light» → «Llega a Switch 2 el 18 de marzo.» */}
-      <GtaFx name="vj19-objetivo" from={fxFrom} durationInFrames={fxLen} style={{ translate: "0 20px" }} />
-      {/* el mando 3D: entra en «Switch 2» y pulsa en «18» y «marzo» */}
+      {/* misión gta-fx traducida: «Lo útil · ¿Vuelas estas fiestas?» → «Nada cambia: la IA solo propone desvíos» */}
+      <GtaFx name="ia20-objetivo" from={fxFrom} durationInFrames={fxLen} style={{ translate: "0 20px" }} />
+      {/* tarjeta de embarque: «SIN CAMBIOS» en «nada cambia» */}
       <div
         style={{
           position: "absolute",
-          left: 240,
-          top: 490,
-          width: 600,
-          height: 260,
-          background: "radial-gradient(closest-side, rgba(20,6,13,0.7), rgba(20,6,13,0))",
-          opacity: frame >= fPad ? 1 : 0,
-        }}
-      />
-      <Stage3D top={480} height={280} fov={30} camera={[0, 0, 10]} fade={0} accent={PK} light={PK_L}>
-        {frame >= fPad ? (
-          <Hero3D at={fPad} spin={0} sway={0.4} float={0.05} turn={-0.7} scale={1.35}>
-            <Gamepad3D at={fPad} accent={PK} press={[f18, fMar]} />
-          </Hero3D>
-        ) : null}
-        <Glow3D color={PK} size={6} position={[0, 0, -1.4]} opacity={frame >= fPad ? 0.4 : 0} />
-      </Stage3D>
-      {/* ya disponible: PS5, Xbox y PC */}
-      <div
-        style={{
-          position: "absolute",
-          left: 90,
-          top: 770,
-          width: 420,
-          height: 320,
-          borderRadius: 28,
-          overflow: "hidden",
-          ...card(PK_L),
-          opacity: frame >= fEst ? 1 : 0,
-          scale: String(popSpring(frame, fps, fEst)),
-          rotate: "-2deg",
-        }}
-      >
-        <div
-          style={{
-            height: 78,
-            background: PK,
-            color: "#fff",
-            fontFamily: FONT_HEAD,
-            fontSize: 46,
-            lineHeight: "78px",
-            textAlign: "center",
-            letterSpacing: "0.04em",
-          }}
-        >
-          YA DISPONIBLE
-        </div>
-        {[
-          { k: "ps", label: "PS5", at: fPs, logo: "playstation" },
-          { k: "xb", label: "XBOX", at: fXb, logo: "xbox" },
-          { k: "pc", label: "PC", at: fPc, logo: "" },
-        ].map((r, i) => (
-          <div
-            key={r.k}
-            style={{
-              position: "absolute",
-              left: 40,
-              right: 30,
-              top: 96 + i * 72,
-              height: 64,
-              display: "flex",
-              alignItems: "center",
-              gap: 20,
-              fontFamily: FONT_HEAD,
-              fontSize: 56,
-              color: "#fff",
-              textShadow: `0 4px 0 ${C.ink}`,
-              opacity: frame >= r.at ? 1 : 0.15,
-              scale: String(frame >= r.at ? interpolate(frame, [r.at, r.at + 3, r.at + 8], [1, 1.1, 1], clamp) : 1),
-              transformOrigin: "left center",
-            }}
-          >
-            <div style={{ width: 64, display: "flex", justifyContent: "center", fontSize: 48 }}>{r.logo ? <BrandLogo slug={r.logo} size={56} /> : "🖥️"}</div>
-            {r.label}
-            <span style={{ marginLeft: "auto", fontSize: 44, color: YES_L }}>{frame >= r.at ? "✓" : ""}</span>
-          </div>
-        ))}
-      </div>
-      {/* Switch 2: 18 de marzo de 2027 */}
-      <div
-        style={{
-          position: "absolute",
-          left: 570,
-          top: 770,
-          width: 420,
+          left: 110,
+          top: 760,
+          width: 400,
           height: 320,
           borderRadius: 28,
           overflow: "hidden",
           background: "#fff",
           border: `5px solid ${C.ink}`,
-          boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${NRED}99`,
-          opacity: frame >= fSw ? 1 : 0,
-          scale: String(popSpring(frame, fps, fSw)),
-          rotate: "2deg",
+          boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${AB}99`,
+          opacity: frame >= fVue ? 1 : 0,
+          scale: String(popSpring(frame, fps, fVue)),
+          rotate: "-3deg",
         }}
       >
         <div
           style={{
-            height: 78,
-            background: NRED,
+            height: 84,
+            background: AB,
             color: "#fff",
             fontFamily: FONT_HEAD,
-            fontSize: 46,
-            lineHeight: "78px",
+            fontSize: 48,
+            lineHeight: "84px",
             textAlign: "center",
-            letterSpacing: "0.06em",
+            letterSpacing: "0.04em",
           }}
         >
-          MARZO 2027
+          ✈️ TU VUELO
         </div>
-        <div
-          style={{
-            fontFamily: FONT_HEAD,
-            fontSize: 140,
-            lineHeight: 1,
-            marginTop: 10,
-            textAlign: "center",
-            color: C.ink,
-            opacity: frame >= f18 ? 1 : 0.12,
-            scale: String(frame >= f18 ? interpolate(frame, [f18, f18 + 3, f18 + 8], [1, 1.1, 1], clamp) : 1),
-          }}
-        >
-          18
-        </div>
-        <div
-          style={{
-            marginTop: 6,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 14,
-            fontFamily: FONT_BODY,
-            fontWeight: 900,
-            fontSize: 40,
-            color: NRED,
-            letterSpacing: "0.06em",
-          }}
-        >
-          <BrandLogo slug="nintendoswitch" size={50} color={NRED} />
-          SWITCH 2
+        {[0, 1, 2].map((k) => (
+          <div
+            key={k}
+            style={{
+              margin: "22px 34px 0",
+              height: 16,
+              width: [300, 230, 270][k],
+              borderRadius: 8,
+              background: "#e3e8f0",
+            }}
+          />
+        ))}
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 34, display: "flex", justifyContent: "center", opacity: frame >= fNad ? 1 : 0 }}>
+          <Slam at={fNad} from={2.4} dur={5} rotate={-10}>
+            <div
+              style={{
+                fontFamily: FONT_HEAD,
+                fontSize: 50,
+                whiteSpace: "nowrap",
+                color: YES,
+                border: `6px solid ${YES}`,
+                borderRadius: 14,
+                padding: "0 18px 2px",
+                rotate: "-8deg",
+                background: "rgba(255,255,255,0.9)",
+              }}
+            >
+              ✅ SIN CAMBIOS
+            </div>
+          </Slam>
         </div>
       </div>
-      <TargetMark at={fMar + 2} size={400} color={GOLD} light="#ffffff" style={{ left: 780 - 200, top: 930 - 200 }} />
-      <Sparks at={f18 + 2} x={780} y={930} n={18} seed="vj19u" speed={18} colors={["#FFFFFF", GOLD_L, PK_L]} />
+      {/* la IA de hoy: radar con una tormenta y el desvío que propone */}
+      <div
+        style={{
+          position: "absolute",
+          left: 570,
+          top: 760,
+          width: 400,
+          height: 320,
+          borderRadius: 28,
+          ...card(AB_L),
+          opacity: frame >= fHoy ? 1 : 0,
+          scale: String(popSpring(frame, fps, fHoy)),
+          rotate: "2deg",
+          overflow: "hidden",
+        }}
+      >
+        <div style={{ textAlign: "center", marginTop: 16, fontFamily: FONT_HEAD, fontSize: 46, color: "#fff", textShadow: `0 5px 0 ${C.ink}` }}>
+          📡 SU IA, HOY:
+        </div>
+        <svg width={400} height={140} viewBox="0 0 400 140" style={{ position: "absolute", left: 0, top: 74 }}>
+          <line x1={40} y1={104} x2={360} y2={104} stroke="#ffffff66" strokeWidth={6} strokeDasharray="14 12" />
+          <path
+            d="M40 104 C 120 -6, 280 -6, 360 104"
+            fill="none"
+            stroke={GOLD}
+            strokeWidth={9}
+            strokeLinecap="round"
+            pathLength={1}
+            strokeDasharray="1"
+            strokeDashoffset={1 - route}
+            style={{ filter: `drop-shadow(0 0 8px ${GOLD})` }}
+          />
+          <circle cx={40} cy={104} r={10} fill={RADAR} />
+          <circle cx={360} cy={104} r={10} fill={RADAR} />
+        </svg>
+        <div style={{ position: "absolute", left: 170, top: 146, fontSize: 60 }}>⛈️</div>
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: 226,
+            textAlign: "center",
+            fontFamily: FONT_HEAD,
+            fontSize: 40,
+            whiteSpace: "nowrap",
+            color: GOLD,
+            textShadow: `0 4px 0 ${C.ink}`,
+            opacity: frame >= fPro + 4 ? 1 : 0.12,
+          }}
+        >
+          SOLO PROPONE DESVÍOS
+        </div>
+      </div>
+      <TargetMark at={fDes + 2} size={360} color={GOLD} light="#ffffff" style={{ left: 770 - 180, top: 920 - 180 }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1112 }}>
+        <Pill at={fDes + 6} size={36} border="#ffffff" glow={AB}>
+          👤 Y DECIDE <span style={{ color: GOLD }}>UNA PERSONA</span>
+        </Pill>
+      </div>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 5. MI OPINIÓN — «que se tomen su tiempo; prefiero un Bond pulido a uno con prisas»: reloj de arena, «UN BOND» y
-//    «PULIDO» metálico; «NO UNO CON PRISAS» tachado
+// 5. MI OPINIÓN — «que ayude la IA, pero que decida siempre un humano»: el núcleo neuronal 3D de la IA («LA IA: AYUDA»)
+//    y «DECIDE» metálico con «SIEMPRE UN HUMANO»
 // =====================================================================
 const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("opinion", q, startMs, n);
-  const fTom = w("tomen") - 2;
-  const fBon = w("bond") - 2;
-  const fPul = w("pulido") - 2;
-  const fPri = w("prisas") - 2;
-  const shP = useShake(fPul + 2, 9, 12);
-  const sand = frame < fTom + 10 ? 0 : lerp(frame, fTom + 10, dur, 0, 0.85, Easing.bezier(0.3, 0.1, 0.4, 1));
-  const strike = interpolate(frame, [fPri + 2, fPri + 8], [0, 1], { ...clamp, easing: EASE_MOVE });
+  const fAyu = w("ayude") - 2;
+  const fDec = w("decida") - 2;
+  const fSie = w("siempre") - 2;
+  const fHum = w("humano") - 2;
+  const shP = useShake(fDec + 2, 9, 12);
   return (
     <AbsoluteFill
       style={{
         translate: `${shP.x}px ${shP.y}px`,
-        scale: String(punch(frame, fps, fPul + 2, 0.03)),
+        scale: String(punch(frame, fps, fDec + 2, 0.03)),
       }}
     >
       <AbsoluteFill style={{ filter: "blur(3px)", scale: "1.05" }}>
-        <UhdPhoto dir={IMG} name="gadgets" dur={dur} zoom={[1.15, 1.28]} par={[0, 0]} dim={0.58} tint={PK} />
+        <UhdPhoto dir={IMG} name="radar" dur={dur} zoom={[1.15, 1.28]} par={[0, 0]} dim={0.58} tint={AB} />
       </AbsoluteFill>
       <AiImageNote top={192} />
       <Bar active={3} />
@@ -776,11 +802,11 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
             fontFamily: FONT_HEAD,
             fontSize: 62,
             color: "#fff",
-            background: PK,
+            background: AB,
             padding: "0 32px 4px 14px",
             borderRadius: 16,
             rotate: "2deg",
-            boxShadow: `0 8px 0 ${C.ink}, 0 0 44px ${PK}`,
+            boxShadow: `0 8px 0 ${C.ink}, 0 0 44px ${AB}`,
           }}
         >
           <div
@@ -797,85 +823,52 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
           MI OPINIÓN
         </div>
       </div>
-      {/* el reloj de arena: «que se tomen su tiempo» */}
+      {/* la IA (núcleo neuronal 3D): ayuda */}
       <div
         style={{
           position: "absolute",
-          left: 240,
-          top: 360,
-          width: 600,
-          height: 340,
-          background: "radial-gradient(closest-side, rgba(20,6,13,0.72), rgba(20,6,13,0))",
+          left: 190,
+          top: 350,
+          width: 700,
+          height: 420,
+          background: "radial-gradient(closest-side, rgba(6,11,24,0.7), rgba(6,11,24,0))",
         }}
       />
-      <div
-        style={{
-          position: "absolute",
-          left: 540 - 105,
-          top: 366,
-          scale: String(popSpring(frame, fps, 2)),
-          rotate: `${interpolate(frame, [fTom, fTom + 10], [0, 180], { ...clamp, easing: EASE_MOVE }) + 180}deg`,
-        }}
-      >
-        <Hourglass p={sand} w={210} />
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 700 }}>
-        <Pill at={fTom} size={44} border={GOLD_L} glow={GOLD}>
-          ⏳ QUE SE TOMEN <span style={{ color: GOLD }}>SU TIEMPO</span>
+      <Stage3D top={340} height={430} fov={30} camera={[0, 0, 10]} fade={0} accent={AB} light={AB_L}>
+        <Hero3D at={-4} spin={0.012} float={0.05} turn={-1.0} flips={[fAyu + 2]}>
+          <NeuralCore3D at={-4} accent={AB} light={AB_L} radius={2.05} />
+        </Hero3D>
+      </Stage3D>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 790 }}>
+        <Pill at={fAyu} size={50} border={AB_L} glow={AB}>
+          🤖 LA IA: <span style={{ color: AB_L }}>QUE AYUDE</span>
         </Pill>
       </div>
-      {/* «prefiero un Bond pulido» */}
+      {/* «pero que decida siempre un humano» */}
       <div
         style={{
           position: "absolute",
           left: 0,
           right: 0,
-          top: 800,
+          top: 890,
           display: "flex",
           justifyContent: "center",
-          alignItems: "center",
-          gap: 26,
-          opacity: frame >= fBon ? 1 : 0,
+          opacity: frame >= fDec ? 1 : 0,
         }}
       >
-        <div
-          style={{
-            fontFamily: FONT_HEAD,
-            fontSize: 84,
-            color: "#fff",
-            textShadow: `0 6px 0 ${C.ink}, 0 0 30px ${PK}`,
-            scale: String(popSpring(frame, fps, fBon)),
-          }}
-        >
-          ✅ UN BOND
-        </div>
-        <div style={{ position: "relative", opacity: frame >= fPul ? 1 : 0 }}>
-          <Starburst at={fPul + 2} r={200} color={GOLD_L} />
-          <Slam at={fPul} from={2.2} dur={6}>
-            <MetalText text="PULIDO" size={124} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={fPul + 6} glow={PK} />
+        <div style={{ position: "relative" }}>
+          <Starburst at={fDec + 2} r={240} color={GOLD_L} />
+          <Slam at={fDec} from={2.2} dur={6}>
+            <MetalText text="DECIDE" size={140} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={fDec + 6} glow={AB} />
           </Slam>
         </div>
       </div>
-      <Shockwave at={fPul + 2} x={700} y={870} color={GOLD_L} max={360} width={16} />
-      <Sparks at={fPul + 2} x={700} y={870} n={20} seed="vj19o" speed={20} colors={["#FFFFFF", GOLD_L, PK_L]} />
-      {/* «a uno con prisas», tachado */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1010 }}>
-        <Pill at={fPri} size={46} border={NO_L} glow={NO}>
-          <span style={{ position: "relative" }}>
-            ❌ UNO <span style={{ color: NO_L }}>CON PRISAS</span>
-            <span
-              style={{
-                position: "absolute",
-                left: 64,
-                top: "52%",
-                height: 7,
-                width: `${strike * 76}%`,
-                background: NO,
-                borderRadius: 4,
-                rotate: "-4deg",
-              }}
-            />
-          </span>
+      <Shockwave at={fDec + 2} x={540} y={960} color={GOLD_L} max={420} width={18} />
+      <Sparks at={fDec + 2} x={540} y={960} n={22} seed="ia20o" speed={20} colors={["#FFFFFF", GOLD_L, AB_L]} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1090 }}>
+        <Pill at={fSie} size={46} border={YES_L} glow={YES}>
+          👤 SIEMPRE
+          <span style={{ color: YES_L, opacity: frame >= fHum ? 1 : 0.12 }}>UN HUMANO</span>
         </Pill>
       </div>
     </AbsoluteFill>
@@ -883,28 +876,27 @@ const Opinion: React.FC<SceneProps> = ({ startMs, dur }) => {
 };
 
 // =====================================================================
-// 6. CIERRE — «¿Te pillarías la secuela el primer día? Te leo en comentarios» (el casino), la claqueta 3D vuelve a dar el
-//    golpe en «secuela», toque en SÍ y en NO
+// 6. CIERRE — «¿Te subirías a un avión guiado por una IA? Te leo en comentarios» (el avión sobre las nubes), el avión 3D
+//    sobre el radar, toque en SÍ y en NO
 // =====================================================================
 const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const w = (q: string, n = 0) => wordF("cierre", q, startMs, n);
-  const fSec = w("secuela") - 4;
-  const fPri = w("primer") - 6;
-  const fDia = w("dia") - 4;
+  const fGui = w("guiado") - 4;
+  const fIa = w("ia") - 4;
   const fTe = w("leo") - 6;
   const fCom = w("comentarios");
-  const tapA = fDia + 8; // toca el SÍ
+  const tapA = fIa + 8; // toca el SÍ
   const tapB = tapA + 12; // y el NO: no elegimos por ti
-  const tx = frame < tapA ? lerp(frame, fDia - 2, tapA - 2, 960, 300, EASE_MOVE) : lerp(frame, tapA + 4, tapB - 2, 300, 780, EASE_MOVE);
-  const ty = frame < tapA ? lerp(frame, fDia - 2, tapA - 2, 1250, 1000, EASE_MOVE) : 1000;
+  const tx = frame < tapA ? lerp(frame, fIa - 2, tapA - 2, 960, 300, EASE_MOVE) : lerp(frame, tapA + 4, tapB - 2, 300, 780, EASE_MOVE);
+  const ty = frame < tapA ? lerp(frame, fIa - 2, tapA - 2, 1250, 1000, EASE_MOVE) : 1000;
   const press = (t: number) => interpolate(frame, [t - 2, t, t + 3, t + 9], [1, 0.86, 1.08, 1], clamp);
   const sh = useShake(fTe, 8, 12);
-  const line2 = Math.max(2, fPri);
+  const line2 = Math.max(2, fGui);
   return (
     <AbsoluteFill style={{ translate: `${sh.x}px ${sh.y}px` }}>
-      <UhdPhoto dir={IMG} name="casino" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.6} tint={PK} />
+      <UhdPhoto dir={IMG} name="crucero" dur={dur} zoom={[1.1, 1.22]} par={[22, -22]} dim={0.6} tint={AB} />
       <AiImageNote top={192} />
       <Bar active={4} />
       <div
@@ -917,12 +909,12 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
         }}
       >
         <MaskLine delay={0} size={84} shadow={C.ink} style={{ paddingTop: 22, marginTop: -22 }}>
-          ¿Te pillarías la secuela
+          ¿Te subirías a un avión
         </MaskLine>
         <MaskLine
           delay={line2}
           size={84}
-          color={PK_L}
+          color={AB_L}
           shadow={C.ink}
           style={{
             paddingTop: 22,
@@ -930,27 +922,17 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
             opacity: frame > line2 ? 1 : 0,
           }}
         >
-          el primer día?
+          guiado por una IA?
         </MaskLine>
       </div>
-      {/* la claqueta 3D: vuelve a dar el golpe en «secuela» */}
-      <div
-        style={{
-          position: "absolute",
-          left: 190,
-          top: 450,
-          width: 700,
-          height: 420,
-          background: "radial-gradient(closest-side, rgba(20,6,13,0.78), rgba(20,6,13,0))",
-        }}
-      />
-      <Stage3D top={450} height={420} fov={30} camera={[0, 0.3, 10]} fade={0} accent={PK} light={PK_L}>
-        <Hero3D at={-4} spin={0} sway={0.35} float={0.05} turn={-1.0} scale={1.1}>
-          <Clapper3D at={-4} clap={fSec + 2} accent={PK} />
+      {/* el avión 3D sobre el radar */}
+      <Radar cx={540} cy={668} r={190} at={-10} />
+      <Stage3D top={460} height={420} fov={30} camera={[0, 0, 10]} fade={0} accent={AB} light={AB_L}>
+        <Hero3D at={-4} spin={0} sway={0.35} float={0.06} tilt={-0.3} turn={-1.2} rotation={[0, 0, 0.4]}>
+          <Logo3D slug="avion" size={2.8} />
         </Hero3D>
-        <Glow3D color={PK} size={7} position={[0, 0, -1.2]} opacity={0.45} />
+        <Glow3D color={AB} size={6} position={[0, 0, -1.4]} opacity={0.4} />
       </Stage3D>
-      <Shockwave at={fSec + 2} x={540} y={660} color={PK_L} max={340} width={16} />
       <div
         style={{
           position: "absolute",
@@ -990,7 +972,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
       </div>
       <Shockwave at={tapA} x={300} y={995} color={YES_L} max={260} width={18} />
       <Shockwave at={tapB} x={780} y={995} color={NO_L} max={260} width={18} />
-      {frame >= fDia - 2 && frame < tapB + 16 ? (
+      {frame >= fIa - 2 && frame < tapB + 16 ? (
         <Tap x={tx} y={ty} down={(frame >= tapA - 2 && frame < tapA + 4) || (frame >= tapB - 2 && frame < tapB + 4)} opacity={interpolate(frame, [tapB + 8, tapB + 16], [1, 0], clamp)} />
       ) : null}
       {[0, 1, 2].map((k) => {
@@ -1031,11 +1013,11 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
               fontSize: 76,
               lineHeight: 1.15,
               color: "#fff",
-              background: PK,
+              background: AB,
               padding: "0 30px 4px",
               borderRadius: 16,
               rotate: "-2deg",
-              boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${PK}`,
+              boxShadow: `0 10px 0 ${C.ink}, 0 0 50px ${AB}`,
             }}
           >
             TE LEO EN COMENTARIOS
@@ -1068,7 +1050,7 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
           opacity: lerp(frame, 10, 20, 0, 0.8),
         }}
       >
-        Fuentes: IO Interactive (comunicado, 18 dic. 2026); VGC, Gematsu, GamesRadar y Nintendo Life
+        Fuentes: The New York Times (18 dic. 2026); CTV News, Gizmodo, Simple Flying y One Mile at a Time; respuesta de la FAA
       </div>
     </AbsoluteFill>
   );
@@ -1079,8 +1061,8 @@ const Cierre: React.FC<SceneProps> = ({ startMs, dur }) => {
 // =====================================================================
 export const Thumbnail: React.FC = () => (
   <AbsoluteFill style={{ background: BG }}>
-    <UhdPhoto dir={IMG} name="coche" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.42} tint={PK} />
-    <AbsoluteFill style={{ boxShadow: "inset 0 0 260px 60px rgba(255,46,136,0.28)" }} />
+    <UhdPhoto dir={IMG} name="torre" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0.42} tint={AB} />
+    <AbsoluteFill style={{ boxShadow: "inset 0 0 260px 60px rgba(11,132,243,0.28)" }} />
     <div
       style={{
         position: "absolute",
@@ -1111,55 +1093,31 @@ export const Thumbnail: React.FC = () => (
         style={{
           marginTop: 18,
           fontFamily: FONT_HEAD,
-          fontSize: 62,
+          fontSize: 66,
           letterSpacing: "0.04em",
           color: "#FFFFFF",
-          textShadow: `0 5px 0 ${C.ink}, 0 0 34px ${PK}`,
+          textShadow: `0 5px 0 ${C.ink}, 0 0 34px ${AB}`,
         }}
       >
-        IO INTERACTIVE CONFIRMA
+        EE. UU. ESTUDIA QUE
       </div>
-      <div style={{ marginTop: -6 }}>
-        <MetalText text="007" size={250} top="#FFFFFF" mid={GOLD_L} bot={GOLD} shineAt={-100} glow={PK} />
-      </div>
-      <div
-        style={{
-          marginTop: -10,
-          fontFamily: FONT_HEAD,
-          fontSize: 92,
-          letterSpacing: "0.04em",
-          color: PK_L,
-          textShadow: `0 6px 0 ${C.ink}, 0 0 34px ${PK}`,
-        }}
-      >
-        FIRST LIGHT
+      <div style={{ marginTop: -4 }}>
+        <MetalText text="UNA IA" size={190} top="#FFFFFF" mid={AB_L} bot={AB} shineAt={-100} glow={AB} />
       </div>
     </div>
-    <div
-      style={{
-        position: "absolute",
-        left: 100,
-        top: 800,
-        width: 880,
-        height: 380,
-        background: "radial-gradient(closest-side, rgba(20,6,13,0.82), rgba(20,6,13,0))",
-      }}
-    />
-    <Stage3D left={40} top={800} width={1000} height={380} fov={30} camera={[0, 0.3, 10]} fade={0} accent={PK} light={PK_L}>
-      <Hero3D at={-60} spin={0} float={0} position={[-1.9, 0, 0]} rotation={[0.05, 0.35, 0]}>
-        <Clapper3D at={-60} clap={-40} accent={PK} />
+    <Radar cx={540} cy={940} r={215} at={-37} />
+    <Stage3D left={40} top={730} width={1000} height={420} fov={30} camera={[0, 0.2, 10]} fade={0} accent={AB} light={AB_L}>
+      <Hero3D at={-60} spin={0} float={0} tilt={-0.3} rotation={[0, 0.25, 0.4]}>
+        <Logo3D slug="avion" size={3.1} />
       </Hero3D>
-      <Hero3D at={-60} spin={0} float={0} position={[2.1, -0.1, 0.2]} rotation={[0.05, -0.35, 0]}>
-        <Trophy3D at={-60} accent={PK} />
-      </Hero3D>
-      <Glow3D color={PK} size={8} position={[0, 0, -1.4]} opacity={0.5} />
+      <Glow3D color={AB} size={7} position={[0, 0, -1.4]} opacity={0.45} />
     </Stage3D>
     <div
       style={{
         position: "absolute",
         left: 0,
         right: 0,
-        top: 1200,
+        top: 1180,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -1169,24 +1127,27 @@ export const Thumbnail: React.FC = () => (
       <div
         style={{
           fontFamily: FONT_HEAD,
-          fontSize: 86,
+          fontSize: 82,
           lineHeight: 1.1,
           color: "#fff",
-          background: PK,
+          background: AB,
           padding: "0 36px 6px",
           borderRadius: 24,
           rotate: "-3deg",
           border: `6px solid ${C.ink}`,
-          boxShadow: `0 14px 0 ${C.ink}, 0 0 80px ${PK}aa`,
+          boxShadow: `0 14px 0 ${C.ink}, 0 0 80px ${AB}aa`,
           whiteSpace: "nowrap",
         }}
       >
-        ¡TENDRÁ SECUELA!
+        ¿DIRIJA LOS AVIONES?
       </div>
       <div
         style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 16,
           fontFamily: FONT_HEAD,
-          fontSize: 58,
+          fontSize: 54,
           lineHeight: 1.12,
           color: C.ink,
           background: GOLD_GRAD,
@@ -1197,7 +1158,9 @@ export const Thumbnail: React.FC = () => (
           whiteSpace: "nowrap",
         }}
       >
-        🕵️ JAMES BOND VUELVE
+        📰 SEGÚN
+        <BrandLogo slug="newyorktimes" size={56} color={C.ink} />
+        THE NEW YORK TIMES
       </div>
     </div>
     <div
@@ -1214,7 +1177,7 @@ export const Thumbnail: React.FC = () => (
         opacity: 0.8,
       }}
     >
-      VIDEOJUEGOS · EN MENOS DE 1 MINUTO
+      NOTICIA IA · EN MENOS DE 1 MINUTO
     </div>
     <AiImageNote top={1662} text="IMAGEN DE FONDO GENERADA CON IA" />
   </AbsoluteFill>
@@ -1226,7 +1189,7 @@ export const SCENES: SceneDef[] = [
     key: "lema",
     firstSeg: "lema",
     C: Lema,
-    Enter: irisIn,
+    Enter: warpIn,
     overlap: TEAR,
     sfx: null,
   },
@@ -1234,7 +1197,7 @@ export const SCENES: SceneDef[] = [
     key: "dato",
     firstSeg: "dato",
     C: Dato,
-    Enter: irisBack,
+    Enter: scanBack,
     overlap: TEAR,
     sfx: null,
   },
@@ -1242,7 +1205,7 @@ export const SCENES: SceneDef[] = [
     key: "util",
     firstSeg: "util",
     C: Util,
-    Enter: irisIn,
+    Enter: warpIn,
     overlap: TEAR,
     sfx: null,
   },
@@ -1250,7 +1213,7 @@ export const SCENES: SceneDef[] = [
     key: "opinion",
     firstSeg: "opinion",
     C: Opinion,
-    Enter: irisBack,
+    Enter: scanBack,
     overlap: TEAR,
     sfx: null,
   },
@@ -1258,74 +1221,58 @@ export const SCENES: SceneDef[] = [
     key: "cierre",
     firstSeg: "cierre",
     C: Cierre,
-    Enter: irisIn,
+    Enter: warpIn,
     overlap: TEAR,
     sfx: null,
   },
 ];
 
 const CUT_SFX: Record<string, string> = {
-  lema: TRANS_SFX.iris,
-  dato: TRANS_SFX.iris,
-  util: TRANS_SFX.iris,
-  opinion: TRANS_SFX.iris,
-  cierre: TRANS_SFX.iris,
+  lema: TRANS_SFX.warp,
+  dato: TRANS_SFX.scan,
+  util: TRANS_SFX.warp,
+  opinion: TRANS_SFX.scan,
+  cierre: TRANS_SFX.warp,
 };
 
 export const SfxCues: React.FC = () => {
   const at = (segId: string, q: string, n = 0) => wordF(segId, q, 0, n);
-  const cTap = at("cierre", "dia") + 4; // = tapA de la escena (fDia + 8, con fDia = dia - 4)
-  const dCard = Math.max(sceneF("dato") + 78, at("dato", "pero") - 2);
-  const hClap = at("hook", "secuela"); // = golpe de la claqueta (fSec + 2, con fSec = secuela - 2)
-  const cClap = at("cierre", "secuela") - 2; // = golpe de la claqueta del cierre (fSec + 2, con fSec = secuela - 4)
-  const uPad = Math.max(sceneF("util") + Math.max(0, at("util", "util") - sceneF("util")) + 100, at("util", "switch") - 2);
+  const cTap = at("cierre", "ia") + 4; // = tapA de la escena (fIa + 8, con fIa = ia - 4)
+  const dStamp = Math.max(at("dato", "emergencias") + 10, at("dato", "faa") - 6); // = stampFrom de la escena
   return (
     <>
-      {/* gancho: iris + golpe, «007», «First Light», la claqueta («secuela»), «IO Interactive lo confirma», «James Bond vuelve» */}
+      {/* gancho: escáner + golpe, avión, «IA», «DIRIGIENDO AVIONES», «SEGÚN THE NEW YORK TIMES», «¡LA FAA YA LO ESTUDIA!» */}
       <Sfx at={0} src="boom" volume={0.45} />
-      <Sfx at={0} src={TRANS_SFX.iris} volume={0.42} />
-      <Sfx at={2} src="impact" volume={0.42} />
-      <Sfx at={4} src="pop" volume={0.24} />
-      <Sfx at={at("hook", "first") - 2} src="whoosh" volume={0.26} />
-      <Sfx at={hClap - 8} src="riser" volume={0.2} />
-      <Sfx at={hClap} src="stamp" volume={0.44} />
-      <Sfx at={hClap + 1} src="impact" volume={0.3} />
-      <Sfx at={at("hook", "io") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("hook", "confirma") - 2} src="ding" volume={0.24} />
-      <Sfx at={at("hook", "james") - 2} src="pop" volume={0.26} />
-      <Sfx at={at("hook", "volvera") - 2} src="blip" volume={0.24} />
-      {/* corte «iris» (diafragma) en cada cambio de escena */}
+      <Sfx at={0} src={TRANS_SFX.scan} volume={0.42} />
+      <Sfx at={2} src="pop" volume={0.26} />
+      <Sfx at={at("hook", "ia") - 8} src="riser" volume={0.2} />
+      <Sfx at={at("hook", "ia")} src="impact" volume={0.44} />
+      <Sfx at={at("hook", "dirigir") - 2} src="whoosh" volume={0.3} />
+      <Sfx at={at("hook", "segun") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("hook", "new") - 2} src="blip" volume={0.26} />
+      <Sfx at={at("hook", "faa") - 2} src="stamp" volume={0.34} />
+      {/* cortes «warp» y «scan» en cada cambio de escena */}
       {Object.entries(CUT_SFX).map(([id, src]) => (
         <Sfx key={id} at={sceneF(id) - 1} src={src} volume={0.5} />
       ))}
       <Sfx at={at("lema", "menos") - 2} src="stamp" volume={0.45} />
       <Sfx at={at("lema", "minuto")} src="ding" volume={0.28} />
-      <Sfx at={sceneF("dato") + 12} src="stamp" volume={0.4} />
-      <Sfx at={at("dato", "primero") - 2} src="pop" volume={0.26} />
-      <Sfx at={at("dato", "supera") - 4} src="shimmer" volume={0.3} />
-      <Sfx at={at("dato", "5")} src="impact" volume={0.4} />
-      <Sfx at={at("dato", "5") + 2} src="cash" volume={0.26} />
-      <Sfx at={at("dato", "copias") - 2} src="pop" volume={0.26} />
-      <Sfx at={dCard} src="whoosh" volume={0.3} />
-      <Sfx at={at("dato", "fecha") - 2} src="blip" volume={0.28} />
-      <Sfx at={at("dato", "plataformas") - 2} src="stamp" volume={0.32} />
-      <Sfx at={at("util", "esta") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("util", "ps5") - 2} src="tick" volume={0.32} />
-      <Sfx at={at("util", "xbox") - 2} src="tick" volume={0.32} />
-      <Sfx at={at("util", "pc") - 2} src="tick" volume={0.32} />
-      <Sfx at={at("util", "switch") - 2} src="pop" volume={0.32} />
-      <Sfx at={uPad} src="whoosh" volume={0.22} />
-      <Sfx at={at("util", "18") - 2} src="impact" volume={0.34} />
-      <Sfx at={at("util", "marzo")} src="ding" volume={0.26} />
+      <Sfx at={sceneF("dato") + 4} src="shimmer" volume={0.24} />
+      <Sfx at={at("dato", "gran") - 2} src="riser" volume={0.22} />
+      <Sfx at={at("dato", "gran") + 2} src="pop" volume={0.28} />
+      <Sfx at={at("dato", "humanos") - 2} src="pop" volume={0.3} />
+      <Sfx at={at("dato", "emergencias") - 2} src="blip" volume={0.32} />
+      <Sfx at={dStamp + 12} src="stamp" volume={0.42} />
+      <Sfx at={at("util", "util") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("util", "vuelas") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("util", "nada") - 2} src="stamp" volume={0.36} />
+      <Sfx at={at("util", "hoy") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("util", "propone") - 2} src="scan" volume={0.26} />
+      <Sfx at={at("util", "desvios") - 2} src="ding" volume={0.26} />
       <Sfx at={at("opinion", "opinion") - 2} src="pop" volume={0.3} />
-      <Sfx at={at("opinion", "tomen") - 2} src="whoosh" volume={0.26} />
-      <Sfx at={at("opinion", "tomen") + 8} src="tick" volume={0.3} />
-      <Sfx at={at("opinion", "bond") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("opinion", "pulido") - 2} src="impact" volume={0.38} />
-      <Sfx at={at("opinion", "pulido")} src="shimmer" volume={0.3} />
-      <Sfx at={at("opinion", "prisas") - 2} src="pop" volume={0.28} />
-      <Sfx at={at("opinion", "prisas") + 2} src="slash" volume={0.26} />
-      <Sfx at={cClap} src="stamp" volume={0.36} />
+      <Sfx at={at("opinion", "ayude") - 2} src="pop" volume={0.28} />
+      <Sfx at={at("opinion", "decida") - 2} src="impact" volume={0.38} />
+      <Sfx at={at("opinion", "siempre") - 2} src="pop" volume={0.28} />
       <Sfx at={cTap} src="pop" volume={0.36} />
       <Sfx at={cTap + 12} src="pop" volume={0.36} />
       <Sfx at={at("cierre", "leo") - 6} src="impact" volume={0.35} />
