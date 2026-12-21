@@ -396,6 +396,7 @@ Trucos aprendidos
 - Barras o torres con puntuaciones: el eje empieza en 0 (`K_H`), aunque la diferencia se vea pequeña; el número lo cuenta.
 - Memoria: `img.sh` usa ~8 GB; no saques fotogramas 3D con varios navegadores a la vez (el 21 dic el sistema mató el generador). Las fotos ya hechas (`*_base.png`) se aprovechan con `imagegen/gen.py … --names a,b --only up`.
 - Un fotograma 3D a tamaño real tarda 1,5-3 s con `swangle`: cuenta 10-20 min de render.
+- Titulares con tilde (Í, É, Á, Ó): `MetalText` y `MaskLine` ya la pintan entera (hasta el 21 dic salía cortada). Sube unos 0,2 × tamaño por encima de la línea: deja ese hueco libre y pon la nota de «generado con IA» en `top={160}`.
 - Subtítulos sobre un mundo claro o lleno de reflejos: pon `capShade(k)` (está en ese ejemplo: una banda oscura muy suave, 0,45-0,55) justo encima del mundo, y sube los pedestales para que los logos reflejados caigan por debajo de los subtítulos.
 
 ## Efectos estilo GTA (en todos los vídeos)

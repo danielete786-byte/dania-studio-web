@@ -205,12 +205,18 @@ export const MetalText: React.FC<{ text: string; size: number; top: string; mid:
           <div style={{ ...base, position: "absolute", left: split, top: 0, color: "#22e4ff", opacity: 0.85, mixBlendMode: "screen" }}>{text}</div>
         </>
       ) : null}
+      {/* da el tamaño; el texto pintado va encima con 0,22em más de alto: `background-clip: text` solo pinta dentro de la caja y cortaba las tildes (Í, É, Á) */}
+      <div style={{ ...base, visibility: "hidden" }}>{text}</div>
       <div
         style={{
           ...base,
-          position: "relative",
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: "-0.22em",
+          paddingTop: "0.22em",
           color: "transparent",
-          backgroundImage: `linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 60%), linear-gradient(180deg, ${top} 0%, ${mid} 55%, ${bot} 100%)`,
+          backgroundImage: `linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 60%), linear-gradient(180deg, ${top} 0%, ${top} 17.5%, ${mid} 62.9%, ${bot} 100%)`,
           backgroundSize: "300% 100%, 100% 100%",
           backgroundPosition: `${interpolate(p, [0, 1], [100, 0])}% 0, 0 0`,
           backgroundRepeat: "no-repeat",

@@ -151,22 +151,25 @@ export const MaskLine: React.FC<{
 }> = ({ children, delay, size = 120, color = C.white, shadow = C.pink, font = FONT_HEAD, style }) => {
   const frame = useCurrentFrame();
   const p = ramp(frame, delay, 9);
+  const pad = Math.round(size * 0.22); // sitio para las tildes: sin él, la máscara corta la Í, la É, la Á…
   return (
-    <div style={{ overflow: "hidden", paddingBottom: 8, ...style }}>
-      <div
-        style={{
-          fontFamily: font,
-          fontSize: size,
-          lineHeight: 1.02,
-          color,
-          textTransform: "uppercase",
-          letterSpacing: "-0.01em",
-          translate: `0 ${interpolate(p, [0, 1], [110, 0])}%`,
-          textShadow: `6px 6px 0 ${shadow}`,
-          whiteSpace: "nowrap",
-        }}
-      >
-        {children}
+    <div style={style}>
+      <div style={{ overflow: "hidden", paddingBottom: 8, paddingTop: pad, marginTop: -pad }}>
+        <div
+          style={{
+            fontFamily: font,
+            fontSize: size,
+            lineHeight: 1.02,
+            color,
+            textTransform: "uppercase",
+            letterSpacing: "-0.01em",
+            translate: `0 ${interpolate(p, [0, 1], [130, 0])}%`,
+            textShadow: `6px 6px 0 ${shadow}`,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -332,12 +335,12 @@ export const TopBar: React.FC<{ active: number; label?: React.ReactNode; total?:
 };
 
 // ---------------- Subtítulos palabra a palabra ----------------
-// Una página nunca junta dos frases: se corta al cambiar de bloque del guion o tras una pausa de más de 0,6 s
+// Una página nunca junta dos frases: se corta al cambiar de bloque del guion, tras un punto o tras una pausa de más de 0,6 s
 // (createTikTokStyleCaptions solo mira cuánto dura la página, no la pausa hasta la palabra siguiente).
 const segOf = (ms: number) => TL.segments.reduce((k, s, i) => (ms >= s.startMs - 200 ? i : k), 0);
 const chunks = TL.words.reduce<(typeof TL.words)[]>((acc, w, i) => {
   const prev = TL.words[i - 1];
-  if (!prev || segOf(w.startMs) !== segOf(prev.startMs) || w.startMs - prev.endMs > 600) acc.push([w]);
+  if (!prev || segOf(w.startMs) !== segOf(prev.startMs) || w.startMs - prev.endMs > 600 || /[.?!]$/.test(prev.text)) acc.push([w]);
   else acc[acc.length - 1].push(w);
   return acc;
 }, []);

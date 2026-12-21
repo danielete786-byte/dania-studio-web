@@ -138,7 +138,8 @@ const Tap: React.FC<{ x: number; y: number; down: boolean; opacity: number }> = 
     <path d="M 40 20 a 13 13 0 0 1 26 0 V 74 l 6 -1 a 12 12 0 0 1 14 9 l 5 0 a 12 12 0 0 1 13 9 l 4 0 a 12 12 0 0 1 12 13 l -2 26 a 34 34 0 0 1 -34 32 H 68 a 34 34 0 0 1 -28 -15 L 14 108 a 12 12 0 0 1 18 -16 l 8 8 Z" fill="#fff" stroke="#1b120d" strokeWidth={7} strokeLinejoin="round" />
   </svg>
 );
-const Note: React.FC<{ text?: string }> = ({ text = "FONDO GENERADO CON IA" }) => <AiImageNote top={184} align="right" text={text} />;
+/** `top` 160: por encima de las tildes del titular (en el gancho, 184: ahí la fecha ocupa ese sitio). */
+const Note: React.FC<{ text?: string; top?: number }> = ({ text = "FONDO GENERADO CON IA", top = 160 }) => <AiImageNote top={top} align="right" text={text} />;
 const vignette = (k = 0.7) => <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(12,5,3,${k}) 0%, rgba(12,5,3,0) 26%, rgba(12,5,3,0) 60%, rgba(12,5,3,${k * 1.1}) 78%, rgba(12,5,3,${k * 1.15}) 100%)` }} />;
 
 /** Banda oscura y difusa detrás de los subtítulos (y 1290-1470): se pone encima del mundo 3D para apagar los reflejos. */
@@ -252,7 +253,7 @@ const Hook: React.FC<SceneProps> = ({ dur }) => {
       <WhiteFlash at={HK.opus} peak={0.5} dur={8} />
       <WhiteFlash at={HK.lead + 1} peak={0.3} dur={6} />
       <HookBadge label="ÚLTIMA HORA" date="21 DIC 2026" />
-      <Note />
+      <Note top={184} />
       <Title text="ANTHROPIC LANZA" at={-6} size={128} top={222} out={HK.lead - 4} shine={4} />
       {f < HK.opus + 2 ? (
         <div style={{ position: "absolute", left: 130, right: 130, top: 384, fontFamily: MONO, fontWeight: 700, fontSize: 34, color: CLAY_XL, opacity: interpolate(f, [HK.opus - 3, HK.opus + 2], [1, 0], clamp), textShadow: "0 2px 8px #000" }}>
@@ -866,8 +867,7 @@ const HOPS: [number, number][] = [
   [4, 1],
   [OP.n1 + 2, 2],
   [OP.cambia + 2, 0],
-  [OP.mes - 9, 1],
-  [OP.mes + 2, 2],
+  [OP.mes - 2, 2], // de lado a lado: si se para en el centro, tapa «CASI CADA MES»
   [OP.elige - 3, 0],
 ];
 const crownAt = (f: number): { p: V3; land: number } => {
