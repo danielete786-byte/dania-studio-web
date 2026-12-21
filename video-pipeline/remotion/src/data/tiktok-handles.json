@@ -82,7 +82,12 @@
   "faa": "sin comprobar: la web de la FAA (faa.gov) no se puede cargar desde aquí y no hay anuncio oficial de su cuenta de TikTok (20 dic. 2026)",
   "newyorktimes": "sin comprobar: nytimes.com no se puede cargar desde aquí para confirmar su cuenta de TikTok (20 dic. 2026)",
   "circana": "sin comprobar: circana.com no está entre los sitios a los que llega este entorno y no hay anuncio oficial de su cuenta de TikTok (20 dic. 2026)",
-  "scientificamerican": "sin comprobar: scientificamerican.com no está entre los sitios a los que llega este entorno (21 dic. 2026)"
+  "scientificamerican": "sin comprobar: scientificamerican.com no está entre los sitios a los que llega este entorno (21 dic. 2026)",
+  "destinyrising": "sin comprobar: la web oficial del juego (NetEase) no está entre los sitios a los que llega este entorno (21 dic. 2026)",
+  "netease": "sin comprobar: la web oficial de NetEase Games no está entre los sitios a los que llega este entorno (21 dic. 2026)",
+  "bungie": "sin comprobar: bungie.net no está entre los sitios a los que llega este entorno (21 dic. 2026)",
+  "notebookcheck": "sin comprobar: notebookcheck.net no está entre los sitios a los que llega este entorno (21 dic. 2026)",
+  "gamereactor": "sin comprobar: gamereactor.eu no está entre los sitios a los que llega este entorno (21 dic. 2026)"
  },
  "ap": {
   "handle": "@apnews",

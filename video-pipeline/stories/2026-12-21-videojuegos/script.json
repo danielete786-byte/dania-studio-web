@@ -1,0 +1,23 @@
+{
+ "display": [
+  {"spoken": "Net Ís", "display": "NetEase"},
+  {"spoken": "Déstini Ráising", "display": "Destiny: Rising"},
+  {"spoken": "Déstini", "display": "Destiny"},
+  {"spoken": "veinticuatro", "display": "24"},
+  {"spoken": "veintidós", "display": "22"},
+  {"spoken": "ocho", "display": "8:00"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "Net Ís cierra Déstini Ráising, el Déstini para móviles, menos de dos años después de salir."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "dato", "gap": 0.3, "text": "Ya lo han quitado de las tiendas, no se puede comprar nada dentro y los servidores se apagan en febrero."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: si lo juegas, la última temporada llega el veinticuatro de diciembre, y el cierre es el veintidós de febrero a las ocho, hora de España."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: otro aviso de que, en los juegos como servicio, nada es para siempre."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Te gastarías dinero en un juego que puede cerrar? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "movil": "a smartphone lying face up on a dark wet table, its glossy black screen turned off with a thin crack, pink neon rim light, rain droplets, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "servidores": "a dark server room with long rows of racks where the status lights are switching off one by one, a few red warning lights, haze, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "ciudad": "an abandoned futuristic science fiction city at dusk, empty streets, overgrown ruined towers, pink and violet sky, drifting dust, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ }
+}
