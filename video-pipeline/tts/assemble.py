@@ -9,6 +9,8 @@ script.json admite:
   {"segments": [{"id", "text", "gap"}...],
    "display":  [{"spoken": "setenta y cinco mil", "display": "75.000"}, {"spoken": "Juang", "display": "Huang"}]}
 "display" cambia cómo se ESCRIBE en los subtítulos lo que se DICE (cifras, nombres escritos fonéticamente...).
+"tempo" (opcional, global o por segmento; p. ej. 1.06) acelera la locución sin cambiar el tono (WSOLA de ffmpeg): sirve
+para ajustar un guion que se pasa por poco del máximo. Hasta ~1.1 no se nota.
 """
 import sys, os, json, re, subprocess, difflib
 import numpy as np
@@ -35,6 +37,15 @@ def score(r):
     return r["sim"] * 10 - abs(r["wps"] - 3.1)
 
 
+def stretch(y, k):
+    """Cambia la velocidad (k > 1 = más rápido) sin cambiar el tono."""
+    if abs(k - 1) < 0.004:
+        return y
+    p = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={k}", "-f", "f32le", "-"],
+                       input=y.astype(np.float32).tobytes(), stdout=subprocess.PIPE, check=True)
+    return np.frombuffer(p.stdout, dtype=np.float32).copy()
+
+
 # ---------- elegir tomas y montar ----------
 parts = [np.zeros(int(LEAD * SR), dtype=np.float32)]
 segments, t = [], LEAD
@@ -45,6 +56,7 @@ for it in items:
     best = max(cands, key=lambda k: score(cands[k]))
     print(f"{it['id']:>10} -> {best}  sim={cands[best]['sim']} wps={cands[best]['wps']}")
     y, _ = librosa.load(os.path.join(STORY, "takes", best), sr=SR)
+    y = stretch(y, float(it.get("tempo", data.get("tempo", 1) if isinstance(data, dict) else 1)))
     f = int(0.008 * SR)
     y[:f] *= np.linspace(0, 1, f)
     y[-f:] *= np.linspace(1, 0, f)

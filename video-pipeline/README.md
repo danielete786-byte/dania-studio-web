@@ -22,14 +22,17 @@ render.sh     render final + audio a -14 LUFS + subtítulos .srt
 yt-ligero.sh  copia ligera (< 7 MB) del vídeo final para subirlo a YouTube (paso 8)
 x-video.sh    copia del vídeo final lista para X (720×1266, H.264 High, AAC, < 10 MB) para publicarla con Typefully (paso 10)
 youtube/      comentarios-respondidos.json: comentarios de YouTube ya revisados por la tarea de respuestas (paso 9)
-tts/          gen.py, assemble.py, numwords.py, fix_timeline.py, audio_fx.py, make_srt.py, voice/ref.wav
+tts/          gen.py, assemble.py, numwords.py, fix_timeline.py, audio_fx.py, score.py (música a medida), make_srt.py, voice/ref.wav
 imagegen/     gen.py (RealVisXL V5 Lightning + Real-ESRGAN x4 + Depth Anything V2, en CPU), detext.py (borra textos inventados)
 remotion/     plantilla: src/scenes.tsx (la historia), src/news.tsx (piezas comunes y BrandLogo), src/fx.tsx (kit del estilo v2),
               src/transitions.tsx (cortes y marcas de cada tema), src/models3d.tsx (modelos 3D tematizados, Three.js),
+              src/print3d.tsx + src/props3d.tsx (estilo v3: mundos 3D a pantalla completa, impresión 3D, texto y atrezo en 3D),
               src/photo.tsx (fotos UHD con parallax 2.5D), src/tools/logos.mjs + src/data/logos.json (logos reales),
+              src/tools/glyphs.py + src/data/anton-glyphs.json (contornos de Anton para el texto en 3D),
               src/theme.ts (color), src/cabecera.tsx (cabecera animada del perfil de TikTok)
 remotion/examples/   escenas de vídeos ya hechos; modelos del estilo v2: mh-wilds-switch2-v2-scenes.tsx (estructura)
-              y openai-ingresos-scenes.tsx (tematizado: transiciones de bolsa, logos reales, modelos 3D y fotos UHD)
+              y openai-ingresos-scenes.tsx (tematizado: transiciones de bolsa, logos reales, modelos 3D y fotos UHD);
+              estilo v3: claude-opus-5-6-scenes.tsx (todas las escenas son mundos 3D a pantalla completa)
 stories/      una carpeta por vídeo (no se suben a git, salvo el ejemplo)
 ```
 
@@ -75,6 +78,10 @@ Reglas:
 - **Publicación útil** (ver [Publicación útil](#publicación-útil-tiktok)): al menos un **detalle útil** concreto (cifra,
   fecha y hora de España, precio, plataforma, dónde verlo o cómo conseguirlo, qué cambia para el jugador o el usuario) y
   una **opinión sincera** corta y marcada como tal («Mi opinión: …»), con un **consejo práctico** si encaja.
+- Si la voz se pasa de 35 s por poco, no recortes datos: añade `"tempo"` (global, junto a `segments`, o en un bloque; 1.04-1.14
+  suena natural) y `assemble.py` la acelera sin cambiar el tono (`atempo`). Baja también los `gap` a 0.14-0.2.
+- **Música a medida** (opcional, ver paso 3): clave `"musica"` con el ambiente de cada bloque, p. ej.
+  `{"hook": "intro", "lema": "tension", "ranking": "drop", "polemica": "oscuro", "util": "brillo", "cierre": "final"}`.
 - Si `stories/<fecha>-<categoría>` ya existe (un vídeo hecho a mano ese día), no la sobrescribas: elige otra noticia y
   usa la carpeta `<fecha>-<categoría>-2`.
 - **Fotos UHD**: añade al mismo `script.json` la clave `"imagenes"` con 3-4 prompts en inglés (escenarios u objetos del
@@ -97,7 +104,12 @@ Revisa la salida: cada toma muestra `sim` (fidelidad según Whisper) y la transc
   `HF_HUB_OFFLINE=1 ~/.video-venv/bin/python tts/gen.py stories/<carpeta> 2 <id>` y vuelve a lanzar `./voice.sh`… o solo
   `~/.video-venv/bin/python tts/assemble.py stories/<carpeta> remotion` y `tts/audio_fx.py`.
 - `sim` baja un poco cuando Whisper escribe cifras: mira la transcripción, no solo el número.
-- `TOTAL` debe ser **≤ 35 s**. Si te pasas, recorta el guion.
+- `TOTAL` debe ser **≤ 35 s**. Si te pasas, usa `tempo` o recorta el guion.
+- **Banda sonora a medida** (5 s de cómputo, siempre DESPUÉS de `voice.sh` y de `audio_fx.py`, que escriben su propia base):
+  `~/.video-venv/bin/python tts/score.py stories/<carpeta> remotion 120` compone sobre los tiempos reales de la locución
+  (intro, tensión, drop, groove, juego, oscuro, brillo, camino, final), con golpes en cada corte y hueco para la voz, y
+  sustituye `public/sfx/music.wav`. Pon `MUSIC_GAIN = 1.2` en `theme.ts` (con la base genérica, 1). Objetivo: la música,
+  14-20 dB por debajo de la voz mientras habla.
 
 ### 4. Escenas → `remotion/src/scenes.tsx` (+ `theme.ts`)
 - Pon el color de la categoría en `remotion/src/theme.ts`.
@@ -125,7 +137,7 @@ Reglas de diseño:
 ```bash
 ./still.sh 0 60 150 300 450 600 750 900      # elige fotogramas de cada escena y de los momentos clave
 ```
-Incluye cada corte entre escenas (fotogramas `sceneF(id)` −1, +4, +8 y +14) y el último fotograma. Para ver a mitad de corte las 7 transiciones del kit: `COMP=Transiciones ./still.sh 26 66 106 146 186 226 266` (glitch, bars, pixel, scan, iris, warp, slash). Para ver los 15 modelos 3D: `COMP=Modelos3D ./still.sh 30 75 120 165 210 255 300 345` y `390 435 480 525 570 615 660`. Abre `remotion/out/sheet.jpg` (herramienta Read) y corrige: texto que se sale, solapes, cosas tapadas por los subtítulos, escenas vacías demasiado tiempo.
+Incluye cada corte entre escenas (fotogramas `sceneF(id)` −1, +4, +8 y +14) y el último fotograma. Para ver a mitad de corte las 11 transiciones del kit: `COMP=Transiciones ./still.sh 26 66 106 146 186 226 266 306 346 386 426` (glitch, bars, pixel, scan, iris, warp, slash, print, portal, tape, curtain). Para ver los 15 modelos 3D: `COMP=Modelos3D ./still.sh 30 75 120 165 210 255 300 345` y `390 435 480 525 570 615 660`. Abre `remotion/out/sheet.jpg` (herramienta Read) y corrige: texto que se sale, solapes, cosas tapadas por los subtítulos, escenas vacías demasiado tiempo.
 
 ### 6. Render
 ```bash
@@ -317,13 +329,17 @@ Desde el 4 dic 2026 **todos los vídeos (IA y videojuegos)** siguen el estilo de
    | Filtraciones, rumores, retrasos, informes, demandas | `scan` | una línea de escáner barre la pantalla | `CircleMark` | `scan` |
    | Cine, series, tráileres, vídeo o imagen generativa | `iris` | diafragma hexagonal de cámara | `CircleMark` | `shutter` |
    | Espacio, ciencia ficción, robots, velocidad | `warp` | túnel circular con líneas de velocidad y destello | `TargetMark` | `warp` |
+   | Diseño, 3D, fabricación, obras, «se construye» | `print` | un cabezal de impresora 3D imprime la escena nueva capa a capa; `-1`: desde arriba | `PrintSparks` | `print` |
+   | Después del lema (o de un aro, un reloj, una lente) | `portal` | un aro incandescente crece y deja ver la escena siguiente; nace donde diga `PORTAL` (coincide con `RingTimer3D`) | `Shockwave` | `warp` |
+   | Polémicas, prohibiciones, bloqueos, retrasos, obras | `tape` | cintas de obra negras y naranjas cruzan la pantalla | — | `barrier` |
+   | Opinión, debates, galas, «¿quién gana?» | `curtain` | telón que se cierra y se abre | `Crown3D` | `whoosh` |
    | Acción, monstruos, terror, peleas | `slash` | garras y arañazos (`makeSlashEnter`, `tearClip`, `SlashStrokes`) | `SlashMark` | `slash` |
 
    Las garras (`slash`) ya **no** son el corte por defecto: solo cuando la noticia va de eso.
 5. **Una metáfora visual por escena**, sincronizada palabra a palabra con `wordF`: una sala que se llena (4/4), un radar que encuentra dispositivos, cartas que se voltean, una ruta que se dibuja, un contador… Algo pasa cada 1-2 s, siempre con su sonido.
 6. **2 efectos gta-fx traducidos al español en cada vídeo** (sección siguiente): un título de misión o rótulo en el dato principal (`45-objective-line` variant 1 «NUEVA MISIÓN · …», `11-news-chyron`, `26-stat-counter`) y el sello `40-leak-stamp` sobre la afirmación oficial («CONFIRMADO · Fuente: <quién> · <fecha real del comunicado>»; «RUMOR» si lo es). Acortados a 2,3-5 s y sin tapar los subtítulos ni el protagonista.
 7. **Cierre interactivo**: la pregunta con `MaskLine`, botones SÍ/NO con un toque animado que pulsa uno (onda + chispas + check), «TE LEO EN COMENTARIOS» con `Slam`, `CommentBubble` con burbujas y las fuentes al pie (y≈1236).
-8. **Sonido en cada evento** con `Sfx`: `boom`, `impact`, `whoosh`, `pop`, `ding`, `lock`, `stamp`, `shimmer`, `tick`, `cash`, `riser`, los de las transiciones (`glitch`, `bars`, `blip`, `scan`, `shutter`, `warp`, `slash`) y `roar` para monstruos (sintetizados por `tts/audio_fx.py`), a volumen 0,25-0,5: siempre por debajo de la voz.
+8. **Sonido en cada evento** con `Sfx`: `boom`, `impact`, `whoosh`, `pop`, `ding`, `lock`, `stamp`, `shimmer`, `tick`, `cash`, `riser`, los de las transiciones (`glitch`, `bars`, `blip`, `scan`, `shutter`, `warp`, `slash`, `print`), los de objetos (`printing`, `snap`, `collapse`, `barrier`, `magic`, `crown`) y `roar` para monstruos (sintetizados por `tts/audio_fx.py`), a volumen 0,25-0,5: siempre por debajo de la voz.
 9. **Miniatura a juego**: el mismo mundo + el **logo real** + titular `MetalText` con la marca del tema (`ArrowMark`, `TargetMark`, `CircleMark`, `PixelBurst`…; `SlashMark` solo en acción o monstruos) + el objeto protagonista + cinta amarilla con el dato + chip.
 10. **Cero datos inventados para lucir un efecto**: si no hay cifra, el contador muestra «+» o un icono; la fecha de un sello es la del comunicado; sin logo en ningún paquete (`logos.mjs` avisa con ✗) → nombre escrito.
 11. **Revisión y archivo**: hojas de contacto de cada escena y de cada corte antes de `./render.sh`; después copia el `scenes.tsx` final a `remotion/examples/<slug>-scenes.tsx` y súbelo con el guion.
@@ -353,6 +369,25 @@ Desde el 5 dic 2026: *«quiero que cree modelos en 3D tematizados también con i
 - El logo real en 3D va en el gancho (junto al titular) y en la miniatura; el modelo del tema, en la escena del dato o de la consecuencia.
 - Para colocar etiquetas 2D bajo un modelo (meses bajo cada pila, etc.), `project3D([x, y, z], { width, height, fov, camera })` da la posición en píxeles (cámara de frente, sin `lookAt`).
 - Render: WebGL por software (`remotion.config.ts` → `setChromiumOpenGlRenderer("swangle")`). Un fotograma con 3D tarda algo más: usa lienzos del tamaño justo. Muestrario: composición `Modelos3D`.
+
+## Estilo v3: mundos 3D a pantalla completa
+
+Estrenado el 21 dic 2026 con el especial de Claude Opus 5.6 (*«que sea lo mejor de todo lo que ya hemos hecho antes»*): `remotion/examples/claude-opus-5-6-scenes.tsx`. Cada escena es un **mundo 3D a pantalla completa con cámara en movimiento** encima de la foto UHD; los datos (títulos, etiquetas, notas) siguen en 2D. Úsalo en los especiales y, si da tiempo, en los diarios (basta con el gancho y una escena).
+
+**Mundo** (`remotion/src/print3d.tsx`)
+- `<World3D cam look fov warm cool env sunK bloom>`: lienzo 1080×1920 transparente, estudio de dos colores, luces y resplandor. `projectCam(punto, cam)` da el píxel de cualquier punto (para chispas y etiquetas). En la historia, `orbit(ángulo, distancia, altura, línea)` deja el suelo en la línea de pantalla que elijas: así se reserva sitio para el titular (y 220-345) y los subtítulos (y ≥ 1290).
+- `<Reflect3D>{(espejo) => …}</Reflect3D>`: suelo de cristal negro con reflejo. `<Bed3D>`: cama de impresión.
+- **Impresión 3D**: `usePrint(altura, brillo)` + `printable(material, u)` cortan cualquier modelo a la altura impresa, con capas, relleno y frente al rojo; `<Printer3D h x>` es la máquina y `<PrintSparks>` las chispas.
+- `<Text3D text size material mode="drop|flip|rise|none">`: letras de Anton extruidas que caen, giran o suben. Si falta un signo, añádelo en `src/tools/glyphs.py` y ejecútalo.
+
+**Atrezo** (`remotion/src/props3d.tsx`): `BrandLogo3D` (logo real; Claude lleva un tinte que compensa las luces cálidas), `LedCase3D` (vitrina que se imprime, se enciende y se despieza), `Jigsaw3D` (puzle con una foto: se monta y se cae, entero o por piezas), `Pointer3D`, `Barrier3D` + `DetourSign3D`, `Gift3D`, `Crown3D`, `Pedestal3D`, `PriceTag3D`, `RingTimer3D` (cronómetro), `Piece3D`, `Snow3D`, `Confetti3D`. Muestrario: composición `Taller3D`.
+
+Trucos aprendidos
+- Colores lavados: baja `sunK` (0,9-1,3) y `env` (0,55-0,7) antes de tocar los materiales. Texto negro sobre señales: `envMapIntensity` ≤ 0,3.
+- Nada de `LatheGeometry` para piezas con cantos vivos (parecen barriles): cilindros o extrusiones por separado.
+- Barras o torres con puntuaciones: el eje empieza en 0 (`K_H`), aunque la diferencia se vea pequeña; el número lo cuenta.
+- Memoria: `img.sh` usa ~8 GB; no saques fotogramas 3D con varios navegadores a la vez (el 21 dic el sistema mató el generador). Las fotos ya hechas (`*_base.png`) se aprovechan con `imagegen/gen.py … --names a,b --only up`.
+- Un fotograma 3D a tamaño real tarda 1,5-3 s con `swangle`: cuenta 10-20 min de render.
 
 ## Efectos estilo GTA (en todos los vídeos)
 

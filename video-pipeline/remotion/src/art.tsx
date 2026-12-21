@@ -286,12 +286,12 @@ export const Body: React.FC<{ h: number; fat: number; color?: string }> = ({ h, 
 };
 
 // ---------- Burbuja de comentario ----------
-export const CommentBubble: React.FC<{ w: number }> = ({ w }) => (
+export const CommentBubble: React.FC<{ w: number; color?: string }> = ({ w, color = C.pink }) => (
   <svg viewBox="0 0 200 180" width={w} height={w * 0.9}>
     <path d="M 20 20 H 180 Q 195 20 195 35 V 115 Q 195 130 180 130 H 80 L 40 170 L 48 130 H 20 Q 5 130 5 115 V 35 Q 5 20 20 20 Z" fill={C.white} />
-    <circle cx="60" cy="75" r="12" fill={C.pink} />
-    <circle cx="100" cy="75" r="12" fill={C.pink} />
-    <circle cx="140" cy="75" r="12" fill={C.pink} />
+    <circle cx="60" cy="75" r="12" fill={color} />
+    <circle cx="100" cy="75" r="12" fill={color} />
+    <circle cx="140" cy="75" r="12" fill={color} />
   </svg>
 );
 

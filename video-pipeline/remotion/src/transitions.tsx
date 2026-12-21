@@ -15,6 +15,11 @@
  *   Filtraciones, rumores, informes, leyes     "scan"    escáner de arriba / de abajo        CircleMark                   scan
  *   Cine, series, cámaras, móviles             "iris"    diafragma gira a un lado / otro     CircleMark                   shutter
  *   Espacio, ciencia, cohetes, satélites       "warp"    salto (igual en los dos)            TargetMark                   warp
+ *   Diseño, 3D, fabricación, robots que hacen   "print"   impresora 3D: de abajo arriba /      TargetMark                   print
+ *     cosas                                              de arriba abajo, capa a capa
+ *   Cualquiera (tras el cronómetro del lema)    "portal"  se atraviesa un aro de luz (PORTAL)   Shockwave                    warp
+ *   Polémicas, prohibiciones, retrasos          "tape"    cinta de obra que barre a dcha / izda  CircleMark                   barrier
+ *   Opinión, debates, galas, comparativas       "curtain" telón que se cierra y se abre          CircleMark                   whoosh
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
@@ -24,9 +29,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -277,7 +282,164 @@ const WarpEnter: React.FC<EP> = ({ children, color, light, start }) => {
   );
 };
 
-const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter };
+// ---------------------------------------------------------------- impresión 3D: la escena se fabrica capa a capa
+// (una sola copia de los hijos con un recorte escalonado: vale para escenas con lienzos 3D, que son caras de repetir)
+const PrintEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const ROW = 44;
+  const p = interpolate(f, [0, DONE - 1], [0.04, 1.08], { ...clamp, easing: Easing.bezier(0.42, 0, 0.62, 1) });
+  const front = Math.floor((p * H) / ROW) * ROW; // px ya impresos
+  const Y = (d: number) => (dir === 1 ? H - d : d); // distancia impresa → y de pantalla
+  const box = (d0: number, d1: number, x0: number, x1: number) => {
+    const a = Math.min(Y(d0), Y(d1));
+    const b = Math.max(Y(d0), Y(d1));
+    return `M${x0.toFixed(0)} ${a}H${x1.toFixed(0)}V${b}H${x0.toFixed(0)}Z`;
+  };
+  // las 4 filas de la punta se van rellenando desde lados alternos, como el recorrido de la boquilla
+  const widths = [0.92, 0.66, 0.4, 0.16].map((w, i) => Math.min(1, w + (random(`pr${f}-${i}`) - 0.5) * 0.12) * W);
+  const rows = widths.map((w, i) => ({ d0: front + i * ROW, d1: front + (i + 1) * ROW, x0: (f + i) % 2 ? W - w : 0, x1: (f + i) % 2 ? W : w }));
+  const clip = `path("${box(-40, front + 1, -20, W + 20)}${rows.map((r) => box(r.d0, r.d1, r.x0, r.x1)).join("")}")`;
+  const tip = rows[2];
+  const nx = (f + 2) % 2 ? tip.x0 : tip.x1;
+  const ny = Y(tip.d1);
+  const g = dir === 1 ? "180deg" : "0deg";
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: clip }}>
+        {children}
+        {/* las capas recientes aún están al rojo */}
+        <div style={{ position: "absolute", left: 0, right: 0, top: dir === 1 ? Y(front) - ROW * 4 : front - 420, height: 420 + ROW * 4, background: `linear-gradient(${g}, ${light}, ${color}cc 22%, ${color}55 50%, transparent)`, mixBlendMode: "screen" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: dir === 1 ? Y(front) - ROW * 4 : front - 620, height: 620 + ROW * 4, background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.34) 0 3px, transparent 3px 11px)", maskImage: `linear-gradient(${g}, #000, transparent)`, WebkitMaskImage: `linear-gradient(${g}, #000, transparent)` }} />
+      </AbsoluteFill>
+      {rows.map((r, i) => (
+        <div key={i} style={{ position: "absolute", left: r.x0, width: r.x1 - r.x0, top: (dir === 1 ? Y(r.d1) : Y(r.d1)) - 4, height: 8, borderRadius: 4, background: "#FFF4E4", boxShadow: `0 0 22px 6px ${light}, 0 0 60px 14px ${color}` }} />
+      ))}
+      {/* boquilla */}
+      <svg width={150} height={210} viewBox="0 0 150 210" style={{ position: "absolute", left: nx - 75, top: dir === 1 ? ny - 204 : ny - 6, scale: dir === 1 ? undefined : "1 -1", overflow: "visible" }}>
+        <rect x={28} y={0} width={94} height={104} rx={14} fill="#1c1614" stroke="#5d5048" strokeWidth={4} />
+        <circle cx={75} cy={50} r={27} fill="none" stroke={color} strokeWidth={7} />
+        <rect x={48} y={110} width={54} height={30} rx={5} fill="#6b6058" />
+        <path d="M 54 142 H 96 L 81 198 H 69 Z" fill="#F0B35A" stroke="#7a4d17" strokeWidth={3} />
+        <circle cx={75} cy={202} r={16} fill="#FFF4E4" style={{ filter: `drop-shadow(0 0 16px ${light}) drop-shadow(0 0 36px ${color})` }} />
+      </svg>
+      {Array.from({ length: 14 }, (_, k) => {
+        const a = random(`pa${k}-${f}`) * Math.PI * 2;
+        const r = 30 + random(`pd${k}-${f}`) * 170;
+        return <div key={k} style={{ position: "absolute", left: nx + Math.cos(a) * r, top: ny + Math.sin(a) * r * 0.8, width: 7, height: 7, borderRadius: 4, background: k % 2 ? "#FFF4E4" : light, boxShadow: `0 0 14px ${color}`, opacity: 1 - r / 230 }} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- portal: se atraviesa un aro de luz
+/** Centro y radio (px) del aro del que nace el portal: dibuja el cronómetro del lema con estas medidas y encajan. */
+export const PORTAL = { x: 540, y: 700, r: 268 };
+const PortalEnter: React.FC<EP> = ({ children, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const blurId = useSvgId("portalBlur");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const OPEN = 3;
+  const grow = interpolate(f, [OPEN, DONE - 1], [0, 1], { ...clamp, easing: Easing.bezier(0.55, 0, 0.85, 0.4) });
+  const ring = PORTAL.r + grow * 1180;
+  const r = f < OPEN ? (PORTAL.r * (f + 1)) / (OPEN + 0.4) : ring;
+  const w = 34 + grow * 120;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: `circle(${r.toFixed(1)}px at ${PORTAL.x}px ${PORTAL.y}px)` }}>
+        <AbsoluteFill style={{ scale: String(lerp(f, 0, DONE, 0.62, 1, Easing.bezier(0.3, 0, 0.3, 1))), transformOrigin: `${PORTAL.x}px ${PORTAL.y}px` }}>{children}</AbsoluteFill>
+        <AbsoluteFill style={{ background: `radial-gradient(circle ${ring.toFixed(0)}px at ${PORTAL.x}px ${PORTAL.y}px, transparent 62%, ${color}88 88%, ${light} 100%)`, mixBlendMode: "screen" }} />
+      </AbsoluteFill>
+      <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+        <defs>
+          <filter id={blurId} filterUnits="userSpaceOnUse" x={-200} y={-200} width={W + 400} height={H + 400}>
+            <feGaussianBlur stdDeviation="22" />
+          </filter>
+        </defs>
+        <circle cx={PORTAL.x} cy={PORTAL.y} r={ring + w / 2} fill="none" stroke={color} strokeWidth={w} filter={`url(#${blurId})`} />
+        <circle cx={PORTAL.x} cy={PORTAL.y} r={ring + 6} fill="none" stroke={light} strokeWidth={12} />
+        <circle cx={PORTAL.x} cy={PORTAL.y} r={ring + 10 + w * 0.55} fill="none" stroke="#FFF6EC" strokeWidth={5} strokeDasharray={`${26 + grow * 60} ${40 + grow * 90}`} transform={`rotate(${f * 9} ${PORTAL.x} ${PORTAL.y})`} opacity={0.85} />
+      </svg>
+      <SpeedLines cx={PORTAL.x} cy={PORTAL.y} opacity={0.9 * (1 - grow)} />
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- cinta de obra: dos cintas a rayas barren la pantalla
+const TapeEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const TILT = 300; // px que se adelanta el borde de arriba respecto al de abajo
+  const e = interpolate(f, [0, DONE - 1], [0, 1], { ...clamp, easing: Easing.bezier(0.5, 0, 0.45, 1) });
+  const x = -420 + e * (W + 900); // borde de la escena nueva (en el centro de la pantalla)
+  const mx = (v: number) => (dir === 1 ? v : W - v);
+  const clip = `polygon(${mx(-900)}px 0px, ${mx(x + TILT / 2)}px 0px, ${mx(x - TILT / 2)}px ${H}px, ${mx(-900)}px ${H}px)`;
+  const ang = (Math.atan2(TILT, H) * 180) / Math.PI;
+  const tape = (off: number, w: number, a: string, b: string, sp: number, k: number) => (
+    <div
+      key={k}
+      style={{
+        position: "absolute",
+        left: mx(x + off) - w / 2,
+        top: -200,
+        width: w,
+        height: H + 400,
+        rotate: `${dir * ang}deg`,
+        background: `repeating-linear-gradient(${dir * 45}deg, ${a} 0 58px, ${b} 58px 116px)`,
+        backgroundPosition: `0 ${f * sp}px`,
+        boxShadow: "0 0 60px 18px rgba(0,0,0,0.55), inset 0 0 0 5px rgba(255,255,255,0.25), inset 0 0 40px rgba(0,0,0,0.35)",
+      }}
+    />
+  );
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: clip }}>{children}</AbsoluteFill>
+      {tape(0, 210, color, "#17110d", 34, 0)}
+      {tape(230, 96, light, "#17110d", -46, 1)}
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- telón: se cierra sobre la escena anterior y se abre
+const CurtainEnter: React.FC<EP> = ({ children, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const SHUT = 5;
+  const c = f <= SHUT ? interpolate(f, [0, SHUT], [0.12, 1], { ...clamp, easing: Easing.bezier(0.2, 0.7, 0.4, 1) }) : interpolate(f, [SHUT + 1, DONE], [1, -0.06], { ...clamp, easing: Easing.bezier(0.5, 0, 0.75, 0.6) });
+  const w = c * (W / 2 + 6);
+  const fold = Math.max(16, 62 * Math.max(0.25, c)); // al recogerse, los pliegues se juntan
+  const panel = (side: 1 | -1) => (
+    <div
+      key={side}
+      style={{
+        position: "absolute",
+        [side === 1 ? "left" : "right"]: 0,
+        top: -20,
+        width: Math.max(0, w),
+        height: H + 40,
+        overflow: "hidden",
+        backgroundColor: color,
+        backgroundImage: `repeating-linear-gradient(${side * 90}deg, rgba(0,0,0,0.62) 0px, rgba(0,0,0,0.05) ${fold * 0.34}px, rgba(255,240,225,0.26) ${fold * 0.5}px, rgba(0,0,0,0.08) ${fold * 0.68}px, rgba(0,0,0,0.62) ${fold}px)`,
+        boxShadow: "0 0 70px 22px rgba(0,0,0,0.7)",
+      }}
+    >
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 96, background: `repeating-linear-gradient(90deg, ${light} 0 7px, rgba(60,30,10,0.9) 7px 12px)`, borderTop: `12px solid ${light}` }} />
+      <div style={{ position: "absolute", top: 0, bottom: 0, [side === 1 ? "right" : "left"]: 0, width: 16, background: `linear-gradient(90deg, ${light}, #fff6e8, ${light})`, opacity: 0.85 }} />
+    </div>
+  );
+  return (
+    <AbsoluteFill>
+      {f > SHUT ? <AbsoluteFill>{children}</AbsoluteFill> : <AbsoluteFill style={{ visibility: "hidden" }}>{children}</AbsoluteFill>}
+      {panel(1)}
+      {panel(-1)}
+    </AbsoluteFill>
+  );
+};
+const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).

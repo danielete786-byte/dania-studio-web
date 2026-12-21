@@ -5,6 +5,7 @@ import { FPS } from "./lib";
 import { FxPreview } from "./FxPreview";
 import { MODELS_FRAMES, ModelsPreview } from "./ModelsPreview";
 import { PREVIEW_FRAMES, TransPreview } from "./TransPreview";
+import { WORKSHOP_FRAMES, WorkshopPreview } from "./WorkshopPreview";
 import { Thumbnail } from "./scenes";
 import { Main, TOTAL_FRAMES } from "./Video";
 
@@ -19,6 +20,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Transiciones" component={TransPreview} durationInFrames={PREVIEW_FRAMES} fps={FPS} width={1080} height={1920} />
       {/* Muestrario de los modelos 3D tematizados (models3d.tsx) */}
       <Composition id="Modelos3D" component={ModelsPreview} durationInFrames={MODELS_FRAMES} fps={FPS} width={1080} height={1920} />
+      {/* Muestrario del taller 3D: impresión por capas, vitrina, puzle, barrera, regalo, corona (print3d.tsx, props3d.tsx) */}
+      <Composition id="Taller3D" component={WorkshopPreview} durationInFrames={WORKSHOP_FRAMES} fps={FPS} width={1080} height={1920} />
       <Composition id="FxPreview" component={FxPreview} durationInFrames={300} fps={FPS} width={1080} height={1920} defaultProps={{ name: "wanted" }} />
       {/* Cabecera animada del perfil de TikTok de DanIA Studio: bucle perfecto de 30 s, 16:9, sin audio (cabecera.tsx) */}
       <Composition id="Cabecera" component={CabeceraPerfil} durationInFrames={LOOP} fps={FPS} width={1920} height={1080} />

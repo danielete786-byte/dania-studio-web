@@ -8,7 +8,7 @@ import { TEAR } from "./fx";
 import { C, FONT_BODY, FONT_HEAD } from "./lib";
 import { ArrowMark, CircleMark, Glitchy, makeEnter, PixelBurst, TargetMark, TransKind } from "./transitions";
 
-export const PREVIEW_KINDS: TransKind[] = ["glitch", "bars", "pixel", "scan", "iris", "warp", "slash"];
+export const PREVIEW_KINDS: TransKind[] = ["glitch", "bars", "pixel", "scan", "iris", "warp", "slash", "print", "portal", "tape", "curtain"];
 const ENTERS = PREVIEW_KINDS.map((k, i) => makeEnter(k, i % 2 ? -1 : 1));
 export const PREVIEW_FRAMES = PREVIEW_KINDS.length * 40;
 

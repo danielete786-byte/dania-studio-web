@@ -399,6 +399,112 @@ def warp(d=0.8):
     return norm(simple_reverb(x, 0.35), 0.75)
 
 
+# ---------------------------------------------------------------- SFX del taller 3D (impresión, puzle, barrera, regalo, corona)
+def _servo(freqs, step=0.07, glide=0.35, grit=0.25):
+    """Motores paso a paso de una impresora: tono por tramos con armónicos y un poco de roce."""
+    n = int(step * SR)
+    out = []
+    ph = 0.0
+    prev = freqs[0]
+    for f in freqs:
+        k = np.minimum(1, np.linspace(0, 1 / glide, n))
+        fr = prev + (f - prev) * k
+        p = ph + np.cumsum(fr) / SR
+        ph = p[-1]
+        x = 0.5 * np.sin(2 * np.pi * p) + 0.28 * np.sign(np.sin(2 * np.pi * p)) + 0.18 * np.sin(4 * np.pi * p) + 0.12 * np.sin(6 * np.pi * p)
+        e = np.minimum(1, np.linspace(0, 8, n)) * np.minimum(1, np.linspace(6, 0.6, n))
+        out.append(x * e)
+        prev = f
+    y = np.concatenate(out)
+    y = y + grit * bp(rng.standard_normal(len(y)), 2500, 8000) * (0.6 + 0.4 * np.abs(y))
+    return bp(y, 160, 7500)
+
+
+def printt(d=0.6):
+    """Transición «print»: carrera del cabezal (servos que suben) + soplo caliente + chasquido final."""
+    sv = _servo([392, 523, 440, 659, 587, 784, 880], d / 7)
+    n = len(sv)
+    air = whoosh(n / SR, True)[:n]
+    x = 0.55 * sv * np.linspace(1, 0.55, n)
+    x[: len(air)] += 0.65 * air
+    c = tick(0.05)
+    i = int(0.42 * SR)
+    x[i:i + len(c)] += 0.7 * c
+    return norm(simple_reverb(x, 0.22), 0.62)
+
+
+def printing(d=2.4):
+    """Impresora trabajando y subiendo: servos en vaivén que suben de tono + fundido del plástico (siseo)."""
+    steps = int(d / 0.085)
+    fr = [(300 if k % 2 else 420) * (1 + 0.75 * k / steps) * (1.0 if k % 6 else 1.33) for k in range(steps)]
+    sv = _servo(fr, 0.085)
+    n = len(sv)
+    hiss = bp(rng.standard_normal(n), 3000, 11000) * (0.4 + 0.6 * np.abs(np.sin(np.pi * np.arange(n) / SR / 0.17)))
+    e = np.minimum(1, np.linspace(0, 12, n)) * np.minimum(1, np.linspace(10, 0, n))
+    return norm(simple_reverb((0.7 * sv + 0.22 * hiss) * e, 0.18), 0.5)
+
+
+def snap(d=0.16):
+    """Pieza que encaja: clic de cartón + golpecito de madera."""
+    tt = t(d)
+    c = bp(rng.standard_normal(len(tt)), 1400, 6500) * env_ad(len(tt), 0.0004, 55)
+    w = np.sin(2 * np.pi * np.cumsum(170 + 260 * np.exp(-tt * 90)) / SR) * env_ad(len(tt), 0.001, 22)
+    return norm(0.8 * c + 0.9 * w, 0.75)
+
+
+def collapse(d=1.1):
+    """Puzle que se desmorona: muchas piezas de cartón cayendo + tono que se hunde."""
+    tt = t(d)
+    x = np.zeros(len(tt))
+    s = snap()
+    for k in range(26):
+        i = int((0.02 + 0.8 * (k / 26) ** 0.8 + rng.uniform(0, 0.05)) * SR)
+        m = min(len(s), len(tt) - i)
+        x[i:i + m] += s[:m] * rng.uniform(0.25, 0.9)
+    f = 420 * np.exp(-tt * 2.4) + 60
+    low = np.sin(2 * np.pi * np.cumsum(f) / SR) * env_ad(len(tt), 0.01, 3.5)
+    return norm(simple_reverb(x + 0.55 * low, 0.3), 0.8)
+
+
+def barrier(d=1.0):
+    """Paso a nivel: dos campanadas de aviso y el brazo que cae."""
+    tt = t(d)
+    x = np.zeros(len(tt))
+    for s0, f in [(0.0, 740), (0.17, 622), (0.34, 740)]:
+        i = int(s0 * SR)
+        tl = np.arange(len(tt) - i) / SR
+        for r, g in [(1, 1), (2.0, 0.45), (2.98, 0.3), (4.2, 0.15)]:
+            x[i:] += g * np.sin(2 * np.pi * f * r * tl) * np.exp(-tl * (9 + 4 * r))
+    st_ = stamp(0.5)
+    i = int(0.42 * SR)
+    x[i:i + len(st_)] += 1.6 * st_[: len(x) - i]
+    return norm(simple_reverb(x, 0.3), 0.75)
+
+
+def magic(d=1.7):
+    """Regalo que se abre: acorde mayor de campanillas que sube, con brillo."""
+    tt = t(d)
+    x = np.zeros(len(tt))
+    for k, m in enumerate([72, 76, 79, 84, 88, 91, 96]):
+        i = int(k * 0.055 * SR)
+        tl = np.arange(len(tt) - i) / SR
+        for r, g in [(1, 1), (2, 0.35), (3.01, 0.18), (5.4, 0.08)]:
+            x[i:] += g * np.sin(2 * np.pi * note(m) * r * tl) * np.exp(-tl * (2.6 + 1.4 * r))
+    sh = shimmer(1.0)
+    x[: len(sh)] += 1.2 * sh
+    return norm(simple_reverb(x, 0.45, 0.65), 0.62)
+
+
+def crown(d=0.9):
+    """Corona que aterriza: golpe metálico brillante."""
+    tt = t(d)
+    x = np.zeros(len(tt))
+    for r, g, q in [(1, 1, 7), (1.503, 0.7, 8), (2.27, 0.5, 10), (3.41, 0.35, 13), (4.93, 0.2, 18)]:
+        x += g * np.sin(2 * np.pi * 1180 * r * tt) * np.exp(-tt * q)
+    x += 0.5 * hp(rng.standard_normal(len(tt)), 4000) * env_ad(len(tt), 0.0004, 70)
+    return norm(simple_reverb(x, 0.35, 0.6), 0.55)
+
+
 if __name__ == "__main__":
     out = sys.argv[1]
     dur = float(sys.argv[2])
@@ -409,6 +515,8 @@ if __name__ == "__main__":
                      ("glitch", glitch), ("shutter", shutter), ("cash", cash),
                      ("slash", slash), ("boom", boom), ("roar", roar), ("lock", lock), ("stamp", stamp),
                      ("tick", tick), ("shimmer", shimmer),
-                     ("blip", blip), ("scan", scan), ("bars", bars), ("warp", warp)]:
+                     ("blip", blip), ("scan", scan), ("bars", bars), ("warp", warp),
+                     ("print", printt), ("printing", printing), ("snap", snap), ("collapse", collapse), ("barrier", barrier),
+                     ("magic", magic), ("crown", crown)]:
         sf.write(f"{out}/{name}.wav", fn(), SR)
     print("ok")

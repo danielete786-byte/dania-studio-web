@@ -1,0 +1,34 @@
+{
+  "musica": {"hook": "intro", "lema": "tension", "ranking": "drop", "demo": "groove", "puzle": "juego", "polemica": "oscuro", "util": "brillo", "opinion": "camino", "cierre": "final"},
+  "display": [
+    {"spoken": "Clod", "display": "Claude"},
+    {"spoken": "cinco punto seis", "display": "5.6"},
+    {"spoken": "Chat yi pi ti", "display": "ChatGPT"},
+    {"spoken": "yi pi ti", "display": "GPT"},
+    {"spoken": "Yéminai", "display": "Gemini"},
+    {"spoken": "tres de enero", "display": "3 de enero"},
+    {"spoken": "tres de", "display": "3D"},
+    {"spoken": "cinco de cinco", "display": "5 de 5"},
+    {"spoken": "número uno", "display": "n.º 1"}
+  ],
+  "segments": [
+    {"id": "hook", "tempo": 1.14, "gap": 0.14, "text": "Anthropic lanza Clod Opus cinco punto seis, y ya lidera el ranking de inteligencia."},
+    {"id": "lema", "tempo": 1.0, "gap": 0.14, "text": "Te lo cuento en menos de un minuto."},
+    {"id": "ranking", "tempo": 1.04, "gap": 0.14, "text": "Supera a yi pi ti y a Yéminai sin subir de precio."},
+    {"id": "demo", "tempo": 1.1, "gap": 0.14, "text": "Diseña objetos en tres de, listos para imprimir."},
+    {"id": "puzle", "tempo": 1.12, "gap": 0.14, "text": "Montó un puzle con el ratón cinco de cinco veces. El anterior, ninguna."},
+    {"id": "polemica", "tempo": 1.14, "gap": 0.14, "text": "La polémica: si investigas cómo entrenar otra IA, te pasa al modelo anterior."},
+    {"id": "util", "tempo": 1.1, "gap": 0.14, "text": "Lo útil: hasta el tres de enero, los planes de pago rinden el doble."},
+    {"id": "opinion", "tempo": 1.04, "gap": 0.14, "text": "Mi opinión: el número uno cambia casi cada mes. Elige la que te sirva."},
+    {"id": "cierre", "tempo": 1.14, "gap": 0.0, "text": "¿Clod, Chat yi pi ti o Yéminai? Te leo en comentarios."}
+  ],
+  "imagenes": {
+    "taller": "macro photo of a modern 3D printer in a dark workshop at night, glowing orange heated nozzle above an empty black glass build plate, thin smoke, warm orange key light and subtle teal rim light, shallow depth of field, reflections on the glass plate, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+    "cumbre": "vast sea of clouds at sunrise seen from above with a few dark mountain peaks emerging, deep orange and peach light, long shadows, epic wide angle landscape, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+    "mesa": "dark concrete wall of a maker workshop at night above a wooden workbench, spools of orange filament and small tools out of focus at the bottom, warm lamp light from the left, large empty space in the center of the wall, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+    "globos": "colorful hot air balloons floating over a green valley with a winding river at golden hour, dramatic clouds, vivid saturated colors, sharp focus everywhere, photorealistic, ultra detailed, no people, no text, no logos",
+    "carretera": "empty wet asphalt road at night disappearing into thick fog, seen from low height, orange construction warning lights glowing at the roadside, puddle reflections, dark pine trees on both sides, moody volumetric light, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+    "navidad": "cozy dark wooden table at night in front of a window with snow falling outside, warm golden christmas lights bokeh, fir tree branches at the edges, empty table surface in the center, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+    "escenario": "empty dark theatre stage with three warm spotlights shining from above, volumetric haze, glossy black floor with reflections, dark orange curtains, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+  }
+}

@@ -10,6 +10,7 @@ import { AbsoluteFill, interpolate, Sequence, staticFile, useCurrentFrame, useVi
 import { Captions, Flash, Grain } from "./components";
 import { C, clamp, msToF, popSpring, seg, TL, wordMs } from "./lib";
 import { SCENES, SfxCues } from "./scenes";
+import { MUSIC_GAIN } from "./theme";
 
 const LEAD_MS = 160; // la imagen cambia un pelín antes que la voz
 export const TOTAL_FRAMES = msToF(TL.durationMs);
@@ -77,7 +78,7 @@ export const Main: React.FC = () => {
       <Captions />
       <Grain />
       <Audio src={staticFile("voice.wav")} volume={1} />
-      <Audio src={staticFile("sfx/music.wav")} volume={(f) => interpolate(f, music.xs, music.ys, clamp)} />
+      <Audio src={staticFile("sfx/music.wav")} volume={(f) => MUSIC_GAIN * interpolate(f, music.xs, music.ys, clamp)} />
       {scenes.slice(1).map((s, i) =>
         s.sfx === null ? null : (
           <Sequence key={s.key} from={Math.max(0, s.from - 6)} durationInFrames={60} layout="none">
