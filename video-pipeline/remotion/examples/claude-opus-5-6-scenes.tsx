@@ -1086,7 +1086,7 @@ const CUTS: [string, string, number][] = [
   ["lema", TRANS_SFX.print, 0.5],
   ["ranking", TRANS_SFX.portal, 0.5],
   ["demo", TRANS_SFX.print, 0.5],
-  ["puzle", TRANS_SFX.print, 0.5],
+  ["puzle", TRANS_SFX.print, 0.36],
   ["polemica", TRANS_SFX.tape, 0.5],
   ["util", TRANS_SFX.print, 0.5],
   ["opinion", TRANS_SFX.curtain, 0.5],
@@ -1145,7 +1145,7 @@ export const SfxCues: React.FC = () => {
       {cue("polemica", PO.inv + 14, "stamp", 0.42)}
       {cue("polemica", PO.ent + 10, "pop", 0.26)}
       {cue("polemica", PO.ia + 6, "pop", 0.26)}
-      {cue("polemica", PO.te - 4, "barrier", 0.5)}
+      {cue("polemica", PO.te - 4, "barrier", 0.34)}
       {cue("polemica", PO.te + 6, "whoosh", 0.32)}
       {cue("polemica", PO.mod + 1, "lock", 0.4)}
       {/* lo útil */}

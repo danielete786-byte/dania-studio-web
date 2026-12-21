@@ -18,11 +18,12 @@ setup.sh      instala Python (Qwen3-TTS + Whisper), descarga modelos (también l
 voice.sh      locución 2 tomas/frase -> mejor toma -> voz masterizada + tiempos por palabra + música
 img.sh        fotos hiperrealistas generadas con IA en ULTRA HD (2160×3840) + mapa de profundidad (imagegen/gen.py)
 still.sh      hoja de contacto de fotogramas para revisar (remotion/out/sheet.jpg)
-render.sh     render final + audio a -14 LUFS + subtítulos .srt
+render.sh     render final + mezcla con la voz siempre por encima (tts/mix.py, -14 LUFS) + subtítulos .srt + miniatura
 yt-ligero.sh  copia ligera (< 7 MB) del vídeo final para subirlo a YouTube (paso 8)
 x-video.sh    copia del vídeo final lista para X (720×1266, H.264 High, AAC, < 10 MB) para publicarla con Typefully (paso 10)
 youtube/      comentarios-respondidos.json: comentarios de YouTube ya revisados por la tarea de respuestas (paso 9)
-tts/          gen.py, assemble.py, numwords.py, fix_timeline.py, audio_fx.py, score.py (música a medida), make_srt.py, voice/ref.wav
+tts/          gen.py, assemble.py, numwords.py, fix_timeline.py, audio_fx.py, score.py (música a medida), mix.py (mezcla final), make_srt.py,
+              voice/ref.wav
 imagegen/     gen.py (RealVisXL V5 Lightning + Real-ESRGAN x4 + Depth Anything V2, en CPU), detext.py (borra textos inventados)
 remotion/     plantilla: src/scenes.tsx (la historia), src/news.tsx (piezas comunes y BrandLogo), src/fx.tsx (kit del estilo v2),
               src/transitions.tsx (cortes y marcas de cada tema), src/models3d.tsx (modelos 3D tematizados, Three.js),
@@ -144,6 +145,13 @@ Incluye cada corte entre escenas (fotogramas `sceneF(id)` −1, +4, +8 y +14) y 
 ./render.sh stories/<carpeta> <Nombre-Del-Video>
 ```
 Deja `stories/<carpeta>/<Nombre>.mp4`, `.srt` y `<Nombre>-miniatura.jpg`. Comprueba que la duración es ≤ 35 s y mira la miniatura con Read.
+
+El sonido lo mezcla `tts/mix.py`: lee los efectos de `SfxCues`, los suma fuera de Remotion y, mientras habla la voz, aparta la
+música y los efectos solo en la banda del habla (los golpes conservan el grave). Imprime el margen de la voz antes y después:
+la mediana debe pasar de 14 dB y casi ninguna palabra quedar por debajo de 4 dB; si alguna queda, mueve o baja ese efecto en
+`SfxCues`. Para oír la mezcla sin renderizar (5 s): `~/.video-venv/bin/python tts/mix.py remotion --wav remotion/out/mezcla.wav`.
+Para que los encuentre, los efectos van siempre como `<Sfx at src volume />` (o `<Sequence from><Audio/></Sequence>`) dentro de
+`SfxCues`, sin componentes propios por medio.
 
 ### 7. Entregar (solo se publica automáticamente en YouTube, paso 8, y en X, paso 10)
 Con **SendUserFile** (status `proactive`) envía el `.mp4`, el `.srt` y la **miniatura** `.jpg`. En el mensaje, en español:
@@ -388,6 +396,7 @@ Trucos aprendidos
 - Barras o torres con puntuaciones: el eje empieza en 0 (`K_H`), aunque la diferencia se vea pequeña; el número lo cuenta.
 - Memoria: `img.sh` usa ~8 GB; no saques fotogramas 3D con varios navegadores a la vez (el 21 dic el sistema mató el generador). Las fotos ya hechas (`*_base.png`) se aprovechan con `imagegen/gen.py … --names a,b --only up`.
 - Un fotograma 3D a tamaño real tarda 1,5-3 s con `swangle`: cuenta 10-20 min de render.
+- Subtítulos sobre un mundo claro o lleno de reflejos: pon `capShade(k)` (está en ese ejemplo: una banda oscura muy suave, 0,45-0,55) justo encima del mundo, y sube los pedestales para que los logos reflejados caigan por debajo de los subtítulos.
 
 ## Efectos estilo GTA (en todos los vídeos)
 
