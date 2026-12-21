@@ -1,0 +1,22 @@
+{
+ "display": [
+  {"spoken": "Suínerton Dáier", "display": "Swinnerton-Dyer"},
+  {"spoken": "eme i te", "display": "MIT"},
+  {"spoken": "Cléi", "display": "Clay"},
+  {"spoken": "sesenta", "display": "60"}
+ ],
+ "segments": [
+  {"id": "hook", "gap": 0.25, "text": "OpenAI dice que su IA ha resuelto un problema matemático de un millón de dólares."},
+  {"id": "lema", "gap": 0.3, "text": "Te lo cuento en menos de un minuto."},
+  {"id": "dato", "gap": 0.3, "text": "Es uno de los problemas del milenio, la conjetura de Birch y Suínerton Dáier, abierta desde los años sesenta. Y un matemático del eme i te ya ha comprobado por ordenador su versión formal."},
+  {"id": "util", "gap": 0.3, "text": "Lo útil: el millón aún no llega. El Instituto Cléi exige publicarla y esperar al menos dos años."},
+  {"id": "opinion", "gap": 0.3, "text": "Mi opinión: es enorme, pero hasta que la revisen los expertos, prudencia."},
+  {"id": "cierre", "gap": 0.0, "text": "¿Te fiarías de una demostración hecha por una IA? Te leo en comentarios."}
+ ],
+ "imagenes": {
+  "toro": "a glowing golden torus made of thin light filaments floating in a dark futuristic research hall, reflections on a black glossy floor, blue volumetric light, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "servidores": "a dark supercomputer data center aisle with rows of glowing blue server racks fading into mist, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "manuscrito": "a very tall stack of blank white paper pages on an old wooden desk in a dim study, warm brass desk lamp light, floating dust, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "medalla": "a heavy plain gold medal resting on dark blue velvet inside a museum glass case, dramatic spotlight, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no engravings"
+ }
+}
