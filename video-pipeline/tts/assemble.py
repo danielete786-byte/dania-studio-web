@@ -142,7 +142,8 @@ while i < len(orig):
     if hit:
         n, disp = hit
         tail = re.sub(r"^.*?([.,;:!?»]*)$", r"\1", orig[i + n - 1]["text"])
-        words.append({"text": disp + tail, "startMs": round(orig[i]["s"] * 1000), "endMs": round(orig[i + n - 1]["e"] * 1000)})
+        head = re.match(r"[¿¡«(]*", orig[i]["text"]).group()  # «¿Clod» -> «¿Claude»
+        words.append({"text": head + disp + tail, "startMs": round(orig[i]["s"] * 1000), "endMs": round(orig[i + n - 1]["e"] * 1000)})
         i += n
     else:
         o = orig[i]
