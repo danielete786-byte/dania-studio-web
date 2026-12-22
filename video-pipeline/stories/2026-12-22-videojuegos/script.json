@@ -1,0 +1,76 @@
+{
+ "display": [
+  {
+   "spoken": "Gánondorf",
+   "display": "Ganondorf"
+  },
+  {
+   "spoken": "Árbol Déku",
+   "display": "Árbol Deku"
+  },
+  {
+   "spoken": "Yutúb",
+   "display": "YouTube"
+  },
+  {
+   "spoken": "treinta de abril",
+   "display": "30 de abril"
+  },
+  {
+   "spoken": "dos mil veintisiete",
+   "display": "2027"
+  }
+ ],
+ "segments": [
+  {
+   "id": "hook",
+   "gap": 0.22,
+   "text": "Nintendo estrena el primer tráiler de la película de Zelda, y Gánondorf ya tiene cara."
+  },
+  {
+   "id": "lema",
+   "gap": 0.25,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "trifuerza",
+   "gap": 0.25,
+   "text": "Todo gira en torno a la Trifuerza: sabiduría para Zelda, valor para Link y poder para Gánondorf."
+  },
+  {
+   "id": "guinos",
+   "gap": 0.25,
+   "text": "Y hay guiños para fans: el Árbol Déku, la Espada Maestra y la luna carmesí."
+  },
+  {
+   "id": "util",
+   "gap": 0.25,
+   "text": "Lo útil: llega a los cines el treinta de abril de dos mil veintisiete, y el tráiler ya está en Yutúb."
+  },
+  {
+   "id": "opinion",
+   "gap": 0.25,
+   "text": "Mi opinión: empezar por la Trifuerza es un acierto, pero un buen tráiler no garantiza una buena película."
+  },
+  {
+   "id": "cierre",
+   "gap": 0.0,
+   "text": "¿Irás a verla al cine? Te leo en comentarios."
+  }
+ ],
+ "imagenes": {
+  "arbol": "a colossal ancient sacred tree with enormous twisted mossy roots and a gigantic trunk in the center of a misty enchanted forest clearing, golden sun rays through green leaves, floating glowing particles, low angle, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "luna": "a gigantic blood red full moon rising behind a dark medieval castle on a rocky hill at night, crimson mist and glowing red embers floating in the air, dramatic cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos",
+  "pedestal": "an ancient circular stone altar covered with moss in a sunlit forest clearing, a single strong golden light beam falling from above on the empty stone, small white flowers, floating dust, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ },
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "trifuerza": "drop",
+  "guinos": "juego",
+  "util": "brillo",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "tempo": 1.05
+}

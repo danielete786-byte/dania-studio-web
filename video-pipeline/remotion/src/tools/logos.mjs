@@ -6,6 +6,8 @@
  *   Forzar una fuente:    node src/tools/logos.mjs xbox=cib:xbox openai=logos:openai-icon claude=lobehub:claude-color
  *   Ver candidatos:       node src/tools/logos.mjs --buscar nintendo
  *
+ * Logos que faltan en los paquetes o están mal (p. ej. «nintendo», que en CoreUI es solo una N): src/data/logos-oficiales.json,
+ * con el SVG de la propia web de la marca; tienen prioridad.
  * Orden de búsqueda (el primero que exista; primero símbolos, que encajan junto a un texto):
  *   1. iconify «logos» <slug>-icon            (símbolos oficiales a color, CC0; muy completo en tecnología e IA)
  *   2. simple-icons <slug>                    (silueta de un color con el color de la marca; muchos de videojuegos)
@@ -25,13 +27,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const require = createRequire(path.join(ROOT, "package.json"));
 const OUT = path.join(ROOT, "src/data/logos.json");
 const LOBE = path.join(path.dirname(require.resolve("@lobehub/icons-static-svg/package.json")), "icons");
+const OFICIAL = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/logos-oficiales.json"), "utf8"));
 const SI = require("simple-icons");
 const SETS = Object.fromEntries(["logos", "cib", "mdi"].map((k) => [k, JSON.parse(fs.readFileSync(require.resolve(`@iconify-json/${k}/icons.json`), "utf8"))]));
 
 // alias útiles (marca → nombre en cada fuente)
 const ALIAS = {
   xbox: ["cib:xbox", "mdi:microsoft-xbox"],
-  nintendo: ["cib:nintendo"],
   nintendoswitch: ["cib:nintendo-switch", "mdi:nintendo-switch"],
   switch: ["cib:nintendo-switch", "mdi:nintendo-switch"],
   amazon: ["cib:amazon", "mdi:amazon"],
@@ -93,6 +95,7 @@ const fromLobe = (name) => {
 };
 const pick = (ref) => {
   const [src, name] = ref.split(":");
+  if (src === "oficial") return OFICIAL[name] ?? null;
   if (src === "logos" || src === "cib" || src === "mdi") return fromIconify(src, name);
   if (src === "si") return fromSimple(name);
   if (src === "lobehub") return fromLobe(name);
@@ -101,6 +104,7 @@ const pick = (ref) => {
 // primero los símbolos (cuadrados, encajan al lado de un texto); el logotipo ancho con letras solo si no hay símbolo
 // (fuérzalo con slug=logos:<nombre>, p. ej. nvidia=logos:nvidia)
 const candidates = (slug) => [
+  `oficial:${slug}`,
   ...(ALIAS[slug] || []),
   `logos:${slug}-icon`,
   `si:${slug}`,

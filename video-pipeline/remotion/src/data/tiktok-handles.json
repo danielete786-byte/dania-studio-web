@@ -1,5 +1,5 @@
 {
- "_nota": "Cuentas oficiales de TikTok COMPROBADAS para las menciones de las descripciones. Añade solo las confirmadas en la web o el centro de ayuda oficial de la empresa, o en el anuncio del propio medio, e indica dónde. Si no se puede confirmar, no se menciona.",
+ "_nota": "Cuentas oficiales de TikTok COMPROBADAS para las menciones de las descripciones. Añade solo las confirmadas en la web o el centro de ayuda oficial de la empresa, o en el anuncio del propio medio, e indica dónde. Si no se puede confirmar, no se menciona. Vía rápida: python3 src/tools/yt-enlaces.py <canal> lista los enlaces que la marca o el medio publica en su canal oficial de YouTube (comprueba que su web sale en la lista).",
  "openai": {
   "handle": "@openai",
   "fuente": "help.openai.com, «Verifying communications from OpenAI» (lista @OpenAI y @ChatGPT en TikTok)"
@@ -20,6 +20,30 @@
   "handle": "@007gameioi",
   "fuente": "enlace a TikTok en la web oficial del juego, 007firstlight.com (19 dic. 2026); vale para 007 First Light y su secuela"
  },
+ "ap": {
+  "handle": "@apnews",
+  "fuente": "anuncio de la propia AP «From the telegraph to TikTok» (oct. 2022, ds.svcs.associatedpress.com): cuenta @APNews"
+ },
+ "variety": {
+  "handle": "@varietymagazine",
+  "fuente": "variety.com, «Variety's 'Actors on Actors' Scores 35 Million TikTok Views» (2022), artículo del propio medio que enlaza su cuenta tiktok.com/@varietymagazine"
+ },
+ "rockstargames": {
+  "handle": "@rockstargames",
+  "fuente": "rockstargames.com, enlace a tiktok.com/@rockstargames en el pie de la web oficial (comprobado el 6 dic. 2026)"
+ },
+ "vandal": {
+  "handle": "@vandalonline",
+  "fuente": "ficha «Acerca de» de su canal oficial de YouTube (youtube.com/@vandal), que enlaza su web (vandal.elespanol.com) y esta cuenta de TikTok; comprobado el 22 dic. 2026 con src/tools/yt-enlaces.py"
+ },
+ "engadget": {
+  "handle": "@engadget",
+  "fuente": "ficha «Acerca de» de su canal oficial de YouTube (youtube.com/@Engadget), que enlaza su web (engadget.com) y esta cuenta de TikTok; comprobado el 22 dic. 2026 con src/tools/yt-enlaces.py"
+ },
+ "sonypicturesspain": {
+  "handle": "@sonypicturesspain",
+  "fuente": "ficha «Acerca de» del canal oficial de Sony Pictures España en YouTube (youtube.com/@SonyPicturesSpain, el que publicó el tráiler), que enlaza sonypictures.es y esta cuenta de TikTok; comprobado el 22 dic. 2026 con src/tools/yt-enlaces.py"
+ },
  "_no_mencionar": {
   "thehill": "sin comprobar: thehill.com no se pudo abrir desde aquí (13 dic. 2026)",
   "time": "sin comprobar: time.com no se pudo abrir desde aquí (13 dic. 2026)",
@@ -33,7 +57,7 @@
   "thegameawards": "sin comprobar: thegameawards.com no se pudo cargar desde aquí (403, 6 dic. 2026)",
   "geoffkeighley": "sin comprobar (6 dic. 2026)",
   "youtube": "sin comprobar: youtube.com y blog.youtube no se pudieron cargar desde aquí (7 dic. 2026)",
-  "techcrunch": "sin comprobar: techcrunch.com no se pudo cargar desde aquí (7 dic. 2026)",
+  "techcrunch": "sin comprobar: techcrunch.com no se pudo cargar desde aquí (7 dic. 2026); su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (22 dic. 2026)",
   "axios": "sin comprobar: axios.com no se pudo cargar desde aquí (7 dic. 2026)",
   "meta": "sin comprobar: about.fb.com (sala de prensa de Meta) no se pudo cargar desde aquí y no se encontró una cuenta oficial de TikTok confirmada por Meta (7 dic. 2026)",
   "reuters": "sin comprobar: reuters.com no se pudo cargar desde aquí y la búsqueda no encontró ningún anuncio de Reuters sobre su cuenta de TikTok (7 dic. 2026)",
@@ -42,7 +66,7 @@
   "dawnofwar4": "sin comprobar: @dawnofwar4 solo aparece en un listado no oficial; dawnofwar4.com no se pudo cargar desde aquí y las notas de prensa de Deep Silver consultadas no enlazan TikTok (7 dic. 2026)",
   "deepsilver": "sin comprobar: deepsilver.com no se pudo cargar desde aquí (7 dic. 2026)",
   "kingartgames": "sin comprobar: kingart-games.com no se pudo cargar desde aquí (7 dic. 2026)",
-  "gamesradar": "sin comprobar: gamesradar.com no se pudo cargar desde aquí (7 dic. 2026)",
+  "gamesradar": "sin comprobar: gamesradar.com no se pudo cargar desde aquí (7 dic. 2026); su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (22 dic. 2026)",
   "steam": "sin cuenta oficial de TikTok comprobada (7 dic. 2026); store.steampowered.com no se pudo abrir desde aquí (16 dic. 2026)",
   "steamdb": "sin cuenta oficial de TikTok comprobada (7 dic. 2026)",
   "nvidia": "sin comprobar: su página oficial «Find Us Online» (nvidia.com/en-us/contact/social) no muestra ninguna cuenta de TikTok en lo consultado y nvidia.com no se pudo cargar desde aquí (8 dic. 2026)",
@@ -54,14 +78,14 @@
   "gameinformer": "sin comprobar: gameinformer.com no se pudo cargar desde aquí (8 dic. 2026)",
   "noisypixel": "sin comprobar: noisypixel.net no se pudo cargar desde aquí (8 dic. 2026)",
   "capcom": "sin comprobar: capcom.com y residentevil.com no se pudieron cargar desde aquí (10 dic. 2026)",
-  "gematsu": "sin comprobar: gematsu.com no se pudo cargar desde aquí (10 dic. 2026)",
+  "gematsu": "sin comprobar: gematsu.com no se pudo cargar desde aquí (10 dic. 2026); su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (22 dic. 2026)",
   "gfinity": "sin comprobar: gfinityesports.com no se pudo cargar desde aquí (10 dic. 2026)",
   "dotesports": "sin comprobar: dotesports.com no se pudo cargar desde aquí (10 dic. 2026)",
   "google": "sin comprobar: about.google y blog.google no se pudieron cargar desde aquí (11 dic. 2026); vale también para Gemini y Google Workspace",
   "venturebeat": "sin comprobar (11 dic. 2026)",
   "2k": "sin comprobar: 2k.com no está entre los sitios accesibles desde aquí y la portada de la web de Take-Two (take2games.com, consultada el 12 dic. 2026) no enlaza ninguna cuenta de TikTok; vale también para BioShock",
   "taketwo": "sin comprobar: la portada de take2games.com no enlaza ninguna cuenta de TikTok (12 dic. 2026)",
-  "videogameschronicle": "sin comprobar: videogameschronicle.com no se pudo cargar desde aquí (12 dic. 2026)",
+  "videogameschronicle": "sin comprobar: videogameschronicle.com no se pudo cargar desde aquí (12 dic. 2026); su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (22 dic. 2026)",
   "gamespot": "sin comprobar (12 dic. 2026)",
   "screenrant": "sin comprobar: screenrant.com no se pudo cargar desde aquí (12 dic. 2026)",
   "activision": "sin comprobar: www.activision.com no se pudo abrir desde aquí (13 dic. 2026)",
@@ -70,7 +94,7 @@
   "goldmansachs": "sin comprobar: www.goldmansachs.com no está entre los sitios a los que se puede acceder desde aquí (14 dic. 2026)",
   "xbox": "sin comprobar: www.xbox.com y news.xbox.com no están entre los sitios a los que se puede acceder desde aquí (14 dic. 2026)",
   "halo": "sin comprobar: www.halowaypoint.com no está entre los sitios a los que se puede acceder desde aquí (14 dic. 2026); vale también para Halo Studios",
-  "nintendo": "sin comprobar: las webs oficiales (nintendo.com/us, /es-es y /en-gb) no enlazan ninguna cuenta de TikTok (15 dic. 2026); vale también para Metroid",
+  "nintendo": "sin comprobar: las webs oficiales (nintendo.com/us, /es-es y /en-gb) no enlazan ninguna cuenta de TikTok (15 dic. 2026); vale también para Metroid; sus canales oficiales de YouTube (@NintendoES y @NintendoAmerica) tampoco enlazan ninguna (22 dic. 2026)",
   "valve": "sin comprobar: www.valvesoftware.com y store.steampowered.com no se pudieron abrir desde aquí (16 dic. 2026)",
   "ea": "sin comprobar: www.ea.com no está entre los sitios a los que se puede acceder desde aquí y la búsqueda no encontró ninguna página oficial de EA con el nombre de su cuenta de TikTok (17 dic. 2026); vale también para Electronic Arts",
   "scopely": "sin comprobar: no se encontró ninguna fuente oficial de Scopely con su cuenta de TikTok (17 dic. 2026); vale también para Pokémon GO y Monopoly GO",
@@ -88,17 +112,5 @@
   "bungie": "sin comprobar: bungie.net no está entre los sitios a los que llega este entorno (21 dic. 2026)",
   "notebookcheck": "sin comprobar: notebookcheck.net no está entre los sitios a los que llega este entorno (21 dic. 2026)",
   "gamereactor": "sin comprobar: gamereactor.eu no está entre los sitios a los que llega este entorno (21 dic. 2026)"
- },
- "ap": {
-  "handle": "@apnews",
-  "fuente": "anuncio de la propia AP «From the telegraph to TikTok» (oct. 2022, ds.svcs.associatedpress.com): cuenta @APNews"
- },
- "variety": {
-  "handle": "@varietymagazine",
-  "fuente": "variety.com, «Variety's 'Actors on Actors' Scores 35 Million TikTok Views» (2022), artículo del propio medio que enlaza su cuenta tiktok.com/@varietymagazine"
- },
- "rockstargames": {
-  "handle": "@rockstargames",
-  "fuente": "rockstargames.com, enlace a tiktok.com/@rockstargames en el pie de la web oficial (comprobado el 6 dic. 2026)"
  }
 }
