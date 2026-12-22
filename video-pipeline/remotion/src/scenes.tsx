@@ -5,7 +5,7 @@
  *   Impa, Dichen Lachman; Beedle/Terry, Simon Helberg; rey Rhoam, Sam Neill. Dirige Wes Ball; produce Miyamoto.
  * - Trifuerza (sabiduría, Zelda · valor, Link · poder, Ganondorf): el tema central, según Nintendo.
  * - Guiños que recogen los medios: Gran Árbol Deku, Espada Maestra y luna carmesí.
- * - Estreno en cines de España: 30 de abril de 2027 (Vandal, Cinerama, Akihabara Station, Nintenduo). Tráiler en español en el
+ * - Estreno en cines de España: 30 de abril de 2027 (Vandal, Cinerama, Akihabara Station, Nintenduo). Tráiler oficial en el
  *   canal de Nintendo España: youtube.com/watch?v=gMMbmPyck5I
  * Fuentes: nintendo.com, Deadline, VGC, Gematsu, Engadget, GamingBolt, Vandal, Cinerama, Nintenduo.
  *
@@ -619,7 +619,7 @@ const Guinos: React.FC<SceneProps> = ({ dur }) => {
 };
 
 // =====================================================================
-// 5. LO ÚTIL — entrada de cine con la fecha; después, el tráiler en español en YouTube
+// 5. LO ÚTIL — entrada de cine con la fecha; después, el tráiler oficial en YouTube
 // =====================================================================
 const UT = { util: W("util", "util"), cin: W("util", "cines"), dia: W("util", "30"), ano: W("util", "2027"), tra: W("util", "trailer"), yt: W("util", "youtube"), dur: len("util", "opinion") };
 const U_SW = UT.tra - 5;
@@ -669,7 +669,7 @@ const Util: React.FC<SceneProps> = ({ dur }) => {
       <Pill at={1} size={42} border={GOLD_L} glow={GOLD} style={{ position: "absolute", left: 0, right: 0, top: 1120, opacity: f < U_SW ? undefined : 0 }}>
         📌 LO ÚTIL
       </Pill>
-      <Title text="TRÁILER EN ESPAÑOL" at={UT.tra - 3} size={122} top={224} tone="white" />
+      <Title text="TRÁILER OFICIAL" at={UT.tra - 3} size={142} top={222} tone="white" />
       <Pill at={UT.tra + 6} size={40} border="#fff" glow="#FF2A2A" style={{ position: "absolute", left: 0, right: 0, top: 392 }}>
         <BrandLogo slug="youtube" size={46} />
         Canal de Nintendo España
