@@ -75,7 +75,7 @@ export function buildShots(ctx) {
   const ST = {}
   { let t = 0; for (const [n, d] of plan) { ST[n.split(' ')[0]] = t; t += d } }
   const shots = []
-  const shot = (key, def) => { const p = plan.find(x => x[0].startsWith(key + ' ')); shots.push(Object.assign({ name: p[0], dur: p[1], samples: 6 }, def)); return shots[shots.length - 1] }
+  const shot = (key, def) => { const p = plan.find(x => x[0].startsWith(key + ' ')); shots.push(Object.assign({ name: p[0], dur: p[1], samples: 8 }, def)); return shots[shots.length - 1] }
 
   // ═══ Escena 1 (0–15 s): el dragón de jade custodia la perla, girando a su alrededor ═══
   const ringJ = new Track(ring({ c: [0, 55, 0], R: 24, a0: 0.0, dir: 1, turns: 5, bob: 2.2 }), { bank: 5 })
@@ -88,7 +88,7 @@ export function buildShots(ctx) {
     const S = ST.S01
     const camA = V(-42, 112, 218), camB = V(-30, 94, 168)
     shot('S01', {
-      jade: at(S, J1), samples: 6,
+      jade: at(S, J1), samples: 8,
       camera: lt => ({ pos: mix(camA, camB, easeInOut(lt / 4)), target: mix(V(6, 50, -14), V(2, 54, -4), lt / 4), focal: 38, shake: 0.08 }),
       env: lt => ({ cover: 0.82 }),
       fx: lt => pearlAt(S + lt),
@@ -122,7 +122,7 @@ export function buildShots(ctx) {
     const a = 2.85, R = 24
     const pos = V(Math.cos(a) * (R + 2), 39, Math.sin(a) * (R + 2))
     shot('S03', {
-      jade: at(S, J1), samples: 6,
+      jade: at(S, J1), samples: 8,
       camera: lt => {
         const T = S + lt
         const h = qJ1.head(T)
@@ -206,7 +206,7 @@ export function buildShots(ctx) {
   {
     const S = ST.S06
     shot('S06', {
-      jade: at(S, J1), moss: at(S, M2), samples: 6,
+      jade: at(S, J1), moss: at(S, M2), samples: 8,
       camera: lt => {
         const a = lerp(2.0, 2.75, easeInOut(lt / 4))
         const pos = V(Math.cos(a) * 58, lerp(66, 61, lt / 4), Math.sin(a) * 58)
@@ -355,7 +355,7 @@ export function buildShots(ctx) {
   {
     const S = ST.S13
     shot('S13', {
-      jade: at(S, J5), moss: at(S, M5), samples: 6,
+      jade: at(S, J5), moss: at(S, M5), samples: 8,
       camera: lt => {
         const T = S + lt
         const y = (qJ5.head(T).y + qM5.head(T).y) / 2
@@ -371,7 +371,7 @@ export function buildShots(ctx) {
   {
     const S = ST.S14
     shot('S14', {
-      jade: at(S, J5), moss: at(S, M5), samples: 6,
+      jade: at(S, J5), moss: at(S, M5), samples: 8,
       camera: lt => {
         const T = S + lt
         const y = Math.min(qJ5.head(T).y, qM5.head(T).y)
@@ -386,7 +386,7 @@ export function buildShots(ctx) {
   {
     const S = ST.S15
     shot('S15', {
-      jade: at(S, J5), moss: at(S, M5), samples: 6,
+      jade: at(S, J5), moss: at(S, M5), samples: 8,
       camera: lt => {
         const T = S + lt
         const y = Math.max(qJ5.head(T).y, qM5.head(T).y)
@@ -439,7 +439,7 @@ export function buildShots(ctx) {
   {
     const S = ST.S17
     shot('S17', {
-      jade: at(S, J7), moss: at(S, M7), samples: 6,
+      jade: at(S, J7), moss: at(S, M7), samples: 8,
       camera: lt => ({ pos: V(401 - lt * 5, 84 - lt * 2, -126 + lt * 3), target: V(70, lerp(98, 72, lt / 4), 60), focal: 85, shake: 0.15 }),
       env: lt => ({ rain: 1.0, cover: 0.92, flashGain: 1.0, exposure: 0.95 }),
       fx: lt => pearlAt(S + lt),
@@ -479,7 +479,7 @@ export function buildShots(ctx) {
         return { pos, target: qJ8.head(T, [0, 0.3, 3.8]), focal: 22 * k, shake: 0.15, roll: -0.12 }
       },
       env: lt => ({ rain: 0.8, flashGain: 1.2 }),
-      post: lt => ({ exposure: 1.05, aberr: 0.003 }),
+      post: lt => ({ exposure: 1.05, aberr: 0.0012 }),
       fx: (lt, T) => pearlAt(T),
       events: [{ t: 0.2, type: 'slowmo' }, { t: 2.6, type: 'lightning', a: [-120, 560, -200], b: [-90, -95, -150], seed: 81, width: 1.6, branches: 6, power: 0.9 }],
     })
@@ -510,7 +510,7 @@ export function buildShots(ctx) {
   {
     const S = ST.S20
     shot('S20', {
-      jade: at(S, J9), moss: at(S, M9), samples: 6,
+      jade: at(S, J9), moss: at(S, M9), samples: 8,
       camera: lt => {
         const T = S + lt
         const h = qJ9.head(T)
@@ -533,7 +533,7 @@ export function buildShots(ctx) {
   {
     const S = ST.S21
     shot('S21', {
-      jade: at(S, J10), samples: 6,
+      jade: at(S, J10), samples: 8,
       camera: lt => {
         const T = S + lt
         const pos = V(14, 14 + lt * 5, -5)
@@ -552,7 +552,7 @@ export function buildShots(ctx) {
   {
     const S = ST.S22
     shot('S22', {
-      jade: at(S, J11), samples: 6,
+      jade: at(S, J11), samples: 8,
       camera: lt => ({ pos: Pc.clone().addScaledVector(SUN, lt * 1.2), target: Q0.clone().add(V(0, -8, 0)), focal: 48, shake: 0.06 }),
       env: lt => ({ hole: 1, cover: 0.72, sunI: 3.8 }),
       fx: lt => ({ pearl: { pos: jade.handPos(V(0, 0, 0)), glow: 1.6, light: 0.15, halo: 1.0, scale: 0.8 } }),

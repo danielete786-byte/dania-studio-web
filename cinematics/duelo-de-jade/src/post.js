@@ -159,8 +159,8 @@ export class Post {
     const G = this.grade.mesh.material.uniforms
     G.tSrc.value = this.rtAccum.texture; G.tStreak.value = streakTex; G.tRays.value = raysTex
     G.uExposure.value = p.exposure ?? 1; G.uStreak.value = p.streak ?? 0.35; G.uRays.value = p.rays ?? 0
-    G.uFade.value = p.fade ?? 1; G.uWhite.value = p.white ?? 0; G.uGrain.value = p.grain ?? 0.045; G.uSeed.value = p.seed ?? 0
-    G.uVignette.value = p.vignette ?? 0.32; G.uAberr.value = p.aberr ?? 0.0016; G.uSat.value = p.sat ?? 1.08
+    G.uFade.value = p.fade ?? 1; G.uWhite.value = p.white ?? 0; G.uGrain.value = p.grain ?? 0.03; G.uSeed.value = p.seed ?? 0
+    G.uVignette.value = p.vignette ?? 0.3; G.uAberr.value = p.aberr ?? 0.0003; G.uSat.value = p.sat ?? 0.98
     G.uTitle.value = p.title ?? 0; G.uTitleWipe.value = p.titleWipe ?? 0
     if (p.titleTex) G.tTitle.value = p.titleTex
     this.grade.render(r, null)

@@ -1,7 +1,7 @@
 // Entorno: cielo de tormenta al atardecer, mar de nubes, picos kársticos, nubes volumétricas falsas y luces.
 import * as THREE from 'three'
 import { U, ATMOS_GLSL, atmosUniforms, patchFog } from './atmos.js'
-import { makeCloudNoise, makePuffAtlas, makeRockTextures } from './textures.js'
+import { makeCloudNoise, makePuffAtlas } from './textures.js'
 import { rng, fbm3, smoothstep, clamp } from './util.js'
 
 U.uCloudLit = { value: new THREE.Color(0.95, 0.58, 0.34) }
@@ -29,6 +29,7 @@ export class Environment {
     this.puffTex = makePuffAtlas()
     this._sky()
     this._sea()
+    this.ready = this._loadRock()
     this._peaks()
     this._puffs()
     this._lights()
@@ -59,8 +60,8 @@ export class Environment {
           float dens = n1.a * 0.6 + n2.a * 0.32 + n3.a * 0.14;
           float cov = smoothstep(0.62 - uCover * 0.55, 0.9 - uCover * 0.4, dens);
           float hd = dot(d, uHoleDir);
-          float hole = uHole * smoothstep(0.87, 0.97, hd + (n2.a - 0.5) * 0.14 + (n3.a - 0.5) * 0.05);
-          float rim = uHole * smoothstep(0.76, 0.9, hd) * (1.0 - hole);
+          float hole = uHole * smoothstep(0.86, 0.955, hd + (n1.a - 0.5) * 0.2 + (n2.a - 0.5) * 0.16 + (n3.a - 0.5) * 0.07);
+          float rim = uHole * smoothstep(0.8, 0.93, hd + (n2.a - 0.5) * 0.1) * (1.0 - hole) * (1.0 - smoothstep(0.3, 0.9, dens));
           cov *= 1.0 - hole;
           vec2 nrm = (n1.xy - 0.5) * 0.75 + (n2.xy - 0.5) * 0.32 + (n3.xy - 0.5) * 0.1;
           vec2 sp = normalize(uSunDir.xz + 1e-4);
@@ -74,8 +75,8 @@ export class Environment {
           cloud += uSunColor * pow(sd, 60.0) * (0.08 + edge * 0.9) * (1.0 - thick * 0.7);
           cloud *= mix(1.0, 0.5, smoothstep(0.3, 0.9, e) * thick); // panza oscura de tormenta arriba
           cloud += uFlashColor * uFlash * (0.12 + 2.2 * pow(max(dot(d, uFlashDir), 0.0), 6.0)) * (0.5 + n2.a);
-          cloud += uSunColor * rim * 0.16 * (1.0 - thick * 0.5);   // bordes del claro encendidos
-          vec3 holeSky = mix(vec3(0.16, 0.15, 0.16), vec3(0.62, 0.42, 0.24), smoothstep(0.92, 0.997, hd));
+          cloud += uSunColor * rim * 0.1;   // bordes finos del claro encendidos (contraluz)
+          vec3 holeSky = mix(vec3(0.36, 0.29, 0.22), vec3(0.8, 0.56, 0.33), smoothstep(0.88, 0.995, hd));
           vec3 col = mix(mix(sky + disk, holeSky, hole), cloud, cov * smoothstep(-0.03, 0.08, e));
           vec3 hz = inscatter(d);
           col = mix(col, hz, smoothstep(0.16, 0.0, e) * 0.8);
@@ -137,9 +138,64 @@ export class Environment {
     this.scene.add(this.sea)
   }
 
+  // roca fotográfica (Poly Haven, CC0): albedo, normal y ARM; liquen para repisas y cimas
+  async _loadRock() {
+    const L = new THREE.TextureLoader()
+    const base = new URL('../textures/', import.meta.url).href
+    const [d, n, a, l] = await Promise.all(['cliff_side_diff_1k', 'cliff_side_nor_gl_1k', 'cliff_side_arm_1k', 'lichen_rock_diff_1k'].map(f => L.loadAsync(base + f + '.jpg')))
+    for (const t of [d, n, a, l]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4 }
+    d.colorSpace = l.colorSpace = THREE.SRGBColorSpace
+    Object.assign(this.rockU, { tRockD: { value: d }, tRockN: { value: n }, tRockA: { value: a }, tLichD: { value: l } })
+    this.peakMat.needsUpdate = true
+  }
+
   _peaks() {
-    const rock = makeRockTextures()
-    const mat = patchFog(new THREE.MeshStandardMaterial({ map: rock.map, normalMap: rock.normalMap, normalScale: new THREE.Vector2(1.2, 1.2), vertexColors: true, roughness: 0.95, metalness: 0 }))
+    // proyección triplanar en espacio mundo: sin costuras ni estiramientos en paredes y cimas
+    this.rockU = {}
+    const rockHook = sh => {
+      Object.assign(sh.uniforms, this.rockU)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN;')
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvWN = normalize(mat3(modelMatrix) * objectNormal);')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vWN;
+uniform sampler2D tRockD; uniform sampler2D tRockN; uniform sampler2D tRockA; uniform sampler2D tLichD;
+// triplanar con ramas: sólo se leen las proyecciones con peso (casi siempre una)
+vec4 tri( sampler2D t, vec3 p, vec3 w ) {
+  vec4 c = vec4( 0.0 );
+  if ( w.x > 0.0 ) c += texture2D( t, p.zy ) * w.x;
+  if ( w.y > 0.0 ) c += texture2D( t, p.xz ) * w.y;
+  if ( w.z > 0.0 ) c += texture2D( t, p.xy ) * w.z;
+  return c;
+}`)
+        .replace('#include <map_fragment>', `
+vec3 wn = normalize( vWN );
+vec3 tw = pow( abs( wn ), vec3( 6.0 ) ); tw /= tw.x + tw.y + tw.z;
+tw = max( tw - 0.04, 0.0 ); tw /= tw.x + tw.y + tw.z;
+vec3 tp = vFogW * 0.05;
+vec3 alb = tri( tRockD, tp, tw ).rgb;
+float lum = dot( alb, vec3( 0.3, 0.59, 0.11 ) );
+alb = mix( vec3( lum ), alb, 0.3 ) * vec3( 1.0, 0.98, 0.94 ) * 1.3;
+vec4 arm = tri( tRockA, tp, tw );`)
+        .replace('#include <color_fragment>', `
+float veg = clamp( vColor.r + smoothstep( 0.6, 0.9, wn.y ) * 0.7, 0.0, 1.0 );
+vec3 vegCol = vec3( 0.035, 0.06, 0.03 );
+if ( veg > 0.01 ) vegCol = mix( vegCol, tri( tLichD, tp * 1.6, tw ).rgb * vec3( 0.45, 0.62, 0.38 ), 0.4 );
+diffuseColor.rgb = mix( alb, vegCol, veg ) * vColor.g * mix( 1.0, arm.r, 0.75 );`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp( mix( arm.g, 0.95, veg ), 0.45, 1.0 );')
+        .replace('#include <normal_fragment_maps>', `
+{
+  vec3 nx = tw.x > 0.0 ? texture2D( tRockN, tp.zy ).xyz * 2.0 - 1.0 : vec3( 0.0, 0.0, 1.0 );
+  vec3 ny = tw.y > 0.0 ? texture2D( tRockN, tp.xz ).xyz * 2.0 - 1.0 : vec3( 0.0, 0.0, 1.0 );
+  vec3 nz = tw.z > 0.0 ? texture2D( tRockN, tp.xy ).xyz * 2.0 - 1.0 : vec3( 0.0, 0.0, 1.0 );
+  nx = vec3( nx.xy + wn.zy, abs( nx.z ) * wn.x );
+  ny = vec3( ny.xy + wn.xz, abs( ny.z ) * wn.y );
+  nz = vec3( nz.xy + wn.xy, abs( nz.z ) * wn.z );
+  vec3 nW = normalize( nx.zyx * tw.x + ny.xzy * tw.y + nz.xyz * tw.z );
+  normal = normalize( ( viewMatrix * vec4( nW, 0.0 ) ).xyz );
+}`)
+    }
+    const mat = patchFog(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0.5 }), { key: 'rock', hook: rockHook })
+    this.peakMat = mat
     const R = rng(4242)
     this.peaks = new THREE.Group()
     const peakList = []
@@ -174,10 +230,15 @@ export class Environment {
     const tg = new THREE.ConeGeometry(1, 3, 6); tg.translate(0, 1.5, 0)
     const tg2 = new THREE.ConeGeometry(0.75, 2.4, 6); tg2.translate(0, 3.0, 0)
     const tgeo = mergeGeos([tg, tg2])
-    const tmat = patchFog(new THREE.MeshStandardMaterial({ color: 0x15301c, roughness: 1 }))
+    const tmat = patchFog(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }))
     const inst = new THREE.InstancedMesh(tgeo, tmat, trees.length)
-    const M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3()
-    trees.forEach((t, i) => { p.set(t.x, t.y, t.z); s.set(t.s * 0.8, t.s, t.s * 0.8); M.compose(p, q, s); inst.setMatrixAt(i, M) })
+    const M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), tc = new THREE.Color()
+    const Rc = rng(31)
+    trees.forEach((t, i) => {
+      q.setFromAxisAngle(new THREE.Vector3(Rc() - 0.5, 0, Rc() - 0.5).normalize(), (Rc() - 0.5) * 0.25)
+      p.set(t.x, t.y, t.z); s.set(t.s * (0.6 + Rc() * 0.35), t.s, t.s * (0.6 + Rc() * 0.35)); M.compose(p, q, s); inst.setMatrixAt(i, M)
+      inst.setColorAt(i, tc.setRGB(0.035 + Rc() * 0.03, 0.07 + Rc() * 0.04, 0.035 + Rc() * 0.02))
+    })
     this.scene.add(inst)
   }
 
@@ -228,7 +289,7 @@ export class Environment {
         const veg = clamp(smoothstep(0.8, 0.96, f) + (n > 0.12 ? 0.55 : 0) * smoothstep(0.3, 0.85, f) * smoothstep(0.02, 0.1, tier + 0.03))
         const g = 0.55 + 0.45 * fbm3(ca * 6, y * 0.05, sa * 6, seed + 9, 2)
         const streak = 1 - 0.35 * smoothstep(0.1, 0.4, fbm3(ca * 11 + seed, y * 0.01, sa * 11, seed + 3, 2))
-        col.push((0.42 - veg * 0.33) * g * streak, (0.39 - veg * 0.23) * g * streak, (0.35 - veg * 0.3) * g * streak)
+        col.push(veg, (0.75 + 0.5 * (g - 0.55) / 0.45) * streak, 0) // r = vegetación, g = brillo (ver rockHook)
         uv.push((j / segs) * 3, y / 40)
       }
     }

@@ -6,7 +6,7 @@ const _t = new THREE.Vector3(), _pt = new THREE.Vector3(), _n = new THREE.Vector
 
 export class TubeBatch {
   // rings: nº de anillos por tubo; segs: lados; uvs: si se generan coords de textura (con costura duplicada)
-  constructor(ringsList, segs, { uvs = false, colors = true } = {}) {
+  constructor(ringsList, segs, { uvs = false, colors = true, tangents = false } = {}) {
     this.segs = segs
     this.ringsList = ringsList
     this.per = uvs ? segs + 1 : segs
@@ -17,6 +17,7 @@ export class TubeBatch {
     this.nrm = new Float32Array(nv * 3)
     this.col = colors ? new Float32Array(nv * 3) : null
     this.uv = uvs ? new Float32Array(nv * 2) : null
+    this.tan = tangents ? new Float32Array(nv * 3) : null
     const idx = new Uint32Array(ni)
     let k = 0
     ringsList.forEach((r, ti) => {
@@ -40,6 +41,7 @@ export class TubeBatch {
     g.setAttribute('normal', this.aNrm)
     if (this.col) { this.aCol = new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage); g.setAttribute('color', this.aCol) }
     if (this.uv) { this.aUv = new THREE.BufferAttribute(this.uv, 2).setUsage(THREE.DynamicDrawUsage); g.setAttribute('uv', this.aUv) }
+    if (this.tan) { this.aTan = new THREE.BufferAttribute(this.tan, 3).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aTan', this.aTan) }
     g.setIndex(new THREE.BufferAttribute(idx, 1))
     this.geometry = g
   }
@@ -76,6 +78,7 @@ export class TubeBatch {
         this.nrm[v * 3] = nx; this.nrm[v * 3 + 1] = ny; this.nrm[v * 3 + 2] = nz
         if (this.col && c0) { this.col[v * 3] = c0.r + (c1.r - c0.r) * f; this.col[v * 3 + 1] = c0.g + (c1.g - c0.g) * f; this.col[v * 3 + 2] = c0.b + (c1.b - c0.b) * f }
         if (this.uv) { this.uv[v * 2] = j / S; this.uv[v * 2 + 1] = vAcc * vScale }
+        if (this.tan) { this.tan[v * 3] = _t.x; this.tan[v * 3 + 1] = _t.y; this.tan[v * 3 + 2] = _t.z }
       }
     }
     // vértice de la punta
@@ -86,6 +89,7 @@ export class TubeBatch {
     this.nrm[tip * 3] = _tmp.x; this.nrm[tip * 3 + 1] = _tmp.y; this.nrm[tip * 3 + 2] = _tmp.z
     if (this.col && c1) { this.col[tip * 3] = c1.r; this.col[tip * 3 + 1] = c1.g; this.col[tip * 3 + 2] = c1.b }
     if (this.uv) { this.uv[tip * 2] = 0.5; this.uv[tip * 2 + 1] = vAcc * vScale }
+    if (this.tan) { this.tan[tip * 3] = _tmp.x; this.tan[tip * 3 + 1] = _tmp.y; this.tan[tip * 3 + 2] = _tmp.z }
   }
   // oculta un tubo (lo colapsa)
   hideTube(ti) {
@@ -96,5 +100,6 @@ export class TubeBatch {
     this.aPos.needsUpdate = true; this.aNrm.needsUpdate = true
     if (this.aCol) this.aCol.needsUpdate = true
     if (this.aUv) this.aUv.needsUpdate = true
+    if (this.aTan) this.aTan.needsUpdate = true
   }
 }

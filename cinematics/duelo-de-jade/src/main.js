@@ -33,7 +33,7 @@ const fx = new FX(scene, renderer)
 const post = new Post(renderer, W, H)
 const director = new Director({ scene, camera, env, jade, moss, fx, post, W, H })
 env.buildEnvMap()
-await fx.ready
+await Promise.all([fx.ready, env.ready])
 
 // Renderiza el fotograma f con n sub-muestras (desenfoque de movimiento real + antialiasing)
 function renderFrame(f, opts = {}) {
@@ -49,7 +49,7 @@ function renderFrame(f, opts = {}) {
     // muestra de lente (disco) para la profundidad de campo
     const lr = Math.sqrt(halton(k + 1, 5)), la = halton(k + 1, 7) * Math.PI * 2
     const lens = n === 1 ? [0, 0] : [lr * Math.cos(la), lr * Math.sin(la)]
-    const p = director.apply(tk, { frameT: T, jitter: [jx, jy], lens })
+    const p = director.apply(tk, { frameT: T, jitter: [jx, jy], lens, ao: k === 0 })
     if (k === Math.floor(n / 2) || !pp) pp = p
     post.addSample(scene, camera, 1 / n)
   }

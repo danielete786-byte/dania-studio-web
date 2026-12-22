@@ -4,6 +4,7 @@ import { U } from './atmos.js'
 import { buildShots } from './shots.js'
 import { ENV_DEFAULTS } from './environment.js'
 import { fbm1, clamp } from './util.js'
+import { computeContactAO } from './dragon.js'
 
 const Y = new THREE.Vector3(0, 1, 0)
 const _v = new THREE.Vector3(), _w = new THREE.Vector3()
@@ -30,7 +31,7 @@ export class Director {
     return out
   }
 
-  apply(t, { frameT = t, jitter = [0, 0], lens = [0, 0] } = {}) {
+  apply(t, { frameT = t, jitter = [0, 0], lens = [0, 0], ao = true } = {}) {
     const { camera, env, jade, moss, fx, W, H } = this.ctx
     const S = this.shotAt(frameT)
     const lt = t - S.start
@@ -44,6 +45,8 @@ export class Director {
         d.update(td)
       } else d.group.visible = false
     }
+    // la oclusión cambia despacio: basta con calcularla una vez por fotograma
+    if (ao) computeContactAO([jade, moss])
     // ——— cámara ———
     const c = S.camera(lt, td)
     camera.position.copy(c.pos)

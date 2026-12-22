@@ -2,20 +2,24 @@
 // desplazamientos gaussianos, mandíbula articulada, cuernos de ciervo, bigotes y crines con inercia.
 import * as THREE from 'three'
 import { patchFog } from './atmos.js'
-import { makeScaleTextures, makeHornTextures, makeIrisTexture } from './textures.js'
+import { makeScaleTextures, makeHornTextures, makeIrisTexture, makeMottleTexture } from './textures.js'
 import { TubeBatch } from './tubes.js'
 import { clamp, lerp, smoothstep, noise1, rng } from './util.js'
 
 export const PALETTES = {
+  // albedos en el rango de reptiles reales (ni negro ni saturado): si el albedo es muy oscuro,
+  // el reflejo especular del cielo domina y la piel se ve gris plateada
   jade: {
-    back: '#09361f', side: '#277a48', edge: '#8fd0a2', belly: '#b9a062', bellyEdge: '#5e4519', rough: 0.3, roughBelly: 0.42, rimAmount: 0.45,
-    iridescence: 0.4, clearcoat: 0.6, horn0: '#4a3b22', horn1: '#e9d6a6', hair0: '#0c432a', hair1: '#a3954a', spine0: '#0e3f25', spine1: '#8f7d3e',
-    iris: '#f0b02c', irisDark: '#8a3200', eyeGlow: 1.5, whisker0: '#8a7538', whisker1: '#ddcc94', claw: '#ece2c8', mouth: '#5a1212', tongue: '#9a2c34',
+    back: '#1d4630', side: '#457552', edge: '#a7c08f', belly: '#9a917c', bellyEdge: '#4a4030', rough: 0.5, roughBelly: 0.58, rimAmount: 0.4,
+    clearcoat: 0.22, sss: [1.0, 0.72, 0.62], mottle: 0.5, hueJitter: 0.045,
+    horn0: '#3b2f1d', horn1: '#d9c597', hair0: '#2a4530', hair1: '#6e633d', spine0: '#1f4a2c', spine1: '#8f8152',
+    iris: '#f2b33a', irisDark: '#7a3000', eyeGlow: 0.35, whisker0: '#4f4426', whisker1: '#968a66', claw: '#e4d8bc', mouth: '#6e1c1c', tongue: '#a8343c',
   },
   moss: {
-    back: '#05140b', side: '#193f25', edge: '#668a48', belly: '#715432', bellyEdge: '#2a1c0c', rough: 0.36, roughBelly: 0.5, rimAmount: 0.45,
-    iridescence: 0.22, clearcoat: 0.45, horn0: '#15120d', horn1: '#6d6350', hair0: '#0c2214', hair1: '#030604', spine0: '#0d2214', spine1: '#7a1a0a',
-    iris: '#ff4a14', irisDark: '#5a0500', eyeGlow: 2.4, whisker0: '#2f3d1e', whisker1: '#6b7a3e', claw: '#2b2620', mouth: '#3a0a0a', tongue: '#7a1c22',
+    back: '#16261a', side: '#33502f', edge: '#86915c', belly: '#74664c', bellyEdge: '#30240f', rough: 0.58, roughBelly: 0.64, rimAmount: 0.4,
+    clearcoat: 0.15, sss: [1.0, 0.7, 0.5], mottle: 0.65, hueJitter: 0.05,
+    horn0: '#16120d', horn1: '#6f6554', hair0: '#1c2619', hair1: '#4a4434', spine0: '#18261a', spine1: '#5e2616',
+    iris: '#ff5a1a', irisDark: '#5a0800', eyeGlow: 0.9, whisker0: '#2c3520', whisker1: '#6c7048', claw: '#3a342b', mouth: '#4a1010', tongue: '#86242a',
   },
 }
 
@@ -155,6 +159,69 @@ const _P2 = new THREE.Vector3(), _T2 = new THREE.Vector3(), _N2 = new THREE.Vect
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _qi = new THREE.Quaternion()
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3()
 
+// Términos de luz extra sobre el modelo físico de three: envoltura difusa (dispersión
+// subsuperficial barata), translucidez a contraluz, moteado de la piel y brillo de pelo.
+function lightingHook({ wrap = 0, sss = [1, 1, 1], trans = 0, hair = 0, mottle = 0, ao = 0 } = {}) {
+  return sh => {
+    sh.uniforms.uWrap = { value: wrap }
+    sh.uniforms.uTrans = { value: trans }
+    sh.uniforms.uSSS = { value: new THREE.Color(...sss) }
+    if (mottle) { sh.uniforms.uMottle = { value: Dragon.mottle }; sh.uniforms.uMottleAmt = { value: mottle } }
+    const defs = (hair ? '#define HAIR\n' : '') + (mottle ? '#define MOTTLE\n' : '')
+    if (ao) {
+      // oclusión de contacto por vértice (calculada en CPU, ver computeContactAO)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aAO; varying float vAO;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAO = aAO;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAO;')
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vAO; reflectedLight.indirectSpecular *= mix(1.0, vAO, 0.8);')
+    }
+    if (hair) {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aTan; varying vec3 vHairT;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHairT = normalize(normalMatrix * aTan);')
+    }
+    sh.fragmentShader = defs + sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+uniform float uWrap; uniform float uTrans; uniform vec3 uSSS;
+#ifdef HAIR
+varying vec3 vHairT;
+#endif
+#ifdef MOTTLE
+uniform sampler2D uMottle; uniform float uMottleAmt;
+#endif`)
+      .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
+void RE_Direct_Custom( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+  float nl = dot( geometryNormal, directLight.direction );
+  float w = max( 0.0, ( nl + uWrap ) / ( 1.0 + uWrap ) ) - max( nl, 0.0 );
+  float back = pow( clamp( dot( geometryViewDir, -directLight.direction ), 0.0, 1.0 ), 4.0 ) * 0.7 + max( -nl, 0.0 ) * 0.3;
+  reflectedLight.directDiffuse += directLight.color * BRDF_Lambert( material.diffuseColor ) * uSSS * ( w + uTrans * back );
+#ifdef HAIR
+  vec3 T = normalize( vHairT );
+  vec3 H = normalize( directLight.direction + geometryViewDir );
+  float th = dot( T, H );
+  float s1 = pow( sqrt( max( 0.0, 1.0 - th * th ) ), 90.0 );
+  vec3 T2 = normalize( T - geometryNormal * 0.2 );
+  float th2 = dot( T2, H );
+  float s2 = pow( sqrt( max( 0.0, 1.0 - th2 * th2 ) ), 22.0 );
+  float vis = clamp( nl * 0.5 + 0.55, 0.0, 1.0 );
+  reflectedLight.directSpecular += directLight.color * ( s1 * 0.14 + s2 * material.diffuseColor * 0.8 ) * vis;
+#endif
+}
+#undef RE_Direct
+#define RE_Direct RE_Direct_Custom`)
+    if (mottle) {
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <map_fragment>', `#include <map_fragment>
+vec4 mt = texture2D( uMottle, vec2( vMapUv.x * 2.0, vMapUv.y * 0.3 ) );
+float mm = ( mt.r - 0.5 ) * 1.3 + ( mt.g - 0.5 ) * 0.7;
+diffuseColor.rgb *= 1.0 + uMottleAmt * mm * 0.9;
+diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.25, 0.92, 0.62 ), uMottleAmt * clamp( -mm * 1.4, 0.0, 1.0 ) * 0.55 );`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+roughnessFactor = clamp( roughnessFactor + uMottleAmt * ( mt.b - 0.5 ) * 0.2 + uMottleAmt * max( -mm, 0.0 ) * 0.12, 0.05, 1.0 );`)
+    }
+  }
+}
+
 export class Dragon {
   constructor(scene, { palette = 'jade', seed = 1, length = 48, radius = 1.25 } = {}) {
     this.pal = PALETTES[palette]
@@ -179,38 +246,48 @@ export class Dragon {
   _materials() {
     const P = this.pal
     const tex = makeScaleTextures(P, this.seed * 13 + 5)
+    if (!Dragon.mottle) Dragon.mottle = makeMottleTexture(256)
     const common = {
-      map: tex.map, normalMap: tex.normalMap, roughnessMap: tex.roughnessMap, normalScale: new THREE.Vector2(1.15, 1.15),
-      roughness: 1, metalness: 0, clearcoat: P.clearcoat, clearcoatRoughness: 0.28, iridescence: P.iridescence, iridescenceIOR: 1.5,
-      iridescenceThicknessRange: [180, 520], envMapIntensity: 0.9, specularIntensity: 0.8,
+      map: tex.map, normalMap: tex.normalMap, roughnessMap: tex.roughnessMap, normalScale: new THREE.Vector2(1.0, 1.0),
+      roughness: 1, metalness: 0, clearcoat: P.clearcoat, clearcoatRoughness: 0.32, envMapIntensity: 0.85, specularIntensity: 0.7,
     }
-    this.bodyMat = patchFog(new THREE.MeshPhysicalMaterial(common))
+    // piel: envoltura subsuperficial + moteado de baja frecuencia
+    const skin = { wrap: 0.45, sss: P.sss, trans: 0.12, mottle: P.mottle }
+    this.bodyMat = patchFog(new THREE.MeshPhysicalMaterial(common), { key: 'skinAO', hook: lightingHook(Object.assign({ ao: 1 }, skin)) })
+    this.limbMat = patchFog(new THREE.MeshPhysicalMaterial(common), { key: 'skin', hook: lightingHook(skin) })
     const mouthCol = new THREE.Color(P.mouth)
     const htex = makeScaleTextures(P, this.seed * 13 + 6, 'head')
+    const mouthHook = sh => {
+      sh.uniforms.uMouthCol = { value: mouthCol }
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aMouth; attribute float aDeep; varying float vMouth; varying float vDeep;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMouth = aMouth; vDeep = aDeep;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vMouth; varying float vDeep; uniform vec3 uMouthCol;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uMouthCol * mix(0.1, 1.0, vDeep), vMouth);')
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat = mix(material.clearcoat, 0.9, vMouth);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.3, vMouth);')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, vMouth));')
+    }
+    const headSkin = lightingHook(skin)
     this.headMat = patchFog(new THREE.MeshPhysicalMaterial(Object.assign({}, common, { map: htex.map, normalMap: htex.normalMap, roughnessMap: htex.roughnessMap })), {
-      key: 'mouth',
-      hook: sh => {
-        sh.uniforms.uMouthCol = { value: mouthCol }
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aMouth; attribute float aDeep; varying float vMouth; varying float vDeep;')
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMouth = aMouth; vDeep = aDeep;')
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vMouth; varying float vDeep; uniform vec3 uMouthCol;')
-          .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uMouthCol * mix(0.12, 1.0, vDeep), vMouth);')
-          .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= 1.0 - vMouth * 0.8;\n#ifdef USE_IRIDESCENCE\nmaterial.iridescence *= 1.0 - vMouth;\n#endif')
-          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.32, vMouth);')
-          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, vMouth));')
-          .replace('#include <clearcoat_normal_fragment_begin>', '#include <clearcoat_normal_fragment_begin>')
-      },
+      key: 'mouth', hook: sh => { mouthHook(sh); headSkin(sh) },
     })
     const horn = makeHornTextures()
-    this.hornMat = patchFog(new THREE.MeshStandardMaterial({ map: horn.map, normalMap: horn.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), vertexColors: true, roughness: 0.55, metalness: 0, envMapIntensity: 0.6 }))
+    this.hornMat = patchFog(new THREE.MeshStandardMaterial({ map: horn.map, normalMap: horn.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), vertexColors: true, roughness: 0.5, metalness: 0, envMapIntensity: 0.7 }),
+      { key: 'horn', hook: lightingHook({ wrap: 0.2, sss: [1, 0.85, 0.6], trans: 0.15 }) })
     const iris = makeIrisTexture({ iris: P.iris, irisDark: P.irisDark })
-    this.eyeMat = patchFog(new THREE.MeshPhysicalMaterial({ map: iris, emissiveMap: iris, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: P.eyeGlow, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.4 }))
-    this.toothMat = patchFog(new THREE.MeshPhysicalMaterial({ color: 0xd8c9a3, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.25 }))
-    this.clawMat = patchFog(new THREE.MeshPhysicalMaterial({ color: new THREE.Color(P.claw), roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.15 }))
-    this.throatMat = patchFog(new THREE.MeshStandardMaterial({ color: new THREE.Color(P.mouth).multiplyScalar(0.28), roughness: 0.85, envMapIntensity: 0.15 }))
-    this.tongueMat = patchFog(new THREE.MeshPhysicalMaterial({ color: new THREE.Color(P.tongue), roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.15 }))
-    this.hairMat = patchFog(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0, envMapIntensity: 0.5 }))
-    this.spineMat = patchFog(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.38, clearcoat: 0.4, side: THREE.DoubleSide, envMapIntensity: 0.7 }))
+    this.eyeMat = patchFog(new THREE.MeshPhysicalMaterial({ map: iris, emissiveMap: iris, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: P.eyeGlow, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.0, envMapIntensity: 1.6 }))
+    this.toothMat = patchFog(new THREE.MeshPhysicalMaterial({ color: 0xd6cdb6, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.2 }),
+      { key: 'tooth', hook: lightingHook({ wrap: 0.3, sss: [1, 0.9, 0.75], trans: 0.1 }) })
+    this.clawMat = patchFog(new THREE.MeshPhysicalMaterial({ color: new THREE.Color(P.claw), roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.15 }))
+    this.throatMat = patchFog(new THREE.MeshStandardMaterial({ color: new THREE.Color(P.mouth).multiplyScalar(0.06), roughness: 0.85, envMapIntensity: 0 }))
+    this.tongueMat = patchFog(new THREE.MeshPhysicalMaterial({ color: new THREE.Color(P.tongue), roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.12 }),
+      { key: 'tongue', hook: lightingHook({ wrap: 0.5, sss: [1, 0.45, 0.4], trans: 0.2 }) })
+    // pelo: brillo anisótropo (Kajiya-Kay) + translucidez a contraluz
+    this.hairMat = patchFog(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0, envMapIntensity: 0.45 }),
+      { key: 'hair', hook: lightingHook({ hair: 1, wrap: 0.5, sss: [1, 0.9, 0.7], trans: 0.35 }) })
+    // aletas dorsales finas: muy translúcidas a contraluz
+    this.spineMat = patchFog(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.3, envMapIntensity: 0.7 }),
+      { key: 'fin', hook: lightingHook({ wrap: 0.6, sss: [1, 0.85, 0.55], trans: 0.7 }) })
   }
 
   radiusAt(s) {
@@ -253,6 +330,9 @@ export class Dragon {
     this.bPosA = new THREE.BufferAttribute(this.bPos, 3).setUsage(THREE.DynamicDrawUsage)
     this.bNrmA = new THREE.BufferAttribute(this.bNrm, 3).setUsage(THREE.DynamicDrawUsage)
     g.setAttribute('position', this.bPosA); g.setAttribute('normal', this.bNrmA); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+    this.bAO = new Float32Array(nv).fill(1)
+    this.bAOA = new THREE.BufferAttribute(this.bAO, 1).setUsage(THREE.DynamicDrawUsage)
+    g.setAttribute('aAO', this.bAOA)
     g.setIndex(new THREE.BufferAttribute(idx, 1))
     this.body = new THREE.Mesh(g, this.bodyMat)
     this.body.castShadow = this.body.receiveShadow = true
@@ -364,7 +444,7 @@ export class Dragon {
     this.throatPivot.position.set(...JAW.hinge)
     this.head.add(this.throatPivot)
     const thr = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), this.throatMat)
-    thr.scale.set(0.58, 0.22, 1.2); thr.position.set(0 - JAW.hinge[0], -0.3 - JAW.hinge[1], 1.45 - JAW.hinge[2])
+    thr.scale.set(0.5, 0.2, 1.0); thr.position.set(0 - JAW.hinge[0], -0.3 - JAW.hinge[1], 1.35 - JAW.hinge[2])
     this.throatPivot.add(thr)
     this.throat = thr
     // dientes
@@ -427,7 +507,7 @@ export class Dragon {
       this.head.add(this._mesh(taperTube(t3, 0.07, 0.016, 10, 8, [h0.clone().lerp(h1, 0.7), h1], 1.2), this.hornMat, true))
       // oreja: aleta corta
       const ear = [[0.86 * s, 0.62, 0.45], [1.15 * s, 0.75, -0.05], [1.35 * s, 0.82, -0.45]]
-      this.head.add(this._mesh(taperTube(ear, 0.13, 0.01, 12, 8, null, 1), this.bodyMat, true))
+      this.head.add(this._mesh(taperTube(ear, 0.13, 0.01, 12, 8, null, 1), this.limbMat, true))
     }
     // lengua (tubo dinámico en espacio de mandíbula)
     this.tongue = new TubeBatch([16], 10, { colors: false })
@@ -440,27 +520,32 @@ export class Dragon {
 
   // ——— espinas dorsales ———
   _spines() {
-    // hoja curva: base en z ∈ [-0.5, 0.5], altura y ∈ [0,1], inclinada hacia la cola (-z)
+    // púa cónica de sección elíptica (fina de lado, larga a lo largo del lomo), curvada hacia la cola:
+    // base en z ∈ [-0.5, 0.5], altura y ∈ [0,1]
     const g = new THREE.BufferGeometry()
     const pos = [], col = [], idx = []
     const c0 = new THREE.Color(this.pal.spine0), c1 = new THREE.Color(this.pal.spine1)
-    const rows = 8
-    for (let i = 0; i <= rows; i++) {
-      const f = i / rows
-      const w = 0.5 * (1 - f) * (1 - f * 0.2)
-      const zc = -0.55 * f * f - 0.1 * f
-      const th = 0.06 * (1 - f)
-      const c = c0.clone().lerp(c1, Math.pow(f, 1.6))
-      // dos caras (grosor)
-      pos.push(th, f, zc + w, th, f, zc - w, -th, f, zc + w, -th, f, zc - w)
-      for (let k = 0; k < 4; k++) col.push(c.r, c.g, c.b)
-    }
+    const rows = 12, segs = 12
     for (let i = 0; i < rows; i++) {
-      const a = i * 4, b = a + 4
-      idx.push(a, b, a + 1, a + 1, b, b + 1) // cara +x
-      idx.push(a + 2, a + 3, b + 2, a + 3, b + 3, b + 2) // cara -x
-      idx.push(a, a + 2, b, a + 2, b + 2, b) // borde frontal
+      const f = i / rows
+      const zc = -0.55 * f * f - 0.1 * f
+      const rz = 0.5 * Math.pow(1 - f, 1.15), rx = 0.085 * Math.pow(1 - f, 0.85)
+      const c = c0.clone().lerp(c1, Math.pow(f, 1.4))
+      for (let j = 0; j < segs; j++) {
+        const a = (j / segs) * Math.PI * 2
+        // perfil de hoja: borde de ataque redondeado, borde de salida afilado
+        const sa = Math.sin(a), ca = Math.cos(a)
+        pos.push(rx * ca * (1 - 0.55 * Math.max(0, -sa)), f, zc + rz * sa)
+        col.push(c.r, c.g, c.b)
+      }
     }
+    const tipI = rows * segs
+    pos.push(0, 1.0, -0.65); col.push(c1.r, c1.g, c1.b)
+    for (let i = 0; i < rows - 1; i++) for (let j = 0; j < segs; j++) {
+      const a = i * segs + j, b = i * segs + (j + 1) % segs, c = a + segs, d = b + segs
+      idx.push(a, b, c, b, d, c)
+    }
+    for (let j = 0; j < segs; j++) idx.push((rows - 1) * segs + j, (rows - 1) * segs + (j + 1) % segs, tipI)
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
     g.setIndex(idx); g.computeVertexNormals()
@@ -476,7 +561,7 @@ export class Dragon {
   _legs() {
     // 4 patas × (tubo de pata + 4 dedos); garras aparte
     this.legBatch = new TubeBatch([22, 7, 7, 7, 7, 22, 7, 7, 7, 7, 22, 7, 7, 7, 7, 22, 7, 7, 7, 7], 12, { uvs: true, colors: false })
-    this.legMesh = new THREE.Mesh(this.legBatch.geometry, this.bodyMat)
+    this.legMesh = new THREE.Mesh(this.legBatch.geometry, this.limbMat)
     this.legMesh.castShadow = this.legMesh.receiveShadow = true
     this.legMesh.frustumCulled = false
     this.group.add(this.legMesh)
@@ -519,53 +604,67 @@ export class Dragon {
   }
 
   // ——— crines, bigotes, barba y mechones ———
+  // muchos mechones finos con variación de color por mechón (pocos y gruesos parecen pinchos de plástico)
   _strands() {
     const P = this.pal, R = rng(this.seed * 101 + 7)
     const S = []
     const hc0 = new THREE.Color(P.hair0), hc1 = new THREE.Color(P.hair1)
-    const add = o => S.push(Object.assign({ segs: 9, lag: 0.32, flutter: 0.12, curl: 0.4 }, o))
+    const wc0 = new THREE.Color(P.whisker0), wc1 = new THREE.Color(P.whisker1)
+    const tint = (c, k) => c.clone().multiplyScalar(1 + (R() - 0.5) * 2 * k)
+    const add = o => S.push(Object.assign({ segs: 9, lag: 0.32, flutter: 0.12, curl: 0.4, cexp: 1.4 }, o, { c0: tint(o.c0 || hc0, 0.25), c1: tint(o.c1 || hc1, 0.18) }))
     // bigotes largos
     for (const s of [1, -1]) {
-      add({ bind: 'head', root: [0.46 * s, 0.32, 4.02], dir: [0.8 * s, 0.1, -0.55], len: 6.8, r0: 0.042, r1: 0.003, segs: 18, lag: 0.6, flutter: 0.4, curl: 0.5 * s, curlAx: [0, 1, 0], wob: 0.22, c0: new THREE.Color(P.whisker0), c1: new THREE.Color(P.whisker1), droop: 0.12 })
-      add({ bind: 'head', root: [0.5 * s, 0.05, 3.7], dir: [0.6 * s, -0.4, -0.7], len: 2.6, r0: 0.028, r1: 0.003, segs: 10, lag: 0.4, flutter: 0.2, curl: 0.5, wob: 0.15, c0: new THREE.Color(P.whisker0), c1: new THREE.Color(P.whisker1), droop: 0.2 })
+      add({ bind: 'head', root: [0.46 * s, 0.32, 4.02], dir: [1.0 * s, 0.15, -0.35], len: 6.8, r0: 0.022, r1: 0.003, segs: 18, lag: 0.6, flutter: 0.4, curl: 0.5 * s, curlAx: [0, 1, 0], wob: 0.3, c0: wc0, c1: wc1, droop: 0.12, cexp: 1 })
+      add({ bind: 'head', root: [0.5 * s, 0.05, 3.7], dir: [0.7 * s, -0.45, -0.5], len: 2.6, r0: 0.016, r1: 0.003, segs: 10, lag: 0.4, flutter: 0.2, curl: 0.5, wob: 0.15, c0: wc0, c1: wc1, droop: 0.2, cexp: 1 })
     }
     // patillas (mejillas)
-    for (const s of [1, -1]) for (let i = 0; i < 18; i++) {
-      const f = i / 17
-      add({ bind: 'head', root: [s * lerp(0.98, 0.86, f), lerp(-0.05, 0.62, f), lerp(1.05, 0.25, f)], dir: [s * 0.55, lerp(-0.1, 0.35, f) + (R() - 0.5) * 0.3, -0.85], len: 1.3 + R() * 1.3, r0: 0.1 + R() * 0.05, r1: 0.004, curl: 0.9 + R() * 0.7, curlAx: [0, s, 0.3], c0: hc0, c1: hc1, wob: 0.12 })
+    for (const s of [1, -1]) for (let i = 0; i < 14; i++) {
+      const f = R()
+      add({ bind: 'head', root: [s * lerp(0.98, 0.86, f), lerp(-0.05, 0.62, f), lerp(1.05, 0.25, f)], dir: [s * 0.55, lerp(-0.1, 0.35, f) + (R() - 0.5) * 0.3, -0.85], len: 1.5 + R() * 1.6, r0: 0.05, r1: 0.003, curl: 0.8 + R() * 0.7, curlAx: [0, s, 0.3], wob: 0.18, n: 6, rc: 0.09 })
     }
     // nuca
-    for (let i = 0; i < 42; i++) {
-      const a = (R() - 0.5) * 2.2, z = lerp(0.95, -0.55, R())
+    for (let i = 0; i < 46; i++) {
+      const a = (R() - 0.5) * 2.4, z = lerp(0.95, -0.6, R())
       const y = Math.cos(a) * 1.05, x = Math.sin(a) * 1.0
-      add({ bind: 'head', root: [x, y, z], dir: [x * 0.4, 0.35 + y * 0.2, -1], len: 1.8 + R() * 1.7, r0: 0.075 + R() * 0.045, r1: 0.004, curl: 0.8 + R() * 0.8, curlAx: [1, (R() - 0.5) * 0.6, 0], c0: hc0, c1: hc1, wob: 0.15 })
+      add({ bind: 'head', root: [x, y, z], dir: [x * 0.4, 0.35 + y * 0.2, -1], len: 2.2 + R() * 2.4, r0: 0.055, r1: 0.003, segs: 11, curl: 0.7 + R() * 0.8, curlAx: [1, (R() - 0.5) * 0.6, 0], wob: 0.22, n: 7, rc: 0.14 })
     }
     // cejas en llama
-    for (const s of [1, -1]) for (let i = 0; i < 8; i++) {
-      const f = i / 7
-      add({ bind: 'head', root: [s * lerp(0.62, 0.86, f), lerp(1.0, 0.86, f), lerp(1.95, 1.2, f)], dir: [s * 0.35, 0.65, -0.65], len: 0.55 + R() * 0.55, r0: 0.05, r1: 0.003, curl: 1.0, curlAx: [s, 0, 0], lag: 0.15, flutter: 0.05, c0: hc0, c1: hc1 })
+    for (const s of [1, -1]) for (let i = 0; i < 7; i++) {
+      const f = i / 6
+      add({ bind: 'head', root: [s * lerp(0.62, 0.86, f), lerp(1.0, 0.86, f), lerp(1.95, 1.2, f)], dir: [s * 0.35, 0.65, -0.65], len: 0.6 + R() * 0.6, r0: 0.04, r1: 0.003, curl: 1.0, curlAx: [s, 0, 0], lag: 0.15, flutter: 0.05, n: 3, rc: 0.05 })
     }
     // barba (en la mandíbula)
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 22; i++) {
       const z = lerp(1.7, 3.5, R()), x = (R() - 0.5) * 0.7
-      add({ bind: 'jaw', root: [x, -0.66 + (z - 1.7) * 0.06, z], dir: [x * 0.5, -0.8, -0.55], len: 0.9 + R() * 1.0, r0: 0.05, r1: 0.003, curl: 0.5, curlAx: [1, 0, 0], c0: hc0, c1: hc1 })
+      add({ bind: 'jaw', root: [x, -0.66 + (z - 1.7) * 0.06, z], dir: [x * 0.5, -0.8, -0.55], len: 0.9 + R() * 1.1, r0: 0.045, r1: 0.003, curl: 0.5, curlAx: [1, 0, 0], wob: 0.2, n: 5, rc: 0.08 })
     }
-    // crin del lomo y cuello
-    for (let i = 0; i < 110; i++) {
-      const s = Math.pow(R(), 1.3) * 9 + 0.2, th = (R() - 0.5) * 1.5
-      add({ bind: 'body', s, th, dir: [0, 0.5, -1], len: (1.3 + R() * 1.6) * (1 - s / 14), r0: 0.045 + R() * 0.03, r1: 0.003, curl: 0.7 + R() * 0.7, c0: hc0, c1: hc1, wob: 0.16 })
+    // crin del cuello (por encima del lomo, no en los flancos)
+    for (let i = 0; i < 32; i++) {
+      const s = Math.pow(R(), 1.3) * 7 + 0.3, th = (R() - 0.5) * 1.1
+      add({ bind: 'body', s, th, dir: [0, 0.6, -1], len: (1.6 + R() * 1.8) * (1 - s / 12), r0: 0.05, r1: 0.003, curl: 0.6 + R() * 0.6, wob: 0.22, n: 6, rc: 0.1 })
     }
     // penacho de la cola
-    for (let i = 0; i < 44; i++) {
+    for (let i = 0; i < 30; i++) {
       const s = this.L - R() * 3.8, th = (R() - 0.5) * 3.6
-      add({ bind: 'body', s, th, dir: [0, 0.3, -1], len: 1.4 + R() * 1.8, r0: 0.06, r1: 0.004, curl: 0.6 + R() * 0.4, lag: 0.38, c0: hc0, c1: hc1 })
+      add({ bind: 'body', s, th, dir: [0, 0.3, -1], len: 1.5 + R() * 2.0, r0: 0.055, r1: 0.003, curl: 0.6 + R() * 0.4, lag: 0.38, wob: 0.2, n: 7, rc: 0.14 })
     }
     // mechones de los codos
-    for (let li = 0; li < 4; li++) for (let i = 0; i < 9; i++) {
-      add({ bind: 'leg', leg: li, off: [(R() - 0.5) * 0.25, (R() - 0.5) * 0.25, (R() - 0.5) * 0.25], dir: [0, 0.3, -1], len: 0.8 + R() * 0.8, r0: 0.05, r1: 0.003, curl: 0.7, c0: hc0, c1: hc1 })
+    for (let li = 0; li < 4; li++) for (let i = 0; i < 6; i++) {
+      add({ bind: 'leg', leg: li, off: [(R() - 0.5) * 0.25, (R() - 0.5) * 0.25, (R() - 0.5) * 0.25], dir: [0, 0.3, -1], len: 0.8 + R() * 0.9, r0: 0.045, r1: 0.003, curl: 0.7, wob: 0.18, n: 5, rc: 0.07 })
+    }
+    // hijos de cada guía: pelos finos que se agrupan hacia la punta (mechones)
+    for (const st of S) {
+      const n = st.n || 1
+      st.kids = []
+      for (let k = 0; k < n; k++) {
+        let o = new THREE.Vector3()
+        if (n > 1) { do o.set(R() * 2 - 1, R() * 2 - 1, R() * 2 - 1); while (o.lengthSq() > 1); o.multiplyScalar(st.rc) }
+        const cr = n > 1 ? st.r0 * (0.32 + R() * 0.18) : st.r0
+        st.kids.push({ o, lf: n > 1 ? 0.72 + R() * 0.28 : 1, ph: R() * 100, cr, clump: 0.7 + R() * 0.25, c0: tint(st.c0, 0.12), c1: tint(st.c1, 0.12) })
+      }
     }
     this.strandList = S
-    this.hair = new TubeBatch(S.map(s => s.segs + 1), 5, { colors: true })
+    this.hair = new TubeBatch(S.flatMap(s => s.kids.map(() => s.segs + 1)), 5, { colors: true, tangents: true })
     this.hairMesh = new THREE.Mesh(this.hair.geometry, this.hairMat)
     this.hairMesh.castShadow = true
     this.hairMesh.frustumCulled = false
@@ -591,7 +690,7 @@ export class Dragon {
       st.phase = R() * 100
       st.rad = [...Array(st.segs + 1)].map((_, k) => lerp(st.r0, st.r1, Math.pow(k / st.segs, 0.75)))
     }
-    this._sp = new Float32Array(30 * 3)
+    this._sp = new Float32Array(30 * 3); this._cp = new Float32Array(30 * 3); this._cr = new Float32Array(30)
   }
 
   // ——— actualización por fotograma ———
@@ -627,7 +726,7 @@ export class Dragon {
     this.headMatrix(c, this.head.matrix)
     this.head.matrixWorldNeedsUpdate = true
     this.jaw.rotation.x = st.jaw * 0.72
-    this.throatPivot.rotation.x = st.jaw * 0.36; this.throat.scale.y = 0.22 + st.jaw * 0.32
+    this.throatPivot.rotation.x = st.jaw * 0.36; this.throat.scale.y = 0.2 + st.jaw * 0.24
     // ojos / párpados
     for (const e of this.eyes) e.lidPivot.rotation.x = lerp(-0.25, -2.35, clamp(st.eye))
     // lengua (coordenadas de cabeza con la boca cerrada → espacio de la mandíbula)
@@ -653,7 +752,7 @@ export class Dragon {
       _T.normalize(); _N.addScaledVector(_T, -_N.dot(_T)).normalize(); bx.crossVectors(_N, _T)
       const r = this.radiusAt(s)
       pp.copy(_P).addScaledVector(_N, r * 1.02)
-      const h = (0.62 * smoothstep(0, 2.5, s) * Math.pow(r / this.R, 0.8) + 0.08) * (0.85 + 0.3 * Math.sin(k * 2.3))
+      const h = (0.45 * smoothstep(0, 2.5, s) * Math.pow(r / this.R, 0.8) + 0.07) * (0.85 + 0.3 * Math.sin(k * 2.3))
       mb.makeBasis(bx, _N, _T).setPosition(pp)
       m.makeScale(h * 0.9, h, h).premultiply(mb)
       this.spines.setMatrixAt(k, m)
@@ -757,6 +856,7 @@ export class Dragon {
     const sp = this._sp
     const a = new THREE.Vector3(), b = new THREE.Vector3(), prev = new THREE.Vector3(), d = new THREE.Vector3()
     const speed = this._speed(c)
+    let ti = 0
     this.strandList.forEach((st, si) => {
       const mats = st.bind === 'head' ? headM : st.bind === 'jaw' ? jawM : st.bind === 'leg' ? legM[st.leg] : bodyM(st.s, st.th)
       const n = st.segs
@@ -792,7 +892,22 @@ export class Dragon {
         prev.copy(a)
         sp[k * 3] = a.x; sp[k * 3 + 1] = a.y; sp[k * 3 + 2] = a.z
       }
-      this.hair.setTube(si, sp, st.rad, st.c0, st.c1, 1, null, st.cexp ?? 2.2)
+      // hijos: desplazados de la guía en perpendicular, convergiendo hacia la punta
+      const cp = this._cp, cr = this._cr
+      for (const kid of st.kids) {
+        for (let k = 0; k <= n; k++) {
+          const u = k * kid.lf, i0 = Math.min(n - 1, Math.floor(u)), f = u - i0
+          const ia = Math.max(0, i0 - 1), ib = Math.min(n, i0 + 2)
+          d.set(sp[ib * 3] - sp[ia * 3], sp[ib * 3 + 1] - sp[ia * 3 + 1], sp[ib * 3 + 2] - sp[ia * 3 + 2]).normalize()
+          a.copy(kid.o).addScaledVector(d, -kid.o.dot(d))
+          const w = (1 - kid.clump * Math.pow(k / n, 1.3)) * (1 + 0.35 * noise1(k * 0.55 + kid.ph, 5))
+          cp[k * 3] = sp[i0 * 3] + (sp[i0 * 3 + 3] - sp[i0 * 3]) * f + a.x * w
+          cp[k * 3 + 1] = sp[i0 * 3 + 1] + (sp[i0 * 3 + 4] - sp[i0 * 3 + 1]) * f + a.y * w
+          cp[k * 3 + 2] = sp[i0 * 3 + 2] + (sp[i0 * 3 + 5] - sp[i0 * 3 + 2]) * f + a.z * w
+          cr[k] = lerp(kid.cr, st.r1, Math.pow(k / n, 0.75))
+        }
+        this.hair.setTube(ti++, cp, cr, kid.c0, kid.c1, 1, null, st.cexp ?? 1.4)
+      }
     })
     this.hair.commit()
   }
@@ -815,4 +930,50 @@ export class Dragon {
     if (!k) return out
     return out.copy(k.wrist).addScaledVector(k.fwd, 0.45)
   }
+}
+
+// Oclusión ambiental de contacto: cada anillo del cuerpo (y la cabeza) se aproxima por esferas;
+// la oclusión de una esfera vista desde un punto con normal N ≈ cosθ·r²/d² (ángulo sólido ponderado).
+// Oscurece las zonas donde los cuerpos se enroscan o se tocan, también entre los dos dragones.
+export function computeContactAO(dragons) {
+  const cx = [], cy = [], cz = [], cr = [], cs = [], cd = [], cw = []
+  const STEP = 3
+  const hp = new THREE.Vector3()
+  dragons.forEach((d, di) => {
+    if (!d.group.visible || !d.cur) return
+    const sp = (STEP * d.L) / d.M
+    for (let i = 0; i <= d.M; i += STEP) {
+      const s = (i / d.M) * d.L, r = d.radiusAt(s)
+      cx.push(d.ringP[i * 3]); cy.push(d.ringP[i * 3 + 1]); cz.push(d.ringP[i * 3 + 2]); cr.push(r); cs.push(s); cd.push(di); cw.push(Math.min(1, sp / (2 * r)) * 1.6)
+    }
+    const hm = d.headMatrix(d.cur, new THREE.Matrix4())
+    for (const [z, r] of [[1.1, 1.0], [2.6, 0.7], [3.8, 0.5]]) {
+      hp.set(0, 0.1, z).applyMatrix4(hm)
+      cx.push(hp.x); cy.push(hp.y); cz.push(hp.z); cr.push(r); cs.push(-z); cd.push(di); cw.push(1)
+    }
+  })
+  const n = cx.length
+  dragons.forEach((d, di) => {
+    if (!d.group.visible || !d.cur) return
+    const per = d.RS + 1, P = d.bPos, N = d.bNrm, A = d.bAO
+    for (let i = 0; i <= d.M; i++) {
+      const s = (i / d.M) * d.L
+      for (let j = 0; j < per; j++) {
+        const v = i * per + j, px = P[v * 3], py = P[v * 3 + 1], pz = P[v * 3 + 2], nx = N[v * 3], ny = N[v * 3 + 1], nz = N[v * 3 + 2]
+        let occ = 0
+        for (let k = 0; k < n; k++) {
+          const r = cr[k]
+          if (cd[k] === di && Math.abs(cs[k] - s) < 2.6 * r + (cs[k] < 0 ? 4 : 0)) continue
+          const dx = cx[k] - px, dy = cy[k] - py, dz = cz[k] - pz
+          const d2 = dx * dx + dy * dy + dz * dz
+          if (d2 > 36 * r * r) continue
+          const dist = Math.sqrt(d2), cos = (dx * nx + dy * ny + dz * nz) / dist
+          if (cos <= 0) continue
+          occ += cw[k] * cos * Math.min(1, (r * r) / d2)
+        }
+        A[v] = Math.exp(-1.3 * occ)
+      }
+    }
+    d.bAOA.needsUpdate = true
+  })
 }

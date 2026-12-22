@@ -65,7 +65,7 @@ export class FX {
           vec3 p = normalize(vP) * 2.5;
           float sw = n3(p + vec3(uTime * 0.9, -uTime * 0.6, uTime * 0.4)) * 0.6 + n3(p * 2.3 - uTime * 1.3) * 0.4;
           vec3 core = mix(vec3(1.0, 0.86, 0.55), vec3(0.75, 0.9, 1.0), sw);
-          vec3 c = core * (2.2 + 2.5 * sw) + vec3(0.6, 0.85, 1.0) * fr * 6.0;
+          vec3 c = core * (1.3 + 1.4 * sw) + vec3(0.6, 0.85, 1.0) * fr * 3.5;
           gl_FragColor = vec4(c * uGlow, 1.0);
         }`,
     })
@@ -93,8 +93,8 @@ export class FX {
     if (!visible) return
     this.pearl.position.copy(pos); this.pearl.scale.setScalar(scale)
     this.pearlMat.uniforms.uGlow.value = glow
-    this.halo.position.copy(pos); this.halo.scale.setScalar(9 * halo * scale)
-    this.halo.material.uniforms.uI.value = 1.6 * halo
+    this.halo.position.copy(pos); this.halo.scale.setScalar(6 * halo * scale)
+    this.halo.material.uniforms.uI.value = 0.9 * halo
     this.pearlLight.position.copy(pos)
   }
 

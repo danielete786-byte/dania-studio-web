@@ -2,8 +2,9 @@
 
 Dos dragones chinos verdes —uno de jade y otro de musgo oscuro— se disputan la perla celeste sobre un mar de
 nubes en plena tormenta. 64 segundos, 22 planos, banda sonora original. **Todo sale de este código**: geometría,
-texturas, sombreadores, coreografía, cámaras, posproducción, música y efectos de sonido. Lo único externo son
-dos tipografías libres (OFL) recortadas a los caracteres del título.
+texturas de los dragones, sombreadores, coreografía, cámaras, posproducción, música y efectos de sonido. Lo único
+externo son dos tipografías libres (OFL) recortadas a los caracteres del título y cuatro fotografías de roca de
+dominio público (Poly Haven, CC0) para los picos.
 
 | Formato | Valor |
 | --- | --- |
@@ -16,11 +17,17 @@ dos tipografías libres (OFL) recortadas a los caracteres del título.
 - **Escena** (`src/`, three.js): cielo de tormenta con claro de nubes, mar de nubes, picos kársticos, niebla
   atmosférica con dispersión del sol, nubes en bocanadas, lluvia, rayos, chispas, onda expansiva y la perla.
 - **Dragones** (`src/dragon.js`, `src/tubes.js`, `src/textures.js`): cuerpo tubular a lo largo de una pista
-  (como un tren sobre raíles), escamas y placas ventrales procedurales, cabeza esculpida, cuernos, bigotes,
-  crines, garras y ojos con iris en rendija; boca, mandíbula y garganta animadas.
+  (como un tren sobre raíles), escamas irregulares y placas ventrales procedurales con moteado, cabeza esculpida,
+  cuernos, bigotes, púas dorsales, garras y ojos con iris en rendija; boca, mandíbula y garganta animadas.
+  La piel usa un modelo físico con dispersión subsuperficial aproximada (luz que envuelve el terminador),
+  translucidez a contraluz en púas y pelo, y oclusión de contacto calculada en cada fotograma donde los cuerpos
+  se enroscan o se tocan. Las crines son ~1.100 pelos finos agrupados en mechones, con brillo anisótropo
+  (Kajiya-Kay) e inercia.
+- **Roca** (`src/environment.js`, `textures/`): fotografías de roca (albedo, normal, oclusión/rugosidad)
+  proyectadas en triplanar en espacio mundo, sin costuras ni estiramientos, con liquen en repisas y cimas.
 - **Dirección** (`src/shots.js`, `src/director.js`): 22 planos con su cámara, cámara lenta, efecto vértigo,
   temblores, profundidad de campo y eventos (rayos, golpes, rugidos…).
-- **Imagen** (`src/main.js`, `src/post.js`): cada fotograma promedia 6–8 submuestras con obturador de 180°
+- **Imagen** (`src/main.js`, `src/post.js`): cada fotograma promedia 8 submuestras con obturador de 180°
   (desenfoque de movimiento real), antialiasing y desenfoque de lente; después bloom, destello anamórfico,
   rayos de luz, etalonaje ACES, viñeta, aberración cromática y grano.
 - **Banda sonora** (`audio/soundtrack.py`, numpy + scipy): taikos, shime, gong, platos, guzheng, erhu, dizi,
@@ -41,7 +48,8 @@ python3 audio/soundtrack.py                # banda sonora → out/soundtrack.wav
 node tools/encode.mjs                      # MP4 final (máster + versión web) y póster
 ```
 
-Sin GPU (SwiftShader en CPU, 4 núcleos) el render completo tarda unos 45 minutos; con GPU va mucho más rápido.
+Sin GPU (SwiftShader en CPU, 4 núcleos) el render completo tarda alrededor de hora y media; con GPU va mucho más
+rápido.
 Para rehacer un plano basta con borrar sus bloques de `out/render/chunks/` y volver a lanzar el render.
 
 ## Planos
@@ -70,3 +78,6 @@ Para rehacer un plano basta con borrar sus bloques de `out/render/chunks/` y vol
 
 - Código: el del repositorio.
 - Tipografías: Ma Shan Zheng y Cinzel, SIL Open Font License (`fonts/OFL-*.txt`).
+- Texturas de roca (`textures/`): «Cliff Side» (James Ray Cock, Dario Barresi y Jenelle van Heerden) y
+  «Lichen Rock» (Rico Cilliers), de [Poly Haven](https://polyhaven.com), dominio público
+  ([CC0](https://polyhaven.com/license)); recomprimidas a 1K.

@@ -83,16 +83,23 @@ function scaleFields(variant = 'body') {
         const cy = rr * rh
         const c0 = Math.floor(x / cw - off)
         let bd = 1e9, bx = 0, bc = 0
+        let by = cy, brho = rho
+        const rw = ((rr % ROWS) + ROWS) % ROWS
         for (let cc = c0 - 1; cc <= c0 + 1; cc++) {
-          const cx = (cc + off) * cw
-          const dx = x - cx, dy = y - cy
-          const d = Math.hypot(dx, dy)
-          if (d < rho && d < bd) { bd = d; bx = cx; bc = cc }
+          // centro y tamaño ligeramente irregulares (la rejilla perfecta delata lo sintético)
+          const cwr = ((cc % COLS) + COLS) % COLS
+          const hj = hash1(cwr * 313 + rw * 1777 + 91), hk = hash1(cwr * 719 + rw * 431 + 17), hr = hash1(cwr * 97 + rw * 2909 + 5)
+          const cx = (cc + off) * cw + (hj - 0.5) * 0.16 * cw
+          const cyj = cy + (hk - 0.5) * 0.14 * rh
+          const rhoI = rho * (0.9 + 0.2 * hr)
+          const dx = x - cx, dy = y - cyj
+          const d = Math.hypot(dx, dy) / rhoI
+          if (d < 1 && d < bd) { bd = d; bx = cx; bc = cc; by = cyj; brho = rhoI }
         }
-        if (bd < 1e9) best = { rr, cx: bx, cy: cy, cc: bc, d: bd }
+        if (bd < 1e9) best = { rr, cx: bx, cy: by, cc: bc, d: bd * brho, rho: brho }
       }
       if (!best) { height[i] = 0; ao[i] = 0.4; id[i] = 0; continue }
-      const dx = (x - best.cx) / rho, dy = (y - best.cy) / rho, d = best.d / rho
+      const dx = (x - best.cx) / best.rho, dy = (y - best.cy) / best.rho, d = best.d / best.rho
       let hh = 0.3 + 0.45 * (dy * 0.5 + 0.5)       // se levanta hacia el borde libre (cola)
       hh += 0.22 * (1 - dx * dx)                    // abombada
       hh += 0.06 * Math.exp(-(dx * dx) / 0.012) * smoothstep(-0.5, 0.2, dy) // quilla central
@@ -254,18 +261,15 @@ export function makePuffAtlas() {
   return t
 }
 
-// ——— Roca de los picos kársticos (albedo en escala de grises + normal) ———
-export function makeRockTextures() {
-  const S = 512
-  const hgt = new Float32Array(S * S), col = new Uint8Array(S * S * 4)
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const strata = tileFbm2(x / 128, y / 9, 4, 61, 3)
-    const n = tileFbm2(x / 40, y / 40, S / 40, 62, 5)
-    const h = 0.55 * n + 0.35 * strata + 0.1 * tileFbm2(x / 8, y / 8, S / 8, 63, 2)
-    hgt[y * S + x] = h
-    const v = clamp(0.35 + 0.6 * h)
-    const o = (y * S + x) * 4
-    col[o] = col[o + 1] = col[o + 2] = v * 255; col[o + 3] = 255
+// ——— Moteado de baja frecuencia (R: manchas grandes, G: medias, B: fino), periódico ———
+export function makeMottleTexture(size = 256) {
+  const data = new Uint8Array(size * size * 4)
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const o = (y * size + x) * 4
+    data[o] = clamp(tileFbm2(x / (size / 4), y / (size / 4), 4, 201, 4) * 1.15 - 0.07) * 255
+    data[o + 1] = clamp(tileFbm2(x / (size / 12), y / (size / 12), 12, 202, 3) * 1.15 - 0.07) * 255
+    data[o + 2] = clamp(tileFbm2(x / 6, y / 6, size / 6, 203, 2)) * 255
+    data[o + 3] = 255
   }
-  return { map: dataTex(col, S, S, { srgb: true }), normalMap: dataTex(normalFromHeight(hgt, S, S, 6), S, S) }
+  return dataTex(data, size, size, { aniso: 4 })
 }
