@@ -32,7 +32,7 @@ import { Cam, projectCam, Reflect3D, Text3D, World3D } from "./print3d";
 import { BrandLogo3D, Confetti3D, mix3, Pedestal3D, RingTimer3D } from "./props3d";
 import { makeEnter, PORTAL, TRANS_SFX } from "./transitions";
 
-const IMG = "2026-12-22-ia"; // jardín de la boda: ./img.sh stories/2026-12-22-ia (prompt en script.json → "imagenes"); el chip y los servidores son del archivo
+const IMG = "2026-12-18-videojuegos"; // bosque de noche; todas las fotos son del archivo (./img.sh de historias anteriores)
 const PI = Math.PI;
 
 // ---------- colores ----------
@@ -231,7 +231,7 @@ const Hook: React.FC<SceneProps> = ({ dur }) => {
   return (
     <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x}px ${a.y + b.y}px` }}>
       <AbsoluteFill style={{ filter: `brightness(${0.24 + 0.76 * pw}) saturate(${0.5 + 0.5 * pw})` }}>
-        <UhdPhoto dir={IMG} name="jardin" dur={dur} zoom={[1.08, 1.26]} par={[-26, 28]} dim={0.22} tint={PINK} />
+        <UhdPhoto dir={IMG} name="bosque" dur={dur} zoom={[1.08, 1.26]} par={[-26, 28]} dim={0.22} tint={PINK} />
       </AbsoluteFill>
       {vignette(0.66)}
       {f >= HK.hija ? <SpeedLines cx={kid.x} cy={kid.y} opacity={lerp(f, HK.hija, HK.hija + 6, 0, 0.6)} /> : null}
@@ -564,7 +564,7 @@ const Boda: React.FC<SceneProps> = ({ dur }) => {
   const inf = projectCam(INF, boCam(BO.sie));
   return (
     <AbsoluteFill style={{ background: NIGHT }}>
-      <UhdPhoto dir={IMG} name="jardin" dur={dur} zoom={[1.28, 1.1]} par={[26, -26]} dim={0.26} tint={PINK} />
+      <UhdPhoto dir={IMG} name="bosque" dur={dur} zoom={[1.28, 1.1]} par={[26, -26]} dim={0.26} tint={PINK} />
       {vignette(0.66)}
       <BoWorld />
       {capShade(0.6)}
@@ -814,7 +814,7 @@ const Opinion: React.FC<SceneProps> = ({ dur }) => {
   ];
   return (
     <AbsoluteFill style={{ background: `radial-gradient(ellipse 95% 60% at 50% 760px, #123a86 0%, #081a40 50%, ${NIGHT} 100%)` }}>
-      <UhdPhoto dir={ci ? "2026-12-06-ia" : IMG} name={ci ? "servidores" : "jardin"} dur={dur} zoom={[1.1, 1.24]} par={[-22, 24]} dim={0.5} blur={7} tint={BLUE} />
+      <UhdPhoto dir={ci ? "2026-12-06-ia" : IMG} name={ci ? "servidores" : "bosque"} dur={dur} zoom={[1.1, 1.24]} par={[-22, 24]} dim={0.5} blur={7} tint={BLUE} />
       {vignette(0.66)}
       <StageWorld />
       {capShade(0.62)}
@@ -897,7 +897,7 @@ const ThumbWorld: React.FC = () => (
 );
 export const Thumbnail: React.FC = () => (
   <AbsoluteFill style={{ background: NIGHT }}>
-    <UhdPhoto dir={IMG} name="jardin" dur={1} zoom={[1.14, 1.14]} par={[0, 0]} dim={0.26} blur={2} tint={PINK} />
+    <UhdPhoto dir={IMG} name="bosque" dur={1} zoom={[1.14, 1.14]} par={[0, 0]} dim={0.26} blur={2} tint={PINK} />
     {vignette(0.66)}
     <ThumbWorld />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(3,7,20,0) 58%, rgba(3,7,20,0.86) 70%, rgba(3,7,20,0.92) 100%)" }} />
