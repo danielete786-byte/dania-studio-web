@@ -5,4 +5,4 @@
 //   Promos de DanIA Studio -> dorado de la web { accent: "#D4A537", accentLight: "#F2C94C" }
 export const THEME = { accent: "#0B84F3", accentLight: "#5CC2FF" }; // azul (IA)
 /** Volumen de la música (× los niveles de Video.tsx). 1 = base genérica de audio_fx.py; con tts/score.py (música a medida, ya con el hueco para la voz), 1.2. */
-export const MUSIC_GAIN = 1;
+export const MUSIC_GAIN = 1.2; // música a medida (tts/score.py)
