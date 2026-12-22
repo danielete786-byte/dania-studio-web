@@ -233,6 +233,7 @@ body[data-tactil="1"] .solo-teclas { display: none !important; }
       <h2 id="tComo">Cómo se juega</h2>
       <dl class="solo-teclas">
         <div><dt>Correr</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o flechas</dd></div>
+        <div><dt>Frenar</dt><dd>Suelta las teclas</dd></div>
         <div><dt>Saltar y doble salto</dt><dd><kbd>Espacio</kbd></dd></div>
         <div><dt>Dash en el suelo, giro en el aire</dt><dd><kbd>Mayús</kbd> o <kbd>J</kbd></dd></div>
         <div><dt>Mover la cámara</dt><dd>Arrastrar, o <kbd>Q</kbd><kbd>E</kbd></dd></div>
@@ -240,6 +241,7 @@ body[data-tactil="1"] .solo-teclas { display: none !important; }
       </dl>
       <dl class="solo-tactil">
         <div><dt>Correr</dt><dd>Joystick, a la izquierda</dd></div>
+        <div><dt>Frenar</dt><dd>Suelta el joystick</dd></div>
         <div><dt>Saltar y doble salto</dt><dd>Botón Salto</dd></div>
         <div><dt>Dash en el suelo, giro en el aire</dt><dd>Botón Dash o Giro</dd></div>
         <div><dt>Mover la cámara</dt><dd>Desliza por la derecha</dd></div>
@@ -6193,7 +6195,7 @@ class Level {
     this.copas();
 
     /* ===== CABO DEL SOL ===== */
-    this.check(m.cabo + 8); this.dash(m.cabo + 22); this.ringsRoute(m.cabo + 30, m.loop4 - 20, 6, t => Math.sin(t * Math.PI) * 4 - 4.3 * t); this.foeRoute('escarabot', m.cabo + 48, 0, { span: 6 }); this.foeRoute('escarabot', m.cabo + 62, 5, { span: 4 }); this.foeRoute('tucabot', m.cabo + 80, 0, { span: 6, up: 2.8 });
+    this.check(m.cabo + 8); this.dash(m.cabo + 22); this.ringsRoute(m.cabo + 30, m.loop4 - 20, 6, t => Math.sin(t * Math.PI) * 4 - 4.3 * t); this.foeRoute('escarabot', m.cabo + 52, 6.5, { span: 3 }); this.foeRoute('escarabot', m.cabo + 58, -6.5, { span: 3 }); this.foeRoute('tucabot', m.cabo + 68, 0, { span: 4, up: 2.8 });
     { const L = this.loop(m.loop4 + 3, 11.5, 3.8, 9, -4.5, 'looping-4', 1); this.dash(m.loop4 - 15, -3.4, 6); this.ringsLoop(L, .08, .94, 18); this.ringsRoute(m.loop4 + 22, m.loop4 + 40, 6, 4.4); }
     Z = this.zone('rampa-meta'); { const a = onRoute(m.loop4 + 46); makeRamp(Z, { ...a, y: H(a.x, a.z) }, 11, 12, 3.4, { stone: true }); this.ringsRoute(m.loop4 + 62, m.meta - 14, 5, 0, t => 4.4 + 2.2 * Math.sin(t * Math.PI) - t * 3.2); } Z.done();
     this.meta();
@@ -7358,21 +7360,36 @@ const MOVE = {
 };
 const AGUA = { kind: 'agua' };
 
+/* Del ángulo del mando al ángulo de carrera. Cuanto más corre, más suave es el centro:
+   un pulgar algo torcido no lo desvía y para girar de verdad hay que empujar de lado. */
+const LADO = Math.PI / 2, tuerce = sp => lerp(LADO, 1, sstep(8, 15, sp)), agarre = sp => lerp(2.25, 1.75, sstep(20, 47, sp));
+function timon(a, sp) { const s = Math.abs(a), m = tuerce(sp), d = .087; return Math.sign(a) * (s >= LADO ? m + (s - LADO) / LADO * (Math.PI - m) : m * Math.pow(Math.max(0, s - d) / (LADO - d), lerp(1.1, 1.6, sstep(8, 30, sp)))); }
+
 class Player {
   constructor(level, items, foes, parts, sfx) {
     Object.assign(this, { level, items, foes, parts, sfx }); this.pos = V3(); this.prev = V3(); this.vel = V3(); this.n = V3(0, 1, 0); this.up = V3(0, 1, 0); this.fwd = V3(0, 0, 1); this.o = {}; this.hit = {}; this.f = {}; this.q = {}; this.ev = []; this.reset(onRoute(0));
   }
   reset(at, keep) {
     this.pos.set(at.x, at.y ?? heightAt(at.x, at.z), at.z); this.pos.y = Phys.ground(at.x, at.z, this.pos.y + 3, 0, this.o); this.prev.copy(this.pos); this.vel.set(0, 0, 0); this.yaw = at.yaw; this.n.set(0, 1, 0); this.up.set(0, 1, 0); this.fwd.set(Math.sin(at.yaw), 0, Math.cos(at.yaw));
-    Object.assign(this, { mode: 'libre', grounded: true, gobj: null, M: 0, jumps: 0, spinUsed: false, homing: null, swim: false, onW: false, dead: false, done: false, gvy: 0, wl: NO_WATER, air: 0, steer: 0, skid: false, speed: 0, rs: at.s || 0, rd: 0, rside: 0, gt: 0, lo: null, ra: null, stepPh: 0, cut: false, still: 0, bonkN: 0, lift: 0, push: 0, wnx: 0, wnz: 0 });
+    Object.assign(this, { mode: 'libre', grounded: true, gobj: null, M: 0, jumps: 0, spinUsed: false, homing: null, swim: false, onW: false, dead: false, done: false, gvy: 0, wl: NO_WATER, air: 0, steer: 0, skid: false, speed: 0, rs: at.s || 0, rd: 0, rside: 0, gt: 0, lo: null, ra: null, stepPh: 0, cut: false, still: 0, bonkN: 0, lift: 0, push: 0, wnx: 0, wnz: 0, suelto: 0, lado: 0, tim: 0, om: 0 });
     for (const k of Player.TIMERS) this[k] = 0; if (!keep) { this.rings = 0; this.maxSpeed = 0; this.t = 0; this.hits = 0; }
   }
   emit(k, a) { this.ev.push([k, a]); }
+  /* Volante progresivo: al trote es inmediato; corriendo se abre poco a poco, vuelve al centro enseguida y los giros grandes no esperan */
+  volante(dt, a, wl, sp) {
+    if (!wl) return this.tim = 0; const r = lerp(40, 2.6, sstep(6, 24, sp)) * (Math.abs(a) < Math.abs(this.tim) ? 8 : 1) * lerp(1, 12, sstep(.75, 1.35, Math.abs(a))); this.tim += clamp(angDiff(this.tim, a), -r * dt, r * dt); return this.tim;
+  }
+  /* Cuánto quiere cambiar de rumbo. Despacio, el mando apunta directamente según la cámara. Corriendo funciona
+     como un volante: adelante es seguir recto, los lados giran mientras se empujan y nunca gira en contra. */
+  rumbo(vy, sp, cam, a, mira) {
+    const d = angDiff(vy, cam - a), m = Math.abs(a), b = mira || this.swim ? 0 : sstep(8, 15, sp) * sstep(2.2, 1.7, m); this.om = 0; if (b <= 0) return d;
+    if (m < .015) return d * lerp(1, sstep(1.45, 1.9, Math.abs(angDiff(cam, vy))), b); const s = a > 0 ? -1 : 1; this.om = s * b * agarre(sp) * Math.pow(Math.min(1, m / tuerce(sp)), .75); return d * s < 0 ? d * (1 - b) : d;
+  }
   /* ------------------------------------------------ un paso de física */
   step(dt, I, camYaw) {
     const p = this.pos, v = this.vel; this.prev.copy(p); this.t += dt; if (this.lift > 0) this.lift = Math.max(0, this.lift - dt * 7); for (const k of Player.TIMERS) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt);
     if (I.jump) this.jbuf = .14; if (I.act) this.abuf = .16; this.held = I.jumpHeld;
-    const fx = Math.sin(camYaw), fz = Math.cos(camYaw); let wx = fx * I.y - fz * I.x, wz = fz * I.y + fx * I.x, wl = Math.hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; wl = 1; } if (wl < .12) wx = wz = wl = 0;
+    let wl = Math.min(1, Math.hypot(I.x, I.y)); if (wl < .12) wl = 0; const vh = Math.hypot(v.x, v.z), vy = vh > .6 ? Math.atan2(v.x, v.z) : this.yaw, giro = this.volante(dt, wl ? timon(Math.atan2(I.x, I.y), vh) : 0, wl, vh), ry = wl && this.mode === 'libre' ? vy + this.rumbo(vy, vh, camYaw, giro, I.mira) : camYaw - giro, wx = Math.sin(ry) * wl, wz = Math.cos(ry) * wl; this.lado = Math.min(1, Math.abs(giro) / tuerce(vh)); if (!wl) this.om = 0;
     if (this.dead) { v.y -= GRAV * dt; p.x += v.x * dt; p.z += v.z * dt; p.y += v.y * dt; const h = this.floor(p.x, p.z, p.y + 1, .5); if (p.y < h) { p.y = h; v.set(0, 0, 0); } return; }
     if (this.mode === 'loop') this.stepLoop(dt, I); else if (this.mode === 'rail') this.stepRail(dt, I); else if (this.mode === 'meta') this.stepGoal(dt); else this.stepFree(dt, I, wx, wz, wl);
     this.route(dt); this.speed = this.mode === 'libre' ? Math.hypot(v.x, v.z) : v.length(); this.maxSpeed = Math.max(this.maxSpeed, this.speed);
@@ -7386,10 +7403,12 @@ class Player {
   /* Muelle, looping o puente que viene a continuación: el camino encauza hacia él */
   funnel(dir) { for (const f of this.level.funnels) { const d = (f.s - this.rs) * dir; if (d > 1.5 && d < 52) return f; } return null; }
   /* Ayuda de trazada: cerca de la ruta, "adelante" sigue la curva del camino */
-  aim(wyaw, sp, ix) {
-    if (sp < 10 || this.rd > 16) return wyaw; const R = World.route, q = this.q, p = this.pos, i = Math.min(R.n - 1, this.rs / R.step | 0), dir = Math.sin(wyaw) * R.tx[i] + Math.cos(wyaw) * R.tz[i] >= 0 ? 1 : -1; R.at(this.rs + dir * (5 + sp * .34), q); if (Math.abs(q.y - p.y) > 12) return wyaw;
-    const l = Math.hypot(q.tx, q.tz) || 1, fu = this.funnel(dir), sd = fu ? lerp(this.rside * .72, fu.lat, sstep(52, 16, Math.abs(fu.s - this.rs))) : this.rside * .72, tx = q.x - q.tz / l * sd - p.x, tz = q.z + q.tx / l * sd - p.z, d = angDiff(wyaw, Math.atan2(tx, tz));
-    return Math.abs(d) < .75 ? wyaw + d * .78 * (1 - Math.abs(d) / .75) * sstep(9, 28, sp) * (1 - .8 * Math.abs(ix)) : wyaw;
+  aim(wyaw, sp, ix) { const d = sp < 10 ? 0 : this.camino(wyaw, sp); return Math.abs(d) < .75 ? wyaw + d * .78 * (1 - Math.abs(d) / .75) * sstep(9, 28, sp) * (1 - .8 * Math.abs(ix)) : wyaw; }
+  /* Cuánto se aparta un rumbo del camino que viene; 0 si está lejos de la ruta */
+  camino(wyaw, sp) {
+    if (this.rd > 16) return 0; const R = World.route, q = this.q, p = this.pos, i = Math.min(R.n - 1, this.rs / R.step | 0), dir = Math.sin(wyaw) * R.tx[i] + Math.cos(wyaw) * R.tz[i] >= 0 ? 1 : -1; R.at(this.rs + dir * (5 + sp * .34), q); if (Math.abs(q.y - p.y) > 12) return 0;
+    const l = Math.hypot(q.tx, q.tz) || 1, fu = this.funnel(dir), sd = fu ? lerp(this.rside * .72, fu.lat, sstep(52, 16, Math.abs(fu.s - this.rs))) : this.rside * .72, tx = q.x - q.tz / l * sd - p.x, tz = q.z + q.tx / l * sd - p.z;
+    return angDiff(wyaw, Math.atan2(tx, tz));
   }
   /* Suelo efectivo: incluye la superficie del agua si va lo bastante rápido */
   floor(x, z, feet, step) {
@@ -7404,13 +7423,12 @@ class Player {
     if (this.grounded) {
       this.air = 0;
       if (!lock && wl) {
-        wyaw = this.aim(wyaw, sp, I.x);
-        const d = angDiff(vyaw, wyaw);
+        const d = angDiff(vyaw, wyaw), ruta = angDiff(wyaw, this.aim(wyaw, sp, this.lado)); wyaw += ruta;
         if (sp > 9 && Math.abs(d) > 2.15) { this.skid = true; sp = Math.max(0, sp - 78 * dt); v.x = Math.sin(vyaw) * sp; v.z = Math.cos(vyaw) * sp; this.M = Math.max(0, this.M - dt * 2.2); this.steer = 0; }
-        else { const rate = lerp(13, 2.7, clamp(sp / 50, 0, 1)), tn = clamp(d, -rate * dt, rate * dt), ny = vyaw + tn; this.steer = damp(this.steer, tn / dt, 10, dt); sp *= 1 - Math.min(.5, Math.abs(tn) * .10);
-          const tg = top * wl; if (sp < tg) sp = Math.min(tg, sp + (steep ? 0 : lerp(40, 11, clamp(sp / MOVE.MAX, 0, 1)) * wl) * dt); else sp = tg + (sp - tg) * Math.exp(-(sp > top ? .42 : 3) * dt); v.x = Math.sin(ny) * sp; v.z = Math.cos(ny) * sp; }
+        else { const rate = lerp(13, 2.7, clamp(sp / 50, 0, 1)), t0 = clamp(d * Math.min(1, lerp(70, 15, sstep(10, 30, sp)) * dt), -rate * dt, rate * dt), tn = (this.om > 0 ? Math.max(t0, this.om * dt) : this.om < 0 ? Math.min(t0, this.om * dt) : t0) + clamp(ruta * 7 * dt, -1.8 * dt, 1.8 * dt), ny = vyaw + tn; this.steer = damp(this.steer, tn / dt, 10, dt); sp *= 1 - Math.min(.5, Math.abs(tn) * (.10 + .34 * sstep(1.6, 5.5, Math.abs(tn) / dt)));
+          this.suelto = 0; const tg = top * wl; if (sp < tg) sp = Math.min(tg, sp + (steep ? 0 : Math.min(24 + sp * 1.1, lerp(40, 11, clamp(sp / MOVE.MAX, 0, 1))) * wl) * dt); else sp = tg + (sp - tg) * Math.exp(-(sp > top ? .7 : 3) * dt); v.x = Math.sin(ny) * sp; v.z = Math.cos(ny) * sp; }
         this.M = clamp(this.M + (sp > top * .8 && wl > .7 && !this.skid ? dt / MOVE.BUILD : sp < 13 ? -dt / 1.2 : 0), 0, 1);
-      } else if (!lock) { const f = Math.max(0, sp - (18 + sp * .5) * dt); if (sp > 0) { v.x *= f / sp; v.z *= f / sp; } sp = f; this.M = Math.max(0, this.M - dt / 1.6); this.steer = damp(this.steer, 0, 10, dt); }
+      } else if (!lock) { this.suelto += dt; const f = Math.max(0, sp - (42 + sp * .95) * sstep(-.03, .04, this.suelto) * dt); if (sp > 0) { v.x *= f / sp; v.z *= f / sp; } sp = f; this.skid = sp > 15 && this.suelto > .08; this.M = Math.max(0, this.M - dt / 1.2); this.steer = damp(this.steer, 0, 10, dt); }
       // pendiente: empuja cuesta abajo y frena un poco cuesta arriba
       if (sp > 1 || steep) { const dn = v.x * n.x + v.z * n.z, k = steep ? 1 : dn > 0 ? .55 : .24; v.x += n.x * n.y * GRAV * k * dt; v.z += n.z * n.y * GRAV * k * dt; }
       if (sp > .8) this.yaw += angDiff(this.yaw, Math.atan2(v.x, v.z)) * Math.min(1, dt * 22); else if (wl) this.yaw += angDiff(this.yaw, wyaw) * Math.min(1, dt * 14);
@@ -7418,8 +7436,8 @@ class Player {
     } else {
       this.air += dt; this.steer = damp(this.steer, 0, 5, dt); if (this.vt > 0 && p.y > this.vh - .05 && v.x * this.wnx + v.z * this.wnz > -6) { v.x = -this.wnx * 6; v.z = -this.wnz * 6; this.vt = Math.min(this.vt, .3); }
       if (this.homing) this.home(dt);
-      else if (!lock && wl) { const w2 = this.aim(wyaw, sp, I.x), dd = angDiff(vyaw, w2); if (sp > 14 && Math.abs(dd) < 1.3) { const c = vyaw + clamp(dd, -1.35 * dt, 1.35 * dt); v.x = Math.sin(c) * sp; v.z = Math.cos(c) * sp; } const a = lerp(36, 22, clamp(sp / 45, 0, 1)) * wl * dt, lim = Math.max(sp, 21), hx = v.x + Math.sin(w2) * a, hz = v.z + Math.cos(w2) * a, l = Math.hypot(hx, hz), k = l > lim ? lim / l : 1; v.x = hx * k; v.z = hz * k; const ty = Math.atan2(v.x, v.z); this.yaw += angDiff(this.yaw, sp > 4 ? ty : wyaw) * Math.min(1, dt * 10); }
-      else if (!lock && !this.fly) { const k = Math.exp(-.35 * dt); v.x *= k; v.z *= k; }
+      else if (!lock && wl) { let dd = angDiff(vyaw, this.aim(wyaw, sp, this.lado)); if (sp > 14 && this.om) dd = this.om > 0 ? Math.max(dd, .3) : Math.min(dd, -.3); const w2 = vyaw + dd; if (sp > 14 && Math.abs(dd) < 2.5) { const g = 1.55 * (1 - sstep(1.75, 2.5, Math.abs(dd))) * dt, c = vyaw + clamp(dd, -g, g); v.x = Math.sin(c) * sp; v.z = Math.cos(c) * sp; } const a = lerp(36, 22, clamp(sp / 45, 0, 1)) * (1 + .8 * sstep(1.2, 2.3, Math.abs(dd))) * wl * dt, lim = Math.max(sp, 21), hx = v.x + Math.sin(w2) * a, hz = v.z + Math.cos(w2) * a, l = Math.hypot(hx, hz), k = l > lim ? lim / l : 1; v.x = hx * k; v.z = hz * k; const ty = Math.atan2(v.x, v.z); this.yaw += angDiff(this.yaw, sp > 4 ? ty : wyaw) * Math.min(1, dt * 10); }
+      else if (!lock && !this.fly && this.vt <= 0) { const k = Math.max(0, 1 - (9 + sp * .85) * dt / Math.max(sp, .01)); v.x *= k; v.z *= k; }
       if (this.cut && !I.jumpHeld && v.y > 6) { v.y = 6; this.cut = false; } if (v.y <= 6) this.cut = false;
       if (this.abuf > 0 && !this.spinUsed && !lock) this.spin(wl ? wx : Math.sin(this.yaw), wl ? wz : Math.cos(this.yaw));
       if (this.spinT > 0 && !this.homing) v.y = Math.max(v.y, -9);
@@ -7444,7 +7462,7 @@ class Player {
     if (g) {
       sp = Math.hypot(v.x, v.z); if (h >= p.y - .2 - sp * dt * .95) { this.gvy = lerp(this.gvy, clamp((h - oy) / dt, -40, 40), .4); p.y = h; this.gobj = o.obj; this.n.set(o.x, o.y, o.z); this.onW = o.obj === AGUA; }
       else { this.grounded = false; this.coy = .13; v.y = clamp(this.gvy, -14, 30); this.jumps = 0; this.leave(); }
-    } else if (p.y <= h && (v.y <= 3 || h - p.y > .06)) { if (h - p.y > .25 && o.obj) this.lift = h - p.y; this.land(h); }
+    } else if (p.y <= h && (v.y <= 3 || h - p.y > .06)) { if (this.homing && h - p.y < 1.6) { p.y = h + .02; v.y = Math.max(v.y, 0); } else { if (h - p.y > .25 && o.obj) this.lift = h - p.y; this.land(h); } }
   }
   /* Roca casi vertical: empuja hacia fuera, cuesta abajo, hasta despegarse de ella */
   cliff(feet, up) {
@@ -7453,7 +7471,7 @@ class Player {
   }
   leave() { const m = this.gobj; if (m && m.mover) { this.vel.x += m.dx * 120; this.vel.z += m.dz * 120; } this.gobj = null; this.onW = false; }
   land(h) {
-    const v = this.vel, o = this.o, imp = -v.y; this.pos.y = h; this.grounded = true; this.gobj = o.obj; this.onW = o.obj === AGUA; this.n.set(o.x, o.y, o.z); this.jumps = 0; this.spinUsed = false; this.spinT = 0; this.homing = null; this.coy = 0; this.vt = 0; if (this.fly > 0) { this.fly = 0; this.lock = 0; }
+    const v = this.vel, o = this.o, imp = -v.y; this.pos.y = h; this.grounded = true; this.gobj = o.obj; this.onW = o.obj === AGUA; this.n.set(o.x, o.y, o.z); this.jumps = 0; this.spinUsed = false; this.spinT = this.spinT > 0 ? .12 : 0; this.homing = null; this.coy = 0; this.vt = 0; if (this.fly > 0) { this.fly = 0; this.lock = 0; }
     if (o.y < .985) { v.x += o.x * imp * .42; v.z += o.z * imp * .42; } v.y = 0; this.gvy = 0; this.landT = .22; this.imp = imp; if (imp > 9) { this.sfx(this.onW ? 'chapoteo' : 'aterriza', clamp(imp / 45, .15, .9)); this.parts.burst(this.onW ? PT.gota : PT.humo, this.onW ? 12 : 7, this.pos.x, h + .2, this.pos.z, this.onW ? 8 : 5, .5, this.onW ? .3 : 1.1, this.onW ? C_WATER : C_DUST, this.onW ? { grav: 18 } : { flat: 1, drag: 4 }); }
   }
   jump(k, wx, wz, wl) {
@@ -7467,7 +7485,7 @@ class Player {
   }
   /* Ataque giratorio: va directo al robot más cercano o impulsa hacia delante */
   spin(dx, dz) {
-    const v = this.vel, l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; this.abuf = 0; this.spinUsed = true; this.spinT = .62; this.sfx('giro', .75); const t = this.foes.seek(this.pos, dx, dz); if (t) { this.homing = t; this.homeT = .75; this.homeV = Math.max(46, Math.hypot(v.x, v.z) + 8); const h = Math.hypot(v.x, v.z); this.keep = Math.max(16, h); this.kx = h > 6 ? v.x / h : dx; this.kz = h > 6 ? v.z / h : dz; }
+    const v = this.vel, l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; this.abuf = 0; this.spinUsed = true; this.spinT = .62; this.sfx('giro', .75); const t = this.foes.seek(this.pos, dx, dz); if (t) { this.homing = t; this.homeT = .75; const h = Math.hypot(v.x, v.z); this.homeV = clamp(h + 8, 46, 54); this.keep = clamp(h, 16, MOVE.MAX); this.kx = h > 6 ? v.x / h : dx; this.kz = h > 6 ? v.z / h : dz; }
     else { const sp = Math.max(Math.hypot(v.x, v.z) + 7, 22); v.x = dx * Math.min(sp, MOVE.CAP - 6); v.z = dz * Math.min(sp, MOVE.CAP - 6); v.y = Math.max(v.y, 5); this.yaw = Math.atan2(dx, dz); }
   }
   home(dt) {
@@ -7475,9 +7493,10 @@ class Player {
     const x = t.x - p.x, y = t.y + .5 - p.y - .6, z = t.z - p.z, l = Math.hypot(x, y, z) || 1; v.set(x / l * this.homeV, y / l * this.homeV + GRAV * dt, z / l * this.homeV); this.yaw = Math.atan2(v.x, v.z); this.spinT = Math.max(this.spinT, .15);
   }
   /* Rebote al destruir un robot */
-  bounce(f) { const v = this.vel, h = Math.hypot(v.x, v.z) || 1, k = !!this.homing, sp = k ? this.keep : h; v.x = (k ? this.kx : v.x / h) * sp; v.z = (k ? this.kz : v.z / h) * sp; this.yaw = Math.atan2(v.x, v.z); v.y = this.held ? 19 : 14.5; this.homing = null; this.spinUsed = false; this.spinT = Math.min(this.spinT, .25); this.jumps = 1; this.grounded = false; this.flip = .45; this.cut = false; this.sfx('robot', .9); this.emit('robot', f); }
+  bounce(f) { const v = this.vel, h = Math.hypot(v.x, v.z) || 1, k = !!this.homing, sp = k ? this.keep : h, y0 = k ? Math.atan2(this.kx, this.kz) : Math.atan2(v.x, v.z), c = this.camino(y0, sp), y = Math.abs(c) < 1.2 ? y0 + c * .8 * (1 - .6 * this.lado) : y0; v.x = Math.sin(y) * sp; v.z = Math.cos(y) * sp; this.yaw = y; v.y = this.held ? 19 : 14.5; this.homing = null; this.spinUsed = false; this.spinT = Math.min(this.spinT, .25); this.jumps = 1; this.grounded = false; this.flip = .45; this.cut = false; this.sfx('robot', .9); this.emit('robot', f); }
   wall(nx, nz, obj) {
-    const v = this.vel, vn = v.x * nx + v.z * nz; if (vn >= 0) return; const sp = Math.hypot(v.x, v.z), imp = -vn; this.wt = .25; this.wnx = nx; this.wnz = nz; v.x -= nx * vn; v.z -= nz * vn;
+    const v = this.vel; if (this.homing && v.x * nx + v.z * nz < 0) { this.homing = null; this.spinT = .12; v.x = this.kx * this.keep; v.z = this.kz * this.keep; v.y = clamp(v.y, -4, 4); }
+    const vn = v.x * nx + v.z * nz; if (vn >= 0) return; const sp = Math.hypot(v.x, v.z), imp = -vn; this.wt = .25; this.wnx = nx; this.wnz = nz; v.x -= nx * vn; v.z -= nz * vn;
     if (imp > 19 && imp > sp * .78) { v.x = nx * 8; v.z = nz * 8; if (this.grounded) { this.grounded = false; this.leave(); } v.y = 7; this.lock = .22; this.fly = 0; this.homing = null; this.M *= .15; this.sfx('pared', .8); this.emit('golpe', imp); this.bonkN++; const p = this.pos; this.parts.burst(PT.brillo, 7, p.x - nx * .5, p.y + 1, p.z - nz * .5, 6, .5, .8, C_GOLD, { drag: 3 }); if (obj && obj.r) this.parts.burst(PT.hoja, 12, p.x, p.y + 5, p.z, 4, 1.8, .4, C_LEAF, { grav: 3, drag: 1.5 }); }
     else if (imp > 3) this.M = Math.max(0, this.M - imp * .012);
   }
@@ -7507,12 +7526,12 @@ class Player {
   }
   /* ------------------------------------------------ looping */
   tryLoop() {
-    const p = this.pos, v = this.vel; for (const L of this.level.loops) { if (this.loopCd > 0 && L === this.lastL) continue; const dx = p.x - L.x, dz = p.z - L.z; if (dx * dx + dz * dz > 400 || Math.abs(p.y - L.y) > 2.5) continue; const al = dx * L.fx + dz * L.fz, la = dx * L.rx + dz * L.rz, vf = v.x * L.fx + v.z * L.fz, w = L.hw + .5; let d = 0; if (vf > 9 && al > -L.pre - .4 && al < -L.pre + 3.4 && Math.abs(la) < w) d = 1; else if (vf < -9 && al < L.post + .4 && al > L.post - 3.4 && Math.abs(la - L.shift) < w) d = -1; if (!d) continue;
-      this.mode = 'loop'; this.lastL = L; this.lo = { L, d, s: d > 0 ? al + L.pre : L.len - (L.post - al), u: d > 0 ? la : la - L.shift, v: clamp(Math.abs(vf), 36, MOVE.CAP), dy: p.y - L.y }; this.grounded = true; this.gobj = null; this.jumps = 0; this.spinT = 0; this.homing = null; this.fly = 0; this.sfx('looping', .6); return; }
+    const p = this.pos, v = this.vel; for (const L of this.level.loops) { if (this.loopCd > 0 && L === this.lastL) continue; const dx = p.x - L.x, dz = p.z - L.z; const dy = p.y - L.y; if (dx * dx + dz * dz > 400 || dy < -2.5 || dy > (v.y < 6 ? 7 : 2.5)) continue; const al = dx * L.fx + dz * L.fz, la = dx * L.rx + dz * L.rz, vf = v.x * L.fx + v.z * L.fz, sg = Math.sign(L.shift) || 1, dentro = u => u > -L.hw - 2.9 && u < L.hw + 1.6; let d = 0; if (vf > 9 && al > -L.pre - .4 && al < -L.pre + 3.4 && dentro(la * sg)) d = 1; else if (vf < -9 && al < L.post + .4 && al > L.post - 3.4 && dentro((L.shift - la) * sg)) d = -1; if (!d) continue; const u0 = d > 0 ? la : la - L.shift, u = clamp(u0, .6 - L.hw, L.hw - .6);
+      this.mode = 'loop'; this.lastL = L; this.lo = { L, d, s: d > 0 ? al + L.pre : L.len - (L.post - al), u, du: u0 - u, v: clamp(Math.abs(vf), 36, MOVE.CAP), dy }; this.grounded = true; this.gobj = null; this.jumps = 0; this.spinT = 0; this.homing = null; this.fly = 0; this.sfx('looping', .6); return; }
   }
   stepLoop(dt, I) {
-    const q = this.lo, L = q.L, f = this.f, p = this.pos; L.frame(q.s, f); q.v = clamp(q.v - 24 * f.ty * q.d * dt, 32, MOVE.CAP); q.u = clamp((q.u + I.x * q.d * 12 * dt) * (Math.abs(I.x) < .3 ? Math.exp(-3.2 * dt) : 1), .6 - L.hw, L.hw - .6); q.s += q.v * dt * q.d; q.dy *= Math.exp(-9 * dt); this.M = Math.min(1, this.M + dt / 4); L.frame(q.s, f);
-    p.set(f.x + f.rx * q.u, f.y + q.dy, f.z + f.rz * q.u); this.vel.set(f.tx * q.v * q.d, f.ty * q.v * q.d, f.tz * q.v * q.d); this.n.set(f.ux, f.uy, f.uz); this.yaw = q.d > 0 ? L.yaw : L.yaw + Math.PI; this.stepPh += q.v * dt; if (this.stepPh > 4.6) { this.stepPh = 0; this.sfx('paso', .35); }
+    const q = this.lo, L = q.L, f = this.f, p = this.pos; L.frame(q.s, f); q.v = clamp(q.v - 24 * f.ty * q.d * dt, 32, MOVE.CAP); q.u = clamp((q.u + I.x * q.d * 12 * dt) * (Math.abs(I.x) < .3 ? Math.exp(-3.2 * dt) : 1), .6 - L.hw, L.hw - .6); q.s += q.v * dt * q.d; q.dy *= Math.exp(-9 * dt); q.du *= Math.exp(-9 * dt); this.M = Math.min(1, this.M + dt / 4); L.frame(q.s, f);
+    p.set(f.x + f.rx * (q.u + q.du), f.y + q.dy, f.z + f.rz * (q.u + q.du)); this.vel.set(f.tx * q.v * q.d, f.ty * q.v * q.d, f.tz * q.v * q.d); this.n.set(f.ux, f.uy, f.uz); this.yaw = q.d > 0 ? L.yaw : L.yaw + Math.PI; this.stepPh += q.v * dt; if (this.stepPh > 4.6) { this.stepPh = 0; this.sfx('paso', .35); }
     const out = q.d > 0 ? q.s >= L.len : q.s <= 0; if (out) { this.mode = 'libre'; this.loopCd = .5; this.vel.y = 0; this.gvy = 0; this.grounded = true; this.n.set(0, 1, 0); p.y = this.floor(p.x, p.z, p.y + 1, .5); return; }
     if (this.jbuf > 0) { this.jbuf = 0; this.mode = 'libre'; this.loopCd = .7; this.grounded = false; this.jumps = 1; this.vel.addScaledVector(this.n, 13); this.sfx('salto', .7); }
   }
@@ -7533,7 +7552,7 @@ class Player {
       if (this.mode === 'libre' && this.sprCd <= 0) for (const s of this.level.springs) { const dx = p.x - s.x, dz = p.z - s.z, r = 1.55 * s.sc + (s.tall ? 1.5 : .4); if (dx * dx + dz * dz > r * r || p.y < s.y - 1.2 || p.y > s.y + (s.tall || 1.2 + s.sc * 1.2) || (v.y > 6 && !this.grounded && !s.tall)) continue; const T = s.T; v.set((s.tx - p.x) / T, (s.ty - p.y) / T + .5 * GRAV * T, (s.tz - p.z) / T); Object.assign(this, { grounded: false, gobj: null, swim: false, jumps: 1, spinUsed: false, spinT: 0, homing: null, lock: T * .93, fly: T, sprCd: .5, cut: false, yaw: Math.atan2(v.x, v.z), M: Math.max(this.M, .55), onW: false, coy: 0, jbuf: 0 }); s.k = .72; s.kv = 0; this.sfx('muelle', .9); this.emit('muelle', s); this.parts.put(PT.onda, s.x, s.y + 1, s.z, 0, 0, 0, .5, 6, C_GOLD[1]); this.parts.burst(PT.brillo, 12, s.x, s.y + 1.2, s.z, 9, .6, .8, C_GOLD, { drag: 2 }); break; }
       if (this.grounded && this.panCd <= 0) for (const d of this.level.dashes) { const dx = p.x - d.x, dz = p.z - d.z; if (dx * dx + dz * dz > 40 || Math.abs(p.y - d.y) > 3) continue; const f = dx * d.fx + dz * d.fz, l = -dx * d.fz + dz * d.fx; if (Math.abs(f) > d.len / 2 + .4 || Math.abs(l) > d.w / 2 + .3) continue; const sp = clamp(Math.max(Math.hypot(v.x, v.z) + 6, 54), 54, MOVE.CAP); v.x = d.fx * sp; v.z = d.fz * sp; this.yaw = d.yaw; this.M = 1; this.lock = .24; this.panCd = .5; this.dashT = .55; this.sfx('panel', .9); this.emit('empujon', 1.5); this.parts.burst(PT.brillo, 14, p.x, p.y + .5, p.z, 9, .5, .8, C_BLUE, { drag: 2, vx: v.x * .3, vz: v.z * .3 }); break; } }
     this.level.checks.forEach((c, i) => { if (!c.on && Math.hypot(p.x - c.x, p.z - c.z) < 9 && Math.abs(p.y - c.y) < 9) this.emit('control', i); });
-    const g = this.level.goal, a = (p.x - g.x) * g.fx + (p.z - g.z) * g.fz, b = (this.prev.x - g.x) * g.fx + (this.prev.z - g.z) * g.fz, l = (p.x - g.x) * g.fz - (p.z - g.z) * g.fx; if (Math.abs(l) < g.w && p.y < g.y + 13 && p.y > g.y - 3 && a >= -1 && b < 1.5 && Math.abs(a) < 6 && !this.swim && !this.free) { this.done = true; this.mode = 'meta'; this.goalT = 0; this.spinT = 0; this.homing = null; this.emit('meta'); }
+    const g = this.level.goal, a = (p.x - g.x) * g.fx + (p.z - g.z) * g.fz, b = (this.prev.x - g.x) * g.fx + (this.prev.z - g.z) * g.fz, l = (p.x - g.x) * g.fz - (p.z - g.z) * g.fx; if (Math.abs(l) < g.w + 5 && p.y < g.y + 13 && p.y > g.y - 3 && (Math.abs(a) < 3 || (a > 0 && b < 0 && a < 6)) && !this.swim && !this.free) { this.done = true; this.mode = 'meta'; this.goalT = 0; this.spinT = 0; this.homing = null; this.emit('meta'); }
   }
   stepGoal(dt) { const g = this.level.goal, p = this.pos, v = this.vel; this.goalT += dt; const d = (p.x - g.x) * g.fx + (p.z - g.z) * g.fz, sp = d < 6 ? Math.max(4, Math.min(24, (6.5 - d) * 3)) : 0; v.x = damp(v.x, g.fx * sp, 9, dt); v.z = damp(v.z, g.fz * sp, 9, dt); v.y -= GRAV * dt; p.x += v.x * dt; p.z += v.z * dt; p.y += v.y * dt; const h = this.floor(p.x, p.z, p.y + .6, .6); this.grounded = p.y <= h + .02; if (p.y <= h) { p.y = h; v.y = 0; } this.n.set(0, 1, 0); this.yaw += angDiff(this.yaw, g.yaw) * Math.min(1, dt * 8); }
   /* ------------------------------------------------ golpes */
@@ -7647,7 +7666,7 @@ class Chase {
     const pl = this.pl, cam = this.cam, sp = pl.speed, asp = cam.aspect, port = asp < 1; let hold = this.hold = Math.max(0, this.hold - dt);
     if (Math.abs(I.lx) + Math.abs(I.ly) > .0001) { this.yaw -= I.lx; this.pitch = clamp(this.pitch + I.ly, -.35, 1.15); hold = this.hold = 1.1; }
     // girar detrás de Perico, más deprisa cuanto más corre
-    let ty = pl.yaw, k = lerp(.7, 4.4, sstep(2, 34, sp)); if (pl.mode === 'loop') { ty = pl.yaw; k = 7; } else if (pl.mode === 'rail') k = 3.4; else if (pl.fly > 0) k = 2.6; const d = angDiff(this.yaw, ty); if (pl.mode === 'libre' && Math.abs(d) > 1.9) k *= sstep(Math.PI, 1.9, Math.abs(d)) * .6 + .06; if (pl.skid || pl.dead || pl.hurtT > 0) k *= .1; if (hold > 0) k *= sstep(.9, 0, hold); this.yaw += d * (1 - Math.exp(-k * dt));
+    let ty = pl.yaw, k = lerp(.7, 4.4, sstep(2, 34, sp)); if (pl.mode === 'loop') { ty = pl.yaw; k = 7; } else if (pl.mode === 'rail') k = 3.4; else if (pl.fly > 0) k = 2.6; const d = angDiff(this.yaw, ty); if (pl.mode === 'libre' && Math.abs(d) > 1.9) k *= sstep(Math.PI, 1.9, Math.abs(d)) * .6 + .06; if (pl.skid || pl.dead || pl.hurtT > 0) k *= .1; if (hold > 0) k *= sstep(.9, 0, hold); const li = pl.lado || 0; this.lado = damp(this.lado || 0, li, li > (this.lado || 0) ? 10 : 2.5, dt); const tope = pl.mode === 'libre' ? lerp(3.4, agarre(sp), sstep(0, .30, this.lado)) : 9; this.yaw += clamp(d * (1 - Math.exp(-k * dt)), -tope * dt, tope * dt);
     let tp = .23; if (pl.fly > 0) tp = pl.vel.y > 6 ? .02 : .42; else if (!pl.grounded && pl.mode === 'libre' && pl.air > .5) tp = .23 + clamp(-pl.vel.y * .012, 0, .34); else if (pl.mode === 'rail') tp = pl.ra.R.hang ? .10 : .30; else if (pl.grounded && pl.mode === 'libre' && sp > 8) tp += clamp(-(pl.vel.x * pl.n.x + pl.vel.z * pl.n.z) / sp * -.35, -.12, .2); if (hold <= 0 || pl.mode !== 'libre') this.pitch = damp(this.pitch, tp, 2.1, dt);
     // distancia y campo de visión según la velocidad
     const q = sstep(12, 56, sp); this.kick = damp(this.kick, 0, 3.2, dt); this.dd = damp(this.dd, (5.5 + 2.4 * q) * (port ? 1.14 : 1), 3, dt); const base = port ? 72 : 60; this.fov = damp(this.fov, base + (port ? 15 : 22) * q + this.kick * 8, 5, dt);
@@ -7682,7 +7701,7 @@ class Chase {
    ===================================================================== */
 class Input {
   constructor(el, ui) {
-    this.k = {}; this.st = { x: 0, y: 0, jump: false, jumpHeld: false, act: false, lx: 0, ly: 0 }; this.touch = false; this.jx = this.jy = 0; this.bj = false; this.qJ = this.qA = false; this.dx = this.dy = 0; this.on = false; this.fn = {}; this.pads = {}; this.sx = 0; this.sy = 0;
+    this.k = {}; this.st = { x: 0, y: 0, jump: false, jumpHeld: false, act: false, lx: 0, ly: 0 }; this.touch = false; this.jx = this.jy = 0; this.bj = false; this.qJ = this.qA = false; this.dx = this.dy = 0; this.on = false; this.fn = {}; this.pads = {};
     const map = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', Space: 'j', ShiftLeft: 'a', ShiftRight: 'a', KeyJ: 'a', KeyK: 'a', KeyX: 'a', ControlLeft: 'a', KeyQ: 'q', KeyE: 'e' };
     addEventListener('keydown', e => { if (e.ctrlKey && e.code !== 'ControlLeft' || e.metaKey || e.altKey) return; const c = map[e.code]; if (e.code === 'KeyM' && !e.repeat) this.fn.mute?.(); if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) this.fn.pause?.(); if (e.code === 'KeyR' && !e.repeat && this.on) this.fn.back?.(); if (!c || !this.on) return; e.preventDefault(); if (!e.repeat) { if (c === 'j') this.qJ = true; if (c === 'a') this.qA = true; } this.k[c] = true; });
     addEventListener('keyup', e => { const c = map[e.code]; if (c) this.k[c] = false; }); addEventListener('blur', () => { this.clear(); this.fn.blur?.(); });
@@ -7691,9 +7710,9 @@ class Input {
     this.touchUI(el, ui);
   }
   touchUI(el, ui) {
-    const J = ui.joy, N = ui.nub; let id = null, ox = 0, oy = 0, cam = null, cx = 0, cy = 0; const R = 54;
-    const set = (x, y) => { let dx = x - ox, dy = y - oy; const l = Math.hypot(dx, dy); if (l > R) { ox += dx * (1 - R / l) * .5; oy += dy * (1 - R / l) * .5; dx *= R / l; dy *= R / l; } N.style.transform = `translate(${dx}px,${dy}px)`; const m = Math.min(1, l / R), a = m < .16 ? 0 : (m - .16) / .84; this.jx = l ? dx / Math.max(l, 1) * a * (l > R ? R / R : 1) : 0; this.jy = l ? -dy / Math.max(l, 1) * a : 0; const n = Math.hypot(this.jx, this.jy); if (n > .86) { this.jx /= n; this.jy /= n; } };
-    const start = e => { this.touch = true; if (!this.on) return; for (const t of e.changedTouches) { if (id === null && t.clientX < innerWidth * .46 && t.clientY > innerHeight * .28) { id = t.identifier; const r = J.getBoundingClientRect(), w = r.width / 2; ox = clamp(t.clientX, w * .8, innerWidth * .46); oy = clamp(t.clientY, w, innerHeight - w * .8); J.style.left = ox - w + 'px'; J.style.top = oy - w + 'px'; J.style.bottom = 'auto'; J.classList.add('activo'); set(t.clientX, t.clientY); } else if (cam === null) { cam = t.identifier; cx = t.clientX; cy = t.clientY; } } e.preventDefault(); };
+    const J = ui.joy, N = ui.nub; let id = null, ox = 0, oy = 0, w = 66, cam = null, cx = 0, cy = 0; const R = 54, base = () => { J.style.left = ox - w + 'px'; J.style.top = oy - w + 'px'; };
+    const set = (x, y) => { let dx = x - ox, dy = y - oy; const l = Math.hypot(dx, dy), m = l / R, a = m < .16 ? 0 : m > .88 ? 1 : (m - .16) / .84, k = l ? a / l : 0; this.jx = dx * k; this.jy = -dy * k; if (l > R) { ox += dx * (1 - R / l) * .5; oy += dy * (1 - R / l) * .5; dx *= R / l; dy *= R / l; base(); } N.style.transform = `translate(${dx}px,${dy}px)`; };
+    const start = e => { this.touch = true; if (!this.on) return; for (const t of e.changedTouches) { if (id === null && t.clientX < innerWidth * .46 && t.clientY > innerHeight * .28) { id = t.identifier; w = J.offsetWidth / 2; ox = clamp(t.clientX, w * .8, innerWidth * .46); oy = clamp(t.clientY, w, innerHeight - w * .8); base(); J.style.bottom = 'auto'; J.classList.add('activo'); set(t.clientX, t.clientY); } else if (cam === null) { cam = t.identifier; cx = t.clientX; cy = t.clientY; } } e.preventDefault(); };
     const move = e => { for (const t of e.changedTouches) { if (t.identifier === id) set(t.clientX, t.clientY); else if (t.identifier === cam) { this.dx += (t.clientX - cx) * .0062; this.dy += (t.clientY - cy) * .0045; cx = t.clientX; cy = t.clientY; } } e.preventDefault(); };
     const end = e => { for (const t of e.changedTouches) { if (t.identifier === id) { id = null; this.jx = this.jy = 0; N.style.transform = ''; J.classList.remove('activo'); J.style.left = J.style.top = J.style.bottom = ''; } if (t.identifier === cam) cam = null; } };
     el.addEventListener('touchstart', start, { passive: false }); el.addEventListener('touchmove', move, { passive: false }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end); J.addEventListener('touchstart', start, { passive: false }); J.addEventListener('touchmove', move, { passive: false }); J.addEventListener('touchend', end); J.addEventListener('touchcancel', end);
@@ -7703,7 +7722,7 @@ class Input {
   clear() { this.k = {}; this.jx = this.jy = 0; this.bj = false; this.qJ = this.qA = false; this.dx = this.dy = 0; }
   /* Se llama una vez por fotograma */
   read(dt) {
-    const s = this.st, k = this.k; let x = (k.r ? 1 : 0) - (k.l ? 1 : 0), y = (k.u ? 1 : 0) - (k.d ? 1 : 0), jh = !!k.j || this.bj, lx = this.dx, ly = this.dy; if (k.q) lx -= 2.6 * dt; if (k.e) lx += 2.6 * dt; const kk = 1 - Math.exp(-16 * dt); this.sx += (x - this.sx) * kk; this.sy += (y - this.sy) * kk; x = Math.abs(this.sx) < .02 ? 0 : this.sx; y = Math.abs(this.sy) < .02 ? 0 : this.sy; x += this.jx; y += this.jy;
+    const s = this.st, k = this.k; let x = (k.r ? 1 : 0) - (k.l ? 1 : 0), y = (k.u ? 1 : 0) - (k.d ? 1 : 0), jh = !!k.j || this.bj, lx = this.dx, ly = this.dy; if (k.q) lx -= 2.6 * dt; if (k.e) lx += 2.6 * dt; x += this.jx; y += this.jy;
     const gp = navigator.getGamepads ? navigator.getGamepads() : []; for (const g of gp) { if (!g || !g.connected) continue; const dz = v => (Math.abs(v) < .16 ? 0 : v), b = i => !!(g.buttons[i] && g.buttons[i].pressed), pr = this.pads; x += dz(g.axes[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0); y -= dz(g.axes[1] || 0) - (b(12) ? 1 : 0) + (b(13) ? 1 : 0); lx += dz(g.axes[2] || 0) * 2.9 * dt; ly += dz(g.axes[3] || 0) * 1.9 * dt; const J = b(0), A = b(1) || b(2) || b(7) || b(5), P = b(9); if (J && !pr.j) this.qJ = true; if (A && !pr.a) this.qA = true; if (P && !pr.p) this.fn.pause?.(); pr.j = J; pr.a = A; pr.p = P; jh = jh || J; break; }
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } s.x = this.on ? x : 0; s.y = this.on ? y : 0; s.jumpHeld = this.on && jh; s.jump = this.on && this.qJ; s.act = this.on && this.qA; s.lx = this.on ? lx : 0; s.ly = this.on ? ly : 0; this.qJ = this.qA = false; this.dx = this.dy = 0; return s;
   }
@@ -7893,7 +7912,7 @@ const nextFrame = () => new Promise(r => { let d = false; const f = () => { if (
 
 /* Consejos que salen una vez, al llegar a cada tramo de la ruta */
 const HINTS = [
-  [6, 'Corre sin soltar: cada segundo sin chocar vas más deprisa.', 'Empuja el joystick hacia arriba: cada segundo sin chocar vas más deprisa.'],
+  [6, 'Corre sin soltar y cada vez irás más deprisa. Si sueltas las teclas, Perico frena.', 'Empuja el joystick y no lo sueltes: cada vez irás más deprisa. Si lo sueltas, Perico frena.'],
   [118, 'Espacio para saltar. Púlsalo otra vez en el aire para el doble salto.', 'Toca Salto. Tócalo otra vez en el aire para el doble salto.'],
   [232, 'Salta sobre los robots o pulsa Mayús en el aire: Perico gira y va a por ellos.', 'Salta sobre los robots o toca Giro en el aire: Perico va a por ellos.'],
   [392, 'Mayús en el suelo es un dash. Úsalo en las rectas.', 'En el suelo, el mismo botón es un dash. Úsalo en las rectas.'],
@@ -7972,7 +7991,7 @@ class Game {
     this.events(); this.draw(dt, al, I);
   }
   step(h, I) {
-    const pl = this.pl, play = this.st === 'juego', S = this._i || (this._i = { x: 0, y: 0, jump: false, act: false, jumpHeld: false }); S.x = play ? I.x : 0; S.y = play ? I.y : 0; S.jump = play && this.pend.jump; S.act = play && this.pend.act; S.jumpHeld = play && I.jumpHeld; this.items.stepMovers(h); pl.step(h, S, this.chase.yaw); this.foes.step(h, pl);
+    const pl = this.pl, play = this.st === 'juego', S = this._i || (this._i = { x: 0, y: 0, jump: false, act: false, jumpHeld: false }); S.x = play ? I.x : 0; S.y = play ? I.y : 0; S.jump = play && this.pend.jump; S.act = play && this.pend.act; S.jumpHeld = play && I.jumpHeld; S.mira = this.chase.hold > 0; this.items.stepMovers(h); pl.step(h, S, this.chase.yaw); this.foes.step(h, pl);
     if (play) { if (!pl.free) this.time += h; if (!pl.dead) { const n = this.items.collect(pl.pos, 1.95 + pl.speed * .013); if (n) { pl.rings += n; this.snd.fx('anillo'); } const g = this.items.gemNear(pl.pos); if (g >= 0) { this.gems++; this.snd.fx('gema', .9); this.ui.toast(`${this.level.gems[g].name}: ${this.gems} de ${this.level.gems.length}`, GEMCOL[g], 2600); } } if (pl.pos.y < -45) this.respawn(); }
   }
   events() {
