@@ -14,7 +14,8 @@
  *     clipPath "inset(0 0 <1920 - y>px 0)", que corta la punta en la línea de la foto, más una sombra elíptica encima; foto y
  *     modelo se acercan juntos dentro del mismo contenedor.
  *   - Bajar una foto sin ampliarla: desplázala N px y pinta encima una copia en espejo,
- *     transform "translateY(2N px) scaleY(-1)" con origen 0 0. Si la foto además hace zoom, compénsalo con `pan`.
+ *     transform "translateY(2N px) scaleY(-1)" con origen 0 0. Si arriba hay algo reconocible (la luna) el espejo lo
+ *     duplica: pon debajo un degradado del color del cielo y funde el borde de la foto con maskImage.
  *   - Blancos quemados (logos, letras): el resplandor de World3D salta con lo muy claro; pinta el blanco en gris medio
  *     (#ACACB2 con rough 0.9) y sin emisión.
  */

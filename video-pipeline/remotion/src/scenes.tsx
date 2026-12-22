@@ -557,6 +557,7 @@ const Espada: React.FC = () => {
   );
 };
 /** La luna, bajada para que asome bajo el titular; el cielo sigue por arriba en espejo. */
+const SKY = "linear-gradient(90deg, #201E26 0%, #2D2A33 16%, #27272F 45%, #27292F 75%, #1B1D25 100%)";
 const Luna: React.FC<{ dur: number }> = ({ dur }) => {
   const foto = (
     <AbsoluteFill style={{ translate: "0 230px" }}>
@@ -565,8 +566,9 @@ const Luna: React.FC<{ dur: number }> = ({ dur }) => {
   );
   return (
     <>
-      <AbsoluteFill style={{ transform: "translateY(460px) scaleY(-1)", transformOrigin: "0 0" }}>{foto}</AbsoluteFill>
-      {foto}
+      {/* la foto baja 230 px; arriba, noche lisa del color del cielo (en espejo saldría una segunda luna) */}
+      <AbsoluteFill style={{ background: SKY }} />
+      <AbsoluteFill style={{ maskImage: "linear-gradient(180deg, transparent 0 176px, #000 268px)", WebkitMaskImage: "linear-gradient(180deg, transparent 0 176px, #000 268px)" }}>{foto}</AbsoluteFill>
     </>
   );
 };
