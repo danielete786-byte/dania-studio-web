@@ -48,8 +48,7 @@ python3 audio/soundtrack.py                # banda sonora → out/soundtrack.wav
 node tools/encode.mjs                      # MP4 final (máster + versión web) y póster
 ```
 
-Sin GPU (SwiftShader en CPU, 4 núcleos) el render completo tarda alrededor de hora y media; con GPU va mucho más
-rápido.
+Sin GPU (SwiftShader en CPU, 4 núcleos) el render completo tarda unos 55 minutos; con GPU va mucho más rápido.
 Para rehacer un plano basta con borrar sus bloques de `out/render/chunks/` y volver a lanzar el render.
 
 ## Planos
