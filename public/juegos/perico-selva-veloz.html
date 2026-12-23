@@ -5105,6 +5105,7 @@ const FX = {
   uWorld: { value: null }, uNoise: { value: null },
   uWind: { value: new THREE.Vector2(1, .35) },
   uHero: { value: new THREE.Vector3() },  // posición de Perico: aparta la hierba
+  uHueco: { value: 0 },                   // 1 al jugar: las criaturas que tapan a Perico se abren para dejarlo ver
   uCamP: { value: new THREE.Vector3() },
   uMedio: { value: raw3('#5cb8ed') },     // cielo a media altura
   uTinte: { value: new THREE.Vector3(1, 1, 1) },   // luz de la hora del día: multiplica todo lo que no brilla solo
@@ -7580,11 +7581,15 @@ const BI = {
   vNormal: 'huesos(); vec3 objectNormal = vec4(normal.xyz, 0.) * mHu;',
   vBegin: 'vec3 transformed = vec4(position, 1.) * mHu; vR = position / uEsc; vC = vec4(aC.rgb * aC.rgb, aC.a); vTi = iTinte;',
   fPars: /* glsl */`
-    varying vec3 vR; varying vec4 vC, vTi; uniform sampler2D uNoise; uniform int uPat; uniform vec3 uPa, uPb; uniform vec4 uPp; uniform vec2 uPelo; float bBrillo = 0., bOro = 0.;
+    varying vec3 vR; varying vec4 vC, vTi; uniform vec3 uHero; uniform float uHueco; uniform sampler2D uNoise; uniform int uPat; uniform vec3 uPa, uPb; uniform vec4 uPp; uniform vec2 uPelo; float bBrillo = 0., bOro = 0.;
     vec3 h33(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
     // la celda más cercana de una rejilla de puntos sueltos: distancia, segunda distancia y azar
     vec3 celda(vec3 p, float j){ vec3 b = floor(p - .5), m = vec3(9.); for (int i = 0; i < 8; i++) { vec3 g = b + vec3(i & 1, (i >> 1) & 1, i >> 2), h = h33(g), r = g + .5 + (h - .5) * j - p; float d = dot(r, r); if (d < m.x) { m.y = m.x; m.x = d; m.z = h.x; } else if (d < m.y) m.y = d; } return vec3(sqrt(m.x), sqrt(m.y), m.z); }`,
   fMap: /* glsl */`
+    if (uHueco > .01) {   // si se cruza entre la cámara y Perico, se abre un hueco punteado alrededor de él
+      vec3 ch = uHero + vec3(0., .95, 0.) - cameraPosition, cp = vWPos - cameraPosition; float t = dot(cp, ch) / max(dot(ch, ch), .01);
+      float q = smoothstep(.8, 2.8, length(cp)), th = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));   // y lo que está pegado a la cámara se disuelve
+      if (t < .87) q = min(q, mix(1., .10 + smoothstep(.72, 1.25, length(cp - ch * t) / max(t, .04)), smoothstep(.87, .80, t))); if (mix(1., q, uHueco) < th) discard; }
     { vec3 c = vC.rgb; float m = vC.a, pel = clamp(m * 2., 0., 1.) * step(m, .55);
       float n1 = texture2D(uNoise, vec2(vR.z * 1.7 + vR.x * .6, vR.y * 1.1 + vR.x * .9)).b, la = vR.z * .86 - vR.y * .5, tr = vR.y * .86 + vR.z * .5 + vR.x * .7, n2 = texture2D(uNoise, vec2(la * uPelo.x * .55 + n1 * .22, tr * uPelo.x * 2.3 + n1 * .35)).b * .6 + texture2D(uNoise, vec2(la * uPelo.x * 1.3 - n1 * .3, tr * uPelo.x * 4.1)).b * .4;
       if (uPat == 1) {   // rosetas: anillos rotos con el centro tostado
@@ -7615,7 +7620,7 @@ const BI = {
       if (uPat == 8) {   // vidrio volcánico: refleja el cielo por facetas, y el oro se ve igual de noche
         vec3 Rw = (vec4(reflect(-V, normal), 0.) * viewMatrix).xyz; float ci = smoothstep(-.25, .85, Rw.y); if (bBrillo > .3) outgoingLight += mix(vec3(.05, .03, .10), vec3(.62, .72, .95), ci * ci) * (.055 + .85 * f) * bBrillo;
         float la = .82 + .18 * sin(uTime * 3.1 + vR.y * 5.); vec3 oro = mix(vec3(1.5, .74, .16), vec3(2.0, .30, .08), vTi.g); outgoingLight += oro * bOro * vTi.r * la / max(vec3(.22), luzLocal(vWPos)); }
-      outgoingLight = mix(outgoingLight, vec3(1.6, 1.5, 1.35), vTi.a); }`,
+      if (vTi.a > 0.) outgoingLight = mix(outgoingLight, diffuseColor.rgb * 1.1 + vec3(1.5, 1.36, 1.12) * (.16 + .92 * pow(1. - max(dot(normal, V), 0.), 1.4)), vTi.a * .9); }`,   // destello de golpe: enciende bordes y facetas, sin borrar la forma
 };
 const matBicho = (E, doble) => {
   const p = E.piel || {}, u = E.uni = { uHue: { value: HUE.tex }, uEsc: { value: E.esc }, uPat: { value: p.t || 0 }, uPa: { value: COL(p.a || '#201710') }, uPb: { value: COL(p.b || '#a8692c') }, uPp: { value: new THREE.Vector4(...(p.p || [6, .5, .2, 0])) }, uPelo: { value: new THREE.Vector2(...(p.pelo || [9, .42])) } }, m = new THREE.MeshLambertMaterial({ side: doble ? THREE.DoubleSide : THREE.FrontSide }); return fx(m, { key: 'bicho', uniforms: u, vPars: BI.vPars, vNormal: BI.vNormal, vBegin: BI.vBegin, fPars: BI.fPars, fMap: BI.fMap, fLight: BI.fLight });
@@ -9260,7 +9265,7 @@ class Jefe {
   }
   /* Golpes que recibe */
   golpe(d, o, q) {
-    if (this.modo !== 'pelea' || this.vida <= 0) return false; const t = FX.uTime.value; if (this.tG === t && this.kG === o.tipo) return 'ya'; this.tG = t; this.kG = o.tipo; const ab = this.abre > .4, st = this.st, fuera = st === 'vuela' || st === 'corre' || st === 'cambio' || st === 'levanta'; d *= q.id === 'corazon' ? 2 : q.id === 'cabeza' ? (ab ? 1.35 : 1) : ab ? .9 : .6; if (st === 'cambio' || st === 'levanta') d *= .3; this.vida = Math.max(0, this.vida - d); this.flash = q.id === 'corazon' ? .22 : .16; if (q.id === 'corazon') { const p = this.pt.cor; MU.parts.burst(PT.llama, 6, p.x, p.y, p.z, 6, .5, .9, C_FUEGO, { up: 1.2, drag: 2 }); this.suena('latido', .8, 1.3); }
+    if (this.modo !== 'pelea' || this.vida <= 0) return false; const t = FX.uTime.value; if (this.tG === t && this.kG === o.tipo) return 'ya'; this.tG = t; this.kG = o.tipo; const ab = this.abre > .4, st = this.st, fuera = st === 'vuela' || st === 'corre' || st === 'cambio' || st === 'levanta'; d *= q.id === 'corazon' ? 2 : q.id === 'cabeza' ? (ab ? 1.35 : 1) : ab ? .9 : .6; if (st === 'cambio' || st === 'levanta') d *= .3; this.vida = Math.max(0, this.vida - d); this.flash = q.id === 'corazon' ? .34 : .24; if (q.id === 'corazon') { const p = this.pt.cor; MU.parts.burst(PT.llama, 6, p.x, p.y, p.z, 6, .5, .9, C_FUEGO, { up: 1.2, drag: 2 }); this.suena('latido', .8, 1.3); }
     if (this.vida <= 0) { if (st !== 'vuela') this.muere(); return true; } const f = this.vida < this.vidaMax / 3 ? 3 : this.vida < this.vidaMax * 2 / 3 ? 2 : 1; if (f > this.fase) { this.fase = f; this.pide = true; }
     if (!ab && !fuera) { this.postura += (PESO_J[o.tipo] || .02) * ((o.fuerte || 0) >= 2 && o.tipo !== 'bomba' && o.tipo !== 'sismo' && o.tipo !== 'rugido' ? 1.9 : 1) * (q.id === 'cabeza' ? 1.5 : 1); if (this.postura >= 1) this.aturde(4.6); } return true;
   }
@@ -10910,7 +10915,7 @@ class Game {
   menuCam(dt) { const pl = this.pl; this.mt = (this.mt || 0) + dt; const port = this.cam.aspect < 1, low = !port && innerHeight <= 520, a = MIRADOR + Math.sin(this.mt * .16) * .20, hv = port ? this.hueco() : null; this.view.yawMenu = MIRADOR + (port ? .10 : -.22); this.chase.orbit(dt, pl.pos, a, port ? hv[0] : 4.3, port ? hv[1] + .22 : 1.35, port ? hv[1] : 1.14, port ? 48 : 38, port ? 0 : low ? -.30 : -1.22 * clamp(this.cam.aspect / 1.7, .6, 1.25)); }
   draw(dt, al, I) {
     this.lastDt = dt; const pl = this.pl, cam = this.cam, s = this.st, menu = s === 'portada' || s === 'carga', P = this.view.draw(dt, al, menu ? 'pose' : 0); if (menu) this.menuCam(dt); else if (!this.av.camara(dt, P)) this.chase.update(dt, P, s === 'juego' && I ? I : Game.NOIN); this.armas.draw(dt, al, this.chase);
-    cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); FX.uCamP.value.copy(cam.position); FX.uCamMist.value = damp(FX.uCamMist.value, sampleGrid(World.mist, cam.position.x, cam.position.z), dt ? 3 : 1e3, dt || 1); this.fr.setFromProjectionMatrix(this.fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const q = this.q; this.ter.update(cam, this.fr, { t0: q.t[0], t1: q.t[1], t2: q.t[2] }); this.flora.update(cam, !dt); this.cosas.update(dt, cam, P, pl, this.av.noche); this.bichos.empieza(cam, this.fr, q.bichos); this.fauna.draw(dt, cam); this.guard.draw(dt, cam); this.jefe.draw(dt, cam); this.bichos.termina(); this.parts.flush();
+    cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); FX.uCamP.value.copy(cam.position); FX.uHueco.value = damp(FX.uHueco.value, s === 'juego' && !this.chase.toma ? 1 : 0, 7, dt); FX.uCamMist.value = damp(FX.uCamMist.value, sampleGrid(World.mist, cam.position.x, cam.position.z), dt ? 3 : 1e3, dt || 1); this.fr.setFromProjectionMatrix(this.fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const q = this.q; this.ter.update(cam, this.fr, { t0: q.t[0], t1: q.t[1], t2: q.t[2] }); this.flora.update(cam, !dt); this.cosas.update(dt, cam, P, pl, this.av.noche); this.bichos.empieza(cam, this.fr, q.bichos); this.fauna.draw(dt, cam); this.guard.draw(dt, cam); this.jefe.draw(dt, cam); this.bichos.termina(); this.parts.flush();
     if (this.sun.castShadow) { const u = 116 / q.shadow, x = Math.round(P.x / u) * u, y = Math.round(P.y / u) * u, z = Math.round(P.z / u) * u, f = cam.getWorldDirection(Game._d); this.sun.target.position.set(x + f.x * 26, y, z + f.z * 26); this.sun.position.set(SUN.x, SUN.y, SUN.z).multiplyScalar(160).add(this.sun.target.position); this.sun.target.updateMatrixWorld(); this.sun.updateMatrixWorld(); }
     this.r.render(this.scene, cam); if (!menu) this.ui.update(dt, pl, this); const fall = 1 - clamp(Math.hypot(P.x - 112, (P.y - 26) * .7, P.z + 196) / 130, 0, 1), sea = .26 * sstep(.82, 1.02, coastR(P.x, P.z)) * sstep(24, 2, P.y); this.snd.ambient({ dt, vel: pl.speed, aire: pl.mode === 'planear' || pl.mode === 'tirolina', agua: fall * fall, mar: sea, selva: sampleGrid(World.jungle, P.x, P.z), alto: P.y, noche: this.av.noche, bucea: pl.bucea && !menu, menu });
   }
