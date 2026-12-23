@@ -11,6 +11,7 @@
  *   Tema de la noticia                         kind      dir 1 / -1                         Marca de impacto            SFX
  *   IA, software, chips, ciberseguridad        "glitch"  deriva a la dcha / izda            Glitchy (texto), TargetMark  glitch
  *   Bolsa, dinero, resultados, despidos        "bars"    velas que suben / caen (crisis)     ArrowMark ▼▲, CircleMark    bars
+ *   Bloques, construcción, juguetes             "bricks"  un muro de ladrillos de juguete que se levanta y salta  BrickBurst3D (blocks3d)  snap
  *   Videojuegos, consolas, lanzamientos        "pixel"   píxeles desde la izda / dcha        PixelBurst, TargetMark       blip
  *   Filtraciones, rumores, informes, leyes     "scan"    escáner de arriba / de abajo        CircleMark                   scan
  *   Cine, series, cámaras, móviles             "iris"    diafragma gira a un lado / otro     CircleMark                   shutter
@@ -29,9 +30,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -439,7 +440,63 @@ const CurtainEnter: React.FC<EP> = ({ children, color, light, start }) => {
     </AbsoluteFill>
   );
 };
-const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter };
+// ---------------------------------------------------------------- bloques de juguete: el muro se levanta, tapa todo y sale volando
+const BRICK_ROWS = 14;
+const BRICK_COLS = 4;
+const BRICKS_UP = 6; // fotograma en que el muro lo tapa todo (ahí entra la escena nueva)
+const BricksEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const bh = H / BRICK_ROWS;
+  const bw = W / BRICK_COLS;
+  const tones = [color, light, "#FFC93C", color, "#2FA8FF", color, "#8B5CF6", light];
+  const out: React.ReactNode[] = [];
+  for (let r = 0; r < BRICK_ROWS; r++) {
+    const odd = r % 2;
+    for (let c = 0; c < BRICK_COLS + odd; c++) {
+      const id = `bk${r}-${c}`;
+      const x = c * bw - (odd ? bw / 2 : 0);
+      const y = H - (r + 1) * bh; // de abajo arriba
+      const col = dir === 1 ? c : BRICK_COLS - c;
+      const t0 = (r / BRICK_ROWS) * 3.1 + (col / BRICK_COLS) * 0.7;
+      const k = interpolate(f, [t0, t0 + 2.1], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+      if (f < t0) continue;
+      const cx = x + bw / 2 - W / 2;
+      const cy = y + bh / 2 - H * 0.42;
+      const away = Math.max(0, f - BRICKS_UP - (1 - Math.min(1, Math.hypot(cx / W, cy / H) * 1.3)) * 0.2 - Math.hypot(cx / W, cy / H) * 2.6);
+      const a = Math.atan2(cy, cx) + (random(`${id}a`) - 0.5) * 0.5;
+      const v = 120 + 110 * random(`${id}v`);
+      const dx = Math.cos(a) * v * away;
+      const dy = Math.sin(a) * v * away + 26 * away * away - (1 - k) * 420;
+      const z = 1 + 0.16 * away;
+      const q = tones[Math.floor(random(`${id}c`) * tones.length)];
+      out.push(
+        <g key={id} transform={`translate(${(x + bw / 2 + dx).toFixed(1)} ${(y + bh / 2 + dy).toFixed(1)}) rotate(${(away * (random(`${id}r`) - 0.5) * 26).toFixed(1)}) scale(${z.toFixed(3)})`}>
+          {[-1, 0, 1].map((j) => (
+            <g key={j}>
+              <rect x={j * bw * 0.3 - bw * 0.105} y={-bh / 2 - 20} width={bw * 0.21} height={26} rx={9} fill={q} />
+              <rect x={j * bw * 0.3 - bw * 0.105} y={-bh / 2 - 20} width={bw * 0.21} height={9} rx={4.5} fill="#fff" opacity={0.45} />
+            </g>
+          ))}
+          <rect x={-bw / 2 + 1} y={-bh / 2 + 1} width={bw - 2} height={bh - 2} rx={12} fill={q} />
+          <rect x={-bw / 2 + 1} y={-bh / 2 + 1} width={bw - 2} height={bh * 0.24} rx={12} fill="#fff" opacity={0.3} />
+          <rect x={-bw / 2 + 1} y={bh / 2 - bh * 0.2} width={bw - 2} height={bh * 0.2 - 1} rx={12} fill="#000" opacity={0.26} />
+          <rect x={-bw / 2 + 1} y={-bh / 2 + 1} width={bw - 2} height={bh - 2} rx={12} fill="none" stroke="rgba(20,4,14,0.55)" strokeWidth={3} />
+        </g>,
+      );
+    }
+  }
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ visibility: f >= BRICKS_UP ? "visible" : "hidden", scale: String(lerp(f, BRICKS_UP, DONE, 1.05, 1)) }}>{children}</AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", overflow: "visible" }}>
+        {out}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).

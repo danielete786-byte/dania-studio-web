@@ -52,6 +52,14 @@
   "handle": "@nvidiageforce",
   "fuente": "cuenta de TikTok de la marca GeForce de Nvidia: la enlaza el canal oficial youtube.com/@NVIDIAGeForce, que a su vez enlaza el canal oficial youtube.com/@NVIDIA (web nvidia.com); comprobado el 23 dic. 2026 con src/tools/yt-enlaces.py. Es la única de Nvidia comprobada: no hay una @nvidia general"
  },
+ "roblox": {
+  "handle": "@roblox",
+  "fuente": "enlaces oficiales del canal de YouTube @Roblox (con roblox.com en la lista; 23 dic. 2026)"
+ },
+ "abc7": {
+  "handle": "@abc7la",
+  "fuente": "enlaces oficiales del canal de YouTube @abc7, ABC7 Los Angeles (con abc7.com en la lista; 23 dic. 2026)"
+ },
  "_no_mencionar": {
   "thehill": "sin comprobar: thehill.com no se pudo abrir desde aquí (13 dic. 2026)",
   "time": "sin comprobar: time.com no se pudo abrir desde aquí (13 dic. 2026)",

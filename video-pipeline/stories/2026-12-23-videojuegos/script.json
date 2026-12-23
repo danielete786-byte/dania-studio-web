@@ -1,0 +1,67 @@
+{
+ "display": [
+  {
+   "spoken": "Róblox",
+   "display": "Roblox"
+  }
+ ],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "chats": "drop",
+  "respuesta": "tension",
+  "util": "groove",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "ciudad": "a huge toy city built entirely from colorful plastic building bricks at dusk, seen from ground level on a wide empty plaza of studded plastic tiles, tall brick towers on both sides, magenta and pink neon light with soft blue shadows, light fog, cinematic, photorealistic macro photography, ultra detailed, no people, no figures, no text, no logos",
+  "tribunal": "an empty grand federal courtroom seen from the center aisle, tall dark wooden judge bench, marble columns, wooden railings, warm golden light from high windows with a soft magenta tint, cinematic wide shot, photorealistic, ultra detailed, no people, no flags, no text, no logos",
+  "cuarto": "a cozy gaming desk in a dark bedroom at night, blank glowing monitor, gaming keyboard and headphones, colorful plastic toy bricks on the desk, pink neon light on the wall, shallow depth of field, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "salon": "a cozy family living room at night seen from the television, big comfortable sofa with cushions, warm lamps, colorful toy bricks on a soft carpet, wide empty floor in the foreground, gentle pink light, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ },
+ "segments": [
+  {
+   "id": "hook",
+   "tempo": 1.07,
+   "gap": 0.16,
+   "text": "Estados Unidos demanda a Róblox: la acusa de engañar a los padres sobre la seguridad infantil."
+  },
+  {
+   "id": "lema",
+   "tempo": 1.0,
+   "gap": 0.16,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "chats",
+   "tempo": 1.06,
+   "gap": 0.16,
+   "text": "Según la demanda, hay chats que se saltan los filtros y el control parental."
+  },
+  {
+   "id": "respuesta",
+   "tempo": 1.05,
+   "gap": 0.16,
+   "text": "Róblox lo rechaza: dice que ya verifica la edad para chatear."
+  },
+  {
+   "id": "util",
+   "tempo": 1.06,
+   "gap": 0.16,
+   "text": "Lo útil: vincula tu cuenta a la de tu hijo y limita tiempo, gasto y juegos."
+  },
+  {
+   "id": "opinion",
+   "tempo": 1.06,
+   "gap": 0.16,
+   "text": "Mi opinión: el control parental ayuda, pero lo mejor es jugar con ellos."
+  },
+  {
+   "id": "cierre",
+   "tempo": 1.04,
+   "gap": 0.0,
+   "text": "¿Les dejarías jugar a Róblox? Te leo en comentarios."
+  }
+ ]
+}
