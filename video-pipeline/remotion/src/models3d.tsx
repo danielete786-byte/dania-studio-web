@@ -353,11 +353,12 @@ export const Logo3D: React.FC<{ slug: string; size?: number; depth?: number; mat
 // IA / CHIPS
 // =====================================================================
 /** Procesador de IA: placa, encapsulado metálico, contactos dorados y pistas que se encienden desde `at`. */
-export const Chip3D: React.FC<{ at?: number; accent?: string; logo?: string }> = ({ at = 0, accent = C.nv, logo }) => {
+/** `logoColor`: logo en su color de marca (por defecto, grabado oscuro); `lidColor`: tapa de color; `children`: adorno sobre la tapa (mira hacia +z). */
+export const Chip3D: React.FC<{ at?: number; accent?: string; logo?: string; logoColor?: string; logoSize?: number; lidColor?: string; children?: React.ReactNode }> = ({ at = 0, accent = C.nv, logo, logoColor, logoSize = 1.4, lidColor, children }) => {
   const frame = useCurrentFrame();
   const power = interpolate(frame - at, [0, 18], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const pcb = useMat("dark", "#0a1712");
-  const lid = useMat("chrome", "#cfd6e0");
+  const lid = useMat(lidColor ? "brand" : "chrome", lidColor ?? "#cfd6e0");
   const goldM = useMat("gold");
   const board = useMemo(() => new RoundedBoxGeometry(4.4, 0.2, 4.4, 3, 0.08), []);
   const pkg = useMemo(() => new RoundedBoxGeometry(2.7, 0.26, 2.7, 4, 0.1), []);
@@ -403,7 +404,12 @@ export const Chip3D: React.FC<{ at?: number; accent?: string; logo?: string }> =
       <mesh geometry={pkg} material={lid} position={[0, 0.24, 0]} />
       {logo ? (
         <group position={[0, 0.4, 0]} rotation={[-PI / 2, 0, 0]}>
-          <Logo3D slug={logo} size={1.4} depth={0.05} bevel={0.01} material="dark" color="#1a1f2b" />
+          <Logo3D slug={logo} size={logoSize} depth={logoColor ? 0.1 : 0.05} bevel={0.01} material={logoColor ? "plastic" : "dark"} color={logoColor ?? "#1a1f2b"} />
+        </group>
+      ) : null}
+      {children ? (
+        <group position={[0, 0.4, 0]} rotation={[-PI / 2, 0, 0]}>
+          {children}
         </group>
       ) : null}
       <Glow3D color={accent} size={5.5 * power + 0.01} position={[0, -0.3, 0]} opacity={0.5 * power} />

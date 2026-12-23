@@ -1,0 +1,82 @@
+{
+ "display": [
+  {
+   "spoken": "casi un cinco por ciento",
+   "display": "casi un 5 %"
+  },
+  {
+   "spoken": "trescientos treinta y un",
+   "display": "331"
+  },
+  {
+   "spoken": "diez días",
+   "display": "10 días"
+  }
+ ],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "voto": "drop",
+  "ley": "oscuro",
+  "trump": "tension",
+  "util": "groove",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "puerto": "a huge container port at night seen from ground level on a wide empty wet asphalt lane leading to giant gantry cranes and tall stacks of shipping containers, green and amber lights reflecting on the wet ground, light fog, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "hemiciclo": "a grand empty legislative chamber seen from the center, curved rows of dark wooden desks and leather seats, marble columns, warm golden light from a high ceiling, cinematic wide shot, photorealistic, ultra detailed, no people, no flags, no text, no logos",
+  "chip": "extreme macro photo of a large AI processor on a dark circuit board, golden contacts and glowing green circuit traces fading into the dark, shallow depth of field, cinematic, photorealistic, ultra detailed, no text, no logos",
+  "despacho": "an elegant presidential wooden desk at night with a warm brass lamp and an empty dark leather writing pad, tall windows with blue moonlight and heavy golden curtains behind, cinematic, photorealistic, ultra detailed, no people, no flags, no text, no logos"
+ },
+ "segments": [
+  {
+   "id": "hook",
+   "tempo": 1.08,
+   "gap": 0.16,
+   "text": "El Congreso de Estados Unidos aprueba frenar los chips de IA para China, y Nvidia cae casi un cinco por ciento."
+  },
+  {
+   "id": "lema",
+   "tempo": 1.0,
+   "gap": 0.16,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "voto",
+   "tempo": 1.06,
+   "gap": 0.16,
+   "text": "Trescientos treinta y un votos a favor, ninguno en contra."
+  },
+  {
+   "id": "ley",
+   "tempo": 1.06,
+   "gap": 0.16,
+   "text": "La ley frena los chips más potentes y obliga a comprobar dónde acaban."
+  },
+  {
+   "id": "trump",
+   "tempo": 1.05,
+   "gap": 0.16,
+   "text": "Falta la firma de Trump, que de momento dice: ya veremos."
+  },
+  {
+   "id": "util",
+   "tempo": 1.08,
+   "gap": 0.16,
+   "text": "Lo útil: todavía no es ley. Tiene diez días, sin contar domingos, para decidir."
+  },
+  {
+   "id": "opinion",
+   "tempo": 1.08,
+   "gap": 0.16,
+   "text": "Mi opinión: frenar el contrabando tiene sentido, pero China acelerará sus propios chips."
+  },
+  {
+   "id": "cierre",
+   "tempo": 1.05,
+   "gap": 0.0,
+   "text": "¿Crees que la firmará? Te leo en comentarios."
+  }
+ ]
+}

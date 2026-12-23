@@ -44,6 +44,14 @@
   "handle": "@sonypicturesspain",
   "fuente": "ficha «Acerca de» del canal oficial de Sony Pictures España en YouTube (youtube.com/@SonyPicturesSpain, el que publicó el tráiler), que enlaza sonypictures.es y esta cuenta de TikTok; comprobado el 22 dic. 2026 con src/tools/yt-enlaces.py"
  },
+ "abcnews": {
+  "handle": "@abcnews",
+  "fuente": "ficha «Acerca de» de su canal oficial de YouTube (youtube.com/@abcnews), que enlaza su web (abcnews.com) y esta cuenta de TikTok; comprobado el 23 dic. 2026 con src/tools/yt-enlaces.py"
+ },
+ "nvidiageforce": {
+  "handle": "@nvidiageforce",
+  "fuente": "cuenta de TikTok de la marca GeForce de Nvidia: la enlaza el canal oficial youtube.com/@NVIDIAGeForce, que a su vez enlaza el canal oficial youtube.com/@NVIDIA (web nvidia.com); comprobado el 23 dic. 2026 con src/tools/yt-enlaces.py. Es la única de Nvidia comprobada: no hay una @nvidia general"
+ },
  "_no_mencionar": {
   "thehill": "sin comprobar: thehill.com no se pudo abrir desde aquí (13 dic. 2026)",
   "time": "sin comprobar: time.com no se pudo abrir desde aquí (13 dic. 2026)",
@@ -69,7 +77,7 @@
   "gamesradar": "sin comprobar: gamesradar.com no se pudo cargar desde aquí (7 dic. 2026); su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (22 dic. 2026)",
   "steam": "sin cuenta oficial de TikTok comprobada (7 dic. 2026); store.steampowered.com no se pudo abrir desde aquí (16 dic. 2026)",
   "steamdb": "sin cuenta oficial de TikTok comprobada (7 dic. 2026)",
-  "nvidia": "sin comprobar: su página oficial «Find Us Online» (nvidia.com/en-us/contact/social) no muestra ninguna cuenta de TikTok en lo consultado y nvidia.com no se pudo cargar desde aquí (8 dic. 2026)",
+  "nvidia": "su canal oficial de YouTube y su página «Social Media» (nvidia.com/en-us/contact/social) no enlazan ninguna cuenta general de TikTok: usar @nvidiageforce (23 dic. 2026)",
   "microsoft": "sin comprobar: solo hay medios externos (OnMSFT, Windows Central); ninguna página de microsoft.com ni news.microsoft.com consultada enlaza una cuenta de TikTok (8 dic. 2026)",
   "notion": "sin comprobar el nombre de la cuenta: el blog oficial de Notion (notion.com/blog/meet-lexie-barnhorn) dice que tienen TikTok, pero lo consultado no muestra el nombre de usuario; llms.txt de notion.com solo lista X y LinkedIn (8 dic. 2026)",
   "bloomberg": "sin comprobar: no se encontró ningún anuncio de Bloomberg Media sobre su cuenta de TikTok (8 dic. 2026)",
@@ -111,6 +119,8 @@
   "netease": "sin comprobar: la web oficial de NetEase Games no está entre los sitios a los que llega este entorno (21 dic. 2026)",
   "bungie": "sin comprobar: bungie.net no está entre los sitios a los que llega este entorno (21 dic. 2026)",
   "notebookcheck": "sin comprobar: notebookcheck.net no está entre los sitios a los que llega este entorno (21 dic. 2026)",
-  "gamereactor": "sin comprobar: gamereactor.eu no está entre los sitios a los que llega este entorno (21 dic. 2026)"
+  "gamereactor": "sin comprobar: gamereactor.eu no está entre los sitios a los que llega este entorno (21 dic. 2026)",
+  "cnbc": "la ficha de su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (23 dic. 2026)",
+  "nbcnews": "la ficha de su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (23 dic. 2026)"
  }
 }
