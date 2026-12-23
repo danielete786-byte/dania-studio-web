@@ -8357,7 +8357,7 @@ class Bichos {
   pon(E, a) {
     const C = this.cam, R = (E.radio || 1) * a.s * E.esc, dx = a.x - C.x, dy = a.y - C.y, dz = a.z - C.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); a.dist = d; a.visto = false; if (d > this.dist * (E.lejos || 1) || this.fila >= NF - 1) return false; this.S.center.set(a.x, a.y + (E.alto ?? .5) * a.s * E.esc, a.z); this.S.radius = R * 1.15; if (!this.fr.intersectsSphere(this.S)) return false;
     const cerca = d < R * 13 * (this.max < 12 ? .75 : 1) + 3 && this.nc < this.max, q = E.lod[cerca ? 'cerca' : 'lejos']; if (q.n >= TOPE) return false; if (cerca) this.nc++; a.visto = true; const f = this.fila++; ES.s = a.s; ES.r = E.r; E.plan(E, a, cerca); a.alPintar?.(ES); ES.escribe(f, E.n); q.fila.array[q.n] = f; const t = a.tinte || BLANCO; q.tin.array.set([t[0], t[1], t[2], a.montado ? -1 : a.flash || 0], q.n * 4); q.n++;
-    if (!a.sinSombra && d < 110) { const y = a.suelo ?? a.y, h = Math.max(0, a.y - y); if (h < 14) { const w = (E.sombra ? E.sombra[0] : .5) * a.s * E.esc * (1 + h * .06), l = (E.sombra ? E.sombra[1] : .9) * a.s * E.esc * (1 + h * .06), n = a.n || ARRIBA, c = Math.cos(a.yaw), s = Math.sin(a.yaw), fy = -(n[0] * s + n[2] * c) / n[1], sy = -(n[0] * c - n[2] * s) / n[1]; this._m.set(c * w * 2, n[0], s * l * 2, a.x, sy * w * 2, n[1], fy * l * 2, y + .05, -s * w * 2, n[2], c * l * 2, a.z, 0, 0, 0, 1); this.blob.setMatrixAt(this.nb++, this._m); } }
+    if (!a.sinSombra && !(a.nada > .5) && d < 110) { const y = a.suelo ?? a.y, h = Math.max(0, a.y - y); if (h < 14) { const w = (E.sombra ? E.sombra[0] : .5) * a.s * E.esc * (1 + h * .06), l = (E.sombra ? E.sombra[1] : .9) * a.s * E.esc * (1 + h * .06), n = a.n || ARRIBA, c = Math.cos(a.yaw), s = Math.sin(a.yaw), fy = -(n[0] * s + n[2] * c) / n[1], sy = -(n[0] * c - n[2] * s) / n[1]; this._m.set(c * w * 2, n[0], s * l * 2, a.x, sy * w * 2, n[1], fy * l * 2, y + .05, -s * w * 2, n[2], c * l * 2, a.z, 0, 0, 0, 1); this.blob.setMatrixAt(this.nb++, this._m); } }
     return true;
   }
   termina() { for (const q of this.L) { q.m.visible = q.n > 0; q.g.instanceCount = q.n; if (q.n) { q.fila.needsUpdate = true; q.tin.needsUpdate = true; } } if (this.fila > 1) HUE.tex.needsUpdate = true; this.blob.count = this.nb; this.blob.visible = this.nb > 0; if (this.nb) this.blob.instanceMatrix.needsUpdate = true; this.blob.material.uniforms.uA.value = this.soft ? .22 : .46; }
@@ -8396,7 +8396,7 @@ function planCuad(E, a, cerca) {
   const Mx = a.x + F[1] * ym + fx * zm, My = a.y + F[4] * ym + fy * zm, Mz = a.z + F[7] * ym + fz * zm;
   for (const [b, sg] of [[0, -1], [1, 1]]) { const o = b * 9; for (let k = 0; k < 9; k++) R[o + k] = F[k]; S.rx(R, o, pit + sg * flex); S.ry(R, o, sg * bnd + sg * k0 * .05 * Math.sin(W * (ph + (b ? .25 : 0)))); S.rz(R, o, rol * (b ? 1 : 1.2)); const dy = (S.r[b * 3 + 1] - G.ym) * s, z = (S.r[b * 3 + 2] - G.zm) * s; P[b * 3] = Mx + R[o + 1] * dy + R[o + 2] * z; P[b * 3 + 1] = My + R[o + 4] * dy + R[o + 5] * z; P[b * 3 + 2] = Mz + R[o + 7] * dy + R[o + 8] * z; }
   // cuello y cabeza: se mantienen firmes aunque el cuerpo suba y baje
-  const pc = -(pit + flex) * .8, mir = 1 - pas * .85, nx = pc + pas * E.pasta[0] + (a.cue || 0) + aga * .25 - (a.my || 0) * .45 * mir + k0 * .03 * Math.sin(W * 2 * ph), ny = (a.mx || 0) * .5 * mir - bnd * .5 + pas * .10 * Math.sin(t * .35); S.hijo(2, 1, nx, ny, (a.lad || 0) * .5); S.hijo(3, 2, pas * E.pasta[1] + (a.cab || 0) - aga * .28 - (a.my || 0) * .55 * mir + pas * .05 * Math.sin(t * 2.6), (a.mx || 0) * .5 * mir, (a.lad || 0) * .5); S.hijo(4, 3, (a.boca || 0) * (E.abre || .6) + pas * Math.max(0, Math.sin(t * 9 + a.x)) * .10);
+  const pc = -(pit + flex) * .8, mir = 1 - pas * .85, alt = nad * (E.nado ?? .16), nx = pc - alt + pas * E.pasta[0] + (a.cue || 0) + aga * .25 - (a.my || 0) * .45 * mir + k0 * .03 * Math.sin(W * 2 * ph), ny = (a.mx || 0) * .5 * mir - bnd * .5 + pas * .10 * Math.sin(t * .35); S.hijo(2, 1, nx, ny, (a.lad || 0) * .5); S.hijo(3, 2, alt * .8 + pas * E.pasta[1] + (a.cab || 0) - aga * .28 - (a.my || 0) * .55 * mir + pas * .05 * Math.sin(t * 2.6), (a.mx || 0) * .5 * mir, (a.lad || 0) * .5); S.hijo(4, 3, (a.boca || 0) * (E.abre || .6) + pas * Math.max(0, Math.sin(t * 9 + a.x)) * .10);
   // cola
   const cv = E.cola || {}, am = (cv.am ?? .22) * (1 + mov * .5), w = (cv.w ?? 1.3) + v * .25, al = (cv.al ?? 0) + (a.cola || 0) - pit * .5 + k1 * .5; S.hijo(5, 0, al, am * Math.sin(t * w)); S.hijo(6, 5, (cv.c2 ?? 0) + (a.cola2 || 0) + (a.cola || 0) * .3, am * 1.1 * Math.sin(t * w - .9)); S.hijo(7, 6, (cv.c3 ?? 0) + (a.cola2 || 0) + (a.cola || 0) * .2, am * 1.3 * Math.sin(t * w - 1.8));
   if (E.astas) { S.hijo(22, 3); if (a.hembra) for (let k = 198; k < 207; k++) R[k] = 0; }
@@ -8477,7 +8477,7 @@ cuad('capibara', {
   extra(M, far) { M.par((s, l) => { M.oreja('o' + l, [.058 * s, .570, .445], [.082 * s, .628, .428], [.55 * s, 0, 1], .029, { hueco: .5, redonda: true, fuera: '#5a4129', dentro: '#a5805a', nu: far ? 2 : 3, nv: far ? 2 : 3, m: 0 }); M.ojo('cab', M.sobre([.070 * s, .545, .555], -.003, M.C0), [1 * s, .25, .35], .0145, '#2a1a10', { seg: far ? 5 : 7, pup: .7 }); if (!far) M.mota('cab', [.028 * s, .505, .72], .0095, COL('#1a100b')); }); if (!far) M.tubo([[-.030, .438, .716], [0, .444, .722], [.030, .438, .716]].map(p => M.sobre(p, -.001, M.C0)), .0032, 3, COL('#241710'), 0, 'cab'); },
 });
 /* ------------------------------------------------ venado de cola blanca */
-cuad('venado', {
+cuad('venado', { nado: 0,
   astas: true, nombre: 'Venado de cola blanca', cient: 'Odocoileus virginianus', esc: 1.18, paso: [.036, .095], radio: 1.15, alto: .85, flex: .17, pasta: [1.62, .10], bajaPas: .14, sg: .03,
   piel: { t: 0, pelo: [12, .26] }, cola: { am: .18, w: 2.2 },
   j: { pel: [.85, -.44], tor: [.81, .24], cue: [.92, .42], cab: [1.225, .635], man: [1.185, .695], cola: [[.90, -.665], [.80, -.74], [.71, -.77]], ore: [.052, 1.305, .635], cad: [.092, .775, -.47], rod: [.11, .60, -.34], tar: [.09, .385, -.60], pun: [.09, 0, -.54], hom: [.088, .73, .36], cod: [.10, .575, .265], mun: [.088, .315, .305], ded: [.088, 0, .335] },
@@ -8510,7 +8510,7 @@ cuad('pecari', {
   }, doble: true,
 });
 /* ------------------------------------------------ oso hormiguero gigante */
-cuad('hormiguero', {
+cuad('hormiguero', { nado: .55,
   nombre: 'Oso hormiguero gigante', cient: 'Myrmecophaga tridactyla', esc: 1.15, paso: [.038, .092], radio: 1.25, alto: .48, flex: .10, pasta: [.42, .20], bajaPas: .08, ao: .06, sg: .035,
   piel: { t: 0, pelo: [13, .78] }, cola: { al: .06, c2: .02, c3: .02, am: .12, w: .8 },
   j: { pel: [.50, -.40], tor: [.50, .18], cue: [.56, .36], cab: [.555, .54], man: [.53, .58], cola: [[.51, -.60], [.46, -.88], [.40, -1.16]], ore: [.046, .60, .565], cad: [.105, .43, -.42], rod: [.125, .275, -.32], tar: [.115, .125, -.45], pun: [.115, 0, -.36], hom: [.105, .43, .28], cod: [.135, .295, .20], mun: [.125, .11, .245], ded: [.12, 0, .265] },
@@ -8917,9 +8917,9 @@ const FICHAS = {
 /* Cómo se mueve cada uno. Velocidades en m/s; oye = a cuántos metros oye correr a Perico;
    vado = agua más honda que acepta; flota = altura de la línea de flotación; tro y gal = a qué velocidad trota y galopa */
 const MODO = {
-  jaguar: { paso: 1.35, carrera: 12, gira: 4.4, ace: 6, ancho: .5, alto: .9, vado: 1.4, flota: .50, tro: [2, 3.6], gal: [5, 7.5], oye: 27, vida: 80, ojo: .8 },
-  tapir: { paso: 1, carrera: 8.2, gira: 2.6, ace: 3.6, ancho: .6, alto: 1.1, vado: 9, flota: .72, tro: [1.7, 3.2], gal: [5, 7], oye: 23, pasta: 1, tumba: 1, mansa: 1, ojo: 1 },
-  capibara: { paso: .85, carrera: 7.2, gira: 3.4, ace: 4.5, ancho: .42, alto: .7, vado: 9, flota: .44, tro: [1.4, 2.8], gal: [4.2, 6], oye: 15, pasta: 1, tumba: 1, sienta: 1, mansa: 1, refugio: 1, ojo: .6 },
+  jaguar: { paso: 1.35, carrera: 12, gira: 4.4, ace: 6, ancho: .5, alto: .9, vado: 1.4, flota: .68, tro: [2, 3.6], gal: [5, 7.5], oye: 27, vida: 80, ojo: .8 },
+  tapir: { paso: 1, carrera: 8.2, gira: 2.6, ace: 3.6, ancho: .6, alto: 1.1, vado: 9, flota: .90, tro: [1.7, 3.2], gal: [5, 7], oye: 23, pasta: 1, tumba: 1, mansa: 1, ojo: 1 },
+  capibara: { paso: .85, carrera: 7.2, gira: 3.4, ace: 4.5, ancho: .42, alto: .7, vado: 9, flota: .54, tro: [1.4, 2.8], gal: [4.2, 6], oye: 15, pasta: 1, tumba: 1, sienta: 1, mansa: 1, refugio: 1, ojo: .6 },
   venado: { paso: 1.2, carrera: 13, gira: 4, ace: 8, ancho: .42, alto: 1.2, vado: .4, tro: [2, 4], gal: [5, 7.5], oye: 31, pasta: 1, tumba: 1, mansa: 1, rabo: -1.7, ojo: 1.2 },
   pecari: { paso: 1, carrera: 8.6, gira: 4.4, ace: 7, ancho: .32, alto: .6, vado: .5, tro: [1.4, 2.8], gal: [4.4, 6.4], oye: 15, pasta: 1, tumba: 1, vida: 40, ojo: .45 },
   hormiguero: { paso: .9, carrera: 5.6, gira: 2.6, ace: 3, ancho: .45, alto: .8, vado: .5, tro: [1.8, 3.2], gal: [4.4, 6], oye: 15, pasta: 1, tumba: 1, mansa: 1, ojo: .6 },
@@ -8987,7 +8987,7 @@ class Terrestre extends Animal {
     const p = _pp; p.x = this.x + Math.sin(this.yaw) * this.v * dt; p.y = this.y; p.z = this.z + Math.cos(this.yaw) * this.v * dt; if (this.v && cerca && Phys.walls(p, F.ancho, F.alto, .5, _ch)) this.choque = .5; let h; if (cerca) { h = Phys.ground(p.x, p.z, this.y + .75, .35, _pi); this.n[0] = _pi.x; this.n[1] = _pi.y; this.n[2] = _pi.z; } else h = heightAt(p.x, p.z);
     const agua = waterAt(p.x, p.z), hondo = agua - h; if (this.v && (hondo > F.vado || h - this.y > .9 && !this.nada || cerca && _pi.y < .58 && h > this.y)) { this.choque = .6; this.v *= .4; p.x = this.x; p.z = this.z; h = this.y; } this.x = p.x; this.z = p.z;
     const f = (F.flota || 9) * this.s, na = hondo > f * .95; this.nada = damp(this.nada, na ? 1 : 0, 6, dt); if (this.nada < .01) this.nada = 0; const y = na ? agua - f : Math.max(h, hondo > 0 && F.flota ? agua - f : h); this.y = Math.abs(y - this.y) > 3 ? y : damp(this.y, y, this.nada ? 7 : 16, dt); this.agua = hondo > .05 ? agua : null;
-    this.ph += dt / this.ciclo(); if (F.tro) { this.tro = sstep(F.tro[0], F.tro[1], this.v); this.gal = sstep(F.gal[0], F.gal[1], this.v); } if (hondo > .1 && this.v > .6 && this.visto && this.dist < 45 && Math.random() < dt * this.v * 2.4) MU.parts.put(PT.onda, this.x + Math.sin(this.yaw) * this.r, agua + .04, this.z + Math.cos(this.yaw) * this.r, 0, 0, 0, .9, 1.3 + this.r, C_WATER[0]);
+    this.ph += dt / this.ciclo(); if (F.tro) { this.tro = sstep(F.tro[0], F.tro[1], this.v); this.gal = sstep(F.gal[0], F.gal[1], this.v); } if (hondo > .1 && (this.v > .6 || this.nada > .5) && this.visto && this.dist < 45 && Math.random() < dt * (this.v * 2.4 + this.nada * .9)) MU.parts.put(PT.onda, this.x + Math.sin(this.yaw) * this.r * Math.min(1, this.v), agua + .04, this.z + Math.cos(this.yaw) * this.r * Math.min(1, this.v), 0, 0, 0, .9, 1.3 + this.r, C_WATER[0]);
   }
   ciclo() { return this.F.tro ? zancada(this.E, this) : (this.E.cicloR || 1.1) / Math.max(1, this.v * .6); }
   apto(x, z, d) { const F = this.F, h = heightAt(x, z), dy = h - this.y; if (Math.abs(x) > 590 || Math.abs(z) > 590) return false; const w = waterAt(x, z) - h; if (w > F.vado || (this.mojado && w < this.mojado)) return false; if (!this.nada && w < .3 && (dy > .8 * d + .4 || dy < -1.1 * d - .5)) return false; return !Phys.solid(x, Math.max(h, this.y) + .5, z, true); }
@@ -10018,14 +10018,14 @@ class Jefe {
    silbido.
    ===================================================================== */
 const COMPAS = {
-  coati: { col: '#e8a35a', hace: 'Escarba y saca comida, flechas y esquirlas. Si silbas a su lado, te lleva hasta el tesoro más cercano.', como: 'Acércate agachado a un coatí y acarícialo.', F: { flota: .17, alto: .45 } },
+  coati: { col: '#e8a35a', hace: 'Escarba y saca comida, flechas y esquirlas. Si silbas a su lado, te lleva hasta el tesoro más cercano.', como: 'Acércate agachado a un coatí y acarícialo.', F: { flota: .31, alto: .45 } },
   capibara: { col: '#d79a63', hace: 'Móntala para cruzar ríos y lagos sin cansarte. A su lado, los demás animales te oyen menos.', como: 'Acércate agachado a una capibara y acaríciala.' },
-  venado: { col: '#e0b27a', hace: 'Móntalo para correr sin gastar aguante. Salta más alto que tú.', como: 'Acércate agachado a un venado y acarícialo. Es el que mejor oye.', F: { flota: .80 } },
+  venado: { col: '#e0b27a', hace: 'Móntalo para correr sin gastar aguante. Salta más alto que tú.', como: 'Acércate agachado a un venado y acarícialo. Es el que mejor oye.', F: { flota: .93 } },
   tapir: { col: '#b9c2e6', hace: 'Móntalo y ataca: su embestida tumba a los guardianes.', como: 'Acércate agachado a un tapir y acarícialo.' },
-  hormiguero: { col: '#e6dcc0', hace: 'A su lado, los jaguares y los pecaríes te dejan en paz. Si silbas, se planta y aturde a los enemigos.', como: 'Acércate agachado a un oso hormiguero y acarícialo.', F: { flota: .46 } },
-  mono: { col: '#d8a878', hace: 'Baja fruta y cocos de los árboles. En las peleas, tira cocos a los enemigos.', como: 'Hay uno enjaulado en el campamento del Vado.', F: { paso: 1.1, ancho: .24, alto: .6, flota: .30, ojo: .55, tro: [1.4, 2.6], gal: [3.4, 5], rabo: undefined } },
+  hormiguero: { col: '#e6dcc0', hace: 'A su lado, los jaguares y los pecaríes te dejan en paz. Si silbas, se planta y aturde a los enemigos.', como: 'Acércate agachado a un oso hormiguero y acarícialo.', F: { flota: .55 } },
+  mono: { col: '#d8a878', hace: 'Baja fruta y cocos de los árboles. En las peleas, tira cocos a los enemigos.', como: 'Hay uno enjaulado en el campamento del Vado.', F: { paso: 1.1, ancho: .24, alto: .6, flota: .52, ojo: .55, tro: [1.4, 2.6], gal: [3.4, 5], rabo: undefined } },
   guacamayo: { col: '#ff8a5c', hace: 'Vuela contigo y marca en el mapa los cofres, los ídolos y los campamentos que ve. Si silbas, explora hacia donde miras.', como: 'Hay uno enjaulado en el campamento de las Ruinas.' },
-  jaguar: { col: '#ffc05c', hace: 'Pelea a tu lado y distrae a los guardianes. A su lado, los demás jaguares te dejan en paz.', como: 'Hay uno enjaulado en el campamento del Paso.', F: { flota: .46 } },
+  jaguar: { col: '#ffc05c', hace: 'Pelea a tu lado y distrae a los guardianes. A su lado, los demás jaguares te dejan en paz.', como: 'Hay uno enjaulado en el campamento del Paso.', F: {} },
   delfin: { col: '#8fd8ff', hace: 'Silba en el mar y vendrá. Agárrate a su aleta: te lleva deprisa y sin cansarte.', como: 'Nada un rato con los delfines de la bahía.' },
 };
 /* Monturas. v: paso normal; vmax: con Mayús; ace: lo rápido que arranca y frena (m/s²); salto: impulso;
@@ -10054,7 +10054,7 @@ function panueloDe(E) {
 /* ------------------------------------------------ el que va por el suelo */
 class Amigo extends Terrestre {
   constructor(id, m, p) {
-    super(id, m, p, (REALCE[id] || 1) * 1.04); const C = this.C = COMPAS[id]; this.F = { ...(MODO[id] || MODO.coati), gira: 5.5, ace: 10, carrera: 13.5, vado: 99, flota: .4, mansa: 0, ...C.F }; this.alto = this.F.alto; this.amigo = this.sinBarra = true; this.vivo = false; this.lado = Math.random() < .5 ? 1 : -1; this.atasco = this.fuera = this.tQ = this.dP = 0; this.tarea = null;
+    super(id, m, p, (REALCE[id] || 1) * 1.04); const C = this.C = COMPAS[id]; this.F = { flota: .4, ...(MODO[id] || MODO.coati), gira: 5.5, ace: 10, carrera: 13.5, vado: 99, mansa: 0, ...C.F }; this.alto = this.F.alto; this.amigo = this.sinBarra = true; this.vivo = false; this.lado = Math.random() < .5 ? 1 : -1; this.atasco = this.fuera = this.tQ = this.dP = 0; this.tarea = null;
     const S = this.silla = SILLAS[id] || null; if (S) { const l = lomoDe(this.E, S.z); this.lomo = l; this.cala = this.F.flota * this.s; this.sf = l.z * this.s; this.sh = this.sh0 = l.y * this.s; } this.estado('sigue');
   }
   get docil() { return false; }
