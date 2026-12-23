@@ -756,7 +756,7 @@ const Opinion: React.FC<SceneProps> = ({ dur }) => {
   const tx = interpolate(f, [taps[0] - 12, taps[0] - 3, taps[0] + 3, taps[1] - 3], [bx[0] - 150, bx[0], bx[0], bx[1]], { ...clamp, easing: EASE_MOVE });
   const ty = tapY + 4 + interpolate(f, [taps[0] - 12, taps[0] - 3], [170, 0], clamp);
   const press = (at: number) => 1 - 0.1 * Math.sin(interpolate(f, [at, at + 7], [0, PI], clamp));
-  const ci = f >= OF - 2;
+  const ci = f >= OF - 3; // a la vez que el mundo 3D
   const B = [
     { t: "SÍ", c: "#17A854", l: "#7BF0A8" },
     { t: "NO", c: "#E5261F", l: RED_L },
