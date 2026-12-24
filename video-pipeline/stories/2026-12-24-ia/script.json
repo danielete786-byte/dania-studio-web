@@ -1,0 +1,68 @@
+{
+ "display": [],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "aviso": "drop",
+  "agencia": "oscuro",
+  "freno": "tension",
+  "util": "groove",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "laboratorio": "a futuristic containment laboratory with one tall empty glass cylinder chamber in the center lit from above by cold blue light, dark wet reflective floor, cables and machines along the side walls, light mist, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos",
+  "gobierno": "a grand white neoclassical government building with a large dome and wide marble stairs at blue hour, empty wet plaza reflecting cool blue and warm window lights, light fog, cinematic wide shot, photorealistic, ultra detailed, no people, no flags, no text, no logos",
+  "servidores": "an immense dark data center hall with a central empty aisle between monolithic black server towers glowing blue, polished reflective floor, light haze, cinematic symmetrical perspective, photorealistic, ultra detailed, no people, no text, no logos"
+ },
+ "segments": [
+  {
+   "id": "hook",
+   "tempo": 1.08,
+   "gap": 0.16,
+   "text": "El jefe de OpenAI pide poner un límite a lo lista que puede ser la IA."
+  },
+  {
+   "id": "lema",
+   "tempo": 1.0,
+   "gap": 0.16,
+   "text": "Te lo cuento en menos de un minuto."
+  },
+  {
+   "id": "aviso",
+   "tempo": 1.06,
+   "gap": 0.16,
+   "text": "Según Sam Altman, los modelos ya superan a las personas en algunas cosas importantes."
+  },
+  {
+   "id": "agencia",
+   "tempo": 1.06,
+   "gap": 0.16,
+   "text": "Quiere una agencia federal que vigile a las pocas empresas con la IA más potente."
+  },
+  {
+   "id": "freno",
+   "tempo": 1.05,
+   "gap": 0.16,
+   "text": "Y dice que OpenAI ya ha bajado el ritmo por seguridad."
+  },
+  {
+   "id": "util",
+   "tempo": 1.08,
+   "gap": 0.16,
+   "text": "Lo útil: tu ChatGPT no cambia. Es solo una propuesta y falta una ley del Congreso."
+  },
+  {
+   "id": "opinion",
+   "tempo": 1.08,
+   "gap": 0.16,
+   "text": "Mi opinión: el límite hace falta, pero no deberían escribirlo las propias empresas."
+  },
+  {
+   "id": "cierre",
+   "tempo": 1.05,
+   "gap": 0.0,
+   "text": "¿Le pondrías un límite a la IA? Te leo en comentarios."
+  }
+ ]
+}

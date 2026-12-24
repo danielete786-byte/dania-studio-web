@@ -1,70 +1,73 @@
 /**
- * HISTORIA: «Estados Unidos demanda a Roblox: la acusa de engañar a los padres sobre la seguridad infantil» (VIDEOJUEGOS · 23 dic 2026).
- * - La FTC, Utah y Pensilvania presentaron la demanda el lunes 21 dic en un tribunal federal de Utah contra Roblox Corporation y su
- *   cofundador y CEO, David Baszucki; la FTC la anunció el martes 22 (voto 2-0). Falta la respuesta ante el tribunal y no hay sentencia.
- * - Según la demanda, Roblox decía que filtraba todos los chats, pero los creados por los desarrolladores de los juegos se saltan los
- *   filtros y el control parental. Siempre atribuido en voz y en pantalla («la acusa», «según la demanda»).
- * - Roblox lo rechaza: dice que las acusaciones no se sostienen y que ya exige verificar la edad para chatear.
- * - Útil (centro de ayuda de Roblox): la cuenta de padre o madre se vincula a la del menor y, en Configuración → Controles parentales,
- *   limita el tiempo, el gasto y los juegos.
- * - Opinión del canal, dicha como opinión: el control parental ayuda, pero lo mejor es jugar con ellos.
- * Fuentes: FTC, fiscalía de Utah, TechCrunch, The Hill, The Next Web, ABC7, Yahoo Finance (respuesta de Roblox), Roblox (ayuda).
+ * HISTORIA: «El jefe de OpenAI pide una agencia que ponga un límite a lo lista que puede ser la IA» (IA · 24 dic 2026).
+ * - Sam Altman lo publicó el miércoles 23 dic en su cuenta de X: dice que los modelos ya son más listos que las personas en algunos
+ *   aspectos importantes y que ese cambio «requiere la atención del Gobierno federal» de Estados Unidos.
+ * - Pide una agencia federal centrada solo en el puñado de empresas con los sistemas más avanzados, que pueda inspeccionarlos y,
+ *   con el tiempo, limitar lo listos que pueden ser respecto a las personas.
+ * - Dice que OpenAI ha frenado mucho la mejora de sus modelos para centrarse en la seguridad (sin cifras ni fechas).
+ * - Útil: es solo una propuesta. Nada cambia hoy para quien usa ChatGPT; una agencia nueva necesita una ley del Congreso.
+ * - Opinión del canal, dicha como opinión: el límite hace falta, pero no deberían escribirlo las propias empresas.
+ * Fuentes: X (Sam Altman), TechCrunch, SiliconANGLE, TheWrap, Yahoo News, Business Standard, Expansión.
  *
- * Estilo: «ciudad de ladrillos de juguete», en rosa. Kit 3D nuevo: blocks3d.tsx (ladrillos, muro, muñecos genéricos, mazo, escudo de dos
- * caras, chats, cadena y arco de verificación) y corte nuevo «bricks» en transitions.tsx. Logo real de Roblox en 3D
- * (node src/tools/logos.mjs roblox). Fotos UHD generadas con IA en local (./img.sh). Música a medida: tts/score.py.
+ * Estilo: «medidor de inteligencia», en azul con una única línea roja (el límite). Kit 3D nuevo: limit3d.tsx (cerebro, medidor con aro,
+ * edificio de gobierno, torres, lupa, esfera de ritmo, móvil) y corte nuevo «level» en transitions.tsx. Logo real de OpenAI en 3D
+ * (node src/tools/logos.mjs openai). Fotos UHD generadas con IA en local (./img.sh). Música a medida: tts/score.py.
  */
 import React, { useMemo } from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { CommentBubble } from "./art";
-import { AgeGate3D, BlockBuddy3D, Brick3D, BrickBurst3D, BrickWall3D, Chat3D, Gavel3D, GavelBlock3D, Link3D, Shield3D, TOY } from "./blocks3d";
+import { Check3D, Shield3D } from "./blocks3d";
 import { useShake } from "./components";
 import { Embers, lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, TEAR, WhiteFlash } from "./fx";
-import { Doc3D } from "./gov3d";
+import { Arrow3D, Doc3D, Pen3D } from "./gov3d";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, msToF, popSpring, seg, wordF } from "./lib";
-import { Coins3D, Gamepad3D, Glow3D, Padlock3D, V3 } from "./models3d";
+import { Brain3D, Capitol3D, Dial3D, Gauge3D, Magnifier3D, Person3D, Phone3D, Pillar3D, Tower3D } from "./limit3d";
+import { Glow3D, V3 } from "./models3d";
 import { BrandLogo, GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
 import { AiImageNote, Glint, UhdPhoto } from "./photo";
 import { Cam, projectCam, Reflect3D, Text3D, World3D } from "./print3d";
-import { BrandLogo3D, Confetti3D, Pedestal3D, RingTimer3D } from "./props3d";
-import { makeEnter, PixelBurst, PORTAL, TRANS_SFX } from "./transitions";
+import { BrandLogo3D, Pedestal3D, RingTimer3D } from "./props3d";
+import { makeEnter, PORTAL, TRANS_SFX } from "./transitions";
 
-const IMG = "2026-12-23-videojuegos"; // ./img.sh stories/2026-12-23-videojuegos (ciudad, cuarto, tribunal, salon)
+const IMG = "2026-12-24-ia"; // ./img.sh stories/2026-12-24-ia (laboratorio, gobierno, servidores)
+const IMG_AYER = "2026-12-23-ia"; // hemiciclo y despacho vacíos (generados para el vídeo del 23 dic)
+const IMG_CASA = "2026-12-23-videojuegos"; // salón de una casa (generado el 23 dic)
 const PI = Math.PI;
 
 // ---------- colores ----------
-const PINK = "#FF2E88";
-const PINK_L = "#FF8FC2";
-const PINK_XL = "#FFE3F0";
-const BLUE = "#2FA8FF";
+const BLUE = "#1F7BFF";
+const BLUE_L = "#8FC4FF";
+const BLUE_XL = "#E1F0FF";
+const CYAN = "#39D0FF";
 const RED = "#FF3B30";
 const RED_L = "#FFB0A8";
 const YES = "#2ECC71";
 const GOLD = "#F7B733";
 const GOLD_L = "#FFE08A";
-const NIGHT = "#0C0512";
+const NIGHT = "#030713";
 const LOGO_W = "#CDD3E2"; // con las luces queda blanco, sin quemarse
-const WARM = "#FFB3D1";
-const COOL = "#7CC4FF";
-const BODY = "#8B7F96"; // peanas
-const EMB: [string, string, string] = ["#FFF0F7", "#FF9ACB", "#FF2E88"];
+const WARM = "#BFD9FF";
+const COOL = "#5FB4FF";
+const BODY = "#7486A6"; // peanas
+const EMB: [string, string, string] = ["#F0F7FF", "#8FC4FF", "#1F7BFF"];
 
 // ---------- tiempos (fotogramas dentro de cada escena) ----------
 const st = (id: string) => (id === "hook" ? 0 : seg(id).startMs - 160);
 const W = (id: string, q: string, n = 0) => wordF(id, q, st(id), n);
 const len = (a: string, b: string) => msToF(st(b)) - msToF(st(a));
 
-const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={5} label="VIDEOJUEGOS" date="23 DIC" />;
+const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={6} label="NOTICIA IA" date="24 DIC" />;
 
 // ---------- transiciones ----------
-const Open = makeEnter("pixel", 1, PINK, PINK_L, -3);
-const bricksIn = makeEnter("bricks", 1, PINK, PINK_L);
-const bricksBack = makeEnter("bricks", -1, PINK, PINK_L);
-const portalIn = makeEnter("portal", 1, PINK, PINK_L);
-const scanIn = makeEnter("scan", 1, BLUE, "#CFEBFF");
-const pixelIn = makeEnter("pixel", -1, PINK, PINK_L);
-const curtainIn = makeEnter("curtain", 1, "#8E0F4D", PINK_L);
+const Open = makeEnter("glitch", 1, BLUE, BLUE_L, -3);
+const levelIn = makeEnter("level", 1, BLUE, BLUE_XL);
+const levelBack = makeEnter("level", -1, BLUE, BLUE_XL);
+const portalIn = makeEnter("portal", 1, BLUE, BLUE_L);
+const scanIn = makeEnter("scan", 1, BLUE, "#CFE6FF");
+const tapeIn = makeEnter("tape", 1, RED, RED_L);
+const glitchIn = makeEnter("glitch", -1, BLUE, BLUE_L);
+const curtainIn = makeEnter("curtain", 1, "#0D3C9C", BLUE_L);
 
 /** Altura a la que debe mirar la cámara para que el punto `p` caiga en la línea `py` de la pantalla. */
 const aim = (cam: V3, p: V3, py: number, fov = 34): V3 => {
@@ -99,10 +102,10 @@ const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSP
   children,
   at,
   style,
-  bg = "rgba(24,6,18,0.92)",
-  border = PINK_L,
+  bg = "rgba(5,12,30,0.92)",
+  border = BLUE_L,
   size = 38,
-  glow = PINK,
+  glow = BLUE,
   color = "#fff",
 }) => {
   const frame = useCurrentFrame();
@@ -113,12 +116,12 @@ const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSP
     </div>
   );
 };
-type Tone = "pink" | "gold" | "red" | "white" | "green";
+type Tone = "blue" | "gold" | "red" | "white" | "green";
 const TONES: Record<Tone, [string, string, string, string]> = {
-  pink: ["#FFF5FA", "#FF9ACB", "#FF2E88", PINK],
+  blue: ["#F3F9FF", "#8FC4FF", "#1F7BFF", BLUE],
   gold: ["#FFFBEA", GOLD_L, "#E08A1E", GOLD],
   red: ["#FFF1EF", "#FF9C93", "#F0302B", RED],
-  white: ["#FFFFFF", "#FDEEF6", "#DDB2C9", "rgba(255,46,136,0.75)"],
+  white: ["#FFFFFF", "#EAF2FF", "#A9BEDD", "rgba(31,123,255,0.75)"],
   green: ["#F4FFF8", "#9CF0BD", "#1FB765", YES],
 };
 /** Titular metálico centrado que cae en `at` y (si se pide) sale en `out`. */
@@ -141,28 +144,17 @@ const Check: React.FC<{ size: number; color?: string }> = ({ size, color = YES }
     <path d="M 11 21 L 18 28 L 30 13" fill="none" stroke="#fff" strokeWidth={5.4} strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
-const Gavel2D: React.FC<{ size: number; color?: string }> = ({ size, color = PINK_L }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" style={{ flex: "none" }}>
-    <g transform="rotate(-42 20 20)" fill={color}>
-      <rect x={13} y={5} width={14} height={13} rx={2} />
-      <rect x={9.5} y={3.5} width={4} height={16} rx={1.6} />
-      <rect x={26.5} y={3.5} width={4} height={16} rx={1.6} />
-      <rect x={17.6} y={17} width={4.8} height={20} rx={2.2} />
-    </g>
-    <rect x={21} y={34} width={17} height={4} rx={2} fill={color} />
-  </svg>
-);
 const Tap: React.FC<{ x: number; y: number; down: boolean; opacity: number }> = ({ x, y, down, opacity }) => (
   <svg width={150} height={170} viewBox="0 0 150 170" style={{ position: "absolute", left: x - 52, top: y - 12, opacity, scale: String(down ? 0.86 : 1), transformOrigin: "52px 12px", filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.6))" }}>
-    <path d="M 40 20 a 13 13 0 0 1 26 0 V 74 l 6 -1 a 12 12 0 0 1 14 9 l 5 0 a 12 12 0 0 1 13 9 l 4 0 a 12 12 0 0 1 12 13 l -2 26 a 34 34 0 0 1 -34 32 H 68 a 34 34 0 0 1 -28 -15 L 14 108 a 12 12 0 0 1 18 -16 l 8 8 Z" fill="#fff" stroke="#1d0a18" strokeWidth={7} strokeLinejoin="round" />
+    <path d="M 40 20 a 13 13 0 0 1 26 0 V 74 l 6 -1 a 12 12 0 0 1 14 9 l 5 0 a 12 12 0 0 1 13 9 l 4 0 a 12 12 0 0 1 12 13 l -2 26 a 34 34 0 0 1 -34 32 H 68 a 34 34 0 0 1 -28 -15 L 14 108 a 12 12 0 0 1 18 -16 l 8 8 Z" fill="#fff" stroke="#071226" strokeWidth={7} strokeLinejoin="round" />
   </svg>
 );
 const Note: React.FC<{ top?: number }> = ({ top = 160 }) => <AiImageNote top={top} align="right" text="FONDO GENERADO CON IA" />;
-const vignette = (k = 0.7) => <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(14,4,16,${k}) 0%, rgba(14,4,16,0) 26%, rgba(14,4,16,0) 60%, rgba(14,4,16,${k * 1.1}) 78%, rgba(14,4,16,${k * 1.15}) 100%)` }} />;
+const vignette = (k = 0.7) => <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(3,7,20,${k}) 0%, rgba(3,7,20,0) 26%, rgba(3,7,20,0) 60%, rgba(3,7,20,${k * 1.1}) 78%, rgba(3,7,20,${k * 1.15}) 100%)` }} />;
 /** Sombra desde los subtítulos (y 1290) hasta abajo: se pone encima del mundo 3D para apagar los reflejos del suelo. */
-const capShade = (k = 0.5) => <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(10,3,12,0) 62.5%, rgba(10,3,12,${k}) 68%, rgba(10,3,12,${k}) 78%, rgba(10,3,12,${k * 1.2}) 100%)` }} />;
+const capShade = (k = 0.5) => <AbsoluteFill style={{ background: `linear-gradient(180deg, rgba(3,6,16,0) 62.5%, rgba(3,6,16,${k}) 68%, rgba(3,6,16,${k}) 78%, rgba(3,6,16,${k * 1.2}) 100%)` }} />;
 /** Cinta de texto con fondo (dato corto). */
-const Tag: React.FC<{ at: number; top: number; children: React.ReactNode; bg?: string; color?: string; size?: number; rot?: number }> = ({ at, top, children, bg = `linear-gradient(180deg, ${GOLD_L}, ${GOLD})`, color = "#1d0a18", size = 60, rot = -2 }) => (
+const Tag: React.FC<{ at: number; top: number; children: React.ReactNode; bg?: string; color?: string; size?: number; rot?: number }> = ({ at, top, children, bg = `linear-gradient(180deg, ${GOLD_L}, ${GOLD})`, color = "#071226", size = 60, rot = -2 }) => (
   <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center" }}>
     <Slam at={at} from={2.2} dur={5} rotate={-6}>
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontFamily: FONT_HEAD, fontSize: size, lineHeight: 1.16, color, background: bg, padding: "0 30px 4px", borderRadius: 14, rotate: `${rot}deg`, boxShadow: `0 10px 0 ${C.ink}, 0 0 46px rgba(0,0,0,0.5)`, whiteSpace: "nowrap" }}>{children}</div>
@@ -170,164 +162,160 @@ const Tag: React.FC<{ at: number; top: number; children: React.ReactNode; bg?: s
   </div>
 );
 
-// ---------- ladrillos que flotan al fondo (profundidad) ----------
-const FLOAT: [number, number, number, string, number][] = [
-  [-1.75, 2.35, -2.4, TOY[1], 0.5],
-  [1.85, 2.7, -2.8, TOY[2], 0.55],
-  [-2.2, 1.1, -3.2, TOY[5], 0.6],
-  [2.3, 1.25, -2.2, TOY[0], 0.46],
-  [-1.15, 3.2, -3.6, TOY[3], 0.5],
-  [0.9, 3.35, -3.8, TOY[0], 0.55],
+// ---------- nodos que flotan al fondo (profundidad) ----------
+const FLOAT: [number, number, number, number][] = [
+  [-1.7, 1.62, -2.4, 0.06],
+  [1.86, 1.75, -2.8, 0.07],
+  [-2.05, 0.7, -3.2, 0.065],
+  [2.05, 0.85, -2.2, 0.05],
+  [-1.25, 1.9, -3.6, 0.055],
+  [1.3, 2.0, -3.8, 0.055],
+  [-2.4, 1.2, -4.2, 0.07],
 ];
-const Floaters: React.FC<{ x?: number }> = ({ x = 0 }) => {
+const Nodes: React.FC<{ x?: number; color?: string }> = ({ x = 0, color = BLUE }) => {
   const f = useCurrentFrame();
+  const m = useMemo(() => new THREE.MeshPhysicalMaterial({ color, emissive: new THREE.Color(BLUE), emissiveIntensity: 0.5, roughness: 0.35, clearcoat: 0.6 }), [color]);
   return (
     <>
-      {FLOAT.map(([px, py, pz, c, s], i) => (
-        <group key={i} position={[x + px, py + 0.12 * Math.sin(f / 14 + i * 1.7), pz]} rotation={[f / 40 + i, f / 33 + i * 2, 0.3 * i]} scale={s}>
-          <Brick3D w={0.9} h={0.34} d={0.46} color={c} />
-        </group>
+      {FLOAT.map(([px, py, pz, s], i) => (
+        <mesh key={i} material={m} position={[x + px, py + 0.12 * Math.sin(f / 14 + i * 1.7), pz]} rotation={[f / 30 + i, f / 24 + i * 2, 0]} scale={s}>
+          <octahedronGeometry args={[1, 0]} />
+        </mesh>
       ))}
     </>
   );
 };
-const Pad: React.FC<{ s?: number; press?: number[]; color?: string }> = ({ s = 0.12, press = [], color = "#F4F6FB" }) => (
-  <group scale={s} rotation={[-0.75, 0, 0]}>
-    <Gamepad3D at={-30} color={color} accent={PINK} press={press} />
-  </group>
+/** Placa roja «LÍMITE» (letras claras sobre rojo oscuro: se lee sin quemarse). */
+const LimitSign: React.FC<{ w?: number; text?: string }> = ({ w = 1.02, text = "LÍMITE" }) => {
+  const plate = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#A80F0A", roughness: 0.45, clearcoat: 0.5, envMapIntensity: 0.4 }), []);
+  const pale = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#F0DCD9", roughness: 0.6, envMapIntensity: 0.4 }), []);
+  const edge = useMemo(() => new THREE.MeshBasicMaterial({ color: "#FF6A5E", toneMapped: false }), []);
+  return (
+    <group scale={w / 1.02}>
+      <mesh material={edge} position={[0, 0, -0.02]}>
+        <boxGeometry args={[1.08, 0.36, 0.05]} />
+      </mesh>
+      <mesh material={plate}>
+        <boxGeometry args={[1.02, 0.3, 0.07]} />
+      </mesh>
+      <Text3D text={text} material={pale} mode="none" size={0.17} depth={0.025} bevel={0.005} position={[0, 0, 0.05]} />
+    </group>
+  );
+};
+/** Disco verde con el visto. */
+const OkBadge: React.FC = () => (
+  <>
+    <mesh rotation={[PI / 2, 0, 0]}>
+      <cylinderGeometry args={[0.9, 0.9, 0.16, 48]} />
+      <meshPhysicalMaterial color="#159A4C" emissive="#0E8A40" emissiveIntensity={0.35} roughness={0.35} clearcoat={0.8} />
+    </mesh>
+    <group position={[0, 0, 0.16]}>
+      <Check3D />
+    </group>
+  </>
 );
+const OpenAi: React.FC<{ size?: number; depth?: number }> = ({ size = 1.2, depth = 0.3 }) => <BrandLogo3D slug="openai" size={size} depth={depth} color={LOGO_W} metal={0.12} rough={0.3} />;
 
 // =====================================================================
-// 1. GANCHO — el mazo cae dos veces junto al logo de Roblox; la cámara pasa a un escudo de «seguro» que, al girar, es una pregunta
+// 1. GANCHO — el logo de OpenAI y un medidor con un cerebro que sube; el aro rojo «LÍMITE» se cierra y el cerebro choca contra él
 // =====================================================================
-const HK = { dem: W("hook", "demanda"), rob: W("hook", "roblox"), acu: W("hook", "acusa"), eng: W("hook", "engañar"), pad: W("hook", "padres"), seg: W("hook", "seguridad"), end: len("hook", "lema") };
-const HIT1 = HK.dem + 3;
-const HIT2 = HK.rob + 1;
-const X2 = 7; // segunda parada de la cámara
-const PAN = HK.acu - 8;
-const FLIP = HK.eng;
-const swing = (f: number) => {
-  if (f < HIT1 - 6) return lerp(f, 0, HIT1 - 6, 0.92, 1.3, Easing.inOut(Easing.quad));
-  if (f < HIT1) return lerp(f, HIT1 - 6, HIT1, 1.3, 0, Easing.in(Easing.cubic));
-  if (f < HIT2 - 5) return lerp(f, HIT1 + 1, HIT1 + 8, 0, 0.9, Easing.out(Easing.cubic));
-  if (f < HIT2) return lerp(f, HIT2 - 5, HIT2, 0.9, 0, Easing.in(Easing.cubic));
-  return bounce(f, HIT2, 0.2, 5, 2.4);
+const HK = { ope: W("hook", "openai"), pid: W("hook", "pide"), lim: W("hook", "limite"), lis: W("hook", "lista"), pue: W("hook", "puede"), ia: W("hook", "ia"), end: len("hook", "lema") };
+const HIT1 = HK.lim + 2; // se cierra el aro
+const HIT2 = HK.lis + 4; // el nivel sube de golpe y choca
+const GH = 1.9;
+const GR = 0.66;
+const LIM = 0.8;
+const GX = 0.66; // el medidor, a la derecha
+const LX = -0.92; // el logo, a la izquierda
+const TOP = 0.43; // nivel con el que el cerebro toca el aro
+const hookLevel = (f: number) => {
+  if (f < HIT1) return keys(f, [-6, HIT1 - 2, HIT1], [0.02, 0.27, 0.24]);
+  if (f < HIT2) return keys(f, [HIT1, HIT1 + 4, HIT2 - 6, HIT2], [0.24, 0.2, 0.2, TOP], Easing.in(Easing.quad));
+  const g = f - HIT2;
+  return TOP - 0.055 * Math.exp(-g / 7) * Math.abs(Math.sin(g / 2.6)) - 0.018 * Math.abs(Math.sin(g / 3.1));
 };
+const brainY = (level: number, h = GH) => 0.1 + level * h + 0.2;
 const hookCam = (f: number): Cam => {
-  const a = keys(f, [-10, HIT1, HIT2, PAN, HK.acu + 6, HK.end + 10], [-0.24, 0.02, 0.15, 0.1, -0.16, 0.13], SINE);
-  const d = keys(f, [0, HIT1 + 3, HIT2 + 3, PAN, HK.acu + 6, HK.end], [11.6, 10.5, 9.9, 10.3, 11.5, 10.5]);
-  return orbit(a, d, 2.2, 1180, keys(f, [PAN, HK.acu + 4], [0, X2], SWEEP));
+  const a = keys(f, [-6, HIT1, HIT2, HK.end + 8], [-0.3, -0.04, 0.1, 0.24], SINE);
+  const d = keys(f, [-4, HIT1 + 3, HIT2 - 4, HIT2 + 3, HK.end + 8], [11.8, 10.7, 10.9, 10.35, 10.2]);
+  return orbit(a, d, 2.1, 1186, keys(f, [HIT1, HIT2 + 4], [-0.1, -0.03], SINE));
 };
 const HookWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const left = f < HK.acu + 5;
-  const right = f >= PAN;
+  const lv = hookLevel(f);
+  const ring = f < HIT1 - 6 ? 0 : lerp(f, HIT1 - 6, HIT1, 0.02, 1, Easing.in(Easing.cubic));
   const k1 = f >= HIT1 ? Math.exp(-(f - HIT1) / 6) : 0;
   const k2 = f >= HIT2 ? Math.exp(-(f - HIT2) / 7) : 0;
-  const flip = interpolate(f, [FLIP - 2, FLIP + 9], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 1.45, 0.5, 1) });
-  const bad = f >= FLIP + 3;
-  const look = lerp(f, FLIP + 4, FLIP + 11, 0, 1, Easing.inOut(Easing.quad));
-  const gold = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#FFC93C", roughness: 0.3, clearcoat: 1, emissive: "#B97A00", emissiveIntensity: 0.6 }), []);
+  const heat = lerp(f, HIT2, HIT2 + 14, 0, 0.75) + 0.2 * k2;
+  const ringY = 0.1 + LIM * GH;
+  const sq = 1 - 0.16 * k2;
   return (
-    <World3D {...hookCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.5} sun={[2.5, 6, 6]} bloom={0.7}>
-      <Reflect3D y={0} strength={0.16} size={26} color="#08040c">
+    <World3D {...hookCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.5} sun={[2.5, 6, 6]} bloom={0.75}>
+      <Reflect3D y={0} strength={0.16} size={24} color="#03060f">
         {(m) => (
           <>
-            {left ? (
-              <>
-                <group
-                  position={[-0.3, 1.36 + 0.05 * Math.sin(f / 9) + bounce(f, HIT1, 0.36, 7, 3), -0.5]}
-                  rotation={[0, 0.3 * Math.sin(f / 16 + 0.6), 0.14 * k1 * Math.sin((f - HIT1) / 2) - (f >= HIT2 ? 0.2 * (1 - k2 * Math.cos((f - HIT2) / 2.2)) : 0)]}
-                >
-                  <BrandLogo3D slug="roblox" size={1.7} depth={0.44} color={LOGO_W} metal={0.12} rough={0.3} />
+            <group position={[LX, 0, 0.35]}>
+              <Pedestal3D h={0.32} r={0.5} color={BLUE} body={BODY} />
+            </group>
+            <group position={[LX - 0.1 * k1, 1.12 + 0.04 * Math.sin(f / 9) + bounce(f, HIT1, 0.24, 7, 3) + bounce(f, HIT2, 0.12, 6, 3), 0.35]} rotation={[0, 0.28 + 0.3 * Math.sin(f / 17), 0.1 * k1 * Math.sin((f - HIT1) / 2)]}>
+              <OpenAi size={1.28} depth={0.34} />
+            </group>
+            <group position={[GX, 0, 0]} rotation={[0, 0, 0.02 * k2 * Math.sin((f - HIT2) * 1.6)]}>
+              <group position={[0, brainY(lv) + 0.02 * Math.sin(f / 6), 0]} rotation={[0.1 * Math.sin(f / 11), -0.5 + f / 26, 0.05 * Math.sin(f / 8)]} scale={[0.62 * (2 - sq), 0.62 * sq, 0.6]}>
+                <Brain3D glow={0.55 + 0.4 * k2} heat={heat} />
+              </group>
+              <Gauge3D level={lv} h={GH} r={GR} color={f >= HIT2 ? "#5A6BFF" : BLUE} light={BLUE_XL} limit={LIM} ring={ring} ringGlow={k1 + (f >= HIT2 ? 0.6 + 0.4 * Math.sin(f / 2.2) : 0)} />
+              {f >= HIT1 - 2 && !m ? (
+                <group position={[0, ringY + 0.02 + bounce(f, HIT2, 0.1, 6, 2.4), GR * 1.2 + 0.12]} rotation={[0, 0, 0.05 * k2 * Math.sin(f)]} scale={popSpring(f, 30, HIT1 - 2)}>
+                  <LimitSign />
                 </group>
-                <group position={[0.62, 0, 1]} scale={0.88}>
-                  <GavelBlock3D />
-                </group>
-                <group position={[0.62 + 2 * 0.88, 0.77 * 0.88, 1]} rotation={[0, PI, 0]} scale={0.88}>
-                  <group rotation={[0, 0, swing(f)]}>
-                    <Gavel3D />
-                  </group>
-                </group>
-                <BrickBurst3D at={HIT1} n={42} origin={[0.45, 0.35, 0.9]} seed="h1" />
-                <BrickBurst3D at={HIT2} n={40} origin={[0.2, 0.35, 0.8]} seed="h2" power={1.18} />
-              </>
-            ) : null}
-            {right ? (
-              <>
-                <group position={[X2, 1.36 + 0.04 * Math.sin(f / 10), -0.6]} rotation={[0, PI * flip + 0.14 * Math.sin(f / 15), 0]} scale={0.72 * (1 + 0.12 * (bad ? Math.exp(-(f - FLIP - 3) / 5) : 0))}>
-                  <Shield3D />
-                </group>
-                <group position={[X2 - 1.06, bounce(f, HK.pad, 0.22), 0.3]} rotation={[0, 0.25, 0]} scale={0.6}>
-                  <BlockBuddy3D shirt={TOY[1]} pants="#2B3558" hair="#2A1A12" head={[-0.12 * look, 1.05 * look, 0]} armL={[-0.2 - 2.2 * look, 0.12 + 0.2 * look]} armR={[-0.2, 0.12]} />
-                </group>
-                <group position={[X2 + 1.06, bounce(f, HK.pad + 3, 0.22), 0.3]} rotation={[0, -0.25, 0]} scale={0.58}>
-                  <BlockBuddy3D shirt={TOY[2]} pants="#5B3A7A" hair="#7A3B1C" skin="#F2B98A" head={[-0.12 * look, -1.05 * look, 0]} armL={[-0.2, 0.12]} armR={[-0.2 - 2.2 * look, 0.12 + 0.2 * look]} />
-                </group>
-                <group position={[X2, bounce(f, HK.seg, 0.2), 1]} scale={0.42}>
-                  <BlockBuddy3D shirt={TOY[0]} pants="#1F6F8B" cap="#8B5CF6" head={[0, 0.3 * Math.sin(f / 9), 0]} armL={[-1.15, -0.22]} armR={[-1.15, -0.22]} hold={<Pad press={[PAN + 6, PAN + 16, PAN + 27, PAN + 40, PAN + 55, PAN + 70, PAN + 85]} />} />
-                </group>
-                {!m ? (
-                  <>
-                    <Text3D text="?" at={HK.pad - 2} material={gold} size={0.46} depth={0.12} bevel={0.016} position={[X2 - 1.06, 1.56, 0.3]} rotation={[0, 0.3 * Math.sin(f / 7), 0]} />
-                    <Text3D text="?" at={HK.pad + 2} material={gold} size={0.46} depth={0.12} bevel={0.016} position={[X2 + 1.06, 1.52, 0.3]} rotation={[0, 0.3 * Math.sin(f / 7 + 1), 0]} />
-                  </>
-                ) : null}
-              </>
-            ) : null}
+              ) : null}
+            </group>
           </>
         )}
       </Reflect3D>
-      {left ? <Floaters /> : null}
-      {right ? <Floaters x={X2} /> : null}
-      {left ? <Glow3D color={PINK} size={5.4} position={[-0.2, 1.4, -1.6]} opacity={0.5 + 0.35 * (k1 + k2)} /> : null}
-      {right ? <Glow3D color={bad ? RED : YES} size={4.6} position={[X2, 1.45, -1.4]} opacity={0.5} /> : null}
-      {right ? <pointLight position={[X2, 1.7, 1.6]} color={bad ? RED : YES} intensity={bad ? 5 : 2.4} distance={4.5} /> : null}
+      <Nodes />
+      <Glow3D color={f >= HIT2 ? RED : BLUE} size={5.2} position={[GX, 1.3, -1.6]} opacity={0.5 + 0.35 * (k1 + k2)} />
+      <pointLight position={[GX, 1.5, 1.8]} color={f >= HIT2 ? RED : CYAN} intensity={2.6 + 4 * k2} distance={4.5} />
     </World3D>
   );
 };
 const Hook: React.FC<SceneProps> = ({ dur }) => {
   const f = useCurrentFrame();
-  const a = useShake(HIT1, 12, 14);
-  const b = useShake(HIT2, 15, 18);
-  const c = useShake(FLIP + 3, 9, 14);
-  const h1 = projectCam([0.62, 0.3, 1.2], hookCam(HIT1));
-  const h2 = projectCam([0.62, 0.3, 1.2], hookCam(HIT2));
-  const lg = projectCam([-0.3, 1.3, -0.4], hookCam(HIT2));
-  const sh = projectCam([X2, 1.45, -0.4], hookCam(FLIP + 3));
+  const a = useShake(HIT1, 13, 14);
+  const b = useShake(HIT2, 16, 18);
+  const ringY = 0.1 + LIM * GH;
+  const h1 = projectCam([GX, ringY, 0.4], hookCam(HIT1));
+  const h2 = projectCam([GX, ringY, 0.4], hookCam(HIT2));
   return (
-    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x + c.x}px ${a.y + b.y + c.y}px` }}>
+    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x}px ${a.y + b.y}px` }}>
       <Open>
         <AbsoluteFill style={{ background: NIGHT }}>
-          <UhdPhoto dir={IMG} name="ciudad" dur={dur} zoom={[1.08, 1.3]} par={[-28, 30]} pan={[f >= PAN ? -40 : 0, 0]} dim={0.08} tint={PINK} />
-          {vignette(0.66)}
-          <SpeedLines cx={540} cy={760} opacity={f < HIT1 ? 0.45 : lerp(f, HIT1, HIT1 + 5, 0.45, 0)} />
+          <UhdPhoto dir={IMG} name="laboratorio" dur={dur} zoom={[1.08, 1.3]} par={[-28, 30]} dim={0.08} tint={BLUE} />
+          {vignette(0.7)}
+          <SpeedLines cx={760} cy={760} opacity={f < HIT1 ? 0.4 : lerp(f, HIT1, HIT1 + 5, 0.4, 0)} />
           <HookWorld />
           {capShade(0.6)}
-          <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 42%, transparent 42%, #ff1408 138%)", opacity: f >= FLIP + 3 ? 0.36 : 0, mixBlendMode: "screen" }} />
+          <AbsoluteFill style={{ background: "radial-gradient(ellipse at 62% 42%, transparent 40%, #ff1408 140%)", opacity: f >= HIT2 ? 0.34 : 0, mixBlendMode: "screen" }} />
         </AbsoluteFill>
       </Open>
-      <Shockwave at={HIT1} x={h1.x} y={h1.y} color={PINK_L} max={760} width={26} />
-      <Sparks at={HIT1} x={h1.x} y={h1.y} seed="m1" n={44} speed={32} colors={["#fff", GOLD_L, PINK]} />
-      <WhiteFlash at={HIT1} peak={0.42} dur={6} />
-      <Shockwave at={HIT2} x={h2.x} y={h2.y} color={GOLD_L} max={980} width={32} />
-      <Sparks at={HIT2} x={h2.x} y={h2.y} seed="m2" n={56} speed={38} colors={["#fff", GOLD_L, PINK_L]} />
-      <PixelBurst at={HIT2} x={lg.x} y={lg.y} seed="px" n={34} size={24} colors={["#fff", PINK, BLUE, "#FFC93C"]} />
-      <WhiteFlash at={HIT2} peak={0.52} dur={7} />
-      <Shockwave at={FLIP + 3} x={sh.x} y={sh.y} color={RED_L} max={760} width={26} />
-      <Sparks at={FLIP + 3} x={sh.x} y={sh.y} seed="fl" n={40} speed={30} colors={["#fff", RED_L, RED]} />
-      <WhiteFlash at={FLIP + 3} peak={0.3} dur={6} />
-      <HookBadge label="ÚLTIMA HORA" date="23 DIC 2026" />
+      <Shockwave at={HIT1} x={h1.x} y={h1.y} color={RED_L} max={760} width={28} />
+      <Sparks at={HIT1} x={h1.x} y={h1.y} seed="m1" n={46} speed={32} colors={["#fff", RED_L, RED]} />
+      <WhiteFlash at={HIT1} peak={0.44} dur={6} />
+      <Shockwave at={HIT2} x={h2.x} y={h2.y} color="#fff" max={980} width={32} />
+      <Sparks at={HIT2} x={h2.x} y={h2.y} seed="m2" n={60} speed={40} colors={["#fff", BLUE_L, RED_L, RED]} />
+      <WhiteFlash at={HIT2} peak={0.5} dur={7} />
+      <HookBadge label="ÚLTIMA HORA" date="24 DIC 2026" />
       <Note top={184} />
-      <Title text="EE. UU. DEMANDA" at={-6} size={146} top={222} out={PAN} tone="white" shine={4} />
-      <Title text="A ROBLOX" at={HK.rob - 2} size={196} top={356} out={PAN} tone="pink" shine={HIT2 + 5} />
-      <Pill at={HIT1 + 5} size={40} style={{ position: "absolute", left: 0, right: 0, top: 1200, ...(f >= PAN ? { opacity: 0 } : {}) }}>
-        <Gavel2D size={44} /> FTC · UTAH · PENSILVANIA
+      <Title text="EL JEFE DE OPENAI" at={-6} size={130} top={212} out={HK.lis - 5} tone="white" shine={4} />
+      <Title text="PIDE UN LÍMITE" at={HK.pid - 2} size={164} top={362} out={HK.lis - 5} tone="red" shine={HIT1 + 4} />
+      <Title text="A LO LISTA QUE" at={HK.lis - 4} size={142} top={212} tone="white" shine={HIT2 + 2} />
+      <Title text="PUEDE SER LA IA" at={HK.pue - 2} size={152} top={362} tone="blue" shine={HK.ia + 4} />
+      <Pill at={8} size={40} style={{ position: "absolute", left: 0, right: 0, top: 1204, ...(f >= HK.pue ? { opacity: 0 } : {}) }}>
+        <BrandLogo slug="openai" size={38} color="#fff" /> SAM ALTMAN, CEO DE OPENAI
       </Pill>
-      <Title text="LA ACUSA DE ENGAÑAR" at={HK.acu - 1} size={112} top={226} tone="white" shine={HK.eng + 4} />
-      <Title text="A LOS PADRES" at={HK.pad - 3} size={164} top={336} tone="red" shine={HK.pad + 8} />
-      <Pill at={HK.seg - 5} size={42} border={RED_L} glow={RED} style={{ position: "absolute", left: 0, right: 0, top: 1200 }}>
-        SOBRE LA SEGURIDAD INFANTIL
+      <Pill at={HK.pue} size={40} border={RED_L} glow={RED} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
+        QUIERE UNA AGENCIA EN EE. UU.
       </Pill>
     </AbsoluteFill>
   );
@@ -336,7 +324,7 @@ const Hook: React.FC<SceneProps> = ({ dur }) => {
 // =====================================================================
 // 2. LEMA — cronómetro de neón con las piezas del vídeo en órbita
 // =====================================================================
-const LM = { menos: W("lema", "menos"), min: W("lema", "minuto"), dur: len("lema", "chats") };
+const LM = { menos: W("lema", "menos"), min: W("lema", "minuto"), dur: len("lema", "aviso") };
 const RS = PORTAL.r; // 1 unidad = radio del aro
 const LCAM_D = 1920 / (2 * RS * Math.tan((17 * PI) / 180));
 const LCAM: Cam = { cam: [0, 0, LCAM_D], look: [0, 0, 0], fov: 34 };
@@ -344,31 +332,31 @@ const LYC = (960 - PORTAL.y) / RS;
 const LemaWorld: React.FC = () => {
   const f = useCurrentFrame();
   const p = interpolate(f, [-4, LM.dur - 4], [0, 1], { ...clamp, easing: Easing.bezier(0.4, 0, 0.5, 1) });
-  const pale = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#EBD3DF", roughness: 0.5, clearcoat: 0.2, envMapIntensity: 0.5 }), []);
-  const pink = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#FF3E92", roughness: 0.28, clearcoat: 1, emissive: "#B8125C", emissiveIntensity: 0.6 }), []);
+  const pale = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#D5E1F2", roughness: 0.5, clearcoat: 0.2, envMapIntensity: 0.5 }), []);
+  const blue = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#3E90FF", roughness: 0.28, clearcoat: 1, emissive: "#1250C8", emissiveIntensity: 0.6 }), []);
   const items: React.ReactNode[] = [
-    <group key="g" scale={0.27} position={[-0.22, 0.1, 0]} rotation={[0, Math.sin(f / 9) * 0.4, -0.5 + 0.35 * Math.sin(f / 3.4)]}>
-      <Gavel3D />
+    <group key="b" scale={0.36} rotation={[0.1, f / 9, 0]}>
+      <Brain3D glow={0.5} />
     </group>,
-    <group key="c" scale={0.33} rotation={[0, Math.sin(f / 8) * 0.5, 0.06]}>
-      <Chat3D color="#FF4B5C" dots="#ffffff" glow={0.2} />
+    <group key="c" scale={0.27} position={[0, -0.26, 0]} rotation={[0.12, Math.sin(f / 9) * 0.5, 0]}>
+      <Capitol3D />
     </group>,
-    <group key="s" scale={0.24} rotation={[0, f / 7, 0]}>
-      <Shield3D />
+    <group key="d" scale={0.31} rotation={[0, Math.sin(f / 8) * 0.5, 0]}>
+      <Dial3D v={0.5 + 0.35 * Math.sin(f / 6)} />
     </group>,
-    <group key="b" scale={0.29} position={[0, -0.28, 0]} rotation={[0, Math.sin(f / 9) * 0.5, 0]}>
-      <BlockBuddy3D shirt={TOY[1]} cap="#FFC93C" armL={[-2.6, 0.2]} armR={[-2.6 + 0.4 * Math.sin(f / 2.5), 0.2]} />
+    <group key="g" scale={0.3} position={[0, -0.32, 0]} rotation={[0.1, Math.sin(f / 7) * 0.4, 0]}>
+      <Gauge3D level={0.45 + 0.15 * Math.sin(f / 5)} h={1.9} r={0.6} ring={1} ringGlow={0.5} />
     </group>,
-    <group key="l" scale={0.38} rotation={[0, Math.sin(f / 7) * 0.7, -0.05]}>
-      <BrandLogo3D slug="roblox" size={1.05} depth={0.26} color={LOGO_W} metal={0.12} rough={0.3} />
+    <group key="l" scale={0.4} rotation={[0, Math.sin(f / 7) * 0.7, -0.05]}>
+      <OpenAi size={1.1} depth={0.26} />
     </group>,
   ];
   const pulse = 1 + 0.06 * Math.exp(-Math.max(0, f - LM.menos) / 5) * (f >= LM.menos ? 1 : 0);
   return (
-    <World3D {...LCAM} warm="#FFD6E8" cool={COOL} env={0.65} sunK={1.2} bloom={0.8}>
+    <World3D {...LCAM} warm="#D6E6FF" cool={COOL} env={0.65} sunK={1.2} bloom={0.8}>
       <group position={[0, LYC, 0]} scale={pulse}>
-        <RingTimer3D p={p} r={1} color={PINK} light={PINK_L} />
-        <Text3D text="<1" at={-2} stagger={2} mode="flip" material={pink} size={0.7} depth={0.18} bevel={0.024} position={[0, 0.17, 0.05]} rotation={[0, Math.sin(f / 15) * 0.22, 0]} />
+        <RingTimer3D p={p} r={1} color={BLUE} light={BLUE_L} />
+        <Text3D text="<1" at={-2} stagger={2} mode="flip" material={blue} size={0.7} depth={0.18} bevel={0.024} position={[0, 0.17, 0.05]} rotation={[0, Math.sin(f / 15) * 0.22, 0]} />
         <Text3D text="MIN" at={2} stagger={1} mode="rise" material={pale} size={0.27} depth={0.06} bevel={0.01} position={[0, -0.38, 0.05]} rotation={[0, Math.sin(f / 15) * 0.14, 0]} />
         {items.map((it, i) => {
           const a = f / 21 + (i / items.length) * PI * 2 + 0.5;
@@ -386,16 +374,16 @@ const LemaWorld: React.FC = () => {
 const LemaScene: React.FC<SceneProps> = ({ dur }) => {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(ellipse 90% 60% at 50% ${PORTAL.y}px, #7a1047 0%, #2c0a26 52%, #0b0410 100%)` }}>
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse 90% 60% at 50% ${PORTAL.y}px, #0f3f9e 0%, #071a44 52%, #030713 100%)` }}>
       <SpeedLines cx={PORTAL.x} cy={PORTAL.y} opacity={0.75} />
       <Embers n={30} seed="lm" size={0.9} speed={2.4} palette={EMB} />
       <LemaWorld />
-      <Shockwave at={LM.menos} x={PORTAL.x} y={PORTAL.y} color={PINK_L} max={760} width={26} />
-      <PixelBurst at={LM.menos} x={540} y={1150} seed="lm2" n={30} size={22} colors={["#fff", PINK_L, PINK, "#FFC93C"]} />
+      <Shockwave at={LM.menos} x={PORTAL.x} y={PORTAL.y} color={BLUE_L} max={760} width={26} />
+      <Sparks at={LM.menos} x={540} y={1150} seed="lm2" n={34} speed={26} colors={["#fff", BLUE_L, BLUE]} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 1004, display: "flex", flexDirection: "column", alignItems: "center" }}>
         <div style={{ fontFamily: FONT_HEAD, fontSize: 74, lineHeight: 1.1, color: "#fff", textShadow: `0 5px 0 ${C.ink}`, scale: String(popSpring(f, 30, 1)) }}>TE LO CUENTO EN</div>
         <Slam at={LM.menos - 3} from={2.2} dur={6}>
-          <div style={{ fontFamily: FONT_HEAD, fontSize: 116, lineHeight: 1.16, color: "#2a0618", background: `linear-gradient(180deg, ${PINK_XL}, ${PINK_L} 55%, ${PINK})`, padding: "0 34px 6px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 60px ${PINK}`, whiteSpace: "nowrap" }}>MENOS DE 1 MINUTO</div>
+          <div style={{ fontFamily: FONT_HEAD, fontSize: 116, lineHeight: 1.16, color: "#041433", background: `linear-gradient(180deg, ${BLUE_XL}, ${BLUE_L} 55%, ${BLUE})`, padding: "0 34px 6px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 60px ${BLUE}`, whiteSpace: "nowrap" }}>MENOS DE 1 MINUTO</div>
         </Slam>
       </div>
       <WhiteFlash at={dur - 1} peak={0.25} dur={5} />
@@ -404,428 +392,530 @@ const LemaScene: React.FC<SceneProps> = ({ dur }) => {
 };
 
 // =====================================================================
-// 3. LOS CHATS — el muro del filtro para a los chats blancos; los rojos lo saltan, y después saltan también el candado
+// 3. EL AVISO — dos columnas: la del cerebro crece y pasa a la de la persona («en algunas cosas», según Altman)
 // =====================================================================
-const CH = { hay: W("chats", "hay"), cha: W("chats", "chats"), sal: W("chats", "saltan"), fil: W("chats", "filtros"), con: W("chats", "control"), par: W("chats", "parental"), dur: len("chats", "respuesta") };
+const AV = { alt: W("aviso", "altman"), mod: W("aviso", "modelos"), sup: W("aviso", "superan"), per: W("aviso", "personas"), alg: W("aviso", "algunas"), imp: W("aviso", "importantes"), dur: len("aviso", "agencia") };
 const CARD = 84; // la ficha gta-fx dura 2,8 s
-const chCam = (f: number): Cam =>
-  orbit(keys(f, [0, CH.sal, CH.dur], [-0.16, 0.02, 0.16], SINE), keys(f, [0, CH.sal, CARD - 6, CARD + 8, CH.dur], [12, 11.4, 11.2, 9.9, 9.4]), 2.1, keys(f, [CARD - 6, CARD + 8], [802, 1140]));
-const STOPS = [25, 37, 49]; // choques de los chats blancos
-const JUMPS: { at: number; T: number; to: V3; hi: number }[] = [
-  { at: CH.sal, T: 14, to: [0.94, 0.4, -1.1], hi: 1.5 },
-  { at: CH.fil, T: 14, to: [1.14, 0.4, -0.1], hi: 1.5 },
-  { at: CH.con + 3, T: 15, to: [1.0, 0.4, 0.95], hi: 2 },
-];
-const WALL_R = -0.8; // el muro se ve de lado: a la izquierda chocan los chats, a la derecha caen los que lo saltan
-const ChWorld: React.FC = () => {
+const PASS = AV.sup + 4;
+const avCam = (f: number): Cam =>
+  orbit(keys(f, [0, PASS, AV.dur], [-0.26, 0.04, 0.24], SINE), keys(f, [0, PASS, CARD - 13, CARD + 1, AV.dur], [13, 12.3, 12.2, 10.6, 10.1]), 2.1, keys(f, [CARD - 13, CARD + 1], [868, 1166]));
+const PX = 0.82;
+const pilB = (f: number) => keys(f, [2, 14, PASS - 9, PASS, PASS + 5, AV.alg, AV.imp], [0.02, 0.16, 0.2, 0.92, 0.84, 0.88, 1.02]);
+const AvWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const build = lerp(f, 2, 24, 0, 1, Easing.linear);
-  const ink = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#26061A", roughness: 0.5, clearcoat: 0.5, envMapIntensity: 0.3 }), []);
-  const pale = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#D9C6D0", roughness: 0.6, envMapIntensity: 0.4 }), []);
-  const lock = lerp(f, CH.con - 7, CH.con, 0, 1, Easing.in(Easing.quad));
-  const hit = STOPS.reduce((k, t) => k + (f >= t ? Math.exp(-(f - t) / 3) : 0), 0);
+  const hP = keys(f, [0, 11], [0.02, 0.4]);
+  const hB = pilB(f);
+  const k = f >= PASS ? Math.exp(-(f - PASS) / 6) : 0;
+  const shock = lerp(f, PASS, PASS + 6, 0, 1, Easing.out(Easing.quad));
   return (
-    <World3D {...chCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.45} sun={[-2, 6, 6]} bloom={0.7}>
-      <Reflect3D y={0} strength={0.15} size={18} color="#08040c">
+    <World3D {...avCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.5} sun={[-2, 6, 6]} bloom={0.75}>
+      <Reflect3D y={0} strength={0.16} size={18} color="#03060f">
         {() => (
           <>
-            <group position={[0.05 + 0.03 * hit, 0, 0]} rotation={[0, WALL_R, -0.015 * hit]}>
-              <BrickWall3D w={2.1} h={1.25} d={0.42} cols={4} rows={5} build={build} colors={["#F0247C", "#FF4C9A", "#D91C6A"]} />
-              {f >= 17 ? (
-                <mesh position={[0, 0.62, 0.225]} material={ink} scale={[popSpring(f, 30, 17), 1, 1]}>
-                  <boxGeometry args={[1.84, 0.78, 0.04]} />
-                </mesh>
-              ) : null}
-              <Text3D text="FILTRO" at={19} stagger={1} material={pale} size={0.6} depth={0.025} bevel={0.006} position={[0, 0.62, 0.262]} />
-              {f >= CH.con - 7 ? (
-                <group position={[0, 1.6 + (1 - lock) * 2.4 + bounce(f, CH.con, 0.1, 5, 2.4), 0.02]} rotation={[0, 0.12 * Math.sin(f / 8), 0]} scale={0.2}>
-                  <Padlock3D at={-60} color="#F7B733" accent={GOLD} />
-                </group>
-              ) : null}
+            <group position={[-PX, 0, 0]}>
+              <Pillar3D h={hP} color="#C7D6F2" body="#66758F" on={0.5} />
+              <group position={[0, hP + 0.05 + bounce(f, PASS, 0.12, 5, 2.4), 0]} rotation={[0, 0.35 + 0.3 * shock, -0.05 * k]} scale={0.56 * popSpring(f, 30, 3)}>
+                <Person3D wave={2.3 * shock} look={0.6 * shock} color="#C99B6B" />
+              </group>
             </group>
-            {STOPS.map((t, i) => {
-              if (f < t - 15 || f > t + 17) return null;
-              const y = 0.5 + 0.16 * i;
-              const inn = lerp(f, t - 15, t, -3.4, -0.62, Easing.in(Easing.quad));
-              const g = Math.max(0, f - t);
-              const x = f < t ? inn : -0.62 - 0.075 * g;
-              const yy = f < t ? y + 0.05 * Math.sin(f / 2) : Math.max(0.26, y + 0.05 * g - 0.0125 * g * g);
-              const sq = f < t ? 1 : 1 - 0.34 * Math.exp(-g / 2.5);
-              return (
-                <group key={t} position={[x, yy, 0.3 + 0.12 * i]} rotation={[0, 0.15, f < t ? 0 : 0.09 * g]} scale={[0.42 * sq, 0.42, 0.42].map((v) => v * lerp(f, t + 10, t + 17, 1, 0.001)) as V3}>
-                  <Chat3D color={f < t ? "#F4F6FB" : "#B9B4C6"} dots={f < t ? BLUE : "#6d6780"} />
-                </group>
-              );
-            })}
-            {JUMPS.map((j, i) => {
-              const t0 = j.at - 15;
-              if (f < t0) return null;
-              const from: V3 = [-1.05, 0.4, 0.35 + 0.1 * i];
-              const g = f - j.at;
-              const p = Math.max(0, Math.min(1, g / j.T));
-              let pos: V3;
-              if (g < 0) pos = [lerp(f, t0, j.at - 3, -3.6, from[0], Easing.out(Easing.quad)), from[1] + 0.22 * Math.abs(Math.sin((f - t0) / 2.6)) * (g < -3 ? 1 : 0), from[2]];
-              else pos = [from[0] + (j.to[0] - from[0]) * p, from[1] + 4 * j.hi * p * (1 - p) * 0.92 + (j.to[1] - from[1]) * p, from[2] + (j.to[2] - from[2]) * p];
-              if (g >= j.T) pos = [j.to[0], j.to[1] + bounce(f, j.at + j.T, 0.26, 10, 3) + 0.03 * Math.sin(f / 5 + i), j.to[2]];
-              const crouch = g >= -3 && g < 0 ? 0.72 : g >= j.T && g < j.T + 3 ? 0.8 : 1;
-              return (
-                <group key={i} position={pos} rotation={[0, 0.1 * Math.sin(f / 6 + i), g >= 0 && g < j.T ? -0.5 + p : 0]} scale={[0.46 / Math.sqrt(crouch), 0.46 * crouch, 0.46]}>
-                  <Chat3D color="#FF3B4E" dots="#ffffff" glow={0.35} />
-                </group>
-              );
-            })}
+            <group position={[PX, 0, 0]}>
+              <Pillar3D h={hB} color={CYAN} body="#3C6FC4" on={0.8 + 0.6 * k} />
+              <group position={[0, hB + 0.46 + 0.03 * Math.sin(f / 7), 0]} rotation={[0, -0.4 + f / 24, 0]} scale={(0.5 + 0.1 * k) * popSpring(f, 30, 6)}>
+                <Brain3D glow={0.5 + 0.5 * k} />
+              </group>
+            </group>
+            {f >= PASS - 4
+              ? [0, 1, 2].map((i) => {
+                  const q = ((f - PASS + 4) / 16 + i / 3) % 1;
+                  return (
+                    <group key={i} position={[0, 0.35 + q * 1.15, 0.2]} scale={0.17 * Math.sin(q * PI)} rotation={[0, 0.3, 0]}>
+                      <Arrow3D color={CYAN} down={false} />
+                    </group>
+                  );
+                })
+              : null}
           </>
         )}
       </Reflect3D>
-      <Glow3D color={PINK} size={5} position={[0, 0.9, -1.6]} opacity={0.45} />
-      {f >= CH.sal + 8 ? <pointLight position={[1.2, 1.4, 1.8]} color={RED} intensity={4.5} distance={4} /> : null}
+      <Nodes />
+      <Glow3D color={BLUE} size={5} position={[PX, 1.3, -1.6]} opacity={0.45 + 0.4 * k} />
     </World3D>
   );
 };
-const Chats: React.FC<SceneProps> = ({ dur }) => {
-  const sh = useShake(CH.con, 7, 10);
-  const over = (j: (typeof JUMPS)[number]) => projectCam([0.05, 1.5 + (j.hi > 1.8 ? 0.6 : 0), 0.3], chCam(j.at + 7));
-  const land = (j: (typeof JUMPS)[number]) => projectCam([j.to[0], 0.2, j.to[2]], chCam(j.at + j.T));
+const Aviso: React.FC<SceneProps> = ({ dur }) => {
+  const sh = useShake(PASS, 9, 12);
+  const p = projectCam([PX, 1.3, 0.2], avCam(PASS));
   return (
     <AbsoluteFill style={{ background: NIGHT, translate: `${sh.x}px ${sh.y}px` }}>
-      <UhdPhoto dir={IMG} name="cuarto" dur={dur} zoom={[1.08, 1.26]} par={[-26, 28]} dim={0.05} blur={2} tint={PINK} />
+      <UhdPhoto dir={IMG} name="servidores" dur={dur} zoom={[1.06, 1.24]} par={[-26, 28]} dim={0.06} blur={1} tint={BLUE} />
       {vignette(0.7)}
-      <ChWorld />
+      <AvWorld />
       {capShade(0.62)}
-      {STOPS.map((t, i) => {
-        const p = projectCam([-0.3, 0.55 + 0.16 * i, 0.4], chCam(t));
-        return <PixelBurst key={t} at={t} x={p.x} y={p.y} seed={`st${i}`} n={12} size={14} speed={16} dur={14} colors={["#fff", "#CFEBFF", BLUE]} />;
-      })}
-      {JUMPS.map((j, i) => (
-        <React.Fragment key={i}>
-          <Sparks at={j.at + 7} x={over(j).x} y={over(j).y} seed={`ov${i}`} n={18} speed={18} dur={14} colors={["#fff", RED_L, RED]} />
-          <Shockwave at={j.at + j.T} x={land(j).x} y={land(j).y} color={RED_L} max={320} width={16} />
-        </React.Fragment>
-      ))}
+      <Shockwave at={PASS} x={p.x} y={p.y} color={BLUE_L} max={720} width={26} />
+      <Sparks at={PASS} x={p.x} y={p.y} seed="ps" n={46} speed={30} colors={["#fff", BLUE_L, CYAN]} />
+      <WhiteFlash at={PASS} peak={0.3} dur={6} />
       <Bar active={1} />
       <Note />
-      <Title text="SEGÚN LA DEMANDA" at={2} size={126} top={222} out={CH.cha - 3} tone="white" shine={14} />
-      <Title text="CHATS QUE SE SALTAN" at={CH.cha - 1} size={110} top={214} tone="white" shine={CH.sal + 2} />
-      <Title text="LOS FILTROS" at={CH.fil - 3} size={150} top={318} out={CH.con - 4} tone="red" shine={CH.fil + 6} />
-      <Title text="EL CONTROL PARENTAL" at={CH.con - 1} size={114} top={324} tone="red" shine={CH.par + 4} />
-      <GtaFx name="vj23-sello" from={1} durationInFrames={CARD - 3} style={{ translate: "36px -112px", scale: "0.8", transformOrigin: "504px 1372px" }} />
-      <Pill at={CARD + 1} size={42} border={RED_L} glow={RED} style={{ position: "absolute", left: 0, right: 0, top: 1200 }}>
-        <Gavel2D size={44} color={RED_L} /> SEGÚN LA DEMANDA
+      <Title text="SEGÚN SAM ALTMAN" at={2} size={119} top={222} out={AV.mod - 4} tone="white" shine={14} />
+      <Title text="LOS MODELOS SUPERAN" at={AV.mod - 1} size={106} top={218} tone="white" shine={PASS + 2} />
+      <Title text="A LAS PERSONAS" at={AV.per - 3} size={146} top={340} tone="blue" shine={AV.per + 6} />
+      <GtaFx name="ia24-sello" from={1} durationInFrames={CARD - 3} style={{ translate: "36px -112px", scale: "0.8", transformOrigin: "504px 1372px" }} />
+      <Pill at={CARD + 1} size={42} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
+        SOLO EN ALGUNAS COSAS, DICE
       </Pill>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 4. LA RESPUESTA — el logo aparta la demanda; después, un arco de ladrillos comprueba la edad antes de dejar chatear
+// 4. LA AGENCIA — el edificio se levanta; después, la lupa revisa las tres torres más grandes y deja en paz a las pequeñas
 // =====================================================================
-const RE = { rob: W("respuesta", "roblox"), rec: W("respuesta", "rechaza"), dic: W("respuesta", "dice"), ya: W("respuesta", "ya"), ver: W("respuesta", "verifica"), eda: W("respuesta", "edad"), cha: W("respuesta", "chatear"), dur: len("respuesta", "util") };
-const RP = RE.dic - 6;
-const OKAY = RE.eda + 3;
-const reCam = (f: number): Cam =>
-  orbit(keys(f, [0, RP, RP + 12, RE.dur], [0.2, -0.08, -0.2, 0.13], SINE), keys(f, [0, RE.rec + 3, RP, RP + 12, RE.dur], [11.4, 10.3, 10.6, 11.2, 9.9]), 2, 1176, keys(f, [RP, RP + 12], [0, X2], SWEEP));
-const ReWorld: React.FC = () => {
+const AG = { qui: W("agencia", "quiere"), age: W("agencia", "agencia"), fed: W("agencia", "federal"), vig: W("agencia", "vigile"), poc: W("agencia", "pocas"), emp: W("agencia", "empresas"), con: W("agencia", "con"), ia: W("agencia", "ia"), pot: W("agencia", "potente"), dur: len("agencia", "freno") };
+const X2 = 8;
+const AP = AG.vig - 7;
+const agCam = (f: number): Cam =>
+  orbit(keys(f, [0, AP, AP + 12, AG.dur], [-0.34, -0.02, -0.2, 0.16], SINE), keys(f, [0, AG.fed, AP, AP + 12, AG.dur], [12.4, 11.2, 11.4, 11.8, 10.6]), 2.2, 1170, keys(f, [AP, AP + 12], [0, X2], SWEEP));
+const TOW: V3[] = [
+  [-1.02, 0, 0.1],
+  [0, 0, -0.25],
+  [1.02, 0, 0.1],
+];
+const SMALL: [number, number, number][] = [
+  [-1.9, -2.2, 0.42],
+  [-1.15, -2.8, 0.5],
+  [-0.5, -2.3, 0.38],
+  [0.5, -2.4, 0.44],
+  [1.2, -2.9, 0.5],
+  [1.95, -2.2, 0.4],
+  [-1.72, 1.05, 0.2],
+  [1.74, 1.0, 0.22],
+];
+const STOPS = [AG.vig + 7, AG.emp + 2, AG.ia + 4]; // la lupa llega a cada torre
+const AgWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const come = lerp(f, 1, 15, 0, 1, Easing.out(Easing.cubic));
-  const push = f >= RE.rec - 3 ? (f < RE.rec + 1 ? lerp(f, RE.rec - 3, RE.rec + 1, 0, 1, Easing.in(Easing.quad)) : Math.exp(-(f - RE.rec - 1) / 5)) : 0;
-  const back = f < RE.rec - 3 ? lerp(f, RE.rec - 9, RE.rec - 3, 0, 1) : Math.max(0, 1 - (f - RE.rec + 3) / 3);
-  const fly = lerp(f, RE.rec + 1, RE.rec + 15, 0, 1, Easing.out(Easing.quad));
-  const walk = lerp(f, RP + 2, RE.ya, 0, 1, Easing.inOut(Easing.quad));
-  const go = lerp(f, OKAY + 3, RE.cha + 3, 0, 1, Easing.inOut(Easing.quad));
-  const moving = (f > RP + 2 && f < RE.ya) || (f > OKAY + 3 && f < RE.cha + 3);
-  const leg = moving ? 0.6 * Math.sin(f / 1.9) : 0;
-  const scan = lerp(f, RE.ver - 3, OKAY - 1, 0, 1, Easing.inOut(Easing.quad));
-  const ok = lerp(f, OKAY, OKAY + 4, 0, 1);
+  const up = lerp(f, 0, AG.age, 0, 1, Easing.bezier(0.2, 0.9, 0.3, 1));
+  const lit = lerp(f, AG.fed - 3, AG.fed + 5, 0.1, 1);
+  const kf = f >= AG.fed ? Math.exp(-(f - AG.fed) / 7) : 0;
+  const mx = keys(f, [AP + 2, STOPS[0], STOPS[0] + 6, STOPS[1], STOPS[1] + 6, STOPS[2], AG.dur], [-2.5, TOW[0][0], TOW[0][0], TOW[1][0], TOW[1][0], TOW[2][0], TOW[2][0] + 0.05]);
+  const my = 1.06 + 0.12 * Math.sin(f / 7);
   return (
-    <World3D {...reCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.45} sun={[2.5, 6, 6]} bloom={0.75}>
-      <Reflect3D y={0} strength={0.15} size={26} color="#08040c">
+    <World3D {...agCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.5} sun={[2.5, 6, 6]} bloom={0.75}>
+      <Reflect3D y={0} strength={0.16} size={30} color="#03060f">
         {() => (
           <>
-            {f < RP + 11 ? (
+            {f < AP + 11 ? (
+              <group position={[0, -2.4 * (1 - up), 0]} rotation={[0, 0.16 * Math.sin(f / 26), 0]} scale={0.98 + 0.05 * kf}>
+                <Capitol3D on={lit} />
+              </group>
+            ) : null}
+            {f >= AP ? (
               <>
-                <group position={[-0.55, 0, 0]}>
-                  <Pedestal3D h={0.36} r={0.72} color={PINK} body={BODY} />
-                </group>
-                <group position={[-0.55 - 0.16 * back + 0.52 * push, 1.24 + 0.03 * Math.sin(f / 9), 0]} rotation={[0, 0.2 + 0.2 * Math.sin(f / 18), 0.14 * back - 0.3 * push]}>
-                  <BrandLogo3D slug="roblox" size={1.42} depth={0.38} color={LOGO_W} metal={0.12} rough={0.3} />
-                </group>
-                <group position={[3.2 - 2.24 * come + 2.6 * fly, 0.46 + 2.1 * fly - 0.6 * fly * fly, 0.32 + 0.9 * fly]} rotation={[0.3 * fly, -0.3 - 1.4 * fly, 0.08 - 1.9 * fly]} scale={0.5}>
-                  <Doc3D title={["DEMANDA"]} accent="#D61F6B" size={0.36} lines={5} mark={0} />
+                {SMALL.map(([x, z, s], i) => (
+                  <group key={i} position={[X2 + x, 0, z]} scale={s}>
+                    <Tower3D seed={`sm${i}`} color="#48618F" />
+                  </group>
+                ))}
+                {TOW.map((t, i) => {
+                  const on = lerp(f, STOPS[i], STOPS[i] + 5, 0, 1);
+                  return (
+                    <group key={i} position={[X2 + t[0], bounce(f, STOPS[i], 0.1, 6, 2.4), t[2]]} rotation={[0, -0.12 * t[0], 0]} scale={1.02}>
+                      <Tower3D seed={`tw${i}`} on={on} color="#3D9BFF" />
+                      {on > 0 ? (
+                        <group position={[0, 2.02 + 0.03 * Math.sin(f / 5 + i) + (f >= AG.pot ? 0.14 * Math.abs(Math.sin((f - AG.pot) / 4 - i * 0.7)) : 0), 0]} scale={0.34 * popSpring(f, 30, STOPS[i])}>
+                          <Check3D color="#2ECC71" />
+                        </group>
+                      ) : null}
+                    </group>
+                  );
+                })}
+                <group position={[X2 + mx, my, 0.95]} rotation={[0.05, 0.12 * Math.sin(f / 9), 0.42 + 0.06 * Math.sin(f / 6)]} scale={0.78 * popSpring(f, 30, AP + 3)}>
+                  <Magnifier3D />
                 </group>
               </>
             ) : null}
-            {f >= RP ? (
-              <group position={[X2, 0, 0]}>
-                <group scale={0.63}>
-                  <AgeGate3D scan={scan} ok={ok} color="#39B6FF" />
-                </group>
-                <group position={[0, moving ? 0.05 * Math.abs(Math.sin(f / 1.9)) : bounce(f, OKAY, 0.14, 8, 2.6), -3 + 3.1 * walk + 0.95 * go]} scale={0.62}>
-                  <BlockBuddy3D shirt={TOY[2]} pants="#2B3558" cap="#FF2E88" legs={leg} armL={[-leg, 0.08]} armR={ok > 0.5 ? [-2.7 + 0.35 * Math.sin(f / 2.6), 0.18] : [leg, 0.08]} />
-                </group>
-                {f >= RE.cha - 3 ? (
-                  <group position={[0.7, 1.46 + 0.04 * Math.sin(f / 5), 1.05]} rotation={[0, -0.15, 0.04]} scale={0.46 * popSpring(f, 30, RE.cha - 3)}>
-                    <Chat3D color="#2ECC71" dots="#ffffff" glow={0.25} />
-                  </group>
-                ) : null}
-              </group>
-            ) : null}
           </>
         )}
       </Reflect3D>
-      <Glow3D color={f < RP + 4 ? PINK : ok > 0.5 ? YES : BLUE} size={5} position={[f < RP + 4 ? -0.4 : X2, 1.3, -1.7]} opacity={0.5} />
-      {f >= OKAY ? <pointLight position={[X2, 1.5, 1.6]} color={YES} intensity={4} distance={4} /> : null}
+      <Glow3D color={f < AP + 4 ? GOLD : BLUE} size={5.4} position={[f < AP + 4 ? 0 : X2, 1.3, -2]} opacity={0.36 + 0.4 * kf} />
+      {f >= AP ? <pointLight position={[X2 + mx, 1.4, 2]} color="#CFE8FF" intensity={4} distance={3.6} /> : null}
     </World3D>
   );
 };
-const Respuesta: React.FC<SceneProps> = ({ dur }) => {
+const Agencia: React.FC<SceneProps> = ({ dur }) => {
   const f = useCurrentFrame();
-  const sh = useShake(RE.rec + 1, 10, 14);
-  const h = projectCam([0.55, 1.2, 0.4], reCam(RE.rec + 1));
-  const g = projectCam([X2, 1.2, 0.2], reCam(OKAY));
+  const sh = useShake(AG.fed, 9, 12);
+  const c = projectCam([0, 1.2, 0.4], agCam(AG.fed));
   return (
     <AbsoluteFill style={{ background: NIGHT, translate: `${sh.x}px ${sh.y}px` }}>
-      <UhdPhoto dir={IMG} name="tribunal" dur={dur} zoom={[1.08, 1.26]} par={[-26, 28]} dim={0.1} blur={f >= RP ? 3 : 1} tint={PINK} />
+      <UhdPhoto dir={IMG} name={f < AP + 6 ? "gobierno" : "servidores"} dur={dur} zoom={[1.08, 1.26]} par={[-26, 28]} dim={0.1} blur={f < AP + 6 ? 3 : 2} tint={BLUE} />
       {vignette(0.7)}
-      <ReWorld />
+      <AgWorld />
       {capShade(0.62)}
-      <Shockwave at={RE.rec + 1} x={h.x} y={h.y} color={PINK_L} max={760} width={26} />
-      <Sparks at={RE.rec + 1} x={h.x} y={h.y} seed="rj" n={46} speed={32} colors={["#fff", GOLD_L, PINK]} />
-      <WhiteFlash at={RE.rec + 1} peak={0.34} dur={6} />
-      <Shockwave at={OKAY} x={g.x} y={g.y} color="#9CF0BD" max={620} width={22} />
-      <PixelBurst at={OKAY} x={g.x} y={g.y} seed="ok" n={26} size={18} colors={["#fff", "#9CF0BD", YES]} />
+      <Shockwave at={AG.fed} x={c.x} y={c.y} color={GOLD_L} max={760} width={26} />
+      <Sparks at={AG.fed} x={c.x} y={c.y} seed="fd" n={40} speed={28} colors={["#fff", GOLD_L, BLUE_L]} />
+      <WhiteFlash at={AG.fed} peak={0.28} dur={6} />
+      {STOPS.map((t, i) => {
+        const p = projectCam([X2 + TOW[i][0], 1.1, 0.5], agCam(t));
+        return <Shockwave key={t} at={t} x={p.x} y={p.y} color="#9CF0BD" max={300} width={16} />;
+      })}
       <Bar active={2} />
       <Note />
-      <Title text="ROBLOX" at={RE.rob - 4} size={158} top={212} out={RP} tone="white" shine={12} />
-      <Title text="LO RECHAZA" at={RE.rec - 2} size={168} top={352} out={RP} tone="pink" shine={RE.rec + 6} />
-      <Title text="DICE QUE YA VERIFICA" at={RE.dic - 1} size={110} top={220} tone="white" shine={RE.ver} />
-      <Title text="LA EDAD" at={RE.eda - 2} size={158} top={322} tone="pink" shine={RE.eda + 6} />
-      <Pill at={6} size={38} style={{ position: "absolute", left: 0, right: 0, top: 1202, ...(f >= RP ? { opacity: 0 } : {}) }}>
-        <BrandLogo slug="roblox" size={36} color="#fff" /> LA RESPUESTA DE LA EMPRESA
+      <Title text="QUIERE UNA AGENCIA" at={AG.qui - 1} size={118} top={220} out={AP} tone="white" shine={AG.age} />
+      <Title text="FEDERAL" at={AG.fed - 3} size={176} top={346} out={AP} tone="blue" shine={AG.fed + 5} />
+      <Title text="QUE VIGILE A LAS POCAS" at={AG.vig - 1} size={102} top={222} tone="white" shine={AG.poc} />
+      <Title text="CON LA IA MÁS POTENTE" at={AG.con - 2} size={105} top={338} tone="blue" shine={AG.pot + 2} />
+      <Pill at={5} size={40} style={{ position: "absolute", left: 0, right: 0, top: 1204, ...(f >= AP ? { opacity: 0 } : {}) }}>
+        EN ESTADOS UNIDOS
       </Pill>
-      <Pill at={RE.cha - 6} size={42} border="#9CF0BD" glow={YES} style={{ position: "absolute", left: 0, right: 0, top: 1202 }}>
-        <Check size={42} /> PARA PODER CHATEAR
+      <Pill at={AG.poc} size={40} border="#9CF0BD" glow={YES} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
+        <Check size={42} /> SOLO A LAS MÁS AVANZADAS
       </Pill>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 5. LO ÚTIL — una cadena une la cuenta de casa con la del menor; después, tres límites: tiempo, gasto y juegos
+// 5. EL FRENO — la aguja del ritmo baja; el escudo de la seguridad cae al lado (sin cifras: OpenAI no las da)
 // =====================================================================
-const UT = { vin: W("util", "vincula"), cue: W("util", "cuenta"), hij: W("util", "hijo"), lim: W("util", "limita"), tie: W("util", "tiempo"), gas: W("util", "gasto"), jue: W("util", "juegos"), dur: len("util", "opinion") };
-const UP = UT.lim - 7;
-const CX = 1.14; // separación de las tres peanas
+const FR = { dic: W("freno", "dice"), ope: W("freno", "openai"), baj: W("freno", "bajado"), rit: W("freno", "ritmo"), seg: W("freno", "seguridad"), dur: len("freno", "util") };
+const frCam = (f: number): Cam => orbit(keys(f, [0, FR.baj, FR.dur], [0.28, -0.04, -0.2], SINE), keys(f, [0, FR.baj + 4, FR.dur], [11.8, 10.4, 9.9]), 1.9, 1172, keys(f, [0, FR.seg], [-0.05, 0.05], SINE));
+const needle = (f: number) => {
+  const up = keys(f, [0, 13], [0.05, 0.88], Easing.out(Easing.cubic));
+  if (f < FR.baj) return up + 0.02 * Math.sin(f * 1.7);
+  const g = f - FR.baj;
+  return 0.34 + (up - 0.34) * Math.exp(-g / 4.5) - 0.07 * Math.exp(-g / 9) * Math.sin(g / 2.4);
+};
+const FrWorld: React.FC = () => {
+  const f = useCurrentFrame();
+  const v = needle(f);
+  const kb = f >= FR.baj ? Math.exp(-(f - FR.baj) / 6) : 0;
+  const sY = lerp(f, FR.seg - 6, FR.seg, 1.9, 0, Easing.in(Easing.quad));
+  const fast = f < FR.baj ? 1 : Math.exp(-(f - FR.baj) / 6) * 0.8 + 0.2;
+  return (
+    <World3D {...frCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.5} sun={[2.5, 6, 6]} bloom={0.75}>
+      <Reflect3D y={0} strength={0.16} size={18} color="#03060f">
+        {() => (
+          <>
+            <group position={[0.34, 1.0, -0.5]} rotation={[-0.06, -0.12 + 0.05 * Math.sin(f / 12), 0.03 * kb * Math.sin(f * 1.4)]} scale={0.87 * popSpring(f, 30, -2)}>
+              <Dial3D v={v} label="RITMO" />
+            </group>
+            <group position={[-1.0, 0, 0.6]}>
+              <Pedestal3D h={0.24} r={0.42} color={BLUE} body={BODY} />
+              <group position={[0, 0.8 + 0.03 * Math.sin(f / 8), 0]} rotation={[0, 0.25 + 0.3 * Math.sin(f / 15), 0]} scale={1 - 0.08 * kb}>
+                <OpenAi size={0.92} depth={0.26} />
+              </group>
+            </group>
+            {f >= FR.seg - 6 ? (
+              <group position={[0.98, 0.56 + sY + bounce(f, FR.seg, 0.16, 6, 2.6), 0.75]} rotation={[0, -0.25 + 0.15 * Math.sin(f / 9), 0]} scale={0.44}>
+                <Shield3D color={BLUE} />
+              </group>
+            ) : null}
+            {/* partículas de velocidad que se frenan */}
+            {Array.from({ length: 9 }, (_, i) => {
+              const q = ((f * (0.045 * fast + 0.004) + i / 9 + (f >= FR.baj ? 0.3 : 0)) % 1) * PI * 1.4;
+              const a = PI * 1.2 - q;
+              return (
+                <mesh key={i} position={[0.34 + Math.cos(a) * 1.13, 1.0 + Math.sin(a) * 1.13, -0.4]}>
+                  <sphereGeometry args={[0.03 + 0.02 * fast, 10, 8]} />
+                  <meshBasicMaterial color={f < FR.baj ? "#FF7A5C" : CYAN} toneMapped={false} transparent opacity={0.9} />
+                </mesh>
+              );
+            })}
+          </>
+        )}
+      </Reflect3D>
+      <Nodes />
+      <Glow3D color={f < FR.baj ? RED : BLUE} size={5} position={[0.3, 1.2, -1.8]} opacity={0.45 + 0.3 * kb} />
+    </World3D>
+  );
+};
+const Freno: React.FC<SceneProps> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const sh = useShake(FR.baj, 8, 12);
+  const d = projectCam([0.34, 1.0, -0.3], frCam(FR.baj));
+  const s = projectCam([0.98, 0.56, 0.75], frCam(FR.seg));
+  return (
+    <AbsoluteFill style={{ background: NIGHT, translate: `${sh.x}px ${sh.y}px` }}>
+      <UhdPhoto dir={IMG} name="laboratorio" dur={dur} zoom={[1.3, 1.12]} par={[26, -28]} dim={0.12} blur={3} tint={BLUE} />
+      {vignette(0.7)}
+      <SpeedLines cx={620} cy={820} opacity={f < FR.baj ? 0.5 : lerp(f, FR.baj, FR.baj + 9, 0.5, 0)} />
+      <FrWorld />
+      {capShade(0.62)}
+      <Shockwave at={FR.baj + 2} x={d.x} y={d.y} color={BLUE_L} max={760} width={26} />
+      <WhiteFlash at={FR.baj + 2} peak={0.26} dur={6} />
+      <Shockwave at={FR.seg} x={s.x} y={s.y} color={BLUE_L} max={420} width={20} />
+      <Sparks at={FR.seg} x={s.x} y={s.y} seed="sg" n={34} speed={26} colors={["#fff", BLUE_L, BLUE]} />
+      <Bar active={3} />
+      <Note />
+      <Title text="DICE QUE OPENAI YA HA" at={1} size={108} top={222} tone="white" shine={FR.ope} />
+      <Title text="BAJADO EL RITMO" at={FR.baj - 2} size={141} top={340} tone="blue" shine={FR.rit + 4} />
+      <Pill at={FR.seg - 4} size={42} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
+        POR SEGURIDAD · NO DA CIFRAS
+      </Pill>
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================
+// 6. LO ÚTIL — el ChatGPT del móvil sigue igual; después, los tres pasos: propuesta (hecho), ley y agencia (pendientes)
+// =====================================================================
+const UT = { es: W("util", "es"), pro: W("util", "propuesta"), tu: W("util", "tu"), no: W("util", "no"), cam: W("util", "cambia"), fal: W("util", "falta"), ley: W("util", "ley"), con: W("util", "congreso"), dur: len("util", "opinion") };
+const UP = UT.es - 6;
+const SX = 1.14; // separación de las tres peanas
 const utCam = (f: number): Cam =>
-  orbit(keys(f, [0, UT.hij, UP + 12, UT.dur], [-0.2, 0.12, -0.14, 0.1], SINE), keys(f, [0, UT.hij, UP, UP + 12, UT.dur], [11.8, 10.9, 11.1, 11.9, 11.1]), 2, 944, keys(f, [UP, UP + 12], [0, X2], SWEEP));
+  orbit(keys(f, [0, UT.no, UP + 12, UT.dur], [-0.24, 0.1, -0.16, 0.12], SINE), keys(f, [0, UT.no, UP, UP + 12, UT.dur], [12, 10.6, 10.8, 12.3, 11.7]), 2, keys(f, [UP, UP + 12], [1168, 960]), keys(f, [UP, UP + 12], [0, X2], SWEEP));
 const UtWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const pop = (t: number) => popSpring(f, 30, t);
-  const closed = f >= UT.hij;
-  const lockY = lerp(f, UT.jue - 2, UT.jue + 5, 2.2, 0, Easing.in(Easing.quad));
+  const ok = f >= UT.no;
+  const st3 = [UT.pro - 3, UT.ley - 2, UT.con + 4];
   return (
-    <World3D {...utCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.45} sun={[2.5, 6, 6]} bloom={0.75}>
-      <Reflect3D y={0} strength={0.15} size={26} color="#08040c">
+    <World3D {...utCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.5} sun={[2.5, 6, 6]} bloom={0.75}>
+      <Reflect3D y={0} strength={0.15} size={30} color="#03060f">
         {() => (
           <>
             {f < UP + 11 ? (
               <>
-                {([-1.08, 1.08] as const).map((x, i) => (
-                  <group key={x} position={[x, 0, 0]}>
-                    <Pedestal3D h={0.2} r={0.5} color={closed ? YES : i ? PINK : BLUE} body={BODY} />
+                <group position={[-0.86, bounce(f, UT.no, 0.14, 6, 2.6), 0.25]} rotation={[0, 0.55, 0]} scale={0.66 * popSpring(f, 30, 0)}>
+                  <Person3D color="#C99B6B" look={0.4} wave={ok ? 2.4 + 0.3 * Math.sin(f / 2.8) : 0.5} />
+                </group>
+                <group position={[0.5, 0.9 + 0.03 * Math.sin(f / 8) + bounce(f, UT.no, 0.14, 6, 2.6), 0.2]} rotation={[-0.04, -0.3 + 0.12 * Math.sin(f / 13), 0]} scale={0.8 * popSpring(f, 30, 1)}>
+                  <Phone3D />
+                </group>
+                {ok ? (
+                  <group position={[1.1, 1.5, 0.62]} rotation={[0, -0.2, 0]} scale={0.42 * popSpring(f, 30, UT.no)}>
+                    <OkBadge />
                   </group>
-                ))}
-                <group position={[-1.08, 0.2 + bounce(f, UT.vin, 0.2) + bounce(f, UT.hij, 0.16), 0]} rotation={[0, 0.5, 0]} scale={0.65}>
-                  <BlockBuddy3D shirt={TOY[1]} hair="#2A1A12" armR={[-1.35, -0.1]} armL={[0, 0.12]} head={[0, 0.25, 0]} />
-                </group>
-                <group position={[1.08, 0.2 + bounce(f, UT.hij, 0.2), 0]} rotation={[0, -0.5, 0]} scale={0.5}>
-                  <BlockBuddy3D shirt={TOY[0]} pants="#1F6F8B" cap="#8B5CF6" armL={[-1.5, -0.1]} armR={[0, 0.12]} head={[-0.1, -0.25, 0]} />
-                </group>
-                <group position={[0.05, 0.92, 0.42]} rotation={[0, 0, -0.08]}>
-                  <Link3D at={UT.hij} n={7} r={0.125} />
-                </group>
+                ) : null}
               </>
             ) : null}
             {f >= UP ? (
               <>
-                {[UT.tie, UT.gas, UT.jue].map((t, i) => (
-                  <group key={i} position={[X2 + (i - 1) * CX, 0, 0]}>
-                    <Pedestal3D h={0.26} r={0.42} color={f >= t - 4 ? PINK : "#5b3a56"} body={BODY} on={f >= t - 4 ? 1 : 0.3} />
+                {st3.map((t, i) => (
+                  <group key={i} position={[X2 + (i - 1) * SX, 0, 0]}>
+                    <Pedestal3D h={0.24} r={0.42} color={i === 0 ? YES : f >= t ? GOLD : "#33507F"} body={BODY} on={f >= t ? 1 : 0.3} />
                   </group>
                 ))}
-                {f >= UT.tie - 3 ? (
-                  <group position={[X2 - CX, 0.78, 0]} rotation={[0, 0.2 * Math.sin(f / 13), 0]} scale={pop(UT.tie - 3)}>
-                    <RingTimer3D p={lerp(f, UT.tie, UT.tie + 18, 0, 0.62, Easing.inOut(Easing.quad))} r={0.38} color={PINK} light={PINK_L} />
+                {[0, 1].map((i) => (
+                  <group key={`p${i}`} position={[X2 + (i - 0.5) * SX, 0.12, 0.32]}>
+                    {[-1, 0, 1].map((j) => (
+                      <mesh key={j} position={[j * 0.075, 0, 0]}>
+                        <sphereGeometry args={[0.026, 12, 10]} />
+                        <meshBasicMaterial color={f >= st3[i + 1] ? GOLD : "#48618F"} toneMapped={false} />
+                      </mesh>
+                    ))}
                   </group>
-                ) : null}
-                {f >= UT.gas - 9 ? (
-                  <group position={[X2, 0.31, 0]} scale={0.56}>
-                    <Coins3D stacks={[6]} at={UT.gas - 8} stagger={1.6} symbol="€" />
-                  </group>
-                ) : null}
-                {f >= UT.jue - 7 ? (
-                  <>
-                    <group position={[X2 + CX, 0.74 + 0.03 * Math.sin(f / 6), 0]} rotation={[0.25, 0.2 * Math.sin(f / 11), 0]} scale={0.17 * pop(UT.jue - 7)}>
-                      <Gamepad3D at={-30} color="#F4F6FB" accent={PINK} />
-                    </group>
-                    {f >= UT.jue - 2 ? (
-                      <group position={[X2 + CX, 0.62 + lockY, 0.42]} scale={0.15}>
-                        <Padlock3D at={-60} color="#F7B733" accent={GOLD} />
-                      </group>
-                    ) : null}
-                  </>
-                ) : null}
+                ))}
+                <group position={[X2 - SX, 0.25, 0]} rotation={[-0.06, 0.2 * Math.sin(f / 13), 0]} scale={0.35 * popSpring(f, 30, st3[0])}>
+                  <Doc3D title={["PROPUESTA"]} accent={YES} size={0.27} lines={6} sign={0} />
+                </group>
+                <group position={[X2, 0.25 + bounce(f, UT.ley, 0.18, 7, 2.6), 0]} rotation={[-0.06, 0.2 * Math.sin(f / 12 + 1), 0]} scale={0.38 * popSpring(f, 30, st3[1])}>
+                  <Doc3D title={["LEY"]} accent={GOLD} size={0.5} lines={4} sign={0} mark={lerp(f, UT.ley + 4, UT.ley + 9, 0, 1)} />
+                </group>
+                <group position={[X2 + SX, 0.25, 0]} rotation={[0, 0.3 * Math.sin(f / 14), 0]} scale={0.36 * popSpring(f, 30, st3[2])}>
+                  <Capitol3D on={0.5} />
+                </group>
               </>
             ) : null}
           </>
         )}
       </Reflect3D>
-      <Glow3D color={closed && f < UP + 4 ? GOLD : PINK} size={5} position={[f < UP + 4 ? 0 : X2, 0.9, -1.6]} opacity={0.5} />
+      <Glow3D color={ok && f < UP + 4 ? YES : BLUE} size={5} position={[f < UP + 4 ? 0.5 : X2, 0.9, -1.6]} opacity={0.45} />
     </World3D>
   );
 };
 const Util: React.FC<SceneProps> = ({ dur }) => {
   const f = useCurrentFrame();
-  const sh = useShake(UT.hij, 7, 12);
-  const l = projectCam([0.05, 0.92, 0.42], utCam(UT.hij));
+  const sh = useShake(UT.no, 7, 10);
+  const d = projectCam([X2 - SX, 0.7, 0.2], utCam(UT.pro));
+  const p = projectCam([1.0, 1.35, 0.5], utCam(UT.no));
+  const l = projectCam([X2, 0.7, 0.2], utCam(UT.ley));
   const cam = utCam(f);
-  const under = (x: number) => projectCam([x, 0, 0.5], cam).x;
-  const lab = (x: number, at: number, text: string, on = true, border = PINK_L) => (
-    <div key={text} style={{ position: "absolute", left: under(x) - 220, width: 440, top: 944, display: "flex", justifyContent: "center" }}>
-      <Pill at={at} size={34} border={border}>
-        {on ? <Check size={34} /> : null} {text}
+  const lab = (x: number, at: number, text: string, on: boolean, border: string) => (
+    <div key={text} style={{ position: "absolute", left: projectCam([x, 0, 0.5], cam).x - 220, width: 440, top: 950, display: "flex", justifyContent: "center" }}>
+      <Pill at={at} size={31} border={border}>
+        {on ? <Check size={30} /> : null} {text}
       </Pill>
     </div>
   );
   return (
     <AbsoluteFill style={{ background: NIGHT, translate: `${sh.x}px ${sh.y}px` }}>
-      <UhdPhoto dir={IMG} name="salon" dur={dur} zoom={[1.3, 1.12]} par={[26, -28]} pan={[40, 0]} dim={0.18} blur={4} tint={PINK} />
+      <UhdPhoto dir={f < UP + 6 ? IMG_CASA : IMG_AYER} name={f < UP + 6 ? "salon" : "hemiciclo"} dur={dur} zoom={[1.28, 1.1]} par={[26, -28]} dim={0.14} blur={3} tint={BLUE} />
       {vignette(0.72)}
       <UtWorld />
       {capShade(0.62)}
-      <Shockwave at={UT.hij} x={l.x} y={l.y} color={GOLD_L} max={620} width={24} />
-      <Sparks at={UT.hij} x={l.x} y={l.y} seed="ln" n={40} speed={28} colors={["#fff", GOLD_L, GOLD]} />
-      <WhiteFlash at={UT.hij} peak={0.28} dur={6} />
-      <Bar active={3} />
+      <Shockwave at={UT.pro} x={d.x} y={d.y} color={BLUE_L} max={520} width={22} />
+      <Shockwave at={UT.no} x={p.x} y={p.y} color="#9CF0BD" max={620} width={24} />
+      <Sparks at={UT.no} x={p.x} y={p.y} seed="ok" n={40} speed={28} colors={["#fff", "#9CF0BD", YES]} />
+      <Shockwave at={UT.ley} x={l.x} y={l.y} color={GOLD_L} max={520} width={22} />
+      <Sparks at={UT.ley} x={l.x} y={l.y} seed="ly" n={34} speed={24} colors={["#fff", GOLD_L, GOLD]} />
+      <Bar active={4} />
       <Note />
-      <Pill at={1} size={46} bg={PINK} border="#fff" glow={PINK} style={{ position: "absolute", left: 0, right: 0, top: 250, rotate: "-2deg", ...(f >= UT.vin - 3 ? { opacity: 0 } : {}) }}>
+      <Title text="ES SOLO UNA" at={UT.es - 1} size={132} top={216} out={UT.fal - 5} tone="white" shine={UT.pro} />
+      <Title text="PROPUESTA" at={UT.pro - 3} size={160} top={350} out={UT.fal - 5} tone="blue" shine={UT.pro + 5} />
+      <Title text="TU CHATGPT" at={UT.tu - 1} size={140} top={214} out={UP} tone="white" shine={UT.no} />
+      <Title text="NO CAMBIA" at={UT.no - 2} size={166} top={356} out={UP} tone="green" shine={UT.cam + 4} />
+      <Title text="FALTA UNA LEY" at={UT.fal - 2} size={150} top={216} tone="gold" shine={UT.ley + 4} />
+      <Title text="DEL CONGRESO" at={UT.con - 3} size={138} top={368} tone="white" shine={UT.con + 5} />
+      <Pill at={1} size={46} bg={BLUE} border="#fff" glow={BLUE} style={{ position: "absolute", left: 0, right: 0, top: 250, rotate: "-2deg", ...(f >= UT.tu - 3 ? { opacity: 0 } : {}) }}>
         📌 LO ÚTIL
       </Pill>
-      <Title text="VINCULA TU CUENTA" at={UT.vin - 2} size={126} top={216} out={UP} tone="white" shine={UT.cue} />
-      <Title text="A LA DE TU HIJO" at={UT.hij - 10} size={136} top={328} out={UP} tone="pink" shine={UT.hij + 2} />
-      <Title text="LIMITA" at={UT.lim - 2} size={210} top={226} tone="pink" shine={UT.lim + 6} />
-      {f < UP + 3 ? lab(-1.08, UT.vin + 2, "TU CUENTA", false, "#A9DCFF") : null}
-      {f < UP + 3 ? lab(1.08, UT.cue + 8, "SU CUENTA", false) : null}
-      {f >= UP + 5 ? lab(X2 - CX, UT.tie + 1, "TIEMPO") : null}
-      {f >= UP + 5 ? lab(X2, UT.gas + 1, "GASTO") : null}
-      {f >= UP + 5 ? lab(X2 + CX, UT.jue - 1, "JUEGOS") : null}
-      <GtaFx name="vj23-objetivo" from={UT.cue - 6} style={{ translate: "0 726px" }} />
+      {f >= UP + 5 ? lab(X2 - SX, UT.pro, "PROPUESTA", true, "#9CF0BD") : null}
+      {f >= UP + 5 ? lab(X2, UT.ley, "LEY", false, GOLD_L) : null}
+      {f >= UP + 5 ? lab(X2 + SX, UT.con + 5, "AGENCIA", false, GOLD_L) : null}
+      <GtaFx name="ia24-objetivo" from={UT.es - 2} style={{ translate: "0 746px" }} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 6. OPINIÓN — telón: el escudo ayuda, pero lo que lo cambia todo es que la persona adulta coja el segundo mando
+// 7. OPINIÓN — telón: la pluma escribe el límite; las empresas la cogen, se las quita la equis y acaba en manos de la gente
 // =====================================================================
-const OP = { op: W("opinion", "opinion"), con: W("opinion", "control"), ayu: W("opinion", "ayuda"), per: W("opinion", "pero"), mej: W("opinion", "mejor"), jug: W("opinion", "jugar"), ell: W("opinion", "ellos"), dur: len("opinion", "cierre") };
-const opCam = (f: number): Cam => orbit(keys(f, [0, OP.per, OP.dur], [-0.16, 0.1, -0.06], SINE), keys(f, [0, OP.ayu, OP.per + 6, OP.jug, OP.dur], [11.6, 10.4, 11, 10.3, 9.7]), 1.8, 1180);
+const OP = { op: W("opinion", "opinion"), lim: W("opinion", "limite"), hac: W("opinion", "hace"), fal: W("opinion", "falta"), per: W("opinion", "pero"), no: W("opinion", "no"), esc: W("opinion", "escribirlo"), pro: W("opinion", "propias"), emp: W("opinion", "empresas"), dur: len("opinion", "cierre") };
+const BAN = OP.esc - 2; // cae la equis sobre las empresas
+const GIVE = BAN + 7;
+const opCam = (f: number): Cam => orbit(keys(f, [0, OP.per, OP.dur], [-0.2, 0.08, -0.12], SINE), keys(f, [0, OP.fal, OP.per + 6, BAN, OP.dur], [11.8, 10.6, 11.2, 10.7, 10.2]), 2, 1172);
 const OpWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const mv = lerp(f, OP.per, OP.per + 12, 0, 1, Easing.inOut(Easing.quad));
-  const inn = lerp(f, OP.per + 3, OP.jug - 2, 0, 1, Easing.out(Easing.quad));
-  const hops = f > OP.per + 3 && f < OP.jug - 2 ? 0.42 * Math.abs(Math.sin(((f - OP.per - 3) / (OP.jug - OP.per - 5)) * PI * 2)) : 0;
-  const joy = f >= OP.jug ? 0.2 * Math.abs(Math.sin((f - OP.jug) / 4.4)) : 0;
-  const s = popSpring(f, 30, OP.con - 3);
-  const press = [OP.jug - 20, OP.jug - 8, OP.jug, OP.jug + 7, OP.jug + 14, OP.jug + 21, OP.jug + 28];
+  const inn = lerp(f, OP.per - 2, OP.no + 2, 0, 1, Easing.out(Easing.cubic));
+  const back = lerp(f, BAN, BAN + 9, 0, 1, Easing.out(Easing.quad));
+  const give = lerp(f, GIVE, GIVE + 14, 0, 1, Easing.inOut(Easing.quad));
+  const crowd = lerp(f, GIVE + 2, GIVE + 14, 0, 1, Easing.out(Easing.cubic));
+  const kb = f >= BAN ? Math.exp(-(f - BAN) / 6) : 0;
+  const w = f / 3.2;
+  const doc: V3 = [0, 0.02, -0.25];
+  // punta de la pluma: escribe en el documento → la cogen las empresas (derecha) → vuelve a la gente (izquierda)
+  const write: V3 = [0.12 + 0.3 * Math.sin(w), 0.82 - 0.1 * Math.floor((f / 14) % 3), 0.12];
+  const toR = lerp(f, OP.per, OP.no + 1, 0, 1, Easing.inOut(Easing.quad));
+  const pR: V3 = [0.86, 0.86 + 0.04 * Math.sin(f / 4), 0.5];
+  const pL: V3 = [-0.14 + 0.13 * Math.sin(w), 0.74, 0.42];
+  const a = write.map((v, i) => v + (pR[i] - v) * toR) as V3;
+  const pen = a.map((v, i) => v + (pL[i] - v) * give + (i === 1 ? 1.1 * Math.sin(give * PI) : 0)) as V3;
+  const red = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#F0302B", emissive: new THREE.Color("#C01810"), emissiveIntensity: 0.5, roughness: 0.3, clearcoat: 1 }), []);
+  const lit = lerp(f, OP.fal - 2, OP.fal + 5, 0, 1);
   return (
-    <World3D {...opCam(f)} warm={WARM} cool={COOL} env={0.58} sunK={1.35} sun={[1.5, 6, 6]} bloom={0.65}>
-      <Reflect3D y={0} strength={0.14} size={16} color="#08040c">
+    <World3D {...opCam(f)} warm={WARM} cool={COOL} env={0.58} sunK={1.4} sun={[1.5, 6, 6]} bloom={0.65}>
+      <Reflect3D y={0} strength={0.14} size={18} color="#03060f">
         {(m) => (
           <>
-            {f >= OP.con - 3 ? (
-              <group position={[0.92 - 0.88 * mv, 1.12 + 0.26 * mv + 0.04 * Math.sin(f / 9), -0.2 - 1 * mv]} rotation={[0, (1 - Math.min(1, s)) * 3 + 0.2 * Math.sin(f / 13), 0]} scale={(0.66 - 0.13 * mv + (f >= OP.ayu ? 0.12 * Math.exp(-(f - OP.ayu) / 6) : 0)) * s}>
-                <Shield3D />
-              </group>
-            ) : null}
-            <group position={[-0.1 - 0.72 * mv, joy, 0.35]} rotation={[0, 0.12 + 0.12 * mv, 0]} scale={0.66}>
-              <BlockBuddy3D shirt={TOY[0]} pants="#1F6F8B" cap="#8B5CF6" armL={[-1.15, -0.24]} armR={[-1.15, -0.24]} head={[0.16, 0.18 * Math.sin(f / 8) + 0.3 * mv, 0.06 * Math.sin(f / 5)]} hold={<Pad press={press} />} />
+            <group position={doc} rotation={[-0.08, 0.06 * Math.sin(f / 14), 0]} scale={0.62 * popSpring(f, 30, 0)}>
+              <Doc3D title={["LÍMITE", "PARA LA IA"]} accent={RED} size={0.24} lines={Math.max(1, Math.min(6, Math.floor((f + 4) / 7)))} sign={0} />
             </group>
-            {f >= OP.per + 2 ? (
-              <group position={[3.4 - 2.52 * inn, hops + (f >= OP.jug ? 0.2 * Math.abs(Math.sin((f - OP.jug) / 4.4 + 0.5)) : 0), 0.3]} rotation={[0, -0.2, 0]} scale={0.8}>
-                <BlockBuddy3D shirt={TOY[1]} hair="#2A1A12" armL={[-1.15, -0.24]} armR={[-1.15, -0.24]} head={[0.16, -0.26 + 0.14 * Math.sin(f / 7), -0.05 * Math.sin(f / 5)]} hold={<Pad color="#FFC93C" press={press} />} />
+            {f >= OP.per - 2 ? (
+              <group position={[1.06 + 2.4 * (1 - inn) + 0.07 * back, 0, 0.1]} rotation={[0, -0.25, -0.09 * back * (1 - 0.4 * kb)]}>
+                <group scale={0.86}>
+                  <Tower3D seed="op1" color={f >= BAN ? RED : BLUE} />
+                </group>
+                {f >= BAN && !m ? (
+                  <group position={[0, 0.8, 0.5]} scale={0.72 * popSpring(f, 30, BAN)}>
+                    {[PI / 4, -PI / 4].map((r) => (
+                      <mesh key={r} rotation={[0, 0, r]} material={red}>
+                        <boxGeometry args={[1.2, 0.2, 0.16]} />
+                      </mesh>
+                    ))}
+                  </group>
+                ) : null}
               </group>
             ) : null}
-            {!m ? <Confetti3D at={OP.ell - 4} n={70} origin={[0, 1.1, 0.5]} colors={[PINK, "#FFC93C", BLUE, "#ffffff", YES]} /> : null}
+            {f >= GIVE + 2
+              ? [-1.3, -0.92, -0.56].map((x, i) => (
+                  <group key={i} position={[x - 1.6 * (1 - crowd), bounce(f, OP.emp + i * 2, 0.2, 9, 3), 0.55 - 0.3 * Math.abs(i - 1)]} rotation={[0, 0.35, 0]} scale={0.54 - 0.04 * Math.abs(i - 1)}>
+                    <Person3D color={["#C99B6B", "#6FA3E8", "#E0A64A"][i]} wave={f >= OP.emp + i * 2 ? 2.5 + 0.3 * Math.sin(f / 3 + i) : 0.3} />
+                  </group>
+                ))
+              : null}
+            <group position={pen} rotation={[0.35, 0, -0.55 + 1.02 * toR + 0.1 * Math.sin(w)]} scale={0.52}>
+              <Pen3D accent={BLUE} />
+            </group>
+            {f >= OP.fal - 1 && f < OP.no + 2 ? (
+              <group position={[-0.62, 1.42, 0.25]} rotation={[0, 0.2, 0.08]} scale={0.34 * popSpring(f, 30, OP.fal - 1) * (1 - lerp(f, OP.no - 4, OP.no + 2, 0, 1))}>
+                <OkBadge />
+              </group>
+            ) : null}
           </>
         )}
       </Reflect3D>
-      <Glow3D color={PINK} size={5.4} position={[0, 1.2, -1.8]} opacity={0.42 + 0.2 * mv} />
-      {/* luz de la tele, delante de los muñecos */}
-      <pointLight position={[0, 0.9, 3.2]} color={Math.floor(f / 7) % 2 ? "#7CC4FF" : "#FF9ACB"} intensity={3.4} distance={6} />
+      <Nodes />
+      <Glow3D color={f >= BAN && f < GIVE + 8 ? RED : BLUE} size={5.4} position={[0, 1.2, -1.8]} opacity={0.42 + 0.3 * kb + 0.15 * lit} />
     </World3D>
   );
 };
 const Opinion: React.FC<SceneProps> = ({ dur }) => {
   const f = useCurrentFrame();
-  const s = projectCam([0.92, 1.12, 0], opCam(OP.ayu));
-  const j = projectCam([0, 1, 0.4], opCam(OP.jug));
+  const sh = useShake(BAN, 11, 14);
+  const d = projectCam([0, 0.9, 0], opCam(OP.fal));
+  const t = projectCam([1.06, 0.8, 0.5], opCam(BAN));
+  const g = projectCam([-0.95, 0.8, 0.5], opCam(OP.emp));
   return (
-    <AbsoluteFill style={{ background: NIGHT }}>
-      <UhdPhoto dir={IMG} name="salon" dur={dur} zoom={[1.06, 1.2]} par={[-24, 26]} dim={0.16} blur={1.5} tint={PINK} />
+    <AbsoluteFill style={{ background: NIGHT, translate: `${sh.x}px ${sh.y}px` }}>
+      <UhdPhoto dir={IMG_AYER} name="despacho" dur={dur} zoom={[1.06, 1.2]} par={[-24, 26]} dim={0.2} blur={3} tint={BLUE} />
       {vignette(0.7)}
       <OpWorld />
       {capShade(0.62)}
       <Embers n={20} seed="op" size={0.7} speed={0.9} opacity={0.6} palette={EMB} />
-      <Shockwave at={OP.ayu} x={s.x} y={s.y} color="#9CF0BD" max={440} width={20} />
-      <Shockwave at={OP.jug} x={j.x} y={j.y} color={PINK_L} max={820} width={26} />
-      <PixelBurst at={OP.jug} x={j.x} y={j.y} seed="jg" n={34} size={22} colors={["#fff", PINK, "#FFC93C", BLUE]} />
-      <Bar active={4} />
+      <Shockwave at={OP.fal} x={d.x} y={d.y} color="#9CF0BD" max={560} width={22} />
+      <Shockwave at={BAN} x={t.x} y={t.y} color={RED_L} max={640} width={26} />
+      <Sparks at={BAN} x={t.x} y={t.y} seed="bn" n={46} speed={32} colors={["#fff", RED_L, RED]} />
+      <WhiteFlash at={BAN} peak={0.3} dur={6} />
+      <Shockwave at={OP.emp + 2} x={g.x} y={g.y} color={BLUE_L} max={620} width={24} />
+      <Sparks at={OP.emp + 2} x={g.x} y={g.y - 120} seed="gt" n={44} speed={26} colors={["#fff", BLUE_L, GOLD_L, "#9CF0BD"]} />
+      <Bar active={5} />
       <Note />
-      <Pill at={OP.op - 3} size={42} bg={PINK} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 210, rotate: "-2deg" }}>
+      <Pill at={OP.op - 3} size={42} bg={BLUE} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 210, rotate: "-2deg" }}>
         <svg width={38} height={36} viewBox="0 0 38 36">
           <path d="M 6 3 H 32 a 4 4 0 0 1 4 4 V 22 a 4 4 0 0 1 -4 4 H 18 L 9 34 V 26 H 6 a 4 4 0 0 1 -4 -4 V 7 a 4 4 0 0 1 4 -4 Z" fill="#fff" />
-          <path d="M 9 11 H 29 M 9 18 H 23" stroke={PINK} strokeWidth={3.4} strokeLinecap="round" />
+          <path d="M 9 11 H 29 M 9 18 H 23" stroke={BLUE} strokeWidth={3.4} strokeLinecap="round" />
         </svg>
         MI OPINIÓN
       </Pill>
-      <Title text="EL CONTROL PARENTAL" at={OP.con - 2} size={112} top={300} out={OP.per - 1} tone="white" shine={OP.con + 6} />
-      <Title text="AYUDA" at={OP.ayu - 2} size={168} top={404} out={OP.per - 1} tone="green" shine={OP.ayu + 5} />
-      <Title text="PERO LO MEJOR ES" at={OP.per + 2} size={112} top={300} tone="white" shine={OP.mej} />
-      <Title text="JUGAR CON ELLOS" at={OP.jug - 2} size={138} top={404} tone="pink" shine={OP.jug + 6} />
-      {f >= OP.jug ? <Glint at={OP.jug} /> : null}
+      <Title text="EL LÍMITE" at={OP.lim - 2} size={132} top={296} out={OP.per - 1} tone="white" shine={OP.lim + 6} />
+      <Title text="HACE FALTA" at={OP.hac - 2} size={156} top={432} out={OP.per - 1} tone="green" shine={OP.fal + 3} />
+      <Title text="NO DEBEN ESCRIBIRLO" at={OP.no - 1} size={110} top={302} tone="white" shine={OP.esc + 3} />
+      <Title text="LAS EMPRESAS" at={OP.pro - 1} size={156} top={418} tone="red" shine={OP.emp + 4} />
+      {f >= OP.emp ? <Glint at={OP.emp + 2} /> : null}
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 7. CIERRE — la pregunta, con toque en SÍ y en NO
+// 8. CIERRE — la pregunta: con el SÍ se cierra el aro; con el NO se abre y el cerebro sale disparado
 // =====================================================================
-const CI = { rob: W("cierre", "roblox"), te: W("cierre", "te"), com: W("cierre", "comentarios") };
-const TAPS = [CI.rob + 7, CI.rob + 20];
-const ciCam = (f: number): Cam => orbit(keys(f, [0, 130], [-0.14, 0.12], SINE), keys(f, [0, 20, 130], [12.8, 11.8, 11.2]), 2, 936);
+const CI = { lim: W("cierre", "limite"), ia: W("cierre", "ia"), te: W("cierre", "te"), com: W("cierre", "comentarios") };
+const TAPS = [CI.ia + 3, CI.ia + 17];
+const ciCam = (f: number): Cam => orbit(keys(f, [0, 130], [-0.16, 0.14], SINE), keys(f, [0, 20, 130], [13.4, 12.4, 11.8]), 2, 938);
+const CH = 1.5;
 const CiWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const wave = (k: number) => -2.6 + 0.4 * Math.sin(f / 2.8 + k);
-  const tap = TAPS.reduce((k, t) => k + bounce(f, t, 0.16, 6, 2.6), 0);
+  const ring = f < TAPS[1] ? lerp(f, TAPS[0] - 1, TAPS[0] + 4, 0, 1, Easing.in(Easing.quad)) : 1 - lerp(f, TAPS[1], TAPS[1] + 4, 0, 1);
+  const lv = 0.24 + 0.05 * Math.sin(f / 7) + (f >= TAPS[1] ? 0.3 * lerp(f, TAPS[1], TAPS[1] + 6, 0, 1) : 0);
+  const g = Math.max(0, f - TAPS[1] - 2);
+  const fly = f >= TAPS[1] + 2 ? 0.24 * g - 0.0075 * g * g : 0; // sube y vuelve a caer dentro
+  const by = 0.1 + lv * CH + 0.17 + Math.max(0, fly);
+  const tap = TAPS.reduce((k, t) => k + bounce(f, t, 0.12, 6, 2.6), 0);
   return (
-    <World3D {...ciCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.45} sun={[2, 6, 6]} bloom={0.7}>
-      <Reflect3D y={0} strength={0.15} size={18} color="#08040c">
-        {() => (
+    <World3D {...ciCam(f)} warm={WARM} cool={COOL} env={0.6} sunK={1.5} sun={[2, 6, 6]} bloom={0.7}>
+      <Reflect3D y={0} strength={0.15} size={18} color="#03060f">
+        {(m) => (
           <>
-            <Pedestal3D h={0.26} r={0.6} color={PINK} body={BODY} />
-            <group position={[0, 0.98 + 0.04 * Math.sin(f / 9) + tap, 0]} rotation={[0, 0.5 * Math.sin(f / 16), 0]} scale={popSpring(f, 30, 2)}>
-              <BrandLogo3D slug="roblox" size={1.16} depth={0.32} color={LOGO_W} metal={0.12} rough={0.3} />
+            <group position={[0, by, 0]} rotation={[0.1, f / 18, 0]} scale={0.5}>
+              <Brain3D glow={0.55} heat={f >= TAPS[0] && f < TAPS[1] ? 0.5 : 0} />
             </group>
-            <group position={[-1.22, tap, 0.2]} rotation={[0, 0.3, 0]} scale={0.7}>
-              <BlockBuddy3D shirt={TOY[1]} hair="#2A1A12" armL={[wave(0), 0.24]} armR={[-0.2, 0.12]} head={[0, 0.16 * Math.sin(f / 7), 0]} />
+            <Gauge3D level={lv} h={CH} r={0.55} color={BLUE} light={BLUE_XL} limit={0.84} ring={ring} ringGlow={0.6} open />
+            {ring > 0.5 && !m ? (
+              <group position={[0, 0.1 + 0.84 * CH, 0.55 * 1.2 + 0.1]} scale={0.84}>
+                <LimitSign />
+              </group>
+            ) : null}
+            <group position={[-1.2, 0.62 + 0.03 * Math.sin(f / 9) + tap, 0.2]} rotation={[0, 0.3 + 0.3 * Math.sin(f / 16), 0]} scale={popSpring(f, 30, 2)}>
+              <OpenAi size={0.86} depth={0.24} />
             </group>
-            <group position={[1.22, tap, 0.2]} rotation={[0, -0.3, 0]} scale={0.52}>
-              <BlockBuddy3D shirt={TOY[0]} pants="#1F6F8B" cap="#8B5CF6" armR={[wave(1), 0.24]} armL={[-0.2, 0.12]} head={[0, -0.16 * Math.sin(f / 6), 0]} />
+            <group position={[1.2, tap, 0.2]} rotation={[0, -0.35, 0]} scale={0.6 * popSpring(f, 30, 5)}>
+              <Person3D color="#C99B6B" wave={2.5 + 0.35 * Math.sin(f / 2.8)} />
             </group>
           </>
         )}
       </Reflect3D>
-      <Floaters />
-      <Glow3D color={PINK} size={5} position={[0, 1, -1.6]} opacity={0.5} />
+      <Nodes />
+      <Glow3D color={ring > 0.5 ? RED : BLUE} size={5} position={[0, 1, -1.6]} opacity={0.5} />
     </World3D>
   );
 };
@@ -843,17 +933,17 @@ const Cierre: React.FC<SceneProps> = ({ dur }) => {
   ];
   return (
     <AbsoluteFill style={{ background: NIGHT }}>
-      <UhdPhoto dir={IMG} name="ciudad" dur={dur} zoom={[1.26, 1.1]} par={[26, -28]} dim={0.16} blur={2} tint={PINK} />
+      <UhdPhoto dir={IMG} name="laboratorio" dur={dur} zoom={[1.24, 1.1]} par={[26, -28]} dim={0.14} blur={2} tint={BLUE} />
       {vignette(0.68)}
       <CiWorld />
       {capShade(0.62)}
       <Embers n={18} seed="ci" size={0.7} speed={0.9} opacity={0.6} palette={EMB} />
-      <Bar active={5} />
+      <Bar active={6} />
       <Note />
-      <Title text="¿LES DEJARÍAS JUGAR" at={1} size={114} top={222} tone="white" shine={12} />
-      <Title text="A ROBLOX?" at={CI.rob - 2} size={176} top={336} tone="pink" shine={CI.rob + 6} />
+      <Title text="¿LE PONDRÍAS UN" at={1} size={130} top={214} tone="white" shine={12} />
+      <Title text="LÍMITE A LA IA?" at={CI.lim - 2} size={156} top={350} tone="red" shine={CI.ia + 4} />
       {B.map((p, i) => (
-        <div key={p.t} style={{ position: "absolute", left: bx[i] - 200, width: 400, top: tapY - 56, height: 112, borderRadius: 28, background: `linear-gradient(180deg, ${p.l}, ${p.c} 45%)`, color: "#fff", border: "4px solid rgba(255,255,255,0.65)", fontFamily: FONT_HEAD, fontSize: 84, lineHeight: "102px", textAlign: "center", scale: String(popSpring(f, fps, 12 + i * 4) * press(TAPS[i])), textShadow: "0 3px 8px rgba(0,0,0,0.45)", boxShadow: `0 10px 0 ${C.ink}, 0 0 ${f >= TAPS[i] && f < TAPS[i] + 14 ? 70 : 26}px ${p.c}` }}>
+        <div key={p.t} style={{ position: "absolute", left: bx[i] - 200, width: 400, top: tapY - 56, height: 112, borderRadius: 28, background: `linear-gradient(180deg, ${p.l}, ${p.c} 45%)`, color: "#fff", border: "4px solid rgba(255,255,255,0.65)", fontFamily: FONT_HEAD, fontSize: 84, lineHeight: "102px", textAlign: "center", scale: String(popSpring(f, fps, 10 + i * 4) * press(TAPS[i])), textShadow: "0 3px 8px rgba(0,0,0,0.45)", boxShadow: `0 10px 0 ${C.ink}, 0 0 ${f >= TAPS[i] && f < TAPS[i] + 14 ? 70 : 26}px ${p.c}` }}>
           {p.t}
         </div>
       ))}
@@ -871,15 +961,15 @@ const Cierre: React.FC<SceneProps> = ({ dur }) => {
         const x = [130, 930, 250, 820][k];
         return (
           <div key={k} style={{ position: "absolute", left: x - 45, top: 1080 - p * 480, opacity: 1 - p, rotate: `${Math.sin(f / 6 + k) * 10}deg`, scale: "0.8" }}>
-            <CommentBubble w={110} color={PINK} />
+            <CommentBubble w={110} color={BLUE} />
           </div>
         );
       })}
-      <Tag at={CI.te - 2} top={1128} size={80} color="#2a0618" bg={`linear-gradient(180deg, ${PINK_XL}, ${PINK_L} 60%, ${PINK})`}>
+      <Tag at={CI.te - 2} top={1128} size={80} color="#041433" bg={`linear-gradient(180deg, ${BLUE_XL}, ${BLUE_L} 60%, ${BLUE})`}>
         TE LEO EN COMENTARIOS
       </Tag>
       <div style={{ position: "absolute", left: 40, right: 40, top: 1246, textAlign: "center", whiteSpace: "nowrap", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 22, lineHeight: 1.3, color: "#fff", opacity: lerp(f, 6, 16, 0, 0.85), textShadow: "0 2px 6px #000" }}>
-        Fuentes: FTC · Fiscalía de Utah · TechCrunch · The Hill · ABC7 · Roblox
+        Fuentes: Sam Altman (X) · TechCrunch · SiliconANGLE · TheWrap · Expansión
       </div>
     </AbsoluteFill>
   );
@@ -888,59 +978,53 @@ const Cierre: React.FC<SceneProps> = ({ dur }) => {
 // =====================================================================
 // MINIATURA (portada 1080×1920; zona clave y 240-1680)
 // =====================================================================
-const thumbBricks: [number, number, number, string, number, number][] = [
-  [-1.35, 0.35, 1.3, TOY[1], 0.42, 0.5],
-  [-0.75, 0.16, 1.7, TOY[2], 0.4, 1.4],
-  [1.45, 1.3, 0.8, TOY[2], 0.4, 2.2],
-  [1.35, 2.15, -0.6, TOY[0], 0.5, 0.9],
-  [0.15, 0.62, 1.7, TOY[0], 0.34, 2.9],
-  [1.3, 0.24, 1.6, TOY[1], 0.36, 0.2],
-  [-1.62, 1.35, -0.4, TOY[3], 0.4, 3.4],
-];
 const ThumbWorld: React.FC = () => (
-  <World3D {...orbit(-0.1, 9, 1.9, 1010)} warm={WARM} cool={COOL} env={0.66} sunK={1.65} sun={[2.5, 6, 6]} bloom={0.75}>
-    <Reflect3D y={0} strength={0.16} size={24} color="#08040c">
-      {() => (
+  <World3D {...orbit(-0.06, 9.3, 1.9, 1030, 0.02)} warm={WARM} cool={COOL} env={0.66} sunK={1.65} sun={[2.5, 6, 6]} bloom={0.8}>
+    <Reflect3D y={0} strength={0.17} size={24} color="#03060f">
+      {(m) => (
         <>
-          <group position={[-0.34, 1.08, -0.5]} rotation={[0, 0.26, -0.06]}>
-            <BrandLogo3D slug="roblox" size={1.7} depth={0.48} color={LOGO_W} metal={0.12} rough={0.3} />
+          <group position={[-0.8, 0, 0.3]}>
+            <Pedestal3D h={0.26} r={0.52} color={BLUE} body={BODY} />
           </group>
-          <group position={[0.6, 0, 0.9]} scale={0.95}>
-            <GavelBlock3D />
+          <group position={[-0.8, 0.98, 0.3]} rotation={[0, 0.3, -0.04]}>
+            <OpenAi size={1.24} depth={0.36} />
           </group>
-          <group position={[0.6 + 2 * 0.95, 0.77 * 0.95, 0.9]} rotation={[0, PI, 0]} scale={0.95}>
-            <group rotation={[0, 0, 0.2]}>
-              <Gavel3D />
+          <group position={[0.67, 0, 0]}>
+            <group position={[0, brainY(0.33, 1.95), 0]} rotation={[0.12, -0.55, 0.04]} scale={0.66}>
+              <Brain3D glow={1.1} heat={0} />
             </group>
+            <Gauge3D level={0.33} h={1.95} r={0.66} color="#2E86FF" light={BLUE_XL} limit={LIM} ring={1} ringGlow={1} />
+            {!m ? (
+              <group position={[0, 0.14 + LIM * 1.95, 0.93]} scale={1.12}>
+                <LimitSign />
+              </group>
+            ) : null}
           </group>
-          {thumbBricks.map(([x, y, z, c, s, r], i) => (
-            <group key={i} position={[x, y, z]} rotation={[r, r * 1.7, r * 0.6]} scale={s}>
-              <Brick3D w={0.9} h={0.34} d={0.46} color={c} />
-            </group>
-          ))}
         </>
       )}
     </Reflect3D>
-    <Glow3D color={PINK} size={6} position={[-0.2, 1.5, -1.6]} opacity={0.6} />
+    <Nodes />
+    <Glow3D color={RED} size={4.6} position={[0.7, 1.4, -1.4]} opacity={0.6} />
+    <Glow3D color={BLUE} size={4.6} position={[-0.9, 1.1, -1.4]} opacity={0.6} />
   </World3D>
 );
 export const Thumbnail: React.FC = () => (
   <AbsoluteFill style={{ background: NIGHT }}>
-    <UhdPhoto dir={IMG} name="ciudad" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0} blur={0} tint={PINK} />
+    <UhdPhoto dir={IMG} name="laboratorio" dur={1} zoom={[1.14, 1.14]} par={[0, 0]} dim={0} blur={0} tint={BLUE} />
     {vignette(0.6)}
     <ThumbWorld />
-    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(14,4,16,0) 54%, rgba(14,4,16,0.86) 65%, rgba(14,4,16,0.94) 100%)" }} />
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(3,7,20,0) 54%, rgba(3,7,20,0.86) 65%, rgba(3,7,20,0.94) 100%)" }} />
     <div style={{ position: "absolute", left: 80, top: 244, display: "flex" }}>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1096, display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <MetalText text="EE. UU. DEMANDA" size={158} top="#FFFFFF" mid="#FDEEF6" bot="#DDB2C9" shineAt={-100} glow={PINK} />
-      <div style={{ marginTop: -26 }}>
-        <MetalText text="A ROBLOX" size={236} top="#FFF5FA" mid="#FF9ACB" bot="#FF2E88" shineAt={-100} glow={PINK} />
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1082, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <MetalText text="OPENAI PIDE" size={196} top="#FFFFFF" mid="#EAF2FF" bot="#A9BEDD" shineAt={-100} glow={BLUE} />
+      <div style={{ marginTop: 2 }}>
+        <MetalText text="UN LÍMITE" size={228} top="#FFF1EF" mid="#FF9C93" bot="#F0302B" shineAt={-100} glow={RED} />
       </div>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1536, display: "flex", justifyContent: "center" }}>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 92, lineHeight: 1.14, color: "#2a0618", background: `linear-gradient(180deg, ${PINK_XL}, ${PINK_L} 55%, ${PINK})`, padding: "0 32px 5px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 60px ${PINK}aa`, whiteSpace: "nowrap" }}>POR LA SEGURIDAD INFANTIL</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1566, display: "flex", justifyContent: "center" }}>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 80, lineHeight: 1.14, color: "#041433", background: `linear-gradient(180deg, ${BLUE_XL}, ${BLUE_L} 55%, ${BLUE})`, padding: "0 30px 5px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 60px ${BLUE}aa`, whiteSpace: "nowrap" }}>A LO LISTA QUE PUEDE SER LA IA</div>
     </div>
     <AiImageNote top={1690} text="FONDO GENERADO CON IA" />
   </AbsoluteFill>
@@ -948,21 +1032,23 @@ export const Thumbnail: React.FC = () => (
 
 export const SCENES: SceneDef[] = [
   { key: "hook", firstSeg: "hook", C: Hook },
-  { key: "lema", firstSeg: "lema", C: LemaScene, Enter: bricksIn, overlap: TEAR, sfx: null },
-  { key: "chats", firstSeg: "chats", C: Chats, Enter: portalIn, overlap: TEAR, sfx: null },
-  { key: "respuesta", firstSeg: "respuesta", C: Respuesta, Enter: scanIn, overlap: TEAR, sfx: null },
-  { key: "util", firstSeg: "util", C: Util, Enter: pixelIn, overlap: TEAR, sfx: null },
+  { key: "lema", firstSeg: "lema", C: LemaScene, Enter: levelIn, overlap: TEAR, sfx: null },
+  { key: "aviso", firstSeg: "aviso", C: Aviso, Enter: portalIn, overlap: TEAR, sfx: null },
+  { key: "agencia", firstSeg: "agencia", C: Agencia, Enter: scanIn, overlap: TEAR, sfx: null },
+  { key: "freno", firstSeg: "freno", C: Freno, Enter: tapeIn, overlap: TEAR, sfx: null },
+  { key: "util", firstSeg: "util", C: Util, Enter: glitchIn, overlap: TEAR, sfx: null },
   { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: curtainIn, overlap: TEAR, sfx: null },
-  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: bricksBack, overlap: TEAR, sfx: null },
+  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: levelBack, overlap: TEAR, sfx: null },
 ];
 
 const CUTS: [string, string, number][] = [
-  ["lema", TRANS_SFX.bricks, 0.46],
-  ["chats", TRANS_SFX.portal, 0.5],
-  ["respuesta", TRANS_SFX.scan, 0.44],
-  ["util", TRANS_SFX.pixel, 0.46],
+  ["lema", TRANS_SFX.level, 0.5],
+  ["aviso", TRANS_SFX.portal, 0.5],
+  ["agencia", TRANS_SFX.scan, 0.44],
+  ["freno", TRANS_SFX.tape, 0.46],
+  ["util", TRANS_SFX.glitch, 0.42],
   ["opinion", TRANS_SFX.curtain, 0.5],
-  ["cierre", TRANS_SFX.bricks, 0.46],
+  ["cierre", TRANS_SFX.level, 0.5],
 ];
 export const SfxCues: React.FC = () => {
   const g = (id: string, f: number) => (id === "hook" ? 0 : sceneF(id)) + f;
@@ -972,71 +1058,64 @@ export const SfxCues: React.FC = () => {
       {CUTS.map(([id, src, v]) => (
         <Sfx key={id} at={sceneF(id) - 1} src={src} volume={v} />
       ))}
-      {/* el muro de ladrillos: encaja y salta */}
-      {["lema", "cierre"].map((id) => (
-        <React.Fragment key={id}>
-          {cue(id, 2, "snap", 0.34)}
-          {cue(id, 5, "lock", 0.42)}
-        </React.Fragment>
-      ))}
-      {/* gancho: dos golpes de mazo y el escudo que se da la vuelta */}
+      {/* el nivel de luz llega arriba */}
+      {["lema", "cierre"].map((id) => cue(id, 4, "shimmer", 0.3))}
+      {/* gancho: el aro se cierra y el cerebro choca */}
       {cue("hook", 0, "boom", 0.4)}
-      {cue("hook", HIT1 - 7, "whoosh_down", 0.32)}
-      {cue("hook", HIT1, "stamp", 0.5)}
-      {cue("hook", HIT1, "impact", 0.36)}
-      {cue("hook", HIT1 + 5, "pop", 0.26)}
-      {cue("hook", HIT2, "stamp", 0.52)}
-      {cue("hook", HIT2, "impact", 0.46)}
-      {cue("hook", PAN + 1, "whoosh", 0.34)}
-      {cue("hook", HK.acu + 2, "shimmer", 0.24)}
-      {cue("hook", FLIP - 1, "whoosh", 0.3)}
-      {cue("hook", FLIP + 4, "glitch", 0.3)}
-      {cue("hook", HK.pad, "pop", 0.32)}
-      {cue("hook", HK.pad + 4, "pop", 0.28)}
-      {cue("hook", HK.seg - 5, "stamp", 0.26)}
+      {cue("hook", 1, "glitch", 0.3)}
+      {cue("hook", 8, "pop", 0.26)}
+      {cue("hook", HIT1 - 6, "whoosh_down", 0.34)}
+      {cue("hook", HIT1, "lock", 0.5)}
+      {cue("hook", HIT1, "impact", 0.44)}
+      {cue("hook", HIT2 - 7, "whoosh", 0.32)}
+      {cue("hook", HIT2, "impact", 0.5)}
+      {cue("hook", HIT2, "stamp", 0.36)}
+      {cue("hook", HK.pue, "pop", 0.3)}
       {/* lema */}
       {cue("lema", LM.menos - 1, "stamp", 0.44)}
       {cue("lema", LM.min, "ding", 0.26)}
-      {/* chats: choques contra el muro y saltos */}
-      {cue("chats", 5, "snap", 0.24)}
-      {cue("chats", 12, "snap", 0.24)}
-      {cue("chats", 19, "lock", 0.28)}
-      {cue("chats", 30, "stamp", 0.34)}
-      {STOPS.map((t) => cue("chats", t, "tick", 0.36))}
-      {JUMPS.map((j) => cue("chats", j.at, "whoosh", 0.3))}
-      {JUMPS.map((j) => cue("chats", j.at + j.T, "pop", 0.38))}
-      {cue("chats", CH.fil - 1, "impact", 0.3)}
-      {cue("chats", CH.con, "lock", 0.44)}
-      {/* respuesta: el logo aparta la demanda; escaneo y visto bueno */}
-      {cue("respuesta", 12, "tick", 0.26)}
-      {cue("respuesta", RE.rec + 1, "impact", 0.46)}
-      {cue("respuesta", RE.rec + 3, "whoosh", 0.32)}
-      {cue("respuesta", RP + 1, "whoosh", 0.3)}
-      {cue("respuesta", RE.ver - 3, "scan", 0.34)}
-      {cue("respuesta", OKAY, "ding", 0.36)}
-      {cue("respuesta", RE.cha - 3, "pop", 0.36)}
-      {/* útil: la cadena y los tres límites */}
+      {/* aviso */}
+      {cue("aviso", 6, "pop", 0.28)}
+      {cue("aviso", 31, "stamp", 0.36)}
+      {cue("aviso", PASS - 9, "riser", 0.2)}
+      {cue("aviso", PASS, "impact", 0.42)}
+      {cue("aviso", AV.per, "pop", 0.32)}
+      {cue("aviso", CARD + 1, "pop", 0.3)}
+      {/* agencia */}
+      {cue("agencia", 3, "whoosh", 0.28)}
+      {cue("agencia", AG.fed, "impact", 0.4)}
+      {cue("agencia", AG.fed + 1, "shimmer", 0.28)}
+      {cue("agencia", AP + 1, "whoosh", 0.32)}
+      {STOPS.map((t) => cue("agencia", t, "ding", 0.3))}
+      {STOPS.map((t) => cue("agencia", t - 6, "scan", 0.2))}
+      {/* freno */}
+      {cue("freno", 6, "riser", 0.2)}
+      {cue("freno", FR.baj, "whoosh_down", 0.42)}
+      {cue("freno", FR.baj + 2, "impact", 0.36)}
+      {[5, 10, 16].map((k) => cue("freno", FR.baj + k, "tick", 0.3))}
+      {cue("freno", FR.seg, "lock", 0.46)}
+      {/* útil */}
       {cue("util", 2, "pop", 0.3)}
-      {cue("util", UT.vin + 1, "stamp", 0.26)}
-      {[13, 9, 5].map((k) => cue("util", UT.hij - k, "tick", 0.3))}
-      {cue("util", UT.hij, "lock", 0.52)}
+      {cue("util", UT.tu, "pop", 0.26)}
+      {cue("util", UT.no, "ding", 0.42)}
       {cue("util", UP + 1, "whoosh", 0.32)}
-      {cue("util", UT.tie - 2, "pop", 0.36)}
-      {cue("util", UT.gas - 1, "cash", 0.34)}
-      {cue("util", UT.jue - 6, "pop", 0.34)}
-      {cue("util", UT.jue + 5, "lock", 0.4)}
+      {cue("util", UT.pro, "stamp", 0.42)}
+      {cue("util", UT.ley, "stamp", 0.42)}
+      {cue("util", UT.con + 5, "pop", 0.36)}
       {/* opinión */}
       {cue("opinion", OP.op - 2, "pop", 0.28)}
-      {cue("opinion", OP.con - 2, "shimmer", 0.26)}
-      {cue("opinion", OP.ayu, "ding", 0.3)}
-      {cue("opinion", OP.per + 3, "whoosh", 0.3)}
-      {cue("opinion", OP.jug, "impact", 0.38)}
-      {cue("opinion", OP.jug, "crown", 0.28)}
-      {cue("opinion", OP.ell - 4, "pop", 0.36)}
+      {[4, 14, 24].map((k) => cue("opinion", OP.op + k, "tick", 0.2))}
+      {cue("opinion", OP.fal, "ding", 0.32)}
+      {cue("opinion", OP.per, "whoosh", 0.3)}
+      {cue("opinion", BAN, "impact", 0.46)}
+      {cue("opinion", GIVE + 1, "whoosh", 0.28)}
+      {cue("opinion", OP.emp + 2, "crown", 0.3)}
+      {cue("opinion", OP.emp + 2, "pop", 0.32)}
       {/* cierre */}
       {cue("cierre", 13, "pop", 0.26)}
-      {cue("cierre", CI.rob, "stamp", 0.32)}
       {TAPS.map((t) => cue("cierre", t, "pop", 0.42))}
+      {cue("cierre", TAPS[0] + 4, "lock", 0.4)}
+      {cue("cierre", TAPS[1] + 2, "whoosh", 0.3)}
       {cue("cierre", CI.te - 2, "impact", 0.36)}
       {cue("cierre", CI.com, "pop", 0.4)}
     </>

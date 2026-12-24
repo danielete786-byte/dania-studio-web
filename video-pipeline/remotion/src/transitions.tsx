@@ -12,6 +12,7 @@
  *   IA, software, chips, ciberseguridad        "glitch"  deriva a la dcha / izda            Glitchy (texto), TargetMark  glitch
  *   Bolsa, dinero, resultados, despidos        "bars"    velas que suben / caen (crisis)     ArrowMark ▼▲, CircleMark    bars
  *   Bloques, construcción, juguetes             "bricks"  un muro de ladrillos de juguete que se levanta y salta  BrickBurst3D (blocks3d)  snap
+ *   Límites, medidores, subidas de nivel        "level"   un nivel de luz líquida que llena la pantalla de abajo arriba / de arriba abajo  Gauge3D (limit3d)  whoosh
  *   Videojuegos, consolas, lanzamientos        "pixel"   píxeles desde la izda / dcha        PixelBurst, TargetMark       blip
  *   Filtraciones, rumores, informes, leyes     "scan"    escáner de arriba / de abajo        CircleMark                   scan
  *   Cine, series, cámaras, móviles             "iris"    diafragma gira a un lado / otro     CircleMark                   shutter
@@ -30,9 +31,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -496,7 +497,52 @@ const BricksEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
     </AbsoluteFill>
   );
 };
-const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter };
+// ---------------------------------------------------------------- nivel: luz líquida que llena la pantalla y sigue de largo
+const LEVEL_FULL = 6; // fotograma en que lo tapa todo (ahí entra la escena nueva)
+const LevelEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("lvl");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const a = interpolate(f, [-1, LEVEL_FULL - 1], [-0.06, 1.1], { ...clamp, easing: Easing.bezier(0.35, 0, 0.5, 1) }); // borde delantero
+  const b = interpolate(f, [LEVEL_FULL, DONE], [-0.08, 1.1], { ...clamp, easing: Easing.bezier(0.5, 0, 0.9, 0.6) }); // borde trasero
+  const edge = (k: number, ph: number, amp: number) =>
+    Array.from({ length: 19 }, (_, i) => {
+      const x = (i / 18) * W;
+      return `${x.toFixed(0)} ${(H * (1 - k) + amp * Math.sin(x / 130 + f * 1.1 + ph) + amp * 0.5 * Math.sin(x / 61 - f * 1.6 + ph)).toFixed(1)}`;
+    });
+  const front = edge(a, 0, 30);
+  const back = edge(b, 2, 34);
+  const body = `M ${front.join(" L ")} L ${[...back].reverse().join(" L ")} Z`;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ visibility: f >= LEVEL_FULL ? "visible" : "hidden", scale: String(lerp(f, LEVEL_FULL, DONE, 1.06, 1)) }}>{children}</AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", overflow: "visible", transform: dir === -1 ? "scaleY(-1)" : undefined }}>
+        <defs>
+          <linearGradient id={`${id}g`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={light} />
+            <stop offset="0.16" stopColor={color} />
+            <stop offset="0.7" stopColor={color} />
+            <stop offset="1" stopColor="#04102E" />
+          </linearGradient>
+          <filter id={`${id}b`} filterUnits="userSpaceOnUse" x={-100} y={-200} width={W + 200} height={H + 400}>
+            <feGaussianBlur stdDeviation="24" />
+          </filter>
+        </defs>
+        <path d={body} fill={`url(#${id}g)`} />
+        <path d={`M ${front.join(" L ")}`} fill="none" stroke={light} strokeWidth={46} opacity={0.8} filter={`url(#${id}b)`} />
+        <path d={`M ${front.join(" L ")}`} fill="none" stroke="#fff" strokeWidth={12} />
+        <path d={`M ${back.join(" L ")}`} fill="none" stroke={light} strokeWidth={9} />
+        {Array.from({ length: 26 }, (_, i) => {
+          const q = b + (a - b) * random(`lv${i}k`);
+          const r = 8 + 26 * random(`lv${i}r`);
+          return q > 0.02 && q < 1 ? <circle key={i} cx={random(`lv${i}x`) * W} cy={H * (1 - q) + r} r={r} fill="none" stroke={light} strokeWidth={4} opacity={0.7} /> : null;
+        })}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).
