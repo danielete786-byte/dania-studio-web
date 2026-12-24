@@ -60,6 +60,10 @@
   "handle": "@abc7la",
   "fuente": "enlaces oficiales del canal de YouTube @abc7, ABC7 Los Angeles (con abc7.com en la lista; 23 dic. 2026)"
  },
+ "epicgames": {
+  "handle": "@epicgames",
+  "fuente": "enlaces oficiales del canal de YouTube de Epic Games (youtube.com/@EpicGamesStore, ficha «Acerca de»), comprobado el 24-12-2026"
+ },
  "_no_mencionar": {
   "thehill": "sin comprobar: thehill.com no se pudo abrir desde aquí (13 dic. 2026)",
   "time": "sin comprobar: time.com no se pudo abrir desde aquí (13 dic. 2026)",
@@ -129,6 +133,7 @@
   "notebookcheck": "sin comprobar: notebookcheck.net no está entre los sitios a los que llega este entorno (21 dic. 2026)",
   "gamereactor": "sin comprobar: gamereactor.eu no está entre los sitios a los que llega este entorno (21 dic. 2026)",
   "cnbc": "la ficha de su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (23 dic. 2026)",
-  "nbcnews": "la ficha de su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (23 dic. 2026)"
+  "nbcnews": "la ficha de su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (23 dic. 2026)",
+  "sabotagestudio": "la ficha de su canal oficial de YouTube no publica enlaces (24 dic. 2026)"
  }
 }

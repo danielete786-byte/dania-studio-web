@@ -1,0 +1,35 @@
+{
+ "display": [
+  { "spoken": "Épic", "display": "Epic" },
+  { "spoken": "Si of Stars", "display": "Sea of Stars" },
+  { "spoken": "Pe Ce", "display": "PC" },
+  { "spoken": "las cinco de la tarde", "display": "las 17:00" },
+  { "spoken": "treinta y cinco", "display": "35" },
+  { "spoken": "dos mil veintitrés", "display": "2023" }
+ ],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "premio": "drop",
+  "edicion": "groove",
+  "util": "groove",
+  "otro": "tension",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "mar": "a perfectly calm night sea reflecting thousands of bright stars like a mirror, huge glowing full moon low on the horizon, milky way across a deep blue and violet sky, soft glowing waves on a dark sandy beach in the foreground, a few warm golden glints, magical cinematic wide shot, photorealistic, ultra detailed, no people, no boats, no text, no logos",
+  "arbol": "a cozy living room at night on christmas eve, tall decorated christmas tree with warm golden lights on one side, a wooden computer desk with a blank glowing monitor and a keyboard, wrapped presents with ribbons on the floor, snow behind the window, soft pink light, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "templo": "an ancient stone sanctuary on a cliff above a starry sea at night, long stone stairs leading to a round altar platform, glowing solar eclipse with a golden ring in the sky, warm golden light and deep blue shadows, floating dust, epic cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos"
+ },
+ "segments": [
+  { "id": "hook", "tempo": 1.07, "gap": 0.16, "text": "Épic regala Si of Stars: gratis en Pe Ce, solo hasta Navidad a las cinco de la tarde." },
+  { "id": "lema", "tempo": 1.0, "gap": 0.16, "text": "Te lo cuento en menos de un minuto." },
+  { "id": "premio", "tempo": 1.06, "gap": 0.16, "text": "Cuesta unos treinta y cinco euros y ganó el premio al mejor independiente de dos mil veintitrés." },
+  { "id": "edicion", "tempo": 1.05, "gap": 0.16, "text": "Es una aventura de rol, y te llevas la edición completa, con su expansión." },
+  { "id": "util", "tempo": 1.06, "gap": 0.16, "text": "Lo útil: pulsa obtener en la tienda de Épic y se queda en tu cuenta, aunque no lo instales." },
+  { "id": "otro", "tempo": 1.04, "gap": 0.16, "text": "¿Llegas tarde? A esa misma hora regalan otro." },
+  { "id": "opinion", "tempo": 1.06, "gap": 0.16, "text": "Mi opinión: es el mejor regalo de Épic estas fiestas, al menos hasta ahora." },
+  { "id": "cierre", "tempo": 1.04, "gap": 0.0, "text": "¿Lo has pedido ya? Te leo en comentarios." }
+ ]
+}

@@ -21,6 +21,7 @@
  *     cosas                                              de arriba abajo, capa a capa
  *   Cualquiera (tras el cronómetro del lema)    "portal"  se atraviesa un aro de luz (PORTAL)   Shockwave                    warp
  *   Polémicas, prohibiciones, retrasos          "tape"    cinta de obra que barre a dcha / izda  CircleMark                   barrier
+ *   Regalos, juegos gratis, Navidad, ofertas    "wrap"    papel de regalo con lazo que se abre       StarBurst3D                  whoosh
  *   Opinión, debates, galas, comparativas       "curtain" telón que se cierra y se abre          CircleMark                   whoosh
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
@@ -31,9 +32,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -542,7 +543,109 @@ const LevelEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
     </AbsoluteFill>
   );
 };
-const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter };
+// ---------------------------------------------------------------- regalo: el papel envuelve la escena, se ata el lazo y se abre de golpe
+const WRAP_SHUT = 5; // fotograma en que el papel lo tapa todo (ahí entra la escena nueva)
+const WRAP_Y = 800; // altura del lazo
+const starPts = (cx: number, cy: number, r: number, rot = 0) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + rot + (i * Math.PI) / 5;
+    const q = i % 2 ? r * 0.42 : r;
+    return `${(cx + Math.cos(a) * q).toFixed(1)},${(cy + Math.sin(a) * q).toFixed(1)}`;
+  }).join(" ");
+const WrapEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("wrp");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const c = interpolate(f, [-1, 4], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0.5, 0.4, 1) }); // las dos hojas se juntan
+  const tie = interpolate(f, [2, 5], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) }); // la cinta cruza
+  const bow = interpolate(f, [3, 6], [0, 1], { ...clamp, easing: Easing.out(Easing.back(2.2)) });
+  const o = interpolate(f, [WRAP_SHUT + 1, DONE], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) }); // se abre
+  const art = (
+    <>
+      <rect x={-200} y={-200} width={W + 400} height={H + 400} fill={color} />
+      <rect x={-200} y={-200} width={W + 400} height={H + 400} fill={`url(#${id}p)`} />
+      <rect x={-200} y={-200} width={W + 400} height={H + 400} fill={`url(#${id}s)`} />
+    </>
+  );
+  const ribbon = (
+    <>
+      <rect x={W / 2 - 64} y={-200} width={128} height={(H + 400) * tie} fill={`url(#${id}v)`} />
+      <rect x={-200} y={WRAP_Y - 64} width={(W + 400) * tie} height={128} fill={`url(#${id}h)`} />
+    </>
+  );
+  const split = W / 2 + 40;
+  const half = (side: 1 | -1) => (
+    <g key={side} transform={`translate(${(-side * (1 - c) * split).toFixed(1)} 0)`}>
+      <g clipPath={`url(#${id}${side === 1 ? "l" : "r"})`}>{art}</g>
+    </g>
+  );
+  const part = (top: boolean) => {
+    const k = top ? -1 : 1;
+    return (
+      <g key={String(top)} transform={`translate(${(dir * 60 * o * k).toFixed(1)} ${(k * o * (top ? WRAP_Y + 260 : H - WRAP_Y + 260)).toFixed(1)}) rotate(${(dir * k * 7 * o).toFixed(2)} ${W / 2} ${WRAP_Y})`}>
+        <g clipPath={`url(#${id}${top ? "t" : "b"})`}>
+          {art}
+          {ribbon}
+        </g>
+        <rect x={-200} y={top ? WRAP_Y - 7 : WRAP_Y - 1} width={W + 400} height={8} fill="#fff" opacity={0.8 * Math.min(1, o * 6)} />
+      </g>
+    );
+  };
+  const loop = "M 0 0 C -50 -150 -250 -190 -286 -76 C -312 26 -150 66 0 0 Z";
+  const open = f > WRAP_SHUT;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ visibility: f >= WRAP_SHUT ? "visible" : "hidden", scale: String(lerp(f, WRAP_SHUT, DONE, 1.08, 1)) }}>{children}</AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", overflow: "visible" }}>
+        <defs>
+          <pattern id={`${id}p`} width={180} height={180} patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+            <polygon points={starPts(45, 48, 25, 0.2)} fill={light} opacity={0.75} />
+            <polygon points={starPts(136, 134, 17, -0.3)} fill="#FFE08A" opacity={0.85} />
+            <circle cx={136} cy={42} r={6} fill="#fff" opacity={0.65} />
+            <circle cx={44} cy={136} r={6} fill="#fff" opacity={0.65} />
+          </pattern>
+          <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="0.35">
+            <stop offset="0" stopColor="#000" stopOpacity="0.4" />
+            <stop offset="0.36" stopColor="#fff" stopOpacity="0.16" />
+            <stop offset="0.5" stopColor="#000" stopOpacity="0.1" />
+            <stop offset="0.68" stopColor="#fff" stopOpacity="0.14" />
+            <stop offset="1" stopColor="#000" stopOpacity="0.42" />
+          </linearGradient>
+          {["v", "h"].map((q) => (
+            <linearGradient key={q} id={`${id}${q}`} x1="0" y1="0" x2={q === "v" ? 1 : 0} y2={q === "v" ? 0 : 1}>
+              <stop offset="0" stopColor="#B8741A" />
+              <stop offset="0.14" stopColor="#FFE08A" />
+              <stop offset="0.5" stopColor="#F7B733" />
+              <stop offset="0.86" stopColor="#FFE9B0" />
+              <stop offset="1" stopColor="#B8741A" />
+            </linearGradient>
+          ))}
+          <clipPath id={`${id}l`}><rect x={-200} y={-200} width={W / 2 + 201} height={H + 400} /></clipPath>
+          <clipPath id={`${id}r`}><rect x={W / 2 - 1} y={-200} width={W / 2 + 201} height={H + 400} /></clipPath>
+          <clipPath id={`${id}t`}><rect x={-200} y={-200} width={W + 400} height={WRAP_Y + 200} /></clipPath>
+          <clipPath id={`${id}b`}><rect x={-200} y={WRAP_Y} width={W + 400} height={H - WRAP_Y + 200} /></clipPath>
+        </defs>
+        {open ? [part(true), part(false)] : [half(1), half(-1)]}
+        {!open ? ribbon : null}
+        {bow > 0 ? (
+          <g transform={`translate(${(W / 2 - dir * 90 * o).toFixed(1)} ${(WRAP_Y - o * (WRAP_Y + 420)).toFixed(1)}) rotate(${(-dir * 24 * o).toFixed(2)}) scale(${(bow * (1 + 0.5 * o)).toFixed(3)})`} style={{ filter: "drop-shadow(0 14px 18px rgba(0,0,0,0.45))" }}>
+            {[1, -1].map((s) => (
+              <g key={s} transform={`scale(${s} 1)`}>
+                <path d="M -8 20 L -150 236 L -84 226 L -44 286 L 20 40 Z" fill="#E09A22" stroke="#7A4A0C" strokeWidth={5} strokeLinejoin="round" />
+                <path d={loop} fill="#F7B733" stroke="#7A4A0C" strokeWidth={6} />
+                <path d="M -40 -16 C -90 -110 -200 -140 -236 -70 C -250 -10 -140 12 -40 -16 Z" fill="#B8741A" />
+                <path d="M -60 -62 C -110 -136 -200 -152 -244 -112" fill="none" stroke="#FFF3CF" strokeWidth={12} strokeLinecap="round" />
+              </g>
+            ))}
+            <rect x={-46} y={-44} width={92} height={88} rx={24} fill="#FFD56B" stroke="#7A4A0C" strokeWidth={6} />
+          </g>
+        ) : null}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).

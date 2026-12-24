@@ -378,7 +378,7 @@ export const DetourSign3D: React.FC<{ title?: string; sub?: string; w?: number; 
 // REGALO, CORONA, PEANA
 // =====================================================================
 /** Regalo: `open` 0-1 levanta la tapa; dentro hay luz. Lado de la caja = 1.7. */
-export const Gift3D: React.FC<{ open: number; color?: string; ribbon?: string; light?: string }> = ({ open, color = "#D97757", ribbon = "#FFE9CF", light = "#FFD48A" }) => {
+export const Gift3D: React.FC<{ open: number; color?: string; ribbon?: string; light?: string; glow?: number }> = ({ open, color = "#D97757", ribbon = "#FFE9CF", light = "#FFD48A", glow = 1 }) => {
   const S = 1.7;
   const box = useMemo(() => new RoundedBoxGeometry(S, 1.25, S, 3, 0.05), []);
   const lid = useMemo(() => new RoundedBoxGeometry(S + 0.14, 0.32, S + 0.14, 3, 0.06), []);
@@ -405,7 +405,7 @@ export const Gift3D: React.FC<{ open: number; color?: string; ribbon?: string; l
         <>
           <mesh position={[0, 1.27, 0]} rotation={[-PI / 2, 0, 0]}>
             <planeGeometry args={[S - 0.16, S - 0.16]} />
-            <meshBasicMaterial color={new THREE.Color(light).multiplyScalar(1.6)} transparent opacity={o} toneMapped={false} />
+            <meshBasicMaterial color={new THREE.Color(light).multiplyScalar(1.6 * glow)} transparent opacity={o} toneMapped={false} />
           </mesh>
           <mesh position={[0, 2.5, 0]} renderOrder={5}>
             <cylinderGeometry args={[2.0, 0.78, 2.6, 48, 1, true]} />
@@ -414,13 +414,13 @@ export const Gift3D: React.FC<{ open: number; color?: string; ribbon?: string; l
               depthWrite={false}
               side={THREE.DoubleSide}
               blending={THREE.AdditiveBlending}
-              uniforms={{ uC: { value: new THREE.Color(light) }, uA: { value: 0.34 * o } }}
+              uniforms={{ uC: { value: new THREE.Color(light) }, uA: { value: 0.34 * o * glow } }}
               vertexShader="varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }"
               fragmentShader="varying vec2 vU; uniform vec3 uC; uniform float uA; void main(){ float k = pow(1.0 - vU.y, 1.7) * (0.75 + 0.25 * sin(vU.x * 60.0)); gl_FragColor = vec4(uC * k * uA, k * uA); }"
             />
           </mesh>
-          <Glow3D color={light} size={3.6 * o + 0.01} position={[0, 1.7, 0]} opacity={0.6 * o} />
-          <pointLight position={[0, 1.9, 0.4]} color={light} intensity={26 * o} distance={7} decay={2} />
+          <Glow3D color={light} size={3.6 * o + 0.01} position={[0, 1.7, 0]} opacity={0.6 * o * glow} />
+          <pointLight position={[0, 1.9, 0.4]} color={light} intensity={26 * o * glow} distance={7} decay={2} />
         </>
       ) : null}
       <group position={[1.15 * o, 1.36 + 1.05 * Math.sin(Math.min(1, o) * PI * 0.62) - 0.55 * o, -0.75 * o]} rotation={[-0.5 * o, 0.5 * o, -1.15 * o]}>
