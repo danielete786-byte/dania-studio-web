@@ -1,0 +1,29 @@
+{
+ "display": [
+  { "spoken": "uno de enero", "display": "1 de enero" },
+  { "spoken": "Róiters", "display": "Reuters" }
+ ],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "cita": "drop",
+  "china": "oscuro",
+  "util": "groove",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "mesa": "an elegant dark wooden presidential desk seen from the front at night, a thick cream paper document lying in the lower half, blurred warm christmas lights and a tall window with deep blue snowy night behind, soft golden lamp light on the left, large empty dark space in the center, cinematic, photorealistic, ultra detailed, no people, no flags, no text, no logos",
+  "mina": "a vast open pit mine at dusk with terraced red earth walls, glowing red and teal mineral crystals emerging from the rocks in the foreground, dust in the air, deep red sky, dramatic light, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos",
+  "calle": "a christmas shopping street at night seen from the center, bright shop windows with warm light on both sides, strings of golden lights overhead, wet cobblestones reflecting the lights, light snow, blurred background, cinematic, photorealistic, ultra detailed, no people, no text, no signs, no logos"
+ },
+ "segments": [
+  { "id": "hook", "tempo": 1.07, "gap": 0.16, "text": "Trump confirma que firmará la ley que frena los chips de IA para China, y Pekín promete responder." },
+  { "id": "lema", "tempo": 1.0, "gap": 0.16, "text": "Te lo cuento en menos de un minuto." },
+  { "id": "cita", "tempo": 1.05, "gap": 0.16, "text": "Lo dijo en Nochebuena: puede causar muchos problemas, pero la voy a firmar." },
+  { "id": "china", "tempo": 1.06, "gap": 0.16, "text": "Según Róiters, China estudia cortar las tierras raras, clave para móviles y coches eléctricos." },
+  { "id": "util", "tempo": 1.06, "gap": 0.16, "text": "Lo útil: Trump tiene hasta el uno de enero. De momento, nada cambia en las tiendas." },
+  { "id": "opinion", "tempo": 1.07, "gap": 0.16, "text": "Mi opinión: proteger los chips tiene sentido, pero una guerra comercial la pagamos todos." },
+  { "id": "cierre", "tempo": 1.05, "gap": 0.0, "text": "¿Cumplirá China su amenaza? Te leo en comentarios." }
+ ]
+}

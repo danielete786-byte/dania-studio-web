@@ -23,6 +23,8 @@
  *   Polémicas, prohibiciones, retrasos          "tape"    cinta de obra que barre a dcha / izda  CircleMark                   barrier
  *   Regalos, juegos gratis, Navidad, ofertas    "wrap"    papel de regalo con lazo que se abre       StarBurst3D                  whoosh
  *   Opinión, debates, galas, comparativas       "curtain" telón que se cierra y se abre          CircleMark                   whoosh
+ *   Leyes, decretos, acuerdos, contratos        "sign"    una pluma firma y su tinta descubre la escena (dir -1: de dcha a izda)  Shockwave  slash
+ *   Minerales, comercio, atracción/rechazo      "magnet"  los polos N y S se pegan de golpe y se separan (dir -1: S arriba)  Magnet3D (trade3d)  lock
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
@@ -32,9 +34,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -645,7 +647,144 @@ const WrapEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
     </AbsoluteFill>
   );
 };
-const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter };
+// ---------------------------------------------------------------- leyes y acuerdos: una pluma firma de lado a lado y su tinta descubre la escena
+const SIGN_SEGS: [number, number][][] = [
+  [[-170, 1190], [40, 800], [210, 400], [360, 500]],
+  [[360, 500], [500, 610], [230, 1270], [330, 1330]],
+  [[330, 1330], [440, 1400], [560, 610], [690, 660]],
+  [[690, 660], [810, 710], [610, 1250], [730, 1260]],
+  [[730, 1260], [850, 1270], [860, 800], [970, 830]],
+  [[970, 830], [1070, 870], [960, 1110], [1270, 860]],
+];
+const SIGN_D = `M ${SIGN_SEGS[0][0].join(" ")} ${SIGN_SEGS.map((q) => `C ${q[1].join(" ")} ${q[2].join(" ")} ${q[3].join(" ")}`).join(" ")}`;
+/** Puntos de la firma repartidos por longitud: sirve para llevar la pluma por la punta del trazo. */
+const SIGN_PTS = (() => {
+  const pts: [number, number, number][] = [];
+  let L = 0;
+  SIGN_SEGS.forEach((q, i) => {
+    for (let k = i ? 1 : 0; k <= 40; k++) {
+      const t = k / 40;
+      const u = 1 - t;
+      const at = (a: 0 | 1) => u * u * u * q[0][a] + 3 * u * u * t * q[1][a] + 3 * u * t * t * q[2][a] + t * t * t * q[3][a];
+      const [x, y] = [at(0), at(1)];
+      if (pts.length) L += Math.hypot(x - pts[pts.length - 1][0], y - pts[pts.length - 1][1]);
+      pts.push([x, y, L]);
+    }
+  });
+  return pts.map(([x, y, l]) => [x, y, l / L] as [number, number, number]);
+})();
+const signAt = (p: number) => SIGN_PTS.find((q) => q[2] >= p) ?? SIGN_PTS[SIGN_PTS.length - 1];
+const SignEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("sgn");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const p = interpolate(f, [-1, 7], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0.15, 0.55, 1) }); // recorrido de la pluma
+  const w = interpolate(f, [0, 4, 7, DONE - 1], [64, 150, 430, 1960], { ...clamp, easing: Easing.in(Easing.quad) }); // la tinta se extiende
+  const [x, y] = signAt(p);
+  const line = (extra: number, stroke: string, o = 1, filter?: string) => (
+    <path d={SIGN_D} pathLength={1} fill="none" stroke={stroke} strokeWidth={w + extra} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="1 2" strokeDashoffset={1 - p} opacity={o} filter={filter} />
+  );
+  const flip = dir === -1 ? "translate(1080 0) scale(-1 1)" : undefined;
+  return (
+    <AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+        <defs>
+          <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
+            <rect width={W} height={H} fill="#000" />
+            <g transform={flip}>{line(0, "#fff")}</g>
+          </mask>
+          <filter id={`${id}b`} filterUnits="userSpaceOnUse" x={-200} y={-200} width={W + 400} height={H + 400}>
+            <feGaussianBlur stdDeviation="26" />
+          </filter>
+        </defs>
+        <rect width={W} height={H} fill="#02060F" opacity={0.55 * Math.min(1, (f + 1) / 4)} />
+        <g transform={flip}>
+          {line(70, color, 0.95, `url(#${id}b)`)}
+          {line(34, light)}
+          {line(16, "#fff")}
+        </g>
+      </svg>
+      <AbsoluteFill style={{ mask: `url(#${id}m)`, WebkitMask: `url(#${id}m)` }}>{children}</AbsoluteFill>
+      {p < 1 ? (
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", overflow: "visible", filter: "drop-shadow(0 26px 26px rgba(0,0,0,0.6))" }}>
+          <g transform={flip}>
+            <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(38) scale(1.5)`}>
+              <path d="M 0 0 L -26 -74 Q -30 -96 -22 -110 H 22 Q 30 -96 26 -74 Z" fill="#F2C14E" stroke="#6B430A" strokeWidth={4} />
+              <path d="M 0 -6 V -58" stroke="#6B430A" strokeWidth={4} />
+              <circle cx={0} cy={-62} r={7} fill="#6B430A" />
+              <path d="M -24 -108 H 24 L 36 -190 V -470 Q 36 -520 0 -520 Q -36 -520 -36 -470 V -190 Z" fill={color} stroke="#04102E" strokeWidth={5} />
+              <rect x={-37} y={-232} width={74} height={22} fill="#F2C14E" />
+              <rect x={-24} y={-470} width={12} height={236} rx={6} fill="#fff" opacity={0.45} />
+            </g>
+          </g>
+        </svg>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+// ---------------------------------------------------------------- imán: los polos N y S se pegan de golpe, saltan chispas y se separan
+const MAG_SHUT = 4; // fotograma del choque (ahí entra la escena nueva)
+const MagnetEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("mag");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const c = interpolate(f, [-1, MAG_SHUT], [0.08, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+  const o = interpolate(f, [MAG_SHUT + 3, DONE], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+  const hit = f >= MAG_SHUT ? Math.exp(-(f - MAG_SHUT) / 2.2) : 0;
+  const jump = 16 * hit * (f % 2 ? 1 : -1);
+  const half = H / 2;
+  const red = [color, "#5E0A08", light];
+  const steel = ["#2C6BE0", "#08205C", "#BCD6FF"];
+  const plate = (top: boolean) => {
+    const k = top ? -1 : 1;
+    const [main, dark, lit] = top === (dir === 1) ? red : steel;
+    const off = k * ((1 - c) * (half + 90) + o * (half + 120));
+    const n = top ? "t" : "b";
+    return (
+      <g key={n} transform={`translate(${jump.toFixed(1)} ${off.toFixed(1)})`}>
+        <defs>
+          <linearGradient id={`${id}${n}`} x1="0" y1={top ? 0 : 1} x2="0" y2={top ? 1 : 0}>
+            <stop offset="0" stopColor={dark} />
+            <stop offset="0.55" stopColor={main} />
+            <stop offset="1" stopColor={main} />
+          </linearGradient>
+        </defs>
+        <rect x={-60} y={top ? -160 : half} width={W + 120} height={half + 160} fill={`url(#${id}${n})`} />
+        <rect x={-60} y={top ? -160 : half} width={150} height={half + 160} fill={lit} opacity={0.22} />
+        <text x={W / 2} y={top ? half - 210 : half + 640} textAnchor="middle" fontFamily="Anton, sans-serif" fontSize={600} fill="#fff" opacity={0.95}>
+          {top === (dir === 1) ? "N" : "S"}
+        </text>
+        {/* punta de acero */}
+        <rect x={-60} y={top ? half - 96 : half} width={W + 120} height={96} fill="#B4BECC" />
+        <rect x={-60} y={top ? half - 96 : half + 76} width={W + 120} height={20} fill="#6E7A8C" />
+        <rect x={-60} y={top ? half - 8 : half} width={W + 120} height={8} fill="#fff" />
+      </g>
+    );
+  };
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ visibility: f > MAG_SHUT ? "visible" : "hidden", scale: String(lerp(f, MAG_SHUT, DONE, 1.08, 1)) }}>{children}</AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", overflow: "visible" }}>
+        {plate(true)}
+        {plate(false)}
+        {hit > 0.03 ? (
+          <>
+            <rect x={-60} y={half - 60 * hit} width={W + 120} height={120 * hit} fill="#fff" opacity={0.95} />
+            {Array.from({ length: 26 }, (_, i) => {
+              const x = random(`mg${i}x`) * W;
+              const a = (random(`mg${i}a`) - 0.5) * 2.4 + (i % 2 ? Math.PI / 2 : -Math.PI / 2);
+              const r = 60 + (f - MAG_SHUT + 1) * (46 + 70 * random(`mg${i}v`));
+              return <path key={i} d={`M ${(x + Math.cos(a) * r * 0.6).toFixed(0)} ${(half + Math.sin(a) * r * 0.6).toFixed(0)} L ${(x + Math.cos(a) * r).toFixed(0)} ${(half + Math.sin(a) * r).toFixed(0)}`} stroke={i % 3 ? "#FFE3A3" : "#fff"} strokeWidth={9} strokeLinecap="round" opacity={hit} />;
+            })}
+          </>
+        ) : null}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).

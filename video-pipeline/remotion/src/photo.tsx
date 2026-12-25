@@ -42,6 +42,8 @@ export type UhdPhotoProps = {
   par?: [number, number];
   /** paneo (px) al final */
   pan?: [number, number];
+  /** encuadre fijo (px): mueve la foto entera, p. ej. para bajar una lámpara que tapa el titular (sube el zoom a la vez) */
+  base?: [number, number];
   /** oscurecido general 0-1 (más alto = texto más legible) */
   dim?: number;
   blur?: number;
@@ -49,7 +51,7 @@ export type UhdPhotoProps = {
   tint?: string;
 };
 
-export const UhdPhoto: React.FC<UhdPhotoProps> = ({ dir, name, dur, zoom = [1.05, 1.18], par = [-26, 26], pan = [0, 0], dim = 0.25, blur = 0, tint = "#5574FF" }) => {
+export const UhdPhoto: React.FC<UhdPhotoProps> = ({ dir, name, dur, zoom = [1.05, 1.18], par = [-26, 26], pan = [0, 0], base = [0, 0], dim = 0.25, blur = 0, tint = "#5574FF" }) => {
   const frame = useCurrentFrame();
   const fid = "ph" + React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const img = photoSrc(dir, name);
@@ -63,7 +65,7 @@ export const UhdPhoto: React.FC<UhdPhotoProps> = ({ dir, name, dur, zoom = [1.05
       <AbsoluteFill
         style={{
           scale: String(s),
-          translate: `${interpolate(e, [0, 1], [0, pan[0]])}px ${interpolate(e, [0, 1], [0, pan[1]])}px`,
+          translate: `${base[0] + interpolate(e, [0, 1], [0, pan[0]])}px ${base[1] + interpolate(e, [0, 1], [0, pan[1]])}px`,
           filter: blur ? `blur(${blur}px)` : undefined,
         }}
       >
