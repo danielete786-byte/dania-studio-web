@@ -1,0 +1,40 @@
+{
+ "display": [
+  { "spoken": "Épic", "display": "Epic" },
+  { "spoken": "Dézlup", "display": "Deathloop" },
+  { "spoken": "Pe Ce", "display": "PC" },
+  { "spoken": "veintiséis de diciembre", "display": "26 de diciembre" },
+  { "spoken": "las cinco de la tarde", "display": "las 17:00" },
+  { "spoken": "sesenta", "display": "60" },
+  { "spoken": "De Guéim Auórds", "display": "The Game Awards" },
+  { "spoken": "dos mil veinticinco", "display": "2025" },
+  { "spoken": "Arkéin Lión", "display": "Arkane Lyon" },
+  { "spoken": "De Vérch", "display": "The Verge" },
+  { "spoken": "cero euros", "display": "0 euros" }
+ ],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "premio": "drop",
+  "juego": "oscuro",
+  "util": "groove",
+  "estudio": "tension",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "isla": "a remote snowy island at dusk with a 1960s brutalist concrete fortress and radio towers built on frozen cliffs, warm orange lights in the windows, dramatic orange and teal sky, icy sea below, large open sky in the upper half, light snow falling, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos",
+  "salon": "a stylish 1960s retro living room at night, warm orange lamp light, wooden record cabinet with a turntable, geometric orange and brown wallpaper, a small decorated christmas tree on one side, snow behind a large window, empty wooden table in the foreground, blurred background, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "playa": "a frozen beach at sunrise with black rocks and thin ice, soft pink and orange sky reflecting on wet sand, distant foggy island with a lighthouse, calm waves, large empty sky, cinematic wide shot, photorealistic, ultra detailed, no people, no text, no logos"
+ },
+ "segments": [
+  { "id": "hook", "tempo": 1.07, "gap": 0.16, "text": "Épic regala Dézlup: gratis en Pe Ce hasta el veintiséis de diciembre a las cinco de la tarde." },
+  { "id": "lema", "tempo": 1.0, "gap": 0.16, "text": "Te lo cuento en menos de un minuto." },
+  { "id": "premio", "tempo": 1.05, "gap": 0.16, "text": "Cuesta sesenta euros y ganó dos premios en De Guéim Auórds." },
+  { "id": "juego", "tempo": 1.06, "gap": 0.16, "text": "Vives en bucle: un día para eliminar a ocho objetivos, o todo vuelve a empezar." },
+  { "id": "util", "tempo": 1.06, "gap": 0.16, "text": "Lo útil: ya lo regaló en dos mil veinticinco. Mira tu biblioteca antes de pulsar obtener." },
+  { "id": "estudio", "tempo": 1.06, "gap": 0.16, "text": "Es de Arkéin Lión, el estudio que Xbox está cerca de vender, según De Vérch." },
+  { "id": "opinion", "tempo": 1.06, "gap": 0.16, "text": "Mi opinión: a cero euros ni lo dudes, pero no es un juego para los peques." },
+  { "id": "cierre", "tempo": 1.04, "gap": 0.0, "text": "¿Ya lo tenías? Te leo en comentarios." }
+ ]
+}

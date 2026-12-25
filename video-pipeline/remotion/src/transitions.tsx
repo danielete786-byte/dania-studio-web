@@ -25,6 +25,7 @@
  *   Opinión, debates, galas, comparativas       "curtain" telón que se cierra y se abre          CircleMark                   whoosh
  *   Leyes, decretos, acuerdos, contratos        "sign"    una pluma firma y su tinta descubre la escena (dir -1: de dcha a izda)  Shockwave  slash
  *   Minerales, comercio, atracción/rechazo      "magnet"  los polos N y S se pegan de golpe y se separan (dir -1: S arriba)  Magnet3D (trade3d)  lock
+ *   Plazos, relojes, bucles, última hora        "clock"   una manecilla barre la pantalla desde las 12 (dir -1: rebobina)  Clock3D (loop3d)  tick
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
@@ -34,9 +35,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -784,7 +785,56 @@ const MagnetEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
     </AbsoluteFill>
   );
 };
-const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter };
+// ---------------------------------------------------------------- plazos y bucles: una manecilla barre la pantalla como un reloj (dir -1: rebobina)
+const CLK: [number, number] = [540, 900];
+const ClockEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("clk");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const p = interpolate(f, [-1, DONE - 1], [0.02, 1], { ...clamp, easing: Easing.bezier(0.5, 0.05, 0.35, 1) });
+  const [cx, cy] = CLK;
+  const R = 1500;
+  const ang = (q: number) => ((-90 + dir * q * 360) * Math.PI) / 180;
+  const N = Math.max(2, Math.ceil(p * 36));
+  const arc = Array.from({ length: N + 1 }, (_, i) => ang((i / N) * p));
+  const poly = p >= 0.999 ? undefined : `polygon(${cx}px ${cy}px, ${arc.map((a) => `${(cx + Math.cos(a) * R).toFixed(1)}px ${(cy + Math.sin(a) * R).toFixed(1)}px`).join(", ")})`;
+  const a = ang(p);
+  const back = ang(Math.max(0, p - 0.11));
+  const out = interpolate(f, [DONE - 3, DONE], [1, 0], clamp);
+  const pt = (t: number, r: number) => `${(cx + Math.cos(t) * r).toFixed(1)} ${(cy + Math.sin(t) * r).toFixed(1)}`;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: "#07040F", opacity: 0.45 * Math.min(1, (f + 1) / 4) }} />
+      <AbsoluteFill style={{ clipPath: poly }}>
+        <AbsoluteFill style={{ scale: String(lerp(f, 0, DONE, 1.1, 1)), rotate: `${dir * lerp(f, 0, DONE, -5, 0)}deg` }}>{children}</AbsoluteFill>
+      </AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", opacity: out }}>
+        <defs>
+          <filter id={id} filterUnits="userSpaceOnUse" x={-200} y={-200} width={W + 400} height={H + 400}>
+            <feGaussianBlur stdDeviation="16" />
+          </filter>
+        </defs>
+        {/* estela de la manecilla */}
+        <path d={`M ${cx} ${cy} L ${pt(back, R)} A ${R} ${R} 0 0 ${dir === 1 ? 1 : 0} ${pt(a, R)} Z`} fill={color} opacity={0.5} />
+        {/* marcas de las horas: se encienden al pasar */}
+        {Array.from({ length: 12 }, (_, i) => {
+          const q = i / 12;
+          const t = ang(q);
+          const on = p >= q;
+          const big = i % 3 === 0;
+          return <path key={i} d={`M ${pt(t, 372)} L ${pt(t, big ? 470 : 436)}`} stroke={on ? light : "rgba(255,255,255,0.4)"} strokeWidth={big ? 26 : 16} strokeLinecap="round" />;
+        })}
+        <circle cx={cx} cy={cy} r={512} fill="none" stroke={light} strokeWidth={9} opacity={0.85} />
+        <path d={`M ${cx} ${cy} L ${pt(ang(0), R)}`} stroke={light} strokeWidth={7} opacity={0.7} />
+        <path d={`M ${cx} ${cy} L ${pt(a, R)}`} stroke={color} strokeWidth={56} filter={`url(#${id})`} />
+        <path d={`M ${cx} ${cy} L ${pt(a, R)}`} stroke="#fff" strokeWidth={15} strokeLinecap="round" />
+        <circle cx={cx} cy={cy} r={44} fill={color} stroke="#fff" strokeWidth={10} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).

@@ -64,13 +64,20 @@
   "handle": "@epicgames",
   "fuente": "enlaces oficiales del canal de YouTube de Epic Games (youtube.com/@EpicGamesStore, ficha «Acerca de»), comprobado el 24-12-2026"
  },
+ "bethesda": {
+  "handle": "@bethesda",
+  "fuente": "enlaces oficiales del canal de YouTube verificado de Bethesda Softworks (youtube.com/@bethesda, ficha «Acerca de»), comprobado el 25-12-2026"
+ },
+ "3djuegos": {
+  "handle": "@3djuegos",
+  "fuente": "enlaces oficiales del canal de YouTube verificado de 3DJuegos (youtube.com/@3djuegos, ficha «Acerca de», junto a 3djuegos.com), comprobado el 25-12-2026"
+ },
  "_no_mencionar": {
   "thehill": "sin comprobar: thehill.com no se pudo abrir desde aquí (13 dic. 2026)",
   "time": "sin comprobar: time.com no se pudo abrir desde aquí (13 dic. 2026)",
   "pbsnews": "sin comprobar: www.pbs.org no se pudo abrir desde aquí (13 dic. 2026); vale también para PBS NewsHour",
   "drake": "sin cuenta oficial de TikTok confirmada (su representante lo negó en 2022, Page Six)",
   "anthropic": "sin cuenta oficial de TikTok: ni anthropic.com ni claude.com enlazan ninguna en su pie de página (21 dic. 2026)",
-  "epicgames": "sin comprobar (5 dic. 2026)",
   "euronews": "su página «Follow us» no enlaza ninguna cuenta de TikTok (6 dic. 2026)",
   "billboard": "sin comprobar: su web no enlaza la cuenta en lo consultado (6 dic. 2026)",
   "complex": "sin comprobar (6 dic. 2026)",
@@ -134,6 +141,7 @@
   "gamereactor": "sin comprobar: gamereactor.eu no está entre los sitios a los que llega este entorno (21 dic. 2026)",
   "cnbc": "la ficha de su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (23 dic. 2026)",
   "nbcnews": "la ficha de su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (23 dic. 2026)",
-  "sabotagestudio": "la ficha de su canal oficial de YouTube no publica enlaces (24 dic. 2026)"
+  "sabotagestudio": "la ficha de su canal oficial de YouTube no publica enlaces (24 dic. 2026)",
+  "arkane": "la ficha de su canal oficial de YouTube no publica enlaces (25 dic. 2026); vale también para Arkane Lyon"
  }
 }
