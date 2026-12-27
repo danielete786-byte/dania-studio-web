@@ -16599,7 +16599,7 @@ const ARRANQUE = {
   /* Un escalón menos: si estaba jugando, el siguiente; si ni siquiera terminó de cargar, el más ligero */
   afloja(a) {
     const O = Object.keys(TIERS), i = O.indexOf(a.cal); store.set('calidad', a.jugando && i > 0 ? O[i - 1] : 'baja'); if (i === 0 && (!a.obra || a.veces > 2)) { this.suave = true; store.set('suave', '1'); } this.q.n = 0;
-    document.getElementById('cLento').textContent = (a.caida ? 'Los gráficos se han reiniciado mientras se preparaba el juego' : 'La última vez el juego se cerró solo') + ', así que ahora se abre con otros más sencillos. Puedes cambiarlos en Ajustes.';
+    document.getElementById('cLento').textContent = (a.caida ? 'Los gráficos se han reiniciado mientras se preparaba el juego, así que ahora se abre con otros' : 'La última vez el juego se cerró solo, así que ahora se abre con gráficos') + ' más sencillos. Puedes cambiarlos en Ajustes.';
   },
   pon(cal, jugando) { this.q.cal = cal; this.q.jugando = jugando; this.q.vivo = 1; this.fuera = false; this.guarda(); },
   quita() { this.fuera = false; if (this.q.vivo) { this.q.vivo = 0; this.guarda(); } },
