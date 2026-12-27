@@ -1,0 +1,34 @@
+{
+ "display": [
+  { "spoken": "Jáquers", "display": "Hackers" },
+  { "spoken": "Yéminai", "display": "Gemini" },
+  { "spoken": "Clod", "display": "Claude" },
+  { "spoken": "cuatrocientos millones", "display": "400 millones" }
+ ],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "truco": "drop",
+  "virus": "oscuro",
+  "ia": "tension",
+  "util": "groove",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "guarida": "a dark secret computer den at night, a wide desk with several old monitors glowing deep blue and red with blurred abstract light, tangled cables hanging, thin smoke in the air, an empty chair, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no flags",
+  "salon": "a cozy home office at night, a warm desk lamp on the left, a bookshelf with soft blurred lights, a window with rain drops and bluish city lights on the right, large empty dark wall in the center, cinematic, photorealistic, ultra detailed, no people, no screens, no text, no logos",
+  "servidores": "a long dark data center corridor seen from the center, rows of black server racks with small blue lights, red alarm light at the far end, glossy reflective floor, light haze, symmetrical, large empty space in the center, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "cocina": "a bright modern kitchen counter in the early morning, soft blue shadows and golden sunlight through a big window, a cup of coffee on the lower left, softly blurred background, large empty space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ },
+ "segments": [
+  { "id": "hook", "tempo": 1.08, "gap": 0.16, "text": "Jáquers norcoreanos usaron ChatGPT, Yéminai, Clod y Grok en un robo de más de cuatrocientos millones en cripto." },
+  { "id": "lema", "tempo": 1.0, "gap": 0.16, "text": "Te lo cuento en menos de un minuto." },
+  { "id": "truco", "tempo": 1.05, "gap": 0.16, "text": "El truco: te llama alguien que conoces, pero es un vídeo robado." },
+  { "id": "virus", "tempo": 1.06, "gap": 0.16, "text": "No te oye, te pide actualizar, y es un virus que vacía tu cartera." },
+  { "id": "ia", "tempo": 1.06, "gap": 0.16, "text": "Según el Wall Street Journal, la IA les ayudó en casi todo." },
+  { "id": "util", "tempo": 1.05, "gap": 0.16, "text": "Lo útil: ¿te piden instalar algo en plena llamada? Cuelga, y llama tú." },
+  { "id": "opinion", "tempo": 1.06, "gap": 0.16, "text": "Mi opinión: si una IA los echa, debería avisar a las demás." },
+  { "id": "cierre", "tempo": 1.05, "gap": 0.0, "text": "¿Caerías en la trampa? Te leo en comentarios." }
+ ]
+}

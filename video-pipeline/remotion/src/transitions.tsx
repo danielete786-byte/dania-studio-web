@@ -26,6 +26,8 @@
  *   Leyes, decretos, acuerdos, contratos        "sign"    una pluma firma y su tinta descubre la escena (dir -1: de dcha a izda)  Shockwave  slash
  *   Minerales, comercio, atracción/rechazo      "magnet"  los polos N y S se pegan de golpe y se separan (dir -1: S arriba)  Magnet3D (trade3d)  lock
  *   Plazos, relojes, bucles, última hora        "clock"   una manecilla barre la pantalla desde las 12 (dir -1: rebobina)  Clock3D (loop3d)  tick
+ *   Videollamadas, reuniones, varias personas   "tiles"   la escena entra repartida en seis ventanitas de llamada que se juntan  CallWin3D (faces3d)  pop
+ *   Estafas, suplantaciones, identidades        "mask"    una careta se planta delante y se entra por un ojo (dir -1: por el otro)  Mask3D (faces3d)  whoosh
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
@@ -35,9 +37,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -405,6 +407,100 @@ const TapeEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
       <AbsoluteFill style={{ clipPath: clip }}>{children}</AbsoluteFill>
       {tape(0, 210, color, "#17110d", 34, 0)}
       {tape(230, 96, light, "#17110d", -46, 1)}
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- videollamadas: la escena entra repartida en seis ventanitas que se juntan
+const TilesEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const [cw, rh] = [W / 2, H / 3];
+  const gap = interpolate(f, [DONE - 5, DONE - 1], [1, 0], { ...clamp, easing: Easing.bezier(0.6, 0, 0.4, 1) });
+  const cells = (dir === 1 ? [0, 3, 4, 1, 2, 5] : [5, 2, 1, 4, 3, 0]).map((n, k) => {
+    const p = interpolate(f, [k * 0.8 - 0.6, k * 0.8 + 3], [0, 1], { ...clamp, easing: Easing.bezier(0.2, 1.25, 0.4, 1) });
+    const m = 24 * gap;
+    const [w, h] = [(cw - m * 2) * p, (rh - m * 2) * p];
+    const [cx, cy] = [cw * ((n % 2) + 0.5), rh * (Math.floor(n / 2) + 0.5)];
+    return { n, p, x: cx - w / 2, y: cy - h / 2, w, h, r: Math.max(0, 52 * gap * Math.min(1, p)) };
+  });
+  const on = cells.filter((c) => c.p > 0.02);
+  const box = ({ x, y, w, h, r }: (typeof cells)[number]) =>
+    `M ${(x + r).toFixed(1)} ${y.toFixed(1)} h ${(w - 2 * r).toFixed(1)} a ${r} ${r} 0 0 1 ${r} ${r} v ${(h - 2 * r).toFixed(1)} a ${r} ${r} 0 0 1 ${-r} ${r} h ${(-(w - 2 * r)).toFixed(1)} a ${r} ${r} 0 0 1 ${-r} ${-r} v ${(-(h - 2 * r)).toFixed(1)} a ${r} ${r} 0 0 1 ${r} ${-r} Z`;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: "#050A18", opacity: 0.92 * Math.min(1, (f + 1) / 4) }} />
+      <AbsoluteFill style={{ clipPath: on.length ? `path("${on.map(box).join(" ")}")` : "inset(100%)" }}>{children}</AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", opacity: gap }}>
+        {on.map((c) => (
+          <g key={c.n}>
+            <path d={box(c)} fill="none" stroke={c.n === (dir === 1 ? 3 : 2) ? "#3DDC84" : light} strokeWidth={c.n === (dir === 1 ? 3 : 2) ? 14 : 7} />
+            <g transform={`translate(${(c.x + 62).toFixed(1)} ${(c.y + c.h - 62).toFixed(1)}) scale(${Math.min(1, c.p).toFixed(3)})`}>
+              <circle r={36} fill={color} />
+              <rect x={-8} y={-20} width={16} height={26} rx={8} fill="#fff" />
+              <path d="M -15 -2 a 15 15 0 0 0 30 0 M 0 13 V 21" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
+            </g>
+          </g>
+        ))}
+        {/* botón de colgar, en el centro */}
+        <g transform={`translate(${W / 2} ${H / 2}) scale(${interpolate(f, [2, 5], [0, 1], { ...clamp, easing: EASE_BACK }).toFixed(3)})`}>
+          <circle r={82} fill="#E5261F" stroke="#fff" strokeWidth={8} />
+          <path d="M -44 14 q 44 -46 88 0 l -10 17 l -21 -7 v -13 q -13 -5 -26 0 v 13 l -21 7 Z" fill="#fff" />
+        </g>
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- estafas / identidades: una careta se planta delante y se entra por un ojo
+const FACE = "M 0 -128 C 78 -128 108 -84 102 -10 C 96 68 52 132 0 136 C -52 132 -96 68 -102 -10 C -108 -84 -78 -128 0 -128 Z";
+/** Ojo almendrado (unidades de la careta); `k` = 1 derecho, −1 izquierdo. */
+const eyePath = (k: 1 | -1, s: number, ox: number, oy: number) => {
+  const P = (x: number, y: number) => `${(540 + (k * x - ox) * s).toFixed(1)} ${(960 + (y - oy) * s).toFixed(1)}`;
+  return `M ${P(14, -14)} Q ${P(40, -46)} ${P(74, -26)} Q ${P(46, 6)} ${P(14, -14)} Z`;
+};
+const MaskEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("msk");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const SHUT = 4; // la careta ya tapa toda la pantalla
+  const s = f <= SHUT ? interpolate(f, [-1, SHUT], [1.1, 10.4], { ...clamp, easing: Easing.bezier(0.5, 0, 0.75, 0.5) }) : 10.4 * Math.pow(15, (f - SHUT) / (DONE - 1 - SHUT));
+  const q = interpolate(f, [SHUT - 1, DONE - 3], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0, 0.3, 1) });
+  const [ox, oy] = [dir * 43 * q, -21 * q];
+  const eyes = `${eyePath(1, s, ox, oy)} ${eyePath(-1, s, ox, oy)}`;
+  const tf = `translate(${(540 - ox * s).toFixed(1)} ${(960 - oy * s).toFixed(1)}) scale(${s.toFixed(3)})`;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: `path("${eyes}")` }}>
+        <AbsoluteFill style={{ scale: String(lerp(f, 0, DONE, 1.22, 1)) }}>{children}</AbsoluteFill>
+      </AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+        <defs>
+          <radialGradient id={`${id}g`} gradientUnits="userSpaceOnUse" cx={-20} cy={-50} r={190}>
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="0.35" stopColor={light} />
+            <stop offset="0.8" stopColor={color} />
+            <stop offset="1" stopColor="#0A1E52" />
+          </radialGradient>
+          <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
+            <rect width={W} height={H} fill="#fff" />
+            <path d={eyes} fill="#000" />
+          </mask>
+        </defs>
+        <g mask={`url(#${id}m)`}>
+          <g transform={tf}>
+            <path d={FACE} fill={`url(#${id}g)`} stroke="#fff" strokeWidth={2.4} />
+            {/* cejas, nariz, mejillas y sonrisa */}
+            <path d="M 12 -52 Q 44 -74 80 -48 M -12 -52 Q -44 -74 -80 -48" fill="none" stroke="#0A1E52" strokeWidth={6} strokeLinecap="round" opacity={0.75} />
+            <path d="M -4 -34 Q -12 14 -14 28 Q 0 42 14 28" fill="none" stroke="#0A1E52" strokeWidth={4} strokeLinecap="round" opacity={0.5} />
+            <path d="M -48 58 Q 0 86 48 58 Q 0 116 -48 58 Z" fill="#071335" stroke={light} strokeWidth={2} />
+          </g>
+        </g>
+        <path d={eyes} fill="none" stroke="#fff" strokeWidth={Math.min(26, 6 + s * 0.4)} />
+        <path d={eyes} fill="none" stroke={light} strokeWidth={Math.min(60, 10 + s)} opacity={0.4} />
+      </svg>
     </AbsoluteFill>
   );
 };
@@ -834,7 +930,7 @@ const ClockEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
     </AbsoluteFill>
   );
 };
-const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter };
+const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).

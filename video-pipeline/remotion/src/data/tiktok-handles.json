@@ -72,6 +72,14 @@
   "handle": "@3djuegos",
   "fuente": "enlaces oficiales del canal de YouTube verificado de 3DJuegos (youtube.com/@3djuegos, ficha «Acerca de», junto a 3djuegos.com), comprobado el 25-12-2026"
  },
+ "google": {
+  "handle": "@google",
+  "fuente": "su canal oficial de YouTube (youtube.com/@Google) enlaza tiktok.com/@google (27 dic. 2026)"
+ },
+ "gemini": {
+  "handle": "@googlegemini",
+  "fuente": "su canal oficial de YouTube (youtube.com/@GoogleGemini, citado por el canal de Google) enlaza tiktok.com/@googlegemini (27 dic. 2026)"
+ },
  "_no_mencionar": {
   "thehill": "sin comprobar: thehill.com no se pudo abrir desde aquí (13 dic. 2026)",
   "time": "sin comprobar: time.com no se pudo abrir desde aquí (13 dic. 2026)",
@@ -108,7 +116,6 @@
   "gematsu": "sin comprobar: gematsu.com no se pudo cargar desde aquí (10 dic. 2026); su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (22 dic. 2026)",
   "gfinity": "sin comprobar: gfinityesports.com no se pudo cargar desde aquí (10 dic. 2026)",
   "dotesports": "sin comprobar: dotesports.com no se pudo cargar desde aquí (10 dic. 2026)",
-  "google": "sin comprobar: about.google y blog.google no se pudieron cargar desde aquí (11 dic. 2026); vale también para Gemini y Google Workspace",
   "venturebeat": "sin comprobar (11 dic. 2026)",
   "2k": "sin comprobar: 2k.com no está entre los sitios accesibles desde aquí y la portada de la web de Take-Two (take2games.com, consultada el 12 dic. 2026) no enlaza ninguna cuenta de TikTok; vale también para BioShock",
   "taketwo": "sin comprobar: la portada de take2games.com no enlaza ninguna cuenta de TikTok (12 dic. 2026)",
@@ -142,6 +149,8 @@
   "cnbc": "la ficha de su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (23 dic. 2026)",
   "nbcnews": "la ficha de su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (23 dic. 2026)",
   "sabotagestudio": "la ficha de su canal oficial de YouTube no publica enlaces (24 dic. 2026)",
-  "arkane": "la ficha de su canal oficial de YouTube no publica enlaces (25 dic. 2026); vale también para Arkane Lyon"
+  "arkane": "la ficha de su canal oficial de YouTube no publica enlaces (25 dic. 2026); vale también para Arkane Lyon",
+  "fbi": "su canal oficial de YouTube (youtube.com/@fbi) no enlaza ninguna cuenta de TikTok (27 dic. 2026)",
+  "xai": "sin comprobar: su canal de YouTube no muestra enlaces (27 dic. 2026); vale también para Grok"
  }
 }
