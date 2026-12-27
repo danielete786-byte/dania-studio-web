@@ -1,0 +1,311 @@
+package studio.dania.perico;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.media.AudioManager;
+import android.media.MediaScannerConnection;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.DisplayCutout;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+
+/**
+ * El juego entero va dentro de la app (assets/juego.html) y se ve en un WebView a pantalla completa.
+ * Sin lambdas: el APK se convierte con dx, que solo entiende Java 7.
+ */
+public class MainActivity extends Activity {
+    private static final String JUEGO = "file:///android_asset/juego.html";
+    private static final int SELVA = Color.rgb(13, 58, 43);
+
+    private FrameLayout raiz;
+    private WebView web;
+    private int caidas;
+
+    @Override
+    protected void onCreate(Bundle estado) {
+        super.onCreate(estado);
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        raiz = new FrameLayout(this);
+        raiz.setBackgroundColor(SELVA);
+        // En pantallas con muesca el juego se queda fuera de ella.
+        raiz.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
+                if (Build.VERSION.SDK_INT < 28) return in;
+                DisplayCutout m = in.getDisplayCutout();
+                if (m == null) {
+                    v.setPadding(0, 0, 0, 0);
+                    return in;
+                }
+                v.setPadding(m.getSafeInsetLeft(), m.getSafeInsetTop(), m.getSafeInsetRight(), m.getSafeInsetBottom());
+                return in.consumeDisplayCutout();
+            }
+        });
+        setContentView(raiz);
+        abreJuego();
+    }
+
+    private void abreJuego() {
+        try {
+            web = new WebView(this);
+        } catch (Throwable t) {   // no hay WebView, o está a medio actualizar
+            avisa("Actualiza «Android System WebView» y Chrome en Google Play y vuelve a abrir el juego.", true);
+            return;
+        }
+        web.setBackgroundColor(SELVA);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);   // la partida guardada
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setTextZoom(100);
+        s.setUseWideViewPort(true);
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccess(false);   // los assets se siguen leyendo
+        s.setUserAgentString(s.getUserAgentString() + " PericoApp/1.0");
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setHapticFeedbackEnabled(false);
+        web.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                return true;
+            }
+        });
+        web.addJavascriptInterface(new Puente(), "PericoApp");
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return !url.startsWith("file:///android_asset/");   // de la app no se sale
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                // Casi siempre es falta de memoria. Se abre otra vez: el juego ya sabe bajar los gráficos.
+                raiz.removeView(v);
+                v.destroy();
+                web = null;
+                if (++caidas <= 2) abreJuego();
+                else avisa("No queda memoria para el juego. Cierra las demás aplicaciones y vuelve a abrirlo.", false);
+                return true;
+            }
+        });
+        raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        web.loadUrl(JUEGO);
+        web.requestFocus();
+    }
+
+    private void avisa(String texto, boolean conTienda) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setGravity(Gravity.CENTER);
+        int m = Math.round(32 * getResources().getDisplayMetrics().density);
+        c.setPadding(m, m, m, m);
+        TextView t = new TextView(this);
+        t.setText(texto);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(20);
+        t.setGravity(Gravity.CENTER);
+        c.addView(t);
+        if (conTienda) {
+            Button b = new Button(this);
+            b.setText("Abrir Google Play");
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    abreTienda();
+                }
+            });
+            c.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        raiz.removeAllViews();
+        raiz.addView(c, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private void abreTienda() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.webview")));
+        } catch (Exception sinTienda) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview")));
+            } catch (Exception sinNavegador) {
+                // no hay dónde abrirla
+            }
+        }
+    }
+
+    /** Lo que el juego puede pedirle a la app (window.PericoApp). */
+    public final class Puente {
+        /** La pantalla no se apaga mientras se juega. */
+        @JavascriptInterface
+        public void despierta(final boolean si) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (si) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void tienda() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    abreTienda();
+                }
+            });
+        }
+
+        /** Guarda una foto del juego en la galería. Devuelve "si", "no" o "permiso". */
+        @JavascriptInterface
+        public String guardaFoto(String nombre, String datos) {
+            try {
+                byte[] d = Base64.decode(datos, Base64.DEFAULT);
+                String n = nombre.replaceAll("[^a-z0-9.-]", "-");
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.Images.Media.DISPLAY_NAME, n);
+                    v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                    v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Perico");
+                    Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                    if (u == null) return "no";
+                    OutputStream o = getContentResolver().openOutputStream(u);
+                    try {
+                        o.write(d);
+                    } finally {
+                        o.close();
+                    }
+                } else {
+                    if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                requestPermissions(new String[] {Manifest.permission.WRITE_EXTERNAL_STORAGE}, 1);
+                            }
+                        });
+                        return "permiso";
+                    }
+                    File c = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Perico");
+                    c.mkdirs();
+                    File f = new File(c, n);
+                    FileOutputStream o = new FileOutputStream(f);
+                    try {
+                        o.write(d);
+                    } finally {
+                        o.close();
+                    }
+                    MediaScannerConnection.scanFile(MainActivity.this, new String[] {f.getAbsolutePath()}, new String[] {"image/jpeg"}, null);
+                }
+                return "si";
+            } catch (Exception e) {
+                return "no";
+            }
+        }
+    }
+
+    /** El botón «atrás» cierra lo que esté abierto o pone pausa; si no queda nada, sale al escritorio. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (web == null) {
+            super.onBackPressed();
+            return;
+        }
+        web.evaluateJavascript("window.pericoAtras ? window.pericoAtras() : 'sal'", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) {
+                if (v == null || !v.contains("sigue")) moveTaskToBack(true);
+            }
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    private void pantallaCompleta() {
+        Window w = getWindow();
+        if (Build.VERSION.SDK_INT >= 30) {
+            w.setDecorFitsSystemWindows(false);
+            WindowInsetsController c = w.getInsetsController();
+            if (c != null) {
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                c.hide(WindowInsets.Type.systemBars());
+            }
+        } else {
+            w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean conFoco) {
+        super.onWindowFocusChanged(conFoco);
+        if (conFoco) pantallaCompleta();
+    }
+
+    // En pantalla partida la actividad está en pausa pero se sigue viendo: el juego solo se detiene al dejar de verse.
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (web != null) web.onResume();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        pantallaCompleta();
+    }
+
+    @Override
+    protected void onStop() {
+        if (web != null) web.onPause();
+        super.onStop();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) {
+            raiz.removeView(web);
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
+    }
+}

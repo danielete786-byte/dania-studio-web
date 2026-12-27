@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="selva">#0d3a2b</color>
+    <color name="azul">#2a63e8</color>
+    <style name="Tema" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/selva</item>
+        <item name="android:statusBarColor">@color/selva</item>
+        <item name="android:navigationBarColor">@color/selva</item>
+    </style>
+</resources>
