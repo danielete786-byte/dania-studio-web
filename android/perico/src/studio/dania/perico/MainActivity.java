@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.AudioManager;
@@ -12,6 +13,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Process;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.DisplayCutout;
@@ -48,11 +50,13 @@ public class MainActivity extends Activity {
 
     private FrameLayout raiz;
     private WebView web;
+    private SharedPreferences guardado;
     private int caidas;
 
     @Override
     protected void onCreate(Bundle estado) {
         super.onCreate(estado);
+        guardado = getSharedPreferences("perico", MODE_PRIVATE);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         raiz = new FrameLayout(this);
@@ -95,7 +99,7 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setAllowContentAccess(false);
         s.setAllowFileAccess(false);   // los assets se siguen leyendo
-        s.setUserAgentString(s.getUserAgentString() + " PericoApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " PericoApp/" + version());
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
@@ -117,18 +121,28 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-                // Casi siempre es falta de memoria. Se abre otra vez: el juego ya sabe bajar los gráficos.
+                // Falta de memoria o un cierre inesperado. Se abre otra vez: el juego ya sabe bajar los gráficos.
+                boolean memoria = !d.didCrash();
                 raiz.removeView(v);
                 v.destroy();
                 web = null;
                 if (++caidas <= 2) abreJuego();
-                else avisa("No queda memoria para el juego. Cierra las demás aplicaciones y vuelve a abrirlo.", false);
+                else avisa(memoria ? "No queda memoria para el juego. Cierra las demás aplicaciones y vuelve a abrirlo."
+                        : "El juego se ha cerrado solo varias veces. Apaga el aparato, enciéndelo y vuelve a abrirlo.", false);
                 return true;
             }
         });
         raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         web.loadUrl(JUEGO);
         web.requestFocus();
+    }
+
+    private String version() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "0";
+        }
     }
 
     private void avisa(String texto, boolean conTienda) {
@@ -190,6 +204,32 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     abreTienda();
+                }
+            });
+        }
+
+        /**
+         * La partida y los ajustes. El WebView tarda en escribir los suyos en el disco y, si el sistema cierra la app
+         * antes, se perderían; por eso los guarda también la app.
+         */
+        @JavascriptInterface
+        public void guarda(String clave, String valor) {
+            guardado.edit().putString(clave, valor).apply();
+        }
+
+        @JavascriptInterface
+        public String lee(String clave) {
+            return guardado.getString(clave, null);
+        }
+
+        /** Cierra la app del todo y la abre otra vez: es la forma más rápida de recuperar una gráfica bloqueada. */
+        @JavascriptInterface
+        public void reinicia() {
+            guardado.edit().commit();   // espera a que lo pendiente llegue al disco
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startActivity(new Intent(MainActivity.this, Reabre.class).putExtra(Reabre.PROCESO, Process.myPid()));
                 }
             });
         }

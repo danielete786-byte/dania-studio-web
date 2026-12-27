@@ -182,7 +182,7 @@ input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius:
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 0; background: var(--oro); box-shadow: 0 0 0 3px var(--marino); } input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--oro); box-shadow: 0 0 0 3px var(--marino); }
 .opcion { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 44px; cursor: pointer; } .opcion > span { font-weight: 900; white-space: nowrap; } .opcion input[type="range"] { flex: 0 1 auto; min-width: 84px; }
 .opcion input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; margin: 0; width: 56px; height: 32px; border-radius: 16px; border: 3px solid var(--blanco); background: rgba(255, 253, 246, .16); position: relative; cursor: pointer; } .opcion input[type="checkbox"]::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--blanco); transition: transform .15s; } .opcion input[type="checkbox"]:checked { background: var(--verde); } .opcion input[type="checkbox"]:checked::after { transform: translateX(24px); background: var(--marino); }
-.opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px clamp(24px, 5vmin, 52px); } .opciones > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; } #nDific { color: #cfe0ff; align-self: center; font-size: 15.5px; line-height: 1.28; min-height: 2.6em; }
+.opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px clamp(24px, 5vmin, 52px); } .opciones > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; } #nDific { color: #cfe0ff; align-self: center; font-size: 15.5px; line-height: 1.28; min-height: 2.6em; } #nCalidad { color: #cfe0ff; font-size: 14.5px; line-height: 1.3; margin: 0; }
 .llano { background: none; border: 0; padding: 8px 2px; min-height: 36px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-shadow: inherit; }
 #carga { display: grid; gap: 8px; width: min(420px, 100%); }
 #carga p { text-shadow: var(--suave); }
@@ -192,7 +192,7 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance
 @keyframes brilla { from { transform: translateX(-110%); } to { transform: translateX(310%); } }
 #cFallo { display: grid; gap: 16px; justify-items: start; max-width: 33em; text-shadow: var(--suave); }
 #fTexto { font-size: clamp(18px, 2.9vmin, 24px); line-height: 1.35; margin: 0; }
-#fDatos { font-size: 13px; line-height: 1.4; margin: 0; max-width: 66ch; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+#fPistas { font-size: 13px; line-height: 1.4; margin: 0; max-width: 66ch; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .tira i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--azul) 0 14px, var(--blanco) 14px 28px); transition: width .25s; }
 .panel { display: grid; place-items: center; background: rgba(5, 26, 40, .52); overflow: auto; touch-action: pan-y; z-index: 3; }
 .ficha { background: var(--marino); padding: clamp(18px, 3.4vmin, 34px) clamp(20px, 4.4vmin, 46px); border-radius: 8px 44px 8px 44px; border-left: 16px solid var(--azul); box-shadow: 0 0 0 5px var(--blanco); max-width: min(94vw, 860px); display: grid; gap: clamp(12px, 2.2vmin, 20px); }
@@ -270,6 +270,7 @@ summary { cursor: pointer; font-weight: 900; color: var(--oro); padding: 4px 0; 
 #rFoto { display: block; max-width: min(62vw, 1080px); max-height: calc(100vh - var(--m) * 4); max-height: calc(100dvh - var(--m) * 4); box-shadow: 0 14px 0 rgba(4, 14, 44, .45); transform: rotate(-1.2deg); animation: revela .5s cubic-bezier(.2, .9, .3, 1); -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; touch-action: auto; } @keyframes revela { 0% { opacity: 0; transform: rotate(-5deg) scale(.86); } }
 #revelado .botones { flex-direction: column; align-items: flex-start; } #rNota { color: #dbe6ff; font-size: 16px; line-height: 1.3; }
 
+#noticia { position: fixed; left: 50%; top: calc(var(--st) + 16px); transform: translateX(-50%); z-index: 6; pointer-events: none; margin: 0; width: max-content; max-width: 88vw; background: var(--blanco); color: var(--marino); font-weight: 900; font-size: clamp(16px, 2.7vmin, 21px); line-height: 1.2; padding: 8px 18px 9px; border-left: 12px solid var(--c, var(--azul)); text-wrap: balance; }
 #cortina { position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; display: grid; grid-template-columns: repeat(10, 1fr); visibility: hidden; z-index: 5; }
 #cortina i { background: var(--blanco); transform: scaleY(0); transform-origin: top; margin: 0 -1px; transition: transform .3s cubic-bezier(.6, 0, .3, 1); transition-delay: calc(var(--n) * 16ms); }
 #cortina i:nth-child(odd) { background: var(--azul); transform-origin: bottom; }
@@ -401,7 +402,7 @@ summary { cursor: pointer; font-weight: 900; color: var(--oro); padding: 4px 0; 
     </svg>
   </h1>
   <div id="carga" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100"><div class="tira"><i id="cBarra"></i></div><p id="cTexto">Dibujando la isla</p><p id="cLento"></p></div>
-  <div id="cFallo" role="alert" hidden><p id="fTexto"></p><div class="botones"><button id="bOtraVez" class="grande" type="button">Intentarlo otra vez</button><button id="bTienda" type="button" hidden>Abrir Google Play</button></div><p id="fDatos"></p></div>
+  <div id="cFallo" role="alert" hidden><p id="fTexto"></p><div class="botones"><button id="bOtraVez" class="grande" type="button">Intentarlo otra vez</button><button id="bTienda" type="button" hidden>Abrir Google Play</button></div><p id="fPistas"></p></div>
   <div id="menu" hidden>
     <p class="lema">Una isla entera por explorar. Trepa, planea y nada, hazte con un arma y encuentra las cuatro reliquias antes de despertar a Tezcal, el jaguar de obsidiana.</p>
     <div class="botones"><button id="bJugar" class="grande" type="button">Empezar</button><button id="bNueva" type="button" hidden>Partida nueva</button><button id="bControles" type="button">Controles</button><button id="bAjustes" type="button">Ajustes</button></div>
@@ -482,6 +483,7 @@ summary { cursor: pointer; font-weight: 900; color: var(--oro); padding: 4px 0; 
       <label class="opcion"><span>Dificultad</span><select id="sDific"><option value="facil">Tranquila</option><option value="normal">Normal</option><option value="dificil">Difícil</option></select></label>
       <p id="nDific"></p>
       <div><label class="opcion"><span>Calidad gráfica</span><select class="sCalidad"><option value="auto">Automática</option><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option><option value="ultra">Ultra</option></select></label>
+      <p id="nCalidad"></p>
       <label class="opcion"><span>Cámara</span><select id="sCamara"><option value=".6">Lenta</option><option value="1">Normal</option><option value="1.5">Rápida</option></select></label>
       <label class="opcion"><span>Invertir arriba y abajo</span><input id="sInvierte" type="checkbox"></label>
       <label class="opcion soloTactil"><span>Tamaño de los mandos</span><input id="sMandos" type="range" min="80" max="140" step="5"></label>
@@ -507,6 +509,7 @@ summary { cursor: pointer; font-weight: 900; color: var(--oro); padding: 4px 0; 
   </div>
 </div>
 <div id="cortina" aria-hidden="true"></div>
+<p id="noticia" role="status" hidden></p>
 <noscript>Activa JavaScript para jugar a Perico: Selva Veloz.</noscript>
 
 <script>
@@ -525,20 +528,26 @@ summary { cursor: pointer; font-weight: 900; color: var(--oro); padding: 4px 0; 
     viejo: app ? 'A esta tablet le falta una actualización para poder con el juego. ' + gplay : manzana ? 'El juego necesita iPadOS 15 o posterior. Se actualiza en Ajustes, General, Actualización de software.' : andr ? 'Este navegador es demasiado antiguo para el juego. Actualiza Chrome en Google Play y vuelve a abrir esta página con él.' : 'Este navegador es demasiado antiguo para el juego. Actualízalo y vuelve a abrir esta página.',
     gl: app ? 'El juego no encuentra los gráficos 3D de esta tablet. ' + gplay : manzana ? 'Aquí no se pueden mostrar los gráficos 3D del juego. Abre esta página en Safari, con iPadOS 15 o posterior.' : andr ? 'Aquí no se pueden mostrar los gráficos 3D del juego. Abre esta página en Chrome y comprueba que está actualizado.' : 'Este navegador no puede mostrar gráficos 3D (WebGL 2). Prueba con otro navegador o activa la aceleración gráfica.',
     memoria: 'No queda memoria para los gráficos del juego. Cierra las demás aplicaciones y pestañas y vuelve a intentarlo.',
+    grafica: 'La gráfica de este aparato se ha reiniciado varias veces mientras se preparaba el juego. Apaga el aparato, enciéndelo y abre solo el juego. Si vuelve a pasar, haz una foto a esta pantalla: los datos de abajo dicen dónde se paró.',
     error: 'El juego no ha terminado de cargar. Vuelve a intentarlo: si otra vez no puede, se abrirá con gráficos más sencillos.' };
   function datos(e) {
     var L = [], g, x, m = UA.match(/(PericoApp|EdgA?|SamsungBrowser|OPR|Silk|Firefox|FxiOS|CriOS|Chrome|Version)\/[\d.]+/g), s = UA.match(/Android [\d.]+(; [^;)]+)?|OS [\d_]+ like Mac|Mac OS X [\d_]+|Windows NT [\d.]+/);
     if (m) L.push(m.join(' ')); if (s) L.push(s[0].replace(/_/g, '.').replace(' like Mac', ''));
-    try { g = D.createElement('canvas').getContext('webgl2'); x = g && g.getExtension('WEBGL_debug_renderer_info'); L.push(g ? String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : 'sin WebGL 2'); if (g && (x = g.getExtension('WEBGL_lose_context'))) x.loseContext(); } catch (_) { L.push('sin WebGL 2'); }
-    L.push(W.innerWidth + ' × ' + W.innerHeight + ' a ' + (W.devicePixelRatio || 1)); L.push('«' + D.getElementById('cTexto').textContent + '»'); if (W.perico.antes) L.push('antes «' + W.perico.antes + '»'); x = primero || e && (e.message || String(e)); if (x) L.push(String(x).slice(0, 240)); return 'Datos para averiguarlo: ' + L.join(', ') + '.';
+    try { g = D.createElement('canvas').getContext('webgl2'); x = g && g.getExtension('WEBGL_debug_renderer_info'); L.push(g ? String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : (W.perico.gpu ? W.perico.gpu + ', ahora ' : '') + 'sin WebGL 2'); if (g && (x = g.getExtension('WEBGL_lose_context'))) x.loseContext(); } catch (_) { L.push((W.perico.gpu ? W.perico.gpu + ', ahora ' : '') + 'sin WebGL 2'); }
+    L.push(W.innerWidth + ' × ' + W.innerHeight + ' a ' + (W.devicePixelRatio || 1)); L.push('«' + D.getElementById('cTexto').textContent + '»'); if (W.perico.antes) L.push('antes «' + W.perico.antes + '»'); try { if (W.perico.mas) L.push(W.perico.mas()); } catch (_) { /* sin más datos */ } x = primero || e && (e.message || String(e)); if (x) L.push(String(x).slice(0, 240)); return 'Datos para averiguarlo: ' + L.join(', ') + '.';
   }
   function falla(t, e) {
     var f = D.getElementById('cFallo'), c = D.getElementById('carga'), b = D.getElementById('bOtraVez'), p = D.getElementById('bTienda'); if (!f || !f.hidden || D.body.getAttribute('data-estado') !== 'carga') return;
-    c.hidden = true; f.hidden = false; D.getElementById('fTexto').textContent = TX[t] || TX.error; D.getElementById('fDatos').textContent = datos(e); b.onclick = function () { location.reload(); }; if (app && t !== 'memoria' && t !== 'error' && W.PericoApp && W.PericoApp.tienda) { p.hidden = false; p.onclick = function () { W.PericoApp.tienda(); }; } try { b.focus(); } catch (_) { /* da igual */ }
+    c.hidden = true; f.hidden = false; D.getElementById('fTexto').textContent = TX[t] || TX.error; D.getElementById('fPistas').textContent = datos(e); b.onclick = function () { b.disabled = true; if (t === 'grafica' && W.PericoApp && W.PericoApp.reinicia) { W.PericoApp.reinicia(); setTimeout(function () { location.reload(); }, 6000); } else location.reload(); }; if (app && (t === 'viejo' || t === 'gl') && W.PericoApp && W.PericoApp.tienda) { p.hidden = false; p.onclick = function () { W.PericoApp.tienda(); }; } try { b.focus(); } catch (_) { /* da igual */ }
+  }
+  /* El navegador ha parado los gráficos un rato: cuenta atrás y vuelta a empezar, sin que haya que hacer nada */
+  function espera(s) {
+    var c = D.getElementById('cTexto'), l = D.getElementById('cLento'), fin = Date.now() + s * 1000; l.textContent = 'La gráfica se ha reiniciado y el navegador la para un momento. No cierres el juego.';
+    (function cuenta() { var q = Math.ceil((fin - Date.now()) / 1000); if (q <= 0) { location.reload(); return; } c.textContent = 'Se abrirá solo en ' + (q > 59 ? Math.floor(q / 60) + ':' + ('0' + q % 60).slice(-2) : q + ' segundos'); setTimeout(cuenta, 500); })();
   }
   W.addEventListener('error', function (v) { if (!primero && v.message) primero = v.message + (v.lineno ? ' (línea ' + v.lineno + ')' : ''); });
   W.addEventListener('unhandledrejection', function (v) { var r = v.reason; if (!primero && r) primero = String(r.message || r); });
-  W.perico = { app: app, vivo: false, antes: '', falla: falla, anota: function (t) { if (!primero) primero = t; } };
+  W.perico = { app: app, vivo: false, antes: '', gpu: '', mas: null, falla: falla, espera: espera, anota: function (t) { if (!primero) primero = t; } };
   setTimeout(function () { var p = D.getElementById('cLento'); if (p && !p.textContent && D.body.getAttribute('data-estado') === 'carga') p.textContent = 'Puede tardar un minuto. No cierres el juego.'; }, 7000);
 })(window, document, navigator);
 </script>
@@ -5377,7 +5386,7 @@ const uvHoja = (k, a, t) => { const [i, j] = HOJAS[k]; return [(i + .03 + a * .9
 
 /* Pinta las dos láminas. C = lado de cada casilla en píxeles; por dentro todo mide 256 */
 function pintaHojas(C) {
-  const E = C / 256, mk = () => { const c = document.createElement('canvas'); c.width = C * COLS; c.height = C * FILAS; const x = c.getContext('2d'); x.scale(E, E); return x; }, g = mk(), n = mk(); n.fillStyle = 'rgb(128,128,128)'; n.fillRect(0, 0, 256 * COLS, 256 * FILAS);
+  const E = C / 256, mk = () => { const c = document.createElement('canvas'); /* willReadFrequently: se dibuja con el procesador y la gráfica solo recibe el resultado */ c.width = C * COLS; c.height = C * FILAS; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(E, E); return x; }, g = mk(), n = mk(); n.fillStyle = 'rgb(128,128,128)'; n.fillRect(0, 0, 256 * COLS, 256 * FILAS);
   {
     const r = RNG(41), gris = (v, a = 1) => `rgba(${v * .97 | 0},${v | 0},${v * .9 | 0},${a})`, mira = (x, y) => `rgb(${128 + clamp(x, -1, 1) * 127 | 0},${128 - clamp(y, -1, 1) * 127 | 0},128)`;   // y hacia abajo, como en el lienzo
     const casilla = (k, f) => { const [i, j] = HOJAS[k]; for (const q of [g, n]) { q.save(); q.beginPath(); q.rect(i * 256 + 2, j * 256 + 2, 252, 252); q.clip(); q.translate(i * 256, j * 256); } f(); g.restore(); n.restore(); };
@@ -5464,8 +5473,8 @@ class Laminas {
   constructor(r) {
     this.r = r; const o = { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 4 }; this.a = new THREE.WebGLRenderTarget(4, 4, { ...o, colorSpace: THREE.SRGBColorSpace }); this.b = new THREE.WebGLRenderTarget(4, 4, o); TEX.hojas = this.a.texture; TEX.hojasN = this.b.texture;
   }
-  hornea(C) {
-    this.C = C; const r = this.r, [ca, cb] = pintaHojas(C), W = C * COLS, H = C * FILAS, tx = (c, s) => { const t = new THREE.CanvasTexture(c); t.premultiplyAlpha = s; if (s) t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = s; t.minFilter = s ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; return t; }, A = tx(ca, true), B = tx(cb, false);
+  * hornea(C) {
+    this.pedido = -1; const r = this.r, [ca, cb] = pintaHojas(C), W = C * COLS, H = C * FILAS, tx = (c, s) => { const t = new THREE.CanvasTexture(c); t.premultiplyAlpha = s; if (s) t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = s; t.minFilter = s ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; return t; }, A = tx(ca, true), B = tx(cb, false);
     const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false, uniforms: { tA: { value: A }, tB: { value: B }, uPx: { value: new THREE.Vector2(1 / W, 1 / H) } }, vertexShader: 'varying vec2 u; void main(){ u = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: /* glsl */`varying vec2 u; uniform sampler2D tA, tB; uniform vec2 uPx;
       float alto(vec2 p){ vec4 c = textureLod(tA, p, 0.); return sqrt(dot(c.rgb, vec3(.25, .6, .15)) + (1. - c.a) * .16); }
       void main(){
@@ -5476,8 +5485,9 @@ class Laminas {
           vec3 c = vec3(.35); for (int i = 6; i >= 0; i--) { vec4 s = textureLod(tA, u, float(i)); c = mix(c, s.rgb / max(s.a, .001), smoothstep(.0, .45, s.a)); } gl_FragColor = vec4(min(c, vec3(1.)), textureLod(tA, u, 0.).a);
         #endif
       }` });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const q = new THREE.Mesh(g, m), e = new THREE.Scene(), c = new THREE.Camera(), ac = r.autoClear; q.frustumCulled = false; e.add(q); r.autoClear = false; this.a.setSize(W, H); this.b.setSize(W, H);
-    r.setRenderTarget(this.a); r.render(e, c); m.defines = { RELIEVE: 1 }; m.needsUpdate = true; r.setRenderTarget(this.b); r.render(e, c); r.setRenderTarget(null); r.autoClear = ac; m.dispose(); g.dispose(); A.dispose(); B.dispose(); ca.width = cb.width = 0;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const q = new THREE.Mesh(g, m), e = new THREE.Scene(), c = new THREE.Camera(); q.frustumCulled = false; e.add(q); this.a.setSize(W, H); this.b.setSize(W, H);
+    for (const rt of [this.a, this.b]) { if (rt === this.b) { m.defines = { RELIEVE: 1 }; m.needsUpdate = true; } yield* TURNOS.reparte(r, 'hojas', W, H, (y, a, ultima) => { const ac = r.autoClear; r.autoClear = false; rt.scissorTest = true; rt.scissor.set(0, y, W, a); rt.texture.mipmapsAutoUpdate = ultima; r.setRenderTarget(rt); r.render(e, c); r.autoClear = ac; }, true); rt.scissorTest = false; }
+    r.setRenderTarget(null); m.dispose(); g.dispose(); A.dispose(); B.dispose(); ca.width = cb.width = 0; if (!TURNOS.rota) this.pedido = C;
   }
 }
 
@@ -5499,11 +5509,30 @@ vec3 gradua(vec3 c){ vec3 s = sqrt(c); s = mix(s, s * s * (3. - 2. * s), .20); f
 #ifndef ALZA
   #define ALZA
   float alza(float l){ return 1. + .85 * (1. - smoothstep(0., .080, l)); }   // las sombras más hondas dejan ver lo que hay dentro
+#endif
+#if defined(CAL) && CAL == 0
+  #define CON_TABLA
+  uniform mediump sampler3D uCurva;
 #endif`;
+/* En Baja se pinta directo en la pantalla y cada punto pasaría por la curva una vez por cada cosa que tiene delante. Por eso va en una tabla, con el color de salida ya puesto */
+const CURVA_T = { N: 32, K: 40, R: Math.log2(1 + 40 * 16) };
+THREE.ShaderChunk.colorspace_fragment = `#ifndef CON_TABLA\n${THREE.ShaderChunk.colorspace_fragment}\n#endif\n`;
 THREE.ShaderChunk.tonemapping_fragment = /* glsl */`
-#if defined( TONE_MAPPING )
+#ifdef CON_TABLA
+	{ mediump vec3 ex = clamp(gl_FragColor.rgb * toneMappingExposure, 0., 16.); gl_FragColor.rgb = textureLod(uCurva, log2(ex * ${CURVA_T.K.toFixed(1)} + 1.) * ${((CURVA_T.N - 1) / CURVA_T.N / CURVA_T.R).toFixed(6)} + ${(.5 / CURVA_T.N).toFixed(6)}, 0.).rgb; }
+#elif defined( TONE_MAPPING )
 	{ vec3 hz = clamp(gl_FragColor.rgb, vec3(0.), vec3(60.)); hz *= alza(dot(hz, vec3(.25, .6, .15)) * toneMappingExposure); gl_FragColor.rgb = gradua(toneMapping(hz + vec3(.0026, .0032, .0042) / toneMappingExposure)); }
 #endif`;
+function tablaCurva() {
+  const { N, K, R } = CURVA_T, d = new Uint8Array(N * N * N * 4), I = [.59719, .35458, .04823, .07600, .90834, .01566, .02840, .13383, .83777], O = [1.60475, -.53108, -.07367, -.10208, 1.10813, -.00605, -.00327, -.07276, 1.07602], E = Array.from({ length: N }, (_, i) => (Math.pow(2, i / (N - 1) * R) - 1) / K);
+  const por = (M, a, b, c, i) => M[i] * a + M[i + 1] * b + M[i + 2] * c, fit = v => (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .4329510) + .238081), A = [-.006, 0, .010], B = [.010, .003, -.010], srgb = v => (v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, .41666) - .055); let o = 0;
+  for (let b = 0; b < N; b++) for (let g = 0; g < N; g++) for (let r = 0; r < N; r++) {
+    const k = (1 + .85 * (1 - sstep(0, .080, E[r] * .25 + E[g] * .6 + E[b] * .15))), x = (E[r] * k + .0026) / .6, y = (E[g] * k + .0032) / .6, z = (E[b] * k + .0042) / .6, p = fit(por(I, x, y, z, 0)), q = fit(por(I, x, y, z, 3)), w = fit(por(I, x, y, z, 6)), s = [0, 3, 6].map(i => { const v = Math.sqrt(clamp(por(O, p, q, w, i), 0, 1)); return v + (v * v * (3 - 2 * v) - v) * .20; }), l = s[0] * .30 + s[1] * .59 + s[2] * .11, f = 4 * l * (1 - l);
+    for (let i = 0; i < 3; i++) { const v = clamp(l + (s[i] - l) * 1.05 + (A[i] + (B[i] - A[i]) * l) * f, 0, 1); d[o++] = Math.round(clamp(srgb(v * v), 0, 1) * 255); } d[o++] = 255;
+  }
+  const t = new THREE.Data3DTexture(d, N, N, N); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t;
+}
+THREE.ShaderMaterial.prototype.onBeforeCompile = function (s) { if (this.defines?.CAL !== undefined && !s.uniforms.uCurva) s.uniforms.uCurva = FX.uCurva; };
 /* Deshace el revelado: qué luz hay que poner en la escena para que en la pantalla se vea este color */
 const ACES_I = new THREE.Matrix3().set(.59719, .35458, .04823, .07600, .90834, .01566, .02840, .13383, .83777).invert(), ACES_O = new THREE.Matrix3().set(1.60475, -.53108, -.07367, -.10208, 1.10813, -.00605, -.00327, -.07276, 1.07602).invert();
 const deshaz = (() => {
@@ -5533,6 +5562,7 @@ const FX = {
   uWorld: { value: null }, uNoise: { value: null }, uSubm: { value: 0 }, uBuceo: { value: new THREE.Vector4(0, 0, 0, 0) },
   uNubA: { value: null }, uNubB: { value: null }, uNubR: { value: null }, uNub: { value: new THREE.Vector4(1, 0, 0, 0) },   // nubes: panorama anterior, panorama nuevo, el difuminado para el agua y (mezcla, tiempo desde cada uno, encendidas)
   tPupila: { value: null }, uExpo: { value: 0 },   // exposición: la que mide la imagen, o la calculada si no hay lienzo HDR
+  uCurva: { value: tablaCurva() },
   uMatA: { value: null }, uMatB: { value: null },   // superficies: color y altura; normal, rugosidad y oclusión
   uWind: { value: new THREE.Vector2(1, .35) },
   uHero: { value: new THREE.Vector3() },  // posición de Perico: aparta la hierba
@@ -5668,6 +5698,7 @@ const GLSL_LUZ = /* glsl */`
     #endif
     s += uLC[i] * k * q; } } return s; }
   // Luz de los focos sobre algo sin volumen: humo, polvo, hierba
+  vec3 focosV(vec3 wp, vec3 N){ vec3 s = vec3(0.); for (int i = 0; i < FOCOS; i++) { if (i < uNL) { vec3 L; float k = caida(uLP[i], wp, L); s += uLC[i] * (k * clamp(dot(N, L) * .8 + .2, 0., 1.)); } } return s; }
   vec3 focosPlano(vec3 wp){ vec3 s = vec3(0.), L; for (int i = 0; i < FOCOS; i++) { if (i >= uNL) break; s += uLC[i] * caida(uLP[i], wp, L); } return s; }
   // Bajo las copas entra menos cielo, y el que entra viene verde
   vec3 bajoCopas(float dos){ return mix(vec3(.44, .56, .38), vec3(1.), dos); }
@@ -5761,7 +5792,9 @@ THREE.ShaderChunk.fog_pars_fragment = /* glsl */`
 THREE.ShaderChunk.fog_fragment = '';
 /* Remate de todo shader propio: aire, revelado (si se pinta directo en la pantalla) y color de salida */
 const GLSL_SAL = /* glsl */`
-    gl_FragColor = clamp(gl_FragColor, vec4(0.), vec4(200., 200., 200., 2.));   // un punto suelto que reste luz o no sea un número acabaría en una mancha
+    #ifndef CON_TABLA
+      gl_FragColor = clamp(gl_FragColor, vec4(0.), vec4(200., 200., 200., 2.));   // un punto suelto que reste luz o no sea un número acabaría en una mancha
+    #endif
     #include <tonemapping_fragment>
     #include <colorspace_fragment>`;
 /* Lo mismo para lo que ya trae el color multiplicado por su opacidad */
@@ -5840,7 +5873,9 @@ void main() {
 	#include <map_fragment>
 	#include <color_fragment>
 	#include <alphatest_fragment>
-	#ifdef BRILLA
+	#if defined(CORTO) && CAL == 0
+	  vec3 outgoingLight = corta;
+	#elif defined(BRILLA)
 	  vec3 outgoingLight = diffuseColor.rgb * BRILLA;
 	#else
 	  #include <normal_fragment_begin>
@@ -5960,6 +5995,38 @@ function makeSky() {
       }` });
   const m = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 20), mat); m.frustumCulled = false; m.renderOrder = 900; m.name = 'cielo'; return m;
 }
+
+/* =====================================================================
+   4a. TURNOS: el trabajo largo de la gráfica, a trozos cortos
+   La gráfica de un móvil dibuja también todo lo demás que hay en la
+   pantalla. Si un encargo la ocupa más de un par de segundos, el sistema la
+   reinicia y el juego se queda sin imagen. Por eso lo que se pinta al cargar
+   va por tiras: se manda una, se espera a que termine, se mide y de ahí sale
+   el ancho de la siguiente.
+   ===================================================================== */
+const TURNOS = {
+  META: 24, uno: new Uint8Array(4), ritmo: {}, cede: 0, rota: false, peor: 0, total: 0,
+  /* Espera a que la gráfica acabe lo que lleva pintado en el destino que está puesto. Si se ha perdido, la lectura no toca los números: se prueba con dos para no confundirse */
+  espera(r) {
+    if (this.rota) return false; const gl = r.getContext(), p = this.uno;
+    for (const v of [77, 178]) { p.fill(v); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); if (p.some(x => x !== v)) return true; } this.rota = true; return false;
+  },
+  /* Pinta n líneas de w puntos. dibuja(desde, cuántas, última) manda unas cuantas. Quien se llama igual que antes empieza con el ritmo que ya se conoce, a la mitad por si acaso.
+     nuevo: el programa se estrena, así que la primera tanda es mínima y no cuenta, porque lleva dentro el tiempo de prepararlo */
+  * reparte(r, quien, w, n, dibuja, nuevo = false) {
+    let y = 0, v = this.ritmo[quien] || 0, k = 0, estreno = nuevo || !v; const par = x => Math.max(2, 2 * Math.round(x / 2)), minimo = par(4096 / w);
+    while (y < n && !this.rota) {
+      const a = Math.min(n - y, estreno || !v ? minimo : k || par(v * this.META / 2 / w)), t = performance.now(); dibuja(y, a, y + a >= n); if (!this.espera(r)) return; const ms = performance.now() - t; y += a; this.total += ms;
+      if (estreno) estreno = false; else { this.peor = Math.max(this.peor, ms); v = this.ritmo[quien] = a * w / Math.max(ms, .1); k = Math.min(par(v * this.META / w), a * 3); } if (this.toca()) yield y / n;
+    }
+  },
+  /* De vez en cuando se suelta también la página, para que la barra avance y se pueda salir */
+  toca() { const t = performance.now(); if (t - this.cede < 70) return false; this.cede = t; return true; },
+  /* Hace una obra de principio a fin, sin soltar la página */
+  entero(g) { for (const _ of g) if (this.rota) break; },
+  /* La gráfica ha vuelto después de perderse: se empieza a medir de nuevo */
+  otra() { this.rota = false; this.ritmo = {}; },
+};
 
 /* =====================================================================
    4b. EL REVELADO: de la luz de la escena a la pantalla
@@ -6112,7 +6179,7 @@ class Revelado {
   paso(mat, rt, limpia = false) { const r = this.r; this.tri.material = mat; if (rt) { const k = rt.entero ? 1 : this.k; rt.viewport.set(0, 0, Math.ceil(rt.width * k), Math.ceil(rt.height * k)); rt.scissor.copy(rt.viewport); rt.scissorTest = k < 1; } r.setRenderTarget(rt); r.autoClear = limpia; r.render(this.esc, this.cam); }
   /* Un fotograma entero. o.dt = tiempo; o.tajo = dos tandas: primero lo opaco y encima el agua, que así puede reflejarlo */
   pinta(scene, cam, o = {}) {
-    const r = this.r, sm = r.shadowMap, P = this.P; r.info.reset(); sm.autoUpdate = false; sm.needsUpdate = sm.enabled;
+    if (this.callado) return; const r = this.r, sm = r.shadowMap, P = this.P; r.info.reset(); sm.autoUpdate = false; sm.needsUpdate = sm.enabled;
     if (!this.on) { FX.uVol.value = 0; cam.layers.enable(1); r.setRenderTarget(null); r.autoClear = true; r.render(scene, cam); return; }
     const U = this.U, rt = this.rt, k = this.k, W = this.W, H = this.H, m = this; this.n = (this.n + 1) % 1024; U.uFrame.value = o.fijo ? 0 : this.n; U.uK.value = k; U.uPx.value.set(1 / (W * k), 1 / (H * k)); U.uNF.value.set(cam.near, cam.far); const t = Math.tan(cam.fov * Math.PI / 360) / (cam.zoom || 1); U.uTan.value.set(t * cam.aspect, t); U.uCamM.value.copy(cam.matrixWorld); U.tHondo.value = rt.depthTexture || null; FX.uVol.value = P.rayos ? 1 : 0;
     rt.viewport.set(0, 0, Math.ceil(W * k), Math.ceil(H * k)); rt.scissor.copy(rt.viewport); rt.scissorTest = k < 1; const lista = P.reflejo && rt.samples > 0, ao = P.ao && rt.samples > 0;
@@ -6151,9 +6218,9 @@ class Sombras {
     for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + 1, c = a + n, d = c + 1; if (Math.max(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1], P[d * 3 + 1]) < -2) continue; I.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(I); return g;
   }
-  /* La foto. N = lado en puntos */
-  hornea(r, N) {
-    N = Math.min(N, r.capabilities.maxTextureSize); this.N = N; this.z?.dispose(); const z = this.z = new THREE.DepthTexture(N, N, THREE.UnsignedShortType); z.compareFunction = THREE.LessEqualCompare; z.minFilter = z.magFilter = THREE.LinearFilter; const rt = new THREE.WebGLRenderTarget(N, N, { format: THREE.RedFormat, type: THREE.UnsignedByteType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthTexture: z });
+  /* La foto. N = lado en puntos; con 0 sale en blanco, sin ninguna sombra */
+  * hornea(r, N) {
+    this.pedido = -1; const P = N, nada = !N; N = nada ? 4 : Math.min(N, r.capabilities.maxTextureSize); this.N = N; this.z?.dispose(); const z = this.z = new THREE.DepthTexture(N, N, THREE.UnsignedShortType); z.compareFunction = THREE.LessEqualCompare; z.minFilter = z.magFilter = THREE.LinearFilter; const rt = new THREE.WebGLRenderTarget(N, N, { format: THREE.RedFormat, type: THREE.UnsignedByteType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, depthTexture: z });
     const V = 'void main(){ vec4 p = vec4(position, 1.);\n#ifdef USE_INSTANCING\np = instanceMatrix * p;\n#endif\n@ gl_Position = projectionMatrix * viewMatrix * modelMatrix * p; }', liso = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: V.replace('@', ''), fragmentShader: 'void main(){ gl_FragColor = vec4(1.); }' }), hoja = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { t: { value: TEX.hojas } }, vertexShader: 'varying vec2 vU;' + V.replace('@', 'vU = uv;'), fragmentShader: 'uniform sampler2D t; varying vec2 vU; void main(){ if (vU.x > -.5 && texture2D(t, vU).a < .4) discard; gl_FragColor = vec4(1.); }' });
     // árboles: la foto de cada uno vista desde el sol, puesta de cara a él
     const L = this.flora.lejos, h = Math.hypot(SUN.x, SUN.z), f = x => x.toFixed(4), arbol = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uLamina: L.U.uLamina, uCaja: L.U.uCaja }, vertexShader: /* glsl */`attribute vec4 aA, aB; varying vec2 vU; uniform vec4 uCaja[${ARBOLES.length}];
@@ -6161,10 +6228,16 @@ class Sombras {
         vec3 p = aA.xyz + vec3(0., K.x * aA.w, 0.) + (R * position.x + U * position.y) * K.y * aA.w - vec3(${f(SUN.x)}, ${f(SUN.y)}, ${f(SUN.z)}) * K.y * aA.w * .12; vU = vec2((c + .5 + position.x * .494) / ${FOTOS}., (aB.y + .5 + position.y * .494) / ${ARBOLES.length}.); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); if (position.z > .5) gl_Position = vec4(2., 2., 2., 1.); }`, fragmentShader: 'uniform sampler2D uLamina; varying vec2 vU; void main(){ if (textureLod(uLamina, vU, 0.).a < .45) discard; gl_FragColor = vec4(1.); }' });
     const esc = new THREE.Scene(), tira = [], pon = (g, m, mw) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; if (mw) o.matrixWorld.copy(mw); esc.add(o); return o; }; esc.matrixWorldAutoUpdate = false;
     const rel = this.relieve(); tira.push(rel); pon(rel, liso); for (const o of this.isla.mallas) pon(o.geometry, o.material.map === TEX.hojas ? hoja : liso, o.matrixWorld);
-    for (const n of ['roca', 'roca2', 'caido']) { const s = this.flora.sp[n]; if (!s.n) continue; const o = new THREE.InstancedMesh(s.geos[1], n === 'caido' ? hoja : liso, 0); o.instanceMatrix = new THREE.InstancedBufferAttribute(s.M, 16); o.count = s.n; o.frustumCulled = false; o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; esc.add(o); tira.push(o); } pon(L.mesh.geometry, arbol);
-    const ac = r.autoClear, sm = r.shadowMap.enabled, cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); r.autoClear = true; r.shadowMap.enabled = false; r.setClearColor(0xffffff, 1); r.setRenderTarget(rt); r.render(esc, this.cam); r.setRenderTarget(null); r.shadowMap.enabled = sm; r.autoClear = ac; r.setClearColor(cc, ca);
+    for (const n of ['roca', 'roca2', 'caido']) { const s = this.flora.sp[n]; if (!s.n) continue; const o = new THREE.InstancedMesh(s.geos[1], n === 'caido' ? hoja : liso, 0); o.instanceMatrix = new THREE.InstancedBufferAttribute(s.M, 16); o.count = s.n; o.frustumCulled = false; o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false; esc.add(o); tira.push(o); } if (!L.nada) pon(L.mesh.geometry, arbol); if (nada) esc.children.length = 0;
+    // por tandas de unos sesenta mil triángulos, esperando a que la gráfica acabe cada una
+    const T = []; let peso = 1e9; for (const o of esc.children) { const g = o.geometry, k = (g.index || g.attributes.position).count / 3 * (o.isInstancedMesh ? o.count : g.instanceCount || 1); if (peso + k > 6e4) { T.push([]); peso = 0; } peso += k; T[T.length - 1].push(o); o.visible = false; } if (nada) T.push([]);
+    for (const [i, L] of T.entries()) {
+      const ac = r.autoClear, sm = r.shadowMap.enabled, cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); for (const o of L) o.visible = true; r.autoClear = !i; r.shadowMap.enabled = false; r.setClearColor(0xffffff, 1); r.setRenderTarget(rt); r.render(esc, this.cam); r.shadowMap.enabled = sm; r.autoClear = ac; r.setClearColor(cc, ca); for (const o of L) o.visible = false;
+      if (!TURNOS.espera(r)) break; if (TURNOS.toca()) yield i / T.length;
+    }
+    r.setRenderTarget(null);
     rt.depthTexture = null; rt.dispose();   // la distancia se queda; el color ya no hace falta
-    for (const o of tira) o.dispose(); liso.dispose(); hoja.dispose(); arbol.dispose(); FX.uSomE.value = z; FX.uSEp.value.x = 1 / N; FX.uSEp.value.y = Math.max(.22, this.lado / N * .9);
+    for (const o of tira) o.dispose(); liso.dispose(); hoja.dispose(); arbol.dispose(); FX.uSomE.value = z; FX.uSEp.value.x = 1 / N; FX.uSEp.value.y = nada ? .22 : Math.max(.22, this.lado / N * .9); if (!TURNOS.rota) this.pedido = P;
   }
 }
 
@@ -6183,7 +6256,8 @@ const CAPA_M = [[4, .040], [4, .034], [4, .020], [4, .026], [4, .20], [4, .055],
 const GLSL_FORMA = /* glsl */`
   #define PI 3.14159265
   uvec3 pcg(uvec3 v){ v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
-  vec3 az(ivec2 c, ivec2 P, int s){ c = ((c % P) + P) % P; return vec3(pcg(uvec3(uint(c.x), uint(c.y), uint(s)))) / 4294967295.; }
+  // el resto de dividir por P, en coma flotante: da exactamente lo mismo que con enteros y a la gráfica de un móvil le cuesta la décima parte
+  vec3 az(ivec2 c, ivec2 P, int s){ c -= P * ivec2(floor((vec2(c) + .5) / vec2(P))); return vec3(pcg(uvec3(uint(c.x), uint(c.y), uint(s)))) / 4294967295.; }
   float gn(vec2 p, ivec2 P, int s){ vec2 i = floor(p), f = p - i, u = f * f * f * (f * (f * 6. - 15.) + 10.); ivec2 c = ivec2(i);
     return 1.4 * mix(mix(dot(az(c, P, s).xy * 2. - 1., f), dot(az(c + ivec2(1, 0), P, s).xy * 2. - 1., f - vec2(1., 0.)), u.x), mix(dot(az(c + ivec2(0, 1), P, s).xy * 2. - 1., f - vec2(0., 1.)), dot(az(c + ivec2(1), P, s).xy * 2. - 1., f - 1.), u.x), u.y); }
   float fb(vec2 uv, ivec2 P, int n, int s){ float a = .5, r = 0.; for (int i = 0; i < n; i++) { r += a * gn(uv * vec2(P), P, s + i * 7); P *= 2; a *= .5; } return r; }
@@ -6195,90 +6269,119 @@ const GLSL_FORMA = /* glsl */`
     d = -mr; return vec4(sqrt(m), b, id.z, fract(id.x * 7.31 + id.y * 3.17)); }
   // briznas tumbadas. o = altura, avance, número propio y lado
   void briznas(vec2 uv, int n, int s, float al, float gr, float hay, inout vec4 o){ vec2 p = uv * float(n), i = floor(p), f = p - i; ivec2 P = ivec2(n);
-    for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { ivec2 g = ivec2(x, y), c = ivec2(i) + g; vec3 a = az(c, P, s), b = az(c, P, s + 31); vec2 q = f - vec2(g) - a.xy, d = vec2(cos(a.z * 6.2832), sin(a.z * 6.2832)); if (fract(b.x * 9.1 + a.x) > hay) continue; float l = .60 + .38 * b.x, t = dot(q, d) / l; if (t < 0. || t > 1.) continue;
-      float z = dot(q, vec2(-d.y, d.x)) - (b.y - .5) * .60 * t * t * l, an = gr * (1. - t * t * .92), u = z / an; if (abs(u) > 1.) continue; float h = al + .10 + .62 * t * (1. - .42 * t) - .05 * u * u + .14 * (b.z - .5); if (h > o.x) o = vec4(h, t, b.z, u); } }
+    for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { ivec2 g = ivec2(x, y), c = ivec2(i) + g; vec3 a = az(c, P, s), b = az(c, P, s + 31); vec2 q = f - vec2(g) - a.xy, d = vec2(cos(a.z * 6.2832), sin(a.z * 6.2832)); float l = .60 + .38 * b.x, t = dot(q, d) / l; if (fract(b.x * 9.1 + a.x) <= hay && t >= 0. && t <= 1.) {
+      float z = dot(q, vec2(-d.y, d.x)) - (b.y - .5) * .60 * t * t * l, an = gr * (1. - t * t * .92), u = z / an; if (abs(u) <= 1.) { float h = al + .10 + .62 * t * (1. - .42 * t) - .05 * u * u + .14 * (b.z - .5); if (h > o.x) o = vec4(h, t, b.z, u); } } } }
   // hojas caídas, una por celda. m = nervio central y nervios de los lados
   void hojas(vec2 uv, int n, int s, float al, inout vec4 o, inout vec2 m){ vec2 p = uv * float(n), i = floor(p), f = p - i; ivec2 P = ivec2(n);
-    for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { ivec2 g = ivec2(x, y), c = ivec2(i) + g; vec3 a = az(c, P, s), b = az(c, P, s + 31); vec2 q = f - vec2(g) - a.xy, d = vec2(cos(a.z * 6.2832), sin(a.z * 6.2832)); float l = .74 + .50 * b.x, t = dot(q, d) / l + .5; if (t < 0. || t > 1.) continue;
-      float z = dot(q, vec2(-d.y, d.x)) - (b.y - .5) * .7 * l * (t - .5) * (t - .5), W = l * (.15 + .13 * b.z), an = W * pow(max(sin(PI * pow(t, .80)), 0.), .85); if (b.y > .72) an *= .80 + .20 * abs(sin(t * 17.)); float u = z / max(an, .0001); if (abs(u) > 1.) continue;
-      float ne = exp(-z * z / (W * W * .006)), la = smoothstep(.16, .03, abs(fract(t * 6.5 - abs(u) * .9) - .5)) * (1. - ne), h = al + .09 * (a.z - .5) + .20 * (t - .5) * (b.y * 2. - 1.) + .15 * u * u * (.3 + b.x) + .05 * ne + .025 * la; if (h > o.x) { o = vec4(h, t, fract(b.z * 5.7 + a.x), u); m = vec2(ne, la); } } }
+    for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { ivec2 g = ivec2(x, y), c = ivec2(i) + g; vec3 a = az(c, P, s), b = az(c, P, s + 31); vec2 q = f - vec2(g) - a.xy, d = vec2(cos(a.z * 6.2832), sin(a.z * 6.2832)); float l = .74 + .50 * b.x, t = dot(q, d) / l + .5; if (t >= 0. && t <= 1.) {
+      float z = dot(q, vec2(-d.y, d.x)) - (b.y - .5) * .7 * l * (t - .5) * (t - .5), W = l * (.15 + .13 * b.z), an = W * pow(max(sin(PI * pow(t, .80)), 0.), .85); if (b.y > .72) an *= .80 + .20 * abs(sin(t * 17.)); float u = z / max(an, .0001); if (abs(u) <= 1.) {
+      float ne = exp(-z * z / (W * W * .006)), la = smoothstep(.16, .03, abs(fract(t * 6.5 - abs(u) * .9) - .5)) * (1. - ne), h = al + .09 * (a.z - .5) + .20 * (t - .5) * (b.y * 2. - 1.) + .15 * u * u * (.3 + b.x) + .05 * ne + .025 * la; if (h > o.x) { o = vec4(h, t, fract(b.z * 5.7 + a.x), u); m = vec2(ne, la); } } } } }
   // piedras de una medida, montadas unas sobre otras. pico = 0 rodadas, 1 con aristas. Devuelve altura y dos números propios
   vec3 piedras(vec2 uv, int n, int s, float hay, float pico){ vec2 p = uv * float(n), i = floor(p), f = p - i; ivec2 P = ivec2(n); vec3 o = vec3(-1., 0., 0.);
-    for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { ivec2 g = ivec2(x, y), c = ivec2(i) + g; vec3 a = az(c, P, s), b = az(c, P, s + 57); if (b.z > hay) continue; float w = a.z * 6.2832, k = .30 + .30 * b.x * b.x, z = .62 + .38 * b.y; vec2 q = f - vec2(g) - .5 - (a.xy - .5) * .9, d = vec2(cos(w), sin(w)); q = vec2(dot(q, d) / k, dot(q, vec2(-d.y, d.x)) / (k * z));
-      float an = atan(q.y, q.x), r = length(q) * (1. + mix(.05, .11, pico) * sin(an * 3. + a.x * 40.) + mix(.02, .09, pico) * sin(an * 5. + a.y * 40.)), v = abs(q.x) + abs(q.y); r = mix(r, max(r * .82, v * .80), pico); if (r > 1.) continue;
-      float h = mix(sqrt(1. - r * r), min(1., (1. - r) * 2.6) + dot(q, a.yx - .5) * .7, pico) * (.55 + .75 * k) + .10 * (b.y - .5); if (h > o.x) o = vec3(h, fract(a.x * 7.7 + b.x), b.y); } return o; }
+    for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { ivec2 g = ivec2(x, y), c = ivec2(i) + g; vec3 a = az(c, P, s), b = az(c, P, s + 57); if (b.z <= hay) { float w = a.z * 6.2832, k = .30 + .30 * b.x * b.x, z = .62 + .38 * b.y; vec2 q = f - vec2(g) - .5 - (a.xy - .5) * .9, d = vec2(cos(w), sin(w)); q = vec2(dot(q, d) / k, dot(q, vec2(-d.y, d.x)) / (k * z));
+      float an = atan(q.y, q.x), r = length(q) * (1. + mix(.05, .11, pico) * sin(an * 3. + a.x * 40.) + mix(.02, .09, pico) * sin(an * 5. + a.y * 40.)), v = abs(q.x) + abs(q.y); r = mix(r, max(r * .82, v * .80), pico); if (r <= 1.) {
+      float h = mix(sqrt(1. - r * r), min(1., (1. - r) * 2.6) + dot(q, a.yx - .5) * .7, pico) * (.55 + .75 * k) + .10 * (b.y - .5); if (h > o.x) o = vec3(h, fract(a.x * 7.7 + b.x), b.y); } } } return o; }
   vec3 gama(vec3 a, vec3 b, vec3 c, float t){ return t < .5 ? mix(a, b, t * 2.) : mix(b, c, t * 2. - 1.); }
 
-  void forma(int k, vec2 uv, float grano, out float h, out float ru, out vec3 c){
+  // cada superficie va en su propio programa: todas juntas ocupaban 95.000 instrucciones y todos los registros de la gráfica de un móvil
+  void forma(vec2 uv, float grano, out float h, out float ru, out vec3 c){
     vec2 d, d2; h = .5; ru = .9; c = vec3(.5);
-    if (k == 0) {        // hierba corta y musgo sobre tierra
+    // hierba corta y musgo sobre tierra
+    #if CAPA == 0
       float s0 = fb(uv, 5, 5, 1), g = fb(uv, 40, 3, 9), cl = smoothstep(-.42, .02, fb(uv, 4, 4, 21) + g * .3); vec4 o = vec4(.15 + .20 * s0 + .12 * g, 0., -1., 0.);
       for (int j = 0; j < 9; j++) briznas(uv, 26 + j * 6, 100 + j * 3, .02 * float(j), .060 + .010 * float(j & 1), cl, o);
       h = o.x; vec3 so = mix(${lin('#2b2116')}, ${lin('#54432f')}, clamp(.5 + s0 + g * 1.6, 0., 1.)); so = mix(so, ${lin('#39451c')}, smoothstep(-.18, .16, fb(uv, 12, 4, 61)) * .85);
       c = o.z < 0. ? so : gama(${lin('#435219')}, ${lin('#5f7229')}, ${lin('#8d8a49')}, clamp(o.z * .95 + s0 * .6, 0., 1.)) * (.50 + .52 * sqrt(o.y)) * (1. - .20 * o.w * o.w); ru = o.z < 0. ? .95 : .72;
-    } else if (k == 1) { // hojarasca
+    // hojarasca
+    #elif CAPA == 1
       float s0 = fb(uv, 6, 5, 3); vec4 o = vec4(.08 + .14 * s0 + .10 * fb(uv, 44, 3, 5), 0., -1., 0.); vec2 m = vec2(0.);
       for (int j = 0; j < 7; j++) hojas(uv, 21 + (j * 5) % 13, 200 + j * 3, .10 + .075 * float(j), o, m); vec4 p = vec4(-1.); briznas(uv, 9, 330, .30, .016, 1., p); if (p.x + .1 > o.x) { o = vec4(p.x + .12 - .1 * p.w * p.w, p.y, 2., p.w); m = vec2(0.); }
       h = o.x; ru = .80; if (o.z < 0.) { c = mix(${lin('#1e160e')}, ${lin('#3d2d1c')}, clamp(.5 + s0 * 1.4, 0., 1.)); ru = .96; } else if (o.z > 1.5) c = mix(${lin('#4e3b29')}, ${lin('#8a7456')}, .5 + .5 * o.w);
       else { float z = o.z * 6.; c = z < 1.2 ? ${lin('#5c452d')} : z < 2.4 ? ${lin('#77593a')} : z < 3.3 ? ${lin('#927551')} : z < 4.5 ? ${lin('#4a3a2a')} : z < 5.2 ? ${lin('#6b4530')} : z < 5.6 ? ${lin('#676237')} : ${lin('#857a63')}; float ma = fb(uv, 60, 3, 71); c *= .80 + .42 * fract(o.z * 37.) + ma * .5; c = mix(c, c * 1.45, m.x * .50 + m.y * .22); c = mix(c, c * .55, smoothstep(.12, .34, ma) * .7); c *= .80 + .25 * o.w * o.w; ru = .62 + .25 * fract(o.z * 13.); }
-    } else if (k == 2) { // arena con ondas del viento, conchas y piedrecitas
+    // arena con ondas del viento, conchas y piedrecitas
+    #elif CAPA == 2
       float w = fb(uv, 3, 4, 2), f = (uv.y * 13. + uv.x * 3. + w * 2.1) * 6.2832, r = .5 + .5 * sin(f + .7 * sin(f)), am = smoothstep(-.28, .30, fb(uv, 4, 3, 5)), g = fb(uv, 90, 2, 15); vec3 p = piedras(uv, 46, 40, .045, .25);
       h = .42 + .26 * (r - .5) * am + .34 * fb(uv, 6, 4, 8) + .10 * g + .06 * (grano - .5); c = mix(${lin('#b99a66')}, ${lin('#e6d0a0')}, clamp(.50 + (h - .42) * 1.3 + g * .4 + (grano - .5) * .55, 0., 1.)); c = mix(c, ${lin('#80694a')}, smoothstep(.90, .97, grano) * .6); ru = .92;
       if (p.x > .02) { h = max(h, .40 + .40 * p.x); c = mix(c, p.y > .6 ? ${lin('#e6d8c4')} : ${lin('#8f8170')}, .85) * (.8 + .3 * p.x); ru = .5; }
-    } else if (k == 3) { // tierra pisada con piedrecitas y raicillas
+    // tierra pisada con piedrecitas y raicillas
+    #elif CAPA == 3
       float a = fb(uv, 4, 5, 3), b = fb(uv, 24, 4, 17); vec2 w = vec2(a, b) * .02; vec3 p = piedras(uv + w, 22, 5, .11, .35), q = piedras(uv + w.yx, 52, 8, .26, .45); vec4 v = vo(uv + vec2(a, fb(uv, 4, 4, 29)) * .10, ivec2(6), 11, .95, d); float gr = smoothstep(.040, .0, v.y) * smoothstep(-.10, .22, fb(uv, 3, 3, 33));
       h = .40 + .42 * a + .22 * b + .05 * (grano - .5) - .10 * gr; vec3 t = gama(${lin('#453526')}, ${lin('#6b543b')}, ${lin('#8f775a')}, clamp(.48 + a * .75 + b * .7 + (grano - .5) * .26, 0., 1.)) * (1. - .35 * gr); c = t; ru = .93; vec4 o = vec4(-1.); briznas(uv, 11, 71, 0., .014, .8, o);
       if (q.x > .02) { float z = h + .13 * q.x; if (z > h) { h = z; c = mix(mix(${lin('#6a5e4e')}, ${lin('#998c77')}, q.y), t, .35) * (.66 + .40 * q.x); ru = .82; } } if (p.x > .05) { float z = .33 + .30 * a + .36 * p.x; if (z > h) { h = z; c = mix(mix(${lin('#655c50')}, ${lin('#9f9482')}, p.y), t, .30) * (.66 + .42 * p.x); ru = .74; } } if (o.x > 0. && p.x < .02) { h += .07 * (1. - o.w * o.w); c = mix(${lin('#3f3022')}, ${lin('#735d43')}, .5 + .4 * o.w); }
-    } else if (k == 4) { // roca partida en caras y repisas
+    // roca partida en caras y repisas
+    #elif CAPA == 4
       vec2 w = vec2(fb(uv, 3, 5, 31), fb(uv, 3, 5, 47)), p = uv + w * .13; vec4 A = vo(p, ivec2(3, 5), 3, .95, d), B = vo(p + w.yx * .06, ivec2(8, 13), 7, .95, d2); vec2 d3; vec4 C = vo(p + w * .05, ivec2(19, 27), 13, .95, d3); float f = fb(uv, 26, 4, 77), g = fb(uv, 7, 5, 91), ri = 1. - abs(gn(p * vec2(9., 15.), ivec2(9, 15), 5)) * 1.6, r2 = 1. - abs(gn(p * vec2(21., 31.), ivec2(21, 31), 9)) * 1.6;
       float g1 = smoothstep(.030, .0, A.y) * smoothstep(-.2, .25, g + w.x), g2 = smoothstep(.040, .0, B.y) * step(.55, B.z); h = .47 + .42 * dot(d, (A.zw - .5) * 1.7) + (A.z - .5) * .46 + .24 * dot(d2, (B.wz - .5) * 1.8) + (B.w - .5) * .20 + .10 * dot(d3, (C.zw - .5) * 1.8) + (C.w - .5) * .055 + .24 * g + .10 * f + .12 * (ri - .5) + .06 * (r2 - .5) - .16 * g1 - .08 * g2 + .02 * (grano - .5);
       c = gama(${lin('#565149')}, ${lin('#827c70')}, ${lin('#aca595')}, clamp(.46 + g * .9 + (A.w - .5) * .30 + (B.z - .5) * .30 + (C.z - .5) * .16 + f * .7, 0., 1.)); c = mix(c, ${lin('#846a4b')}, smoothstep(.05, .34, fb(uv, 5, 5, 121)) * .45); c = mix(c, ${lin('#3a352e')}, max(g1, g2 * .7) * .55); c = mix(c, ${lin('#9f9f7b')}, smoothstep(.20, .30, fb(uv, 14, 4, 133)) * .40); ru = .80 + .12 * f;
-    } else if (k == 5) { // losas irregulares con musgo en las juntas
+    // losas irregulares con musgo en las juntas
+    #elif CAPA == 5
       vec2 w = vec2(fb(uv, 9, 4, 3), fb(uv, 9, 4, 13)) * .024; vec4 v = vo(uv + w, ivec2(5), 19, .80, d); float f = fb(uv, 34, 4, 5), g = fb(uv, 8, 5, 9), e = smoothstep(.012, .052, v.y + f * .040), jo = fb(uv, 30, 4, 50); vec4 q = vo(uv + w * 2.6, ivec2(3), 27, .95, d2); float gr = smoothstep(.013, .0, q.y) * step(.45, v.w);
       h = mix(.20 + .26 * jo, .74 + .16 * (v.z - .5) + .16 * dot(d, v.zw - .5) + .14 * g + .07 * f, e) - .20 * gr; vec3 s = gama(${lin('#6c665a')}, ${lin('#8d8577')}, ${lin('#aca18c')}, clamp(v.z * .85 + g * .7 + f * .6 + .06, 0., 1.)); s = mix(s, ${lin('#8d7a5c')}, smoothstep(.02, .30, fb(uv, 6, 4, 141)) * .45); s = mix(s, ${lin('#59633a')}, smoothstep(.10, .34, fb(uv, 7, 5, 153) + .10 * (1. - e)) * .60);
       vec3 j = mix(${lin('#5b4c36')}, ${lin('#5f6f30')}, smoothstep(-.12, .10, fb(uv, 10, 4, 171))) * (.80 + jo); c = mix(j, s * (1. - .55 * gr), e); ru = mix(.96, .74 - .12 * f, e);
-    } else if (k == 6) { // cantos de río
+    // cantos de río
+    #elif CAPA == 6
       float s0 = fb(uv, 8, 4, 3); h = .12 + .12 * s0; c = mix(${lin('#4a412c')}, ${lin('#7a6c4c')}, clamp(.5 + s0 + (grano - .5) * .4, 0., 1.)); ru = .85; vec2 w = vec2(fb(uv, 9, 3, 61), fb(uv, 9, 3, 67)) * .02;
-      for (int j = 0; j < 3; j++) { vec3 p = piedras(uv + w * float(j + 1) * .5, 42 - j * 13, 13 + j * 5, .96 - .20 * float(j), .0); if (p.x < .02) continue; float z = .02 + .10 * float(j) + p.x * (.36 + .16 * float(j)); if (z <= h) continue; h = z; float t = fract(p.y * 9.7); c = t < .34 ? ${lin('#837f77')} : t < .56 ? ${lin('#5f5c58')} : t < .80 ? ${lin('#968770')} : t < .88 ? ${lin('#75604f')} : ${lin('#a8a397')}; c *= .76 + .4 * p.z + fb(uv, 50, 3, 81) * .5; c *= .62 + .42 * p.x; ru = .46 + .2 * p.z; }
-    } else if (k == 7) { // grava y cascotes con aristas
+      for (int j = 0; j < 3; j++) { vec3 p = piedras(uv + w * float(j + 1) * .5, 42 - j * 13, 13 + j * 5, .96 - .20 * float(j), .0); float z = .02 + .10 * float(j) + p.x * (.36 + .16 * float(j)); if (p.x >= .02 && z > h) { h = z; float t = fract(p.y * 9.7); c = t < .34 ? ${lin('#837f77')} : t < .56 ? ${lin('#5f5c58')} : t < .80 ? ${lin('#968770')} : t < .88 ? ${lin('#75604f')} : ${lin('#a8a397')}; c *= .76 + .4 * p.z + fb(uv, 50, 3, 81) * .5; c *= .62 + .42 * p.x; ru = .46 + .2 * p.z; } }
+    // grava y cascotes con aristas
+    #elif CAPA == 7
       float s0 = fb(uv, 7, 5, 3), g = fb(uv, 60, 3, 7); h = .18 + .20 * s0 + .10 * g; c = mix(${lin('#55503f')}, ${lin('#8b8574')}, clamp(.5 + s0 + g + (grano - .5) * .4, 0., 1.)); ru = .94; vec2 w = vec2(fb(uv, 12, 3, 61), fb(uv, 12, 3, 67)) * .012;
-      for (int j = 0; j < 4; j++) { int n = j == 0 ? 70 : j == 1 ? 45 : j == 2 ? 27 : 15; vec3 p = piedras(uv + w * float(j), n, 23 + j * 5, .90 - .22 * float(j), .80); if (p.x < .02) continue; float z = .10 + .05 * float(j) + p.x * (.22 + .15 * float(j)); if (z <= h) continue; h = z; c = gama(${lin('#5f5a50')}, ${lin('#8d877a')}, ${lin('#b8b1a1')}, p.y) * (.82 + .3 * p.z + fb(uv, 40, 3, 81) * .4); ru = .82; }
-    } else if (k == 8) { // sillares: cuatro hiladas de bloques desgastados
+      for (int j = 0; j < 4; j++) { int n = j == 0 ? 70 : j == 1 ? 45 : j == 2 ? 27 : 15; vec3 p = piedras(uv + w * float(j), n, 23 + j * 5, .90 - .22 * float(j), .80); float z = .10 + .05 * float(j) + p.x * (.22 + .15 * float(j)); if (p.x >= .02 && z > h) { h = z; c = gama(${lin('#5f5a50')}, ${lin('#8d877a')}, ${lin('#b8b1a1')}, p.y) * (.82 + .3 * p.z + fb(uv, 40, 3, 81) * .4); ru = .82; } }
+    // sillares: cuatro hiladas de bloques desgastados
+    #elif CAPA == 8
       float ry = uv.y * 4., r = floor(ry), fy = ry - r; vec3 q = az(ivec2(int(r), 0), ivec2(64), 9); float n = 2. + step(.5, q.x), cx = uv.x * n + q.y, cc = floor(cx), fx = cx - cc; vec3 id = az(ivec2(int(mod(cc, n)), int(r)), ivec2(64), 21); float f = fb(uv, 30, 4, 5), g = fb(uv, 7, 5, 9), b = fb(uv, 12, 4, 14);
       vec2 m = vec2(min(fx, 1. - fx) / n, min(fy, 1. - fy) / 4.) * 3.4 + b * .05 + f * .02; float ra = .075, bd = length(max(ra - m, 0.)), e = smoothstep(ra * .98, ra * .52, bd), bi = smoothstep(ra * .80, .0, bd); vec4 pz = vo(uv, ivec2(48), 33, .95, d); vec3 p = vec3(pz.x, pz.w, pz.z); float po = smoothstep(.10 + .32 * p.y, .04, p.x + f * .22) * step(.70, p.z) * smoothstep(-.12, .2, g + b); vec4 v = vo(uv + vec2(g, b) * .09, ivec2(3), 43, .95, d2); float gr = smoothstep(.016, .0, v.y) * step(.64, id.y);
       h = mix(.10 + .16 * f, .66 + .10 * bi + .13 * (id.x - .5) + .10 * dot(vec2(fx, fy) - .5, id.yz - .5) + .22 * g + .13 * f - .22 * po, e) - .30 * gr * e; float t = clamp(.50 + (id.z - .5) * .42 + g * .65 + f * .5, 0., 1.); vec3 s = gama(vec3(.235, .222, .196), vec3(.420, .404, .366), vec3(.590, .570, .520), t);
       s = mix(s, vec3(.175, .160, .125), smoothstep(.02, .36, fb(uv, 4, 5, 151) + .16 * (1. - fy) - .06) * .62); s = mix(s, vec3(.52, .50, .36), smoothstep(.22, .30, fb(uv, 13, 4, 163)) * .5); c = mix(vec3(.085, .075, .055) * (1. + f), s * (1. - .5 * po), e) * (1. - .6 * gr); ru = mix(.96, .83 + .1 * f, e);
-    } else if (k == 9) { // tablones con veta y nudos
+    // tablones con veta y nudos
+    #elif CAPA == 9
       float ry = uv.y * 4., r = floor(ry), fy = ry - r; vec3 id = az(ivec2(int(r), 5), ivec2(64), 11); vec4 v = vo(vec2(uv.x + id.x, uv.y), ivec2(3, 4), 17, .55, d); float rn = length(d * vec2(1.5, 1.)), ha = step(.70, v.w), nu = ha * smoothstep(.15, .07, rn), oy = uv.y - ha * d.y * .20 * exp(-rn * rn * 14.) + fb(uv, ivec2(3, 4), 3, 7) * .012; float ve = gn(vec2(uv.x * 4., oy * 72.), ivec2(4, 72), int(r) * 3 + 21), v2 = gn(vec2(uv.x * 9., oy * 168.), ivec2(9, 168), 77), an = .5 + .5 * sin(oy * 6.2832 * 40. + 3. * fb(uv, ivec2(2, 6), 3, 91));
       float m = min(fy, 1. - fy), e = smoothstep(.010, .055, m + .012 * v2), ra = smoothstep(.30, .52, gn(vec2(uv.x * 5., uv.y * 60.), ivec2(5, 60), 131)) * step(.3, id.y); h = mix(.05, .62 + .14 * (id.z - .5) + .16 * ve + .10 * v2 + .05 * an - .12 * (1. - smoothstep(.02, .16, m)) - .36 * ra - .10 * nu, e);
       c = gama(vec3(.20, .188, .172), vec3(.41, .402, .386), vec3(.60, .592, .570), clamp(.46 + (id.z - .5) * .46 + ve * .50 + v2 * .26 + (an - .5) * .20, 0., 1.)); c = mix(c, mix(vec3(.17, .15, .13), vec3(.075, .062, .05), .5 + .5 * sin(rn * 150.)), nu * .85); c = mix(c, vec3(.10, .085, .07), ra * .6); c *= mix(.22, 1., e); ru = .78 + .12 * v2;
-    } else {             // corteza: placas alargadas entre surcos que se cruzan
+    // corteza: placas alargadas entre surcos que se cruzan
+    #else
       vec2 w = vec2(fb(uv, ivec2(5, 3), 4, 23), fb(uv, ivec2(5, 3), 4, 29)), q = uv + w * vec2(.07, .05); float n1 = abs(gn(q * vec2(9., 2.), ivec2(9, 2), 61)), n2 = abs(gn(q * vec2(17., 4.) + 3., ivec2(17, 4), 67)), n3 = abs(gn(q * vec2(38., 11.), ivec2(38, 11), 71)), f = gn(vec2(uv.x + w.x * .04, uv.y) * vec2(96., 14.), ivec2(96, 14), 17), g = fb(uv, 26, 4, 5), co = smoothstep(.030, .0, abs(gn(q * vec2(6., 13.), ivec2(6, 13), 81)));
       float a = pow(min(n1 * 2.6, 1.), .55), b = pow(min(n2 * 2.6, 1.), .55), e = pow(min(n3 * 2.4, 1.), .6); h = .04 + .46 * a + .24 * b * a + .12 * e + .07 * f + .16 * g - .10 * co * a; float t = clamp(.02 + .44 * a + .30 * b * a + .14 * e + g * .55 + f * .10, 0., 1.);
       c = gama(vec3(.060, .050, .042), vec3(.32, .302, .280), vec3(.62, .60, .57), t); c = mix(c, vec3(.56, .59, .50), smoothstep(.14, .28, fb(uv, 9, 4, 143)) * .40 * a); ru = .92;
-    }
+    #endif
     h = clamp(h, 0., 1.); ru = clamp(ru, .05, 1.); c = clamp(c, 0., 1.);
   }`;
 
+/* Tres pasadas por superficie: la forma da altura, rugosidad y color de una vez; de la altura salen los huecos que oscurecen el color, la normal y la oclusión */
 class Materia {
   constructor(r) {
-    this.r = r; this.N = 0; const V = 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', U = this.U = { uCapa: { value: 0 }, uN: { value: 512 }, uM: { value: new THREE.Vector2() }, t: { value: null } }, mk = f => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: U, vertexShader: V, fragmentShader: 'varying vec2 vUv; uniform int uCapa; uniform float uN; uniform vec2 uM; uniform sampler2D t;\n' + f }), H = 'float H(ivec2 p){ int n = int(uN); vec4 v = texelFetch(t, ((p % n) + n) % n, 0); return (v.r * 255. * 256. + v.g * 255.) / 65535.; }';
-    this.m1 = mk(GLSL_FORMA + 'void main(){ float h, r; vec3 c; forma(uCapa, vUv, az(ivec2(gl_FragCoord.xy), ivec2(int(uN)), 3).x, h, r, c); float q = floor(h * 65535. + .5), a = floor(q / 256.); gl_FragColor = vec4(a / 255., (q - a * 256.) / 255., r, 1.); }');
+    this.r = r; this.N = 0; const V = 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', U = this.U = { uN: { value: 512 }, uM: { value: new THREE.Vector2() }, t: { value: null }, tC: { value: null } }, mk = (f, o = {}) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: U, vertexShader: V, fragmentShader: 'varying vec2 vUv; uniform float uN; uniform vec2 uM; uniform sampler2D t, tC;\n' + f, ...o }), H = 'float H(ivec2 p){ vec4 v = texelFetch(t, p & (int(uN) - 1), 0); return (v.r * 255. * 256. + v.g * 255.) / 65535.; }';   // el lado siempre es potencia de dos
+    this.formas = Array.from({ length: N_CAPAS }, (_, k) => mk('layout(location = 0) out vec4 oA; layout(location = 1) out vec4 oB;\n' + GLSL_FORMA + 'void main(){ float h, r; vec3 c; forma(vUv, az(ivec2(gl_FragCoord.xy), ivec2(int(uN)), 3).x, h, r, c); float q = floor(h * 65535. + .5), a = floor(q / 256.); oA = vec4(a / 255., (q - a * 256.) / 255., r, 1.); oB = vec4(c, 1.); }', { glslVersion: THREE.GLSL3, defines: { CAPA: k } }));
     // hueco: cuánto queda un punto por debajo de lo que lo rodea
     const O = 'float hueco(ivec2 p){ float h = H(p), s = 0., e = uM.x / uN; for (int j = 0; j < 3; j++) for (int i = 0; i < 6; i++) { float a = (float(i) + float(j) * .4) * 1.0472, r = (1.6 + 3.2 * float(j * j + j) * .5) * uN / 512.; vec2 o = vec2(cos(a), sin(a)) * r; s += max(0., H(p + ivec2(round(o))) - h) * uM.y / (r * e); } return s / 18.; }';
-    this.mA = mk(GLSL_FORMA + H + O + 'void main(){ float h, r; vec3 c; ivec2 p = ivec2(gl_FragCoord.xy); forma(uCapa, vUv, az(p, ivec2(int(uN)), 3).x, h, r, c); c *= mix(1., 1. / (1. + hueco(p) * 2.2), .55); gl_FragColor = vec4(c, h); }');
+    this.mA = mk(H + O + 'void main(){ ivec2 p = ivec2(gl_FragCoord.xy); gl_FragColor = vec4(texelFetch(tC, p, 0).rgb * mix(1., 1. / (1. + hueco(p) * 2.2), .55), H(p)); }');
     this.mB = mk(H + O + 'void main(){ ivec2 p = ivec2(gl_FragCoord.xy); float e = uM.x / uN, k = uM.y / e; vec2 g = vec2(H(p + ivec2(1, 0)) - H(p - ivec2(1, 0)), H(p + ivec2(0, 1)) - H(p - ivec2(0, 1))) * .35 + vec2(H(p + ivec2(1, 1)) - H(p + ivec2(-1, 1)) + H(p + ivec2(1, -1)) - H(p - ivec2(1, 1)), H(p + ivec2(1, 1)) - H(p + ivec2(1, -1)) + H(p + ivec2(-1, 1)) - H(p - ivec2(1, 1))) * .075; vec3 n = normalize(vec3(-g * k, 1.)); gl_FragColor = vec4(n.xy * .5 + .5, texelFetch(t, p, 0).b, 1. / (1. + hueco(p) * 3.4)); }');
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.tri = new THREE.Mesh(g, this.m1); this.tri.frustumCulled = false; this.esc = new THREE.Scene(); this.esc.add(this.tri); this.cam = new THREE.Camera();
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.tri = new THREE.Mesh(g, this.mA); this.tri.frustumCulled = false; this.esc = new THREE.Scene(); this.esc.add(this.tri); this.cam = new THREE.Camera(); this.hechas = new Set();
   }
   /* Pinta las once a N puntos de lado. Con otro tamaño, tira las de antes */
-  * hornea(N) {
-    const r = this.r, an = Math.min(N > 512 ? 8 : 2, r.capabilities.getMaxAnisotropy()), op = { depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: an };
+  * hornea(N, pedido = N) {
+    this.pedido = -1; const t0 = TURNOS.total, r = this.r, an = Math.min(N > 512 ? 8 : 2, r.capabilities.getMaxAnisotropy()), op = { depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: an };
     if (this.N !== N) { this.A?.dispose(); this.B?.dispose(); this.A = new THREE.WebGLArrayRenderTarget(N, N, N_CAPAS, { ...op, colorSpace: THREE.SRGBColorSpace }); this.B = new THREE.WebGLArrayRenderTarget(N, N, N_CAPAS, op); this.N = N; }
-    const t = new THREE.WebGLRenderTarget(N, N, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), U = this.U; U.uN.value = N;
-    for (let k = 0; k < N_CAPAS; k++) { U.uCapa.value = k; U.uM.value.set(...CAPA_M[k]); U.t.value = null; this.pasa(this.m1, t); U.t.value = t.texture; for (const [m, q] of [[this.mA, this.A], [this.mB, this.B]]) { q.texture.mipmapsAutoUpdate = k === N_CAPAS - 1; this.pasa(m, q, k); } yield; }
-    U.t.value = null; t.dispose(); r.setRenderTarget(null); FX.uMatA.value = this.A.texture; FX.uMatB.value = this.B.texture;
+    const t = new THREE.WebGLRenderTarget(N, N, { count: 2, depthBuffer: false, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), U = this.U; t.textures[1].colorSpace = THREE.SRGBColorSpace; U.uN.value = N;
+    for (let k = 0; k < N_CAPAS && !TURNOS.rota; k++) {
+      if (k === 1 && N > 128 && (TURNOS.total - t0) * N_CAPAS > 14e3) { t.dispose(); yield* this.hornea(N / 2, pedido); return; }   // a este paso tardaría demasiado: mejor a la mitad de tamaño
+      U.uM.value.set(...CAPA_M[k]); U.t.value = U.tC.value = null; yield* this.pasa('forma', this.formas[k], t); U.t.value = t.textures[0]; U.tC.value = t.textures[1]; yield* this.pasa('color', this.mA, this.A, k); yield* this.pasa('normal', this.mB, this.B, k);
+    }
+    U.t.value = U.tC.value = null; t.dispose(); r.setRenderTarget(null); if (TURNOS.rota) return; this.lisa?.forEach(q => q.dispose()); this.lisa = null; FX.uMatA.value = this.A.texture; FX.uMatB.value = this.B.texture; this.pedido = pedido;
   }
-  pasa(m, rt, capa = 0) { const r = this.r, ac = r.autoClear; this.tri.material = m; r.autoClear = false; r.setRenderTarget(rt, capa); r.render(this.esc, this.cam); r.autoClear = ac; }
+  /* Si a una gráfica se le atraganta el tallado: las once superficies con su color y un grano sencillo, calculadas sin ella */
+  llana(pedido = 0) {
+    this.pedido = pedido; this.N = 0; this.A?.dispose(); this.B?.dispose(); this.A = this.B = null; const N = 64, n = N * N, a = new Uint8Array(n * 4 * N_CAPAS), b = new Uint8Array(n * 4 * N_CAPAS), h = new Float32Array(n), srgb = v => 255 * (v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055) + .5 | 0;
+    for (let k = 0; k < N_CAPAS; k++) {
+      const r = RNG(900 + k); h.fill(0); for (const [P, f] of [[4, .5], [8, .3], [16, .2], [32, .15]]) { const g = Array.from({ length: P * P }, () => r() - .5); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x * P / N, v = y * P / N, i = u | 0, j = v | 0, s = sstep(0, 1, u - i), t = sstep(0, 1, v - j), q = (c, d) => g[(d % P) * P + c % P]; h[y * N + x] += f * lerp(lerp(q(i, j), q(i + 1, j), s), lerp(q(i, j + 1), q(i + 1, j + 1), s), t); } }
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, o = (k * n + i) * 4, v = clamp(h[i] + .5, 0, 1), c = .72 + .56 * v, dx = h[y * N + (x + 1) % N] - h[y * N + (x + N - 1) % N], dy = h[(y + 1) % N * N + x] - h[(y + N - 1) % N * N + x]; for (let q = 0; q < 3; q++) a[o + q] = srgb(clamp(MEDIA_CAPA[k][q] * c, 0, 1)); a[o + 3] = v * 255; b[o] = 128 - clamp(dx * 1.4, -1, 1) * 127; b[o + 1] = 128 - clamp(dy * 1.4, -1, 1) * 127; b[o + 2] = 215; b[o + 3] = 200 + 55 * v; }
+    }
+    this.lisa = [a, b].map((d, i) => { const t = new THREE.DataArrayTexture(d, N, N, N_CAPAS); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; if (!i) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }); FX.uMatA.value = this.lisa[0]; FX.uMatB.value = this.lisa[1];
+  }
+  /* Una pasada, por tiras. Las copias pequeñas de la textura se hacen una sola vez, con la última tira de la última superficie */
+  * pasa(quien, m, rt, capa = 0) {
+    const r = this.r, N = this.N, nuevo = !this.hechas.has(m), fin = rt.isWebGLArrayRenderTarget && capa === N_CAPAS - 1; this.hechas.add(m);
+    yield* TURNOS.reparte(r, quien, N, N, (y, a, ultima) => { const ac = r.autoClear; this.tri.material = m; r.autoClear = false; rt.scissorTest = true; rt.scissor.set(0, y, N, a); for (const q of rt.textures) q.mipmapsAutoUpdate = fin && ultima; r.setRenderTarget(rt, capa); r.render(this.esc, this.cam); r.autoClear = ac; }, nuevo);
+  }
 }
 /* Cómo se leen. Con calidad Alta, dos muestras desplazadas al azar evitan que se note la repetición */
 const GLSL_MATERIA = /* glsl */`
@@ -6302,7 +6405,7 @@ const GLSL_MATERIA = /* glsl */`
    colores, sino cuánto sol y cuánto cielo recibe cada nube: sirve igual
    para el mediodía, el ocaso y la noche.
    ===================================================================== */
-const NUBES = { baja: [1280, 320, 22], media: [1536, 384, 26], alta: [2560, 576, 36], ultra: [4096, 768, 48] };
+const NUBES = { mini: [768, 192, 14], baja: [1280, 320, 22], media: [1536, 384, 26], alta: [2560, 576, 36], ultra: [4096, 768, 48] };
 const VIENTO_N = [.0046, .0018];   // lo que se mueven en un segundo, medido en alturas de nube
 const GLSL_PANO = /* glsl */`
   vec2 aPano(vec3 d){ return vec2(atan(d.z, d.x) * .15915494 + .5, pow(asin(clamp(d.y, 0., 1.)) * .63661977, .7)); }`;
@@ -6370,9 +6473,9 @@ class Nubes {
         s /= w; gl_FragColor = vec4(sqrt(s.rgb), s.a); }`, { t: { value: null } });
     this.ruido = false;
   }
-  *hace() { if (this.ruido) return; const r = this.rev.r, N = this.N; for (let z = 0; z < N; z++) { this.mV.uniforms.uZ.value = (z + .5) / N; this.rev.capa(this.mV, this.vol, z); if (z % 8 === 7) yield z / N; } r.setRenderTarget(null); this.mN.uniforms.t3.value = this.vol.texture; this.ruido = true; }
+  * hace() { if (this.ruido) return; const r = this.rev.r, N = this.N; yield* TURNOS.reparte(r, 'bruma', N * N, N, (z, a) => { for (let i = z; i < z + a; i++) { this.mV.uniforms.uZ.value = (i + .5) / N; this.rev.capa(this.mV, this.vol, i); } }); r.setRenderTarget(null); if (TURNOS.rota) return; this.mN.uniforms.t3.value = this.vol.texture; this.ruido = true; }
   nivel(k) {
-    const c = window.__nubes || NUBES[k]; if (this.k === String(c)) return; this.k = String(c); this.libera(); const [w, h, n] = c; this.w = w; this.pasos = n; const op = { depthBuffer: false, stencilBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping };
+    const c = window.__nubes || NUBES[this.mini ? 'mini' : k]; if (this.k === String(c)) return; this.k = String(c); this.libera(); const [w, h, n] = c; this.w = w; this.pasos = n; const op = { depthBuffer: false, stencilBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping };
     this.P = [0, 1, 2, 3].map(() => { const t = new THREE.WebGLRenderTarget(w, h, op); t.entero = true; t.tn = 0; return t; }); this.crudo = this.P.pop(); this.R = new THREE.WebGLRenderTarget(160, 48, op); this.R.entero = true; FX.uNubR.value = this.R.texture; this.on = false;
   }
   libera() { this.P?.forEach(t => t.dispose()); this.crudo?.dispose(); this.R?.dispose(); this.P = null; }
@@ -6381,11 +6484,12 @@ class Nubes {
   tira(x, w, t) { const T = this.crudo, u = this.mN.uniforms.uQ.value; u.set(t, this.cb, this.pasos, lerp(.030, .026, sstep(.5, .9, this.cb))); this.rev.tira(this.mN, T, x, w); }
   limpia(x, w) { const u = this.mF.uniforms; u.t.value = this.crudo.texture; u.uP.value.set(1 / this.w, 1 / this.crudo.height); this.rev.tira(this.mF, this.P[2], x, w); }
   gira(t) { const [a, b, c] = this.P; c.tn = t; this.P = [b, c, a]; FX.uNubA.value = b.texture; FX.uNubB.value = c.texture; this.a = b.tn; this.b = t; this.mB.uniforms.t.value = c.texture; this.rev.tira(this.mB, this.R, 0, 160); }
-  /* Todo de una vez: al cargar y cuando la hora o el tiempo saltan */
-  entera(t = this.t) { if (!this.ruido || !this.P) return; this.cb = this.cobertura(); this.tira(0, this.w, t); this.limpia(0, this.w); this.gira(t); this.a = t; FX.uNubA.value = FX.uNubB.value; this.n = 0; this.on = true; this.cbE = this.cb; this.rev.r.setRenderTarget(null); }
+  /* El panorama entero, por tiras: al cargar y cuando la hora o el tiempo saltan */
+  entera(t) { TURNOS.entero(this.panorama(t)); }
+  * panorama(t = this.t) { if (!this.ruido || !this.P) return; this.cb = this.cobertura(); yield* TURNOS.reparte(this.rev.r, 'nubes', this.crudo.height, this.w, (x, a) => this.tira(x, a, t)); if (TURNOS.rota) return; this.limpia(0, this.w); this.gira(t); this.a = t; FX.uNubA.value = FX.uNubB.value; this.n = 0; this.on = true; this.cbE = this.cb; this.rev.r.setRenderTarget(null); }
   /* En cada fotograma: una tira más. Al completarse el panorama, el cielo pasa poco a poco del anterior al nuevo */
   paso(dt, salto) {
-    if (!this.ruido || !this.P) return; this.t += dt; if (!this.on || salto && Math.abs(this.cobertura() - this.cbE) > .04) this.entera();
+    if (this.fuera) { FX.uNub.value.w = 0; return; } if (!this.ruido || !this.P) return; this.t += dt; if (!this.on || salto && Math.abs(this.cobertura() - this.cbE) > .04) this.entera();
     const M = 72, U = FX.uNub.value; if (dt > 0) { if (this.n === 0) { this.cb = this.cobertura(); this.tn = this.t; } const w = this.w / M; this.tira(Math.floor(this.n * w), Math.ceil(w), this.tn); if (this.n > 0) this.limpia(Math.floor((this.n - 1) * w), Math.ceil(w)); if (++this.n >= M) { this.limpia(Math.floor((M - 1) * w), Math.ceil(w)); this.n = 0; this.gira(this.tn); this.cbE = this.cb; } }
     U.set(this.a === this.b ? 1 : sstep(0, 1, this.n / M), this.t - this.a, this.t - this.b, lerp(1, .42, FX.uAstro.value.x));
   }
@@ -6630,10 +6734,99 @@ function waterAt(x, z) {
    textura en el vértice, así que el suelo entero son 4 llamadas de dibujo.
    ===================================================================== */
 const CH = 64, NCH = CELLS / CH;      // celdas por parcela y parcelas por lado
+const V2G = (o) => `vec2(${o.x.toFixed(1)}, ${o.z.toFixed(1)})`;
+/* Qué hay en cada punto del suelo: ocho superficies, su peso y su tono. Necesita wp, suv, gN, gG, dist y near */
+const GLSL_PISO = /* glsl */`
+vec4 sp = texture2D(uSplat, suv), wd = texture2D(uWorld, suv), a = texture2D(uGround, wp.xz * .13), b = texture2D(uGround, wp.xz * .0193 + .37);
+        #ifdef HORNO
+          float dist = 0.;
+        #else
+          float dist = length(wp - cameraPosition);
+        #endif
+        float near = 1. - smoothstep(30., 170., dist); a = mix(vec4(.5, .48, .58, .55), a, .25 + .75 * near);
+        vec3 E = wp * ${(1 / LADO_M).toFixed(4)}, Ex = dFdx(E), Ey = dFdy(E); vec2 uv = E.xz, dx = Ex.xz, dy = Ey.xz;
+        float mo = clamp((a.r - .5) * .95 + (b.r - .5) * .9 + .42, 0., 1.), som = clamp(wd.a * 1.25, 0., 1.), sl = 1. - gN.y;
+        // dónde va cada cosa: arena, senderos, calzadas, plazas y roca
+        float sandy = smoothstep(.25, .7, sp.b + (b.g - .5) * .35 + (a.g - .5) * .2), wet = smoothstep(1.25, .25, wp.y + (b.r - .5) * .5);
+        float td = (sp.g - .5) * 14.1 + (a.g - .5) * 1.5 + (b.r - .5) * 1.9, pd = (sp.r - .5) * 12.75 + (a.g - .5) * 1.4 + (b.r - .5) * 2.6;
+        float pav = max(smoothstep(-.6, .9, (sp.a - .5) * 25.5 + (b.r - .5) * 7. + (a.g - .5) * 3.) * (.62 + .38 * smoothstep(.35, .6, b.r + .1)), smoothstep(-.4, 1.1, pd + (b.b - .5) * 5.) * smoothstep(-.5, .7, pd));
+        float tr = max(smoothstep(-.6, .7, td), smoothstep(-.8, .4, pd)) * .94;
+        float rk = smoothstep(.17, .30, sl + (b.b - .5) * .16 + (a.b - .5) * .1); rk = max(rk, smoothstep(118., 160., wp.y + b.r * 40.) * .85); rk *= 1. - smoothstep(-.6, .5, td) * .92 * smoothstep(.40, .62, gN.y);
+        rk = max(rk, smoothstep(.60, .42, gG.y)); rk *= 1. - .62 * smoothstep(.62, .80, gN.y + (b.g - .5) * .5) * (1. - smoothstep(90., 150., wp.y));   // en las repisas crece la hierba
+        bool cen = distance(wp.xz, ${V2G(SITES.cenote)}) < ${(SITES.cenote.r + 8).toFixed(1)}; float hs = wp.y - (cen ? ${SITES.cenote.agua.toFixed(1)} : 0.), seco = smoothstep(-.035, -.004, wd.g); if (cen) seco = 1.;
+        float vol = 1. - smoothstep(98., 124., length(wp.xz - ${V2G(ISLAS.volcan)}));
+        float arr = smoothstep(88., 70., length(wp.xz - ${V2G(ISLAS.arrecife)})) * smoothstep(-1.0, -2.4, wp.y + (b.r - .5) * 1.6);
+        if (arr > .01) rk = max(rk, arr * smoothstep(.46, .60, b.b * .42 + b.g * .22 + a.b * .20 + a.r * .16 + clamp(sl * 1.5, 0., .26) + .10 * smoothstep(-8., -3., wp.y) - .22 * smoothstep(-10., -11.8, wp.y)));
+        // pesos, de arriba abajo: lo que uno deja libre se lo queda el siguiente
+        float r = 1. - rk, w5 = r * pav * (1. - .7 * sandy) * seco; r -= w5; float w3 = r * tr * (1. - sandy) * seco; r -= w3; float w2 = r * sandy; r -= w2;
+        float limo = smoothstep(.40, .62, b.b + (a.r - .5) * .4), w6 = r * (1. - seco) * (1. - .75 * limo); r -= w6; w3 += r * (1. - seco); r *= seco;
+        float w7 = r * clamp(smoothstep(.085, .17, sl + (b.b - .5) * .10 + (a.g - .5) * .05) * .75 + smoothstep(74., 128., wp.y + b.g * 30.) * smoothstep(.42, .62, b.r + (a.b - .5) * .3) + vol, 0., 1.); r -= w7;
+        float w1 = r * smoothstep(.26, .60, som * .80 + (b.r - .5) * 1.15 + (a.r - .5) * .30 - .03) * (1. - smoothstep(60., 110., wp.y)); r -= w1;
+        // hierba: praderas de verdes distintos, con calvas secas; más oscura bajo los árboles y más parda en lo alto
+        vec3 cH = mix(vec3(.92, 1.10, .80), vec3(1.62, 1.55, 1.10), mo); cH = mix(cH, vec3(2.25, 1.72, 1.25), smoothstep(.52, .72, b.g + (a.g - .5) * .35) * .55); cH *= mix(vec3(1.), vec3(.66, .76, .62), som * .75); cH = mix(cH, vec3(2.1, 1.7, 1.35), smoothstep(48., 110., wp.y + b.g * 30.) * .6);
+        capa(0., r, uv, dx, dy, cH, 0);
+        capa(1., w1, uv, dx, dy, mix(vec3(1.25, 1.20, 1.10), vec3(.72, .95, .55), smoothstep(.56, .72, b.b + (a.b - .5) * .3) * .6), 0);
+        vec3 cS = mix(vec3(1.08, 1.05, 1.), vec3(.94, .90, .84), b.r) * mix(vec3(1.), vec3(.42, .395, .355), wet * step(-.5, hs)); capa(2., w2, uv, dx, dy, mix(cS, vec3(.115, .135, .205), vol), 0);
+        capa(3., w3, uv, dx, dy, mix(vec3(1.25, 1.18, 1.05) * mix(1., .72, som * .6), vec3(1.25, 1.25, 1.2), smoothstep(70., 130., wp.y) * .8) * mix(1., .75, 1. - seco) * mix(vec3(1.), vec3(.36, .32, .32), vol), 0);
+        { vec3 cL = mix(vec3(.80, .77, .70), vec3(1.10, 1.05, .95), smoothstep(.36, .66, b.g + (a.b - .5) * .3)); cL = mix(cL, vec3(.60, .70, .44), smoothstep(.50, .70, b.b + (a.r - .5) * .4) * .55); capa(5., w5, uv, dx, dy, cL, 0); }   // manchas de humedad y musgo
+        capa(6., w6, uv, dx, dy, mix(vec3(1.), vec3(.62, .78, .45), smoothstep(.48, .74, b.g + (a.b - .5) * .4) * .7), 0);
+        capa(7., w7, uv, dx, dy, mix(vec3(1.05, 1., .92), mix(vec3(.24, .21, .20), vec3(.42, .20, .15), smoothstep(.50, .74, b.g * .7 + a.b * .3 + smoothstep(12., 44., wp.y) * .24)), vol), 0);
+        // la roca se mira por el lado que da a cada pendiente; de lejos, con las caras más grandes
+        if (rk > .02) {
+          vec3 q3 = pow(abs(gN), vec3(4.)) * gG * gG + pow(gG, vec3(8.)) * .02; q3 /= q3.x + q3.y + q3.z; float le = smoothstep(26., 70., dist), str = .5 + .5 * sin(wp.y * .85 + b.r * 9. + a.b * 3.) * (1. - smoothstep(120., 380., dist)), al = smoothstep(90., 170., wp.y);
+          vec3 cR = mix(vec3(.88, .84, .78), vec3(1.30, 1.24, 1.12), clamp(str * .5 + b.b * .6 - .05, 0., 1.)); cR = mix(cR, vec3(1.7, 1.64, 1.54), al * .8); cR = mix(cR, vec3(.72, .86, .60), smoothstep(.50, .82, b.g + (gN.y - .5) * .5) * .55 * (1. - al)); cR = mix(cR, vec3(.20, .19, .19), vol);
+          if (arr > .01) { vec3 co = mix(vec3(1.30, .92, .52), vec3(1.42, .60, .74), smoothstep(.43, .57, b.g + (a.g - .5) * .5)); co = mix(co, vec3(.66, .84, .34), smoothstep(.50, .62, b.r + (a.r - .5) * .55)); co = mix(co, vec3(.86, .52, 1.12), smoothstep(.56, .66, a.b * .6 + b.b * .4) * .75); vec4 nq = texture2D(uNoise, wp.xz * .83 + wp.y * vec2(.31, .47)); co *= mix(1., (.50 + 1.0 * nq.b) * (.45 + .55 * smoothstep(.06, .26, nq.a)) * 1.25, near); cR = mix(cR, co * (.42 + 1.15 * a.r), arr * .92); }
+          #if CAL > 1
+          for (int i = 0; i < 2; i++) { float w = rk * (i == 0 ? 1. - le : le), s = i == 0 ? 1. : .27; if (w < .02) continue;
+            capa(4., w * q3.x, E.zy * s, Ex.zy * s, Ey.zy * s, cR, 1); capa(4., w * q3.z, E.xy * s, Ex.xy * s, Ey.xy * s, cR, 2); capa(4., w * q3.y, E.xz * s, Ex.xz * s, Ey.xz * s, cR, 0); }
+          #else
+          { gEj = gG.y > .60 ? 0 : gG.x > gG.z ? 1 : 2; vec3 Es = E * (le + (b.g - .5) * 1.3 > .5 ? .27 : 1.); gR = gEj == 1 ? Es.zy : gEj == 2 ? Es.xy : Es.xz; capa(4., rk, uv, dx, dy, cR, gEj); }
+          #endif
+        }`;
+/* Para la calidad Baja: el reparto de toda la isla, pintado una sola vez. Dos texturas con el peso de cada superficie y una con el tono y el calor de la lava */
+const GLSL_HORNO = /* glsl */`
+  uniform sampler2D uNrm, uSplat, uGround, uWorld, uNoise; uniform highp sampler2D uH; varying vec2 vUv;
+  vec4 pA = vec4(0.), pB = vec4(0.); vec3 tC = vec3(0.), gN, gG; float tW = 0.; vec2 gR; int gEj = 0;
+  void capa(float k, float w, vec2 uv, vec2 dx, vec2 dy, vec3 tinte, int eje){ w = max(w, 0.); if (k < 3.5) pA += w * vec4(equal(vec4(k), vec4(0., 1., 2., 3.))); else pB += w * vec4(equal(vec4(k), vec4(4., 5., 6., 7.))); tC += tinte * w; tW += w; }
+  float alto(ivec2 c){ return texelFetch(uH, clamp(c, ivec2(0), ivec2(${GV - 1})), 0).r; }
+  void main(){
+    vec2 suv = vUv; vec3 wp = vec3(suv.x * 1282.5 - 641.25, 0., suv.y * 1282.5 - 641.25); vec2 g = (wp.xz + ${HALF.toFixed(1)}) / ${CELL.toFixed(4)}, f = fract(g); ivec2 c = ivec2(floor(g));
+    { float h0 = alto(c), hx = alto(c + ivec2(1, 0)), hz = alto(c + ivec2(0, 1)), h1 = alto(c + ivec2(1, 1)); vec2 d; if (f.x + f.y < 1.) { d = vec2(hx - h0, hz - h0); wp.y = h0 + dot(d, f); } else { d = vec2(h1 - hz, h1 - hx); wp.y = h1 - dot(d, 1. - f); } gG = abs(normalize(vec3(-d.x, ${CELL.toFixed(4)}, -d.y))); }
+    vec4 nrs = texture2D(uNrm, suv); gN = normalize(nrs.xyz * 2. - 1.);
+    ${GLSL_PISO}
+    tW = max(tW, .0001);
+    #ifdef PESOS
+      float th = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); oA = floor(clamp(pA / tW, 0., 1.) * 15. + th) / 15.; oB = floor(clamp(pB / tW, 0., 1.) * 15. + th) / 15.;
+    #else
+      float cal = 0.; if (vol > .003) { vec2 qv = wp.xz - ${V2G(ISLAS.volcan)}; float Rv = length(qv), sv = (qv.y - qv.x) * .7071, lv = abs(qv.x + qv.y) * .7071 + (b.r - .5) * 1.1, dh = wp.y - ${ISLAS.volcan.lava.toFixed(1)}, tr = smoothstep(12., 18., sv) * smoothstep(66., 56., sv); cal = vol * (.06 + .94 * max(smoothstep(4.4, .0, dh) * smoothstep(23., 15., Rv), smoothstep(8.4, 3.9, lv) * tr)); }
+      gl_FragColor = vec4(sqrt(clamp(tC / tW * (.80 + .40 * b.r) / 3., 0., 1.)), cal);
+    #endif
+  }`;
 class Terrain {
+  /* La pinta la gráfica, por tiras. N: lado de los pesos; el tono va a la mitad */
+  * hornea(r, N) {
+    this.pedido = -1; const op = { depthBuffer: false, wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true }, M = Math.min(N, r.capabilities.maxTextureSize);
+    const P = new THREE.WebGLRenderTarget(M, M, { ...op, count: 2, type: THREE.UnsignedShort4444Type }), T = new THREE.WebGLRenderTarget(M / 2, M / 2, op), u = this.uniforms, mk = (o, f) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { uNrm: u.uNrm, uSplat: u.uSplat, uGround: u.uGround, uH: u.uH, uWorld: FX.uWorld, uNoise: FX.uNoise }, vertexShader: 'varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: f + GLSL_HORNO, ...o });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const q = new THREE.Mesh(g), esc = new THREE.Scene(), cam = new THREE.Camera(); q.frustumCulled = false; esc.add(q);
+    for (const [rt, m, quien] of [[P, mk({ glslVersion: THREE.GLSL3, defines: { HORNO: 1, PESOS: 1, CAL: 1 } }, 'layout(location = 0) out vec4 oA; layout(location = 1) out vec4 oB;\n'), 'suelo'], [T, mk({ defines: { HORNO: 1, CAL: 1 } }, ''), 'tono']]) {
+      q.material = m; const L = rt.width; yield* TURNOS.reparte(r, quien, L, L, (y, a, ultima) => { const ac = r.autoClear; r.autoClear = false; rt.scissorTest = true; rt.scissor.set(0, y, L, a); for (const x of rt.textures) x.mipmapsAutoUpdate = ultima; r.setRenderTarget(rt); r.render(esc, cam); r.autoClear = ac; }, true); m.dispose();
+    }
+    g.dispose(); r.setRenderTarget(null); if (TURNOS.rota) { P.dispose(); T.dispose(); return; } this.suelta(); this.foto = [P, T]; u.uPesoA.value = P.textures[0]; u.uPesoB.value = P.textures[1]; u.uTono.value = T.texture; this.pedido = N;
+  }
+  suelta() { for (const t of this.foto || []) t.dispose(); this.foto = null; this.pedido = 0; }
+  /* Si la gráfica no puede con ella: un reparto sencillo, sacado de los mapas de la isla sin su ayuda */
+  llano() {
+    const N = 256, a = new Uint8Array(N * N * 4), b = new Uint8Array(N * N * 4), c = new Uint8Array(N * N * 4), nr = TEX.normal.image.data, sp = TEX.splat.image.data, TI = [[1.2, 1.25, .92], [1, 1.05, .8], [1.05, 1, .93], [1.15, 1.1, 1], [1.05, 1, .92], [.95, .92, .84], [1, 1, .9], [1, .95, .88]];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const q = gi(Math.round(i / (N - 1) * CELLS), Math.round(j / (N - 1) * CELLS)) * 4, o = (j * N + i) * 4, h = World.H[q / 4], w = [0, 0, 0, 0, 0, 0, 0, 0]; let r = 1; const pide = (k, v) => { w[k] = r * clamp(v, 0, 1); r -= w[k]; };
+      pide(4, sstep(.17, .30, 1 - (nr[q + 1] - 127.5) / 127)); pide(5, sstep(-.6, .9, (sp[q + 3] / 255 - .5) * 25.5)); pide(3, Math.max(sstep(-.6, .7, (sp[q + 1] / 255 - .5) * 14.1), sstep(-.8, .4, (sp[q] / 255 - .5) * 12.75))); pide(2, sstep(.25, .7, sp[q + 2] / 255)); pide(7, Math.hypot(gx(q / 4 % GV) - ISLAS.volcan.x, gx(q / 4 / GV | 0) - ISLAS.volcan.z) < 112 ? 1 : 0); pide(1, sstep(.3, .8, World.jungle[q / 4]) * .8); w[0] = r;
+      for (let k = 0; k < 8; k++) (k < 4 ? a : b)[o + k % 4] = w[k] * 255; const os = w[7] > .5 ? .3 : h > 90 ? 1.2 : 1; for (let k = 0; k < 3; k++) c[o + k] = 255 * Math.sqrt(clamp(w.reduce((s, v, n) => s + v * TI[n][k], 0) * os / 3, 0, 1));
+    }
+    this.suelta(); this.foto = [a, b, c].map(d => { const t = new THREE.DataTexture(d, N, N); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; }); [this.uniforms.uPesoA.value, this.uniforms.uPesoB.value, this.uniforms.uTono.value] = this.foto; this.pedido = 1;
+  }
   constructor() {
     this.group = new THREE.Group(); this.group.name = 'terreno'; this.lods = [];
-    this.uniforms = { uH: { value: TEX.height }, uNrm: { value: TEX.normal }, uSplat: { value: TEX.splat }, uGround: { value: TEX.ground }, uFar: { value: 430 } };
+    this.uniforms = { uH: { value: TEX.height }, uNrm: { value: TEX.normal }, uSplat: { value: TEX.splat }, uGround: { value: TEX.ground }, uFar: { value: 430 }, uPesoA: { value: null }, uPesoB: { value: null }, uTono: { value: null } }; this.pedido = 0;
     this.mat = this.material();
     for (const st of [1, 2, 4, 8]) {
       const g = new THREE.InstancedBufferGeometry(), grid = this.grid(st); g.setAttribute('position', grid.pos); g.setIndex(grid.idx);
@@ -6661,13 +6854,28 @@ class Terrain {
   material() {
     const v2 = (o) => `vec2(${o.x.toFixed(1)}, ${o.z.toFixed(1)})`;
     return fx(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95 }), {
-      key: 'terreno', pv: 1, uniforms: this.uniforms, defines: { MATE: 1, ESPEJO: 1 },
-      vPars: `attribute vec2 aOff; uniform highp sampler2D uH; uniform sampler2D uNrm; uniform float uFar;`,
+      key: 'terreno', pv: 1, uniforms: this.uniforms, defines: { MATE: 1, ESPEJO: 1, CORTO: 1 },
+      vPars: `attribute vec2 aOff; uniform highp sampler2D uH; uniform sampler2D uNrm; uniform float uFar;
+        #if CAL == 0
+          uniform highp mat4 uSE; uniform vec4 uSEp, uLP[${N_FOCOS}]; uniform vec3 uLC[${N_FOCOS}]; uniform int uNL; uniform vec3 uSueloC, uCieloC; varying vec3 vSom, vAmb; varying vec2 vSel; float gSelV = 0.;
+        #endif`,
       vNormal: `ivec2 gc = ivec2(position.xz + aOff + .5); vec3 objectNormal = texelFetch(uNrm, gc, 0).xyz * 2. - 1.;`,
       vBegin: `vec3 transformed = vec3((position.x + aOff.x) * ${CELL.toFixed(4)} - ${HALF.toFixed(1)}, texelFetch(uH, gc, 0).r - position.y * 38., (position.z + aOff.y) * ${CELL.toFixed(4)} - ${HALF.toFixed(1)});
         { float sel = smoothstep(.1, .45, texelFetch(uWorld, gc, 0).a) * smoothstep(uFar * .84, uFar * 1.06, length(transformed - cameraPosition));   // copas lejanas
+          #if CAL == 0
+            gSelV = sel;
+          #endif
           transformed.y += sel * (4.5 + 9. * fract(sin(dot(vec2(gc), vec2(12.9898, 78.233))) * 43758.5453)); }`,
+      // en Baja, la sombra y la luz de las hogueras se preparan en los vértices
+      vEnd: /* glsl */`
+        #if CAL == 0
+          vSel = vec2(gSelV, smoothstep(26., 70., distance(vWPos, cameraPosition))); vSom = (uSE * vec4(vWPos + objectNormal * .28 + uSun * uSEp.y, 1.)).xyz; vAmb = mix(uSueloC, uCieloC, objectNormal.y * .5 + .5) * mix(vec3(.44, .56, .38), vec3(1.), clamp(vDos, 0., 1.));
+          for (int i = 0; i < 3; i++) { if (i < uNL) { vec3 l = uLP[i].xyz - vWPos; float q = dot(l, l), k = max(1. - q * q / (uLP[i].w * uLP[i].w * uLP[i].w * uLP[i].w), 0.); vAmb += uLC[i] * (k * k / (q + 1.) * clamp(dot(objectNormal, l) * inversesqrt(q + .0001) * .8 + .2, 0., 1.)); } }
+        #endif`,
       fPars: /* glsl */`uniform sampler2D uNrm, uSplat, uGround, uWorld; uniform float uFar, uSubm; vec3 gN, tC = vec3(0.), tN = vec3(0.); float tR = 0., tO = 0., tW = 0., tH = 0., gSel = 0., gCharco = 0.;
+        #if CAL == 0
+          uniform sampler2D uPesoA, uPesoB, uTono; uniform sampler2DArray uMatA, uMatB; varying vec3 vSom, vAmb; varying vec2 vSel;
+        #else
         ${GLSL_MATERIA}
         // Añade una superficie con peso w. eje: 0 visto desde arriba, 1 desde el este, 2 desde el sur
         #if CAL > 1
@@ -6680,50 +6888,28 @@ class Terrain {
         void echa(float k, float w, vec4 a, vec4 b, vec3 t){ b.xy = b.xy * 2. - 1.; float q = w * exp2(a.a * 6.); tC += a.rgb * t * q; tN += (k != 4. || gEj == 0 ? vec3(b.x, 0., b.y) : gEj == 1 ? vec3(0., b.y, b.x) : vec3(b.x, b.y, 0.)) * q; tR += b.z * q; tO += b.w * q; tH += a.a * q; tW += q; }
         void mezcla(vec2 dx, vec2 dy){ vec3 p = vec3(gK.x == 4. ? gR : gU, gK.x); echa(gK.x, gK.y, texture(uMatA, p), texture(uMatB, p), gT1);
           if (gK.w > .05) { p = vec3(gK.z == 4. ? gR : gU, gK.z); float l = .5 * log2(max(dot(dx, dx), dot(dy, dy)) * 2.6e5) - .7; echa(gK.z, gK.w, textureLod(uMatA, p, l), textureLod(uMatB, p, l), gT2); } }
+        #endif
         #endif`,
       fMap: /* glsl */`
+        #if CAL == 0
+        // Baja: el reparto ya viene pintado. Se mezclan las dos superficies que más pesan, con el tono de la foto. Cada número lleva dentro el peso y de qué superficie es
+        float so = textureLod(uSomE, vSom, 0.); vec3 wp = vWPos, E = wp * ${(1 / LADO_M).toFixed(4)}; vec2 suv = (wp.xz + 641.25) / 1282.5; vec4 nrs = texture2D(uNrm, suv), to = texture2D(uTono, suv); vec3 N = normalize(nrs.xyz * 2. - 1.);
+        vec4 pm = floor(texture2D(uPesoA, suv) * 255.) * 8. + vec4(0., 1., 2., 3.), pn = floor(texture2D(uPesoB, suv) * 255.) * 8. + vec4(4., 5., 6., 7.), pq = max(pm, pn); float m1 = max(max(pq.x, pq.y), max(pq.z, pq.w));
+        pq = max(pm * vec4(notEqual(pm, vec4(m1))), pn * vec4(notEqual(pn, vec4(m1)))); float m2 = max(max(pq.x, pq.y), max(pq.z, pq.w)), w1 = floor(m1 * .125), w2 = floor(m2 * .125), k1 = m1 - w1 * 8., k2 = m2 - w2 * 8.;
+        bool pla = N.y > .62, est = abs(N.x) > abs(N.z); vec2 uR = (pla ? E.xz : est ? E.zy : E.xy) * (vSel.y + (to.g - .56) * 2.4 > .5 ? .27 : 1.);   // de lejos, la roca se dibuja más grande para que no se repita
+        vec3 p1 = vec3(k1 == 4. ? uR : E.xz, k1), p2 = vec3(k2 == 4. ? uR : E.xz, k2);
+        vec4 a1 = texture(uMatA, p1), a2 = texture(uMatA, p2); float q1 = w1 * exp2(a1.a * 6.), q2 = w2 * exp2(a2.a * 6.); vec4 b = texture(uMatB, q2 > q1 ? p2 : p1); vec2 d = b.xy * 2.3 - 1.15;
+        vec3 col = mix(a1.rgb, a2.rgb, q2 / (q1 + q2)) * to.rgb * to.rgb * 3., tN = pla || (q2 > q1 ? k2 : k1) != 4. ? vec3(d.x, 0., d.y) : est ? vec3(0., d.y, d.x) : vec3(d, 0.); float oc = b.w * mix(.42, 1., nrs.a), al = mix(a1.a, a2.a, q2 / (q1 + q2)), kg = q2 > q1 ? k2 : k1;
+        if (vSel.x > .01) { float s = min(vSel.x * 1.2, 1.) * smoothstep(.62, .80, N.y), cp = clamp(texture2D(uGround, wp.xz * .021).b * .75 + texture2D(uGround, wp.xz * .0083 + .21).r * .55 - .22, 0., 1.); col = mix(col, mix(${lin('#16301a')}, ${lin('#557a32')}, cp * cp * 1.15), s * .94); oc = mix(oc, .55 + .45 * cp, s); tN *= 1. - s; }
+        if (wp.y < .6) { float ca = 1. - abs(texture2D(uNoise, wp.xz * .055 + uTime * .013).a - texture2D(uNoise, wp.xz * .061 - uTime * .011 + .5).a); ca *= ca; ca *= ca; ca *= ca; col *= 1. + 1.7 * ca * ca * smoothstep(.1, -.8, wp.y) * smoothstep(-9., -2., wp.y) * (1. - uSubm); }
+        if (uClima.z > .01 && wp.y > .3) { float ch = uClima.z * clamp(N.y * 34.5 - 33.3, 0., 1.) * clamp(texture2D(uGround, wp.xz * .031 + .17).r * 29. - 13.4 - al * 5., 0., 1.) * (kg == 2. ? 0. : kg == 0. ? .3 : 1.); col *= (1. - .30 * uClima.z) * (1. - .55 * ch); tN *= 1. - ch; }   // charcos en lo llano
+        if (to.a > .01 && kg == 7.) col *= mix(vec3(.92, 1., 1.02), vec3(1.55, .98, .84), smoothstep(.48, .62, texture2D(uGround, wp.xz * .13).b));   // piedras de escoria roja del volcán
+        N = normalize(N + tN);
+        vec3 corta = col * (uSolC * (max(dot(N, uSun), 0.) * so) + max(vAmb, vec3(0.)) * oc);
+        if (to.a > .08) { float ca = to.a * 1.064 - .064; corta += (.88 + .12 * sin(uTime * 1.3)) * (col * vec3(9., 1.30, .11) + vec3(1.2, .10, .004) * smoothstep(.62, 1., ca)) * ca * ca; }
+        #else
         vec3 wp = vWPos; vec2 suv = (wp.xz + 641.25) / 1282.5; vec4 nrs = texture2D(uNrm, suv); gN = normalize(nrs.xyz * 2. - 1.); vec3 gG = abs(normalize(cross(dFdx(wp), dFdy(wp))));   // gG: cómo está puesto de verdad cada triángulo
-        vec4 sp = texture2D(uSplat, suv), wd = texture2D(uWorld, suv), a = texture2D(uGround, wp.xz * .13), b = texture2D(uGround, wp.xz * .0193 + .37);
-        float dist = length(wp - cameraPosition), near = 1. - smoothstep(30., 170., dist); a = mix(vec4(.5, .48, .58, .55), a, .25 + .75 * near);
-        vec3 E = wp * ${(1 / LADO_M).toFixed(4)}, Ex = dFdx(E), Ey = dFdy(E); vec2 uv = E.xz, dx = Ex.xz, dy = Ey.xz;
-        float mo = clamp((a.r - .5) * .95 + (b.r - .5) * .9 + .42, 0., 1.), som = clamp(wd.a * 1.25, 0., 1.), sl = 1. - gN.y;
-        // dónde va cada cosa: arena, senderos, calzadas, plazas y roca
-        float sandy = smoothstep(.25, .7, sp.b + (b.g - .5) * .35 + (a.g - .5) * .2), wet = smoothstep(1.25, .25, wp.y + (b.r - .5) * .5);
-        float td = (sp.g - .5) * 14.1 + (a.g - .5) * 1.5 + (b.r - .5) * 1.9, pd = (sp.r - .5) * 12.75 + (a.g - .5) * 1.4 + (b.r - .5) * 2.6;
-        float pav = max(smoothstep(-.6, .9, (sp.a - .5) * 25.5 + (b.r - .5) * 7. + (a.g - .5) * 3.) * (.62 + .38 * smoothstep(.35, .6, b.r + .1)), smoothstep(-.4, 1.1, pd + (b.b - .5) * 5.) * smoothstep(-.5, .7, pd));
-        float tr = max(smoothstep(-.6, .7, td), smoothstep(-.8, .4, pd)) * .94;
-        float rk = smoothstep(.17, .30, sl + (b.b - .5) * .16 + (a.b - .5) * .1); rk = max(rk, smoothstep(118., 160., wp.y + b.r * 40.) * .85); rk *= 1. - smoothstep(-.6, .5, td) * .92 * smoothstep(.40, .62, gN.y);
-        rk = max(rk, smoothstep(.60, .42, gG.y)); rk *= 1. - .62 * smoothstep(.62, .80, gN.y + (b.g - .5) * .5) * (1. - smoothstep(90., 150., wp.y));   // en las repisas crece la hierba
-        bool cen = distance(wp.xz, ${v2(SITES.cenote)}) < ${(SITES.cenote.r + 8).toFixed(1)}; float hs = wp.y - (cen ? ${SITES.cenote.agua.toFixed(1)} : 0.), seco = smoothstep(-.035, -.004, wd.g); if (cen) seco = 1.;
-        float vol = 1. - smoothstep(98., 124., length(wp.xz - ${v2(ISLAS.volcan)}));
-        float arr = smoothstep(88., 70., length(wp.xz - ${v2(ISLAS.arrecife)})) * smoothstep(-1.0, -2.4, wp.y + (b.r - .5) * 1.6);
-        if (arr > .01) rk = max(rk, arr * smoothstep(.46, .60, b.b * .42 + b.g * .22 + a.b * .20 + a.r * .16 + clamp(sl * 1.5, 0., .26) + .10 * smoothstep(-8., -3., wp.y) - .22 * smoothstep(-10., -11.8, wp.y)));
-        // pesos, de arriba abajo: lo que uno deja libre se lo queda el siguiente
-        float r = 1. - rk, w5 = r * pav * (1. - .7 * sandy) * seco; r -= w5; float w3 = r * tr * (1. - sandy) * seco; r -= w3; float w2 = r * sandy; r -= w2;
-        float limo = smoothstep(.40, .62, b.b + (a.r - .5) * .4), w6 = r * (1. - seco) * (1. - .75 * limo); r -= w6; w3 += r * (1. - seco); r *= seco;
-        float w7 = r * clamp(smoothstep(.085, .17, sl + (b.b - .5) * .10 + (a.g - .5) * .05) * .75 + smoothstep(74., 128., wp.y + b.g * 30.) * smoothstep(.42, .62, b.r + (a.b - .5) * .3) + vol, 0., 1.); r -= w7;
-        float w1 = r * smoothstep(.26, .60, som * .80 + (b.r - .5) * 1.15 + (a.r - .5) * .30 - .03) * (1. - smoothstep(60., 110., wp.y)); r -= w1;
-        // hierba: praderas de verdes distintos, con calvas secas; más oscura bajo los árboles y más parda en lo alto
-        vec3 cH = mix(vec3(.92, 1.10, .80), vec3(1.62, 1.55, 1.10), mo); cH = mix(cH, vec3(2.25, 1.72, 1.25), smoothstep(.52, .72, b.g + (a.g - .5) * .35) * .55); cH *= mix(vec3(1.), vec3(.66, .76, .62), som * .75); cH = mix(cH, vec3(2.1, 1.7, 1.35), smoothstep(48., 110., wp.y + b.g * 30.) * .6);
-        capa(0., r, uv, dx, dy, cH, 0);
-        capa(1., w1, uv, dx, dy, mix(vec3(1.25, 1.20, 1.10), vec3(.72, .95, .55), smoothstep(.56, .72, b.b + (a.b - .5) * .3) * .6), 0);
-        vec3 cS = mix(vec3(1.08, 1.05, 1.), vec3(.94, .90, .84), b.r) * mix(vec3(1.), vec3(.42, .395, .355), wet * step(-.5, hs)); capa(2., w2, uv, dx, dy, mix(cS, vec3(.115, .135, .205), vol), 0);
-        capa(3., w3, uv, dx, dy, mix(vec3(1.25, 1.18, 1.05) * mix(1., .72, som * .6), vec3(1.25, 1.25, 1.2), smoothstep(70., 130., wp.y) * .8) * mix(1., .75, 1. - seco) * mix(vec3(1.), vec3(.36, .32, .32), vol), 0);
-        { vec3 cL = mix(vec3(.80, .77, .70), vec3(1.10, 1.05, .95), smoothstep(.36, .66, b.g + (a.b - .5) * .3)); cL = mix(cL, vec3(.60, .70, .44), smoothstep(.50, .70, b.b + (a.r - .5) * .4) * .55); capa(5., w5, uv, dx, dy, cL, 0); }   // manchas de humedad y musgo
-        capa(6., w6, uv, dx, dy, mix(vec3(1.), vec3(.62, .78, .45), smoothstep(.48, .74, b.g + (a.b - .5) * .4) * .7), 0);
-        capa(7., w7, uv, dx, dy, mix(vec3(1.05, 1., .92), mix(vec3(.24, .21, .20), vec3(.42, .20, .15), smoothstep(.50, .74, b.g * .7 + a.b * .3 + smoothstep(12., 44., wp.y) * .24)), vol), 0);
-        // la roca se mira por el lado que da a cada pendiente; de lejos, con las caras más grandes
-        if (rk > .02) {
-          vec3 q3 = pow(abs(gN), vec3(4.)) * gG * gG + pow(gG, vec3(8.)) * .02; q3 /= q3.x + q3.y + q3.z; float le = smoothstep(26., 70., dist), str = .5 + .5 * sin(wp.y * .85 + b.r * 9. + a.b * 3.) * (1. - smoothstep(120., 380., dist)), al = smoothstep(90., 170., wp.y);
-          vec3 cR = mix(vec3(.88, .84, .78), vec3(1.30, 1.24, 1.12), clamp(str * .5 + b.b * .6 - .05, 0., 1.)); cR = mix(cR, vec3(1.7, 1.64, 1.54), al * .8); cR = mix(cR, vec3(.72, .86, .60), smoothstep(.50, .82, b.g + (gN.y - .5) * .5) * .55 * (1. - al)); cR = mix(cR, vec3(.20, .19, .19), vol);
-          if (arr > .01) { vec3 co = mix(vec3(1.30, .92, .52), vec3(1.42, .60, .74), smoothstep(.43, .57, b.g + (a.g - .5) * .5)); co = mix(co, vec3(.66, .84, .34), smoothstep(.50, .62, b.r + (a.r - .5) * .55)); co = mix(co, vec3(.86, .52, 1.12), smoothstep(.56, .66, a.b * .6 + b.b * .4) * .75); vec4 nq = texture2D(uNoise, wp.xz * .83 + wp.y * vec2(.31, .47)); co *= mix(1., (.50 + 1.0 * nq.b) * (.45 + .55 * smoothstep(.06, .26, nq.a)) * 1.25, near); cR = mix(cR, co * (.42 + 1.15 * a.r), arr * .92); }
-          #if CAL > 1
-          for (int i = 0; i < 2; i++) { float w = rk * (i == 0 ? 1. - le : le), s = i == 0 ? 1. : .27; if (w < .02) continue;
-            capa(4., w * q3.x, E.zy * s, Ex.zy * s, Ey.zy * s, cR, 1); capa(4., w * q3.z, E.xy * s, Ex.xy * s, Ey.xy * s, cR, 2); capa(4., w * q3.y, E.xz * s, Ex.xz * s, Ey.xz * s, cR, 0); }
-          #else
-          { gEj = gG.y > .60 ? 0 : gG.x > gG.z ? 1 : 2; vec3 Es = E * (le + (b.g - .5) * 1.3 > .5 ? .27 : 1.); gR = gEj == 1 ? Es.zy : gEj == 2 ? Es.xy : Es.xz; capa(4., rk, uv, dx, dy, cR, gEj); }
-          #endif
-        }
+        ${GLSL_PISO}
         #if CAL < 2
           gU = uv; mezcla(dx, dy);
         #endif
@@ -6756,7 +6942,8 @@ class Terrain {
         #if CAL > 1
           if (w2 > .3 && dist < 20.) { vec2 gr = floor(wp.xz * 84.); float hg = fract(sin(dot(gr, vec2(127.1, 311.7))) * 43758.5453); if (hg > .9935) { vec3 ng = normalize(vec3(fract(hg * 9713.) - .5, .8, fract(hg * 35711.) - .5)); totalEmissiveRadiance += uSolC * sol(wp, gN, 0.) * pow(max(dot(ng, normalize(normalize(cameraPosition - wp) + uSun)), 0.), 90.) * 3.2 * smoothstep(20., 6., dist) * w2; } }
         #endif
-        diffuseColor.rgb = col;`,
+        diffuseColor.rgb = col;
+        #endif`,
       fNormal: /* glsl */`
         vec2 mn = vec2(0.);
         #if CAL > 0
@@ -7270,17 +7457,31 @@ class Flora {
   constructor(scene) { this.scene = scene; this.group = new THREE.Group(); this.group.name = 'vegetacion'; scene.add(this.group); this.sp = {}; this.cull = V3(1e9, 0, 0); this.cullD = V3(); this.trunks = []; }
   materials() {
     const tint = /* glsl */`
-      #if CAL < 2
+      #if CAL == 0
+        vec3 corta = diffuseColor.rgb * (uSolC * (vLz.y * (clamp(vLz.x + dot(bN.xy * 2. - 1., vRel), 0., 1.) + vLz.z * vec3(1.25, 1.30, .36))) + vAmb * bN.w);
+      #elif CAL < 2
         diffuseColor.rgb *= vTinte;
       #else
         diffuseColor.rgb *= tinteDe(vWPos);
       #endif
       `;
     // u por debajo de -1: es corteza, con surcos, musgo al pie y por la cara de arriba. Si no, es una hoja del dibujo
-    const fPars = GLSL_RELIEVE + 'float bCort = 0.; vec4 bN;', fMap = /* glsl */`
+    // En Baja la luz viene hecha de los vértices: vLz = de frente al sol, sombra, contraluz y musgo; vAmb = cielo, suelo y hogueras; vRel = hacia dónde cae el sol visto desde el dibujo
+    const corto = { defines: { CORTO: 1 }, vPars: '\n#if CAL == 0\nvarying vec4 vLz; varying vec3 vAmb; varying vec2 vRel;\n#endif\n', vEnd: /* glsl */`
+      #if CAL == 0
+      { vec3 N = normalize((vec4(transformedNormal, 0.) * viewMatrix).xyz); float nl = dot(N, uSun); vColor.rgb *= vTinte; vAmb = mix(uSueloC, uCieloC, N.y * .5 + .5) * bajoCopas(clamp(vDos, 0., 1.)) + focosV(vWPos, N); vLz.y = clamp(vSol, 0., 1.);
+        if (vMapUv.x < -.5) { vec3 tx = normalize(cross(vec3(.02, 1., .03), N)), ty = cross(N, tx); vRel = vec2(dot(tx, uSun), dot(ty, uSun)) * 1.1; vLz.x = nl; vLz.z = 0.; vLz.w = .26 * exp(-max(vMapUv.y, 0.) * .9) + .34 * max(N.y - .25, 0.) - N.z * .07; }
+        else { vRel = vec2(.16, .22); vLz.x = nl * (1. - HOJA) + HOJA; vLz.z = .34 * max(-nl, 0.) + .95 * quinta(max(-dot(normalize(cameraPosition - vWPos), uSun), 0.)); vLz.w = 0.; } }
+      #endif` };
+    const fPars = GLSL_RELIEVE + '\n#if CAL == 0\nvarying vec4 vLz; varying vec3 vAmb; varying vec2 vRel;\n#endif\nfloat bCort = 0.; vec4 bN;', fMap = /* glsl */`
+      #if CAL == 0
+      if (vMapUv.x < -.5) { vec3 bu = vec3(-vMapUv.x - 1., vMapUv.y, ${CAPA.corteza}.); vec4 bA = texture(uMatA, bu); bN = texture(uMatB, bu); float mu = smoothstep(.58, .80, texture2D(uNoise, vec2(vWPos.x + vWPos.z, vWPos.y * .7) * .16).b + vLz.w + (bA.a - .5) * .25); diffuseColor.rgb = mix(bA.rgb * ${neutra('corteza')} * .62, vec3(.060, .110, .022) * (.5 + 1.1 * bA.a), mu * .85); }
+      else { bN = texture2D(uHojasN, vMapUv); diffuseColor = texture2D(map, vMapUv); vec2 hd = dFdx(vMapUv) * vec2(textureSize(map, 0)); diffuseColor.a *= 1. + max(0., .5 * log2(max(dot(hd, hd), .0001))) * .22; bN.w = .55 + .45 * bN.w; }
+      #else
       if (vMapUv.x < -.5) { bCort = 1.; gHoja = 0.; vec3 bu = vec3(-vMapUv.x - 1., vMapUv.y, ${CAPA.corteza}.); vec4 bA = texture(uMatA, bu); bN = texture(uMatB, bu); vec3 wn = aMundo(vNormal); float mn = texture2D(uNoise, vec2(vWPos.x + vWPos.z, vWPos.y * .7) * .16).b;
         float mu = smoothstep(.58, .80, mn + .26 * exp(-max(vMapUv.y, 0.) * .9) + .34 * max(wn.y - .25, 0.) - wn.z * .07 + (bA.a - .5) * .25); diffuseColor.rgb *= bA.rgb * ${neutra('corteza')} * .62; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.060, .110, .022) * (.5 + 1.1 * bA.a), mu * .85); rugoso = mix(bN.z, .97, mu); ocl = bN.w; }
-      else { bN = texture2D(uHojasN, vMapUv); vec4 hA = texture2D(map, vMapUv); vec2 hd = dFdx(vMapUv) * vec2(textureSize(map, 0)); hA.a *= 1. + max(0., .5 * log2(max(dot(hd, hd), .0001))) * .22; diffuseColor *= hA; rugoso = mix(.74, .42, bN.z); ocl = .55 + .45 * bN.w; }`, fNormal = /* glsl */`
+      else { bN = texture2D(uHojasN, vMapUv); vec4 hA = texture2D(map, vMapUv); vec2 hd = dFdx(vMapUv) * vec2(textureSize(map, 0)); hA.a *= 1. + max(0., .5 * log2(max(dot(hd, hd), .0001))) * .22; diffuseColor *= hA; rugoso = mix(.74, .42, bN.z); ocl = .55 + .45 * bN.w; }
+      #endif`, fNormal = /* glsl */`
       if (bCort > .5) { vec3 bn = normalize(vNormal), tx = normalize(cross((viewMatrix * vec4(.02, 1., .03, 0.)).xyz, bn)), ty = cross(bn, tx); normal = normalize(bn + (tx * (bN.x * 2. - 1.) + ty * (bN.y * 2. - 1.)) * 1.25); }
       #if CAL < 2
       else if (dot(vViewPosition, vViewPosition) < 500.) normal = relieve(normal, (bN.xy * 2. - 1.) * .9, vMapUv);
@@ -7291,8 +7492,8 @@ class Flora {
     // cada especie y nivel lleva su copia del material, con las distancias a las que aparece y desaparece; el programa es el mismo
     const con = u => { const t = { value: new THREE.Vector4(-2, -1, 1e8, 1e9) }; return [t, { ...u, uTramo: t }]; }, pon = (m, t) => { m.userData.tramo = t.value; return m; };
     this.hace = {
-      L: () => { const [t, uniforms] = con(U); return pon(fx(new THREE.MeshStandardMaterial({ map: TEX.hojas, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide, alphaToCoverage: true, roughness: .62 }), { key: 'hoja', pv: 2, tramo: true, wind: .0011, flutter: .012, foliage: .42, nearFade: 5.5, aparta: 1.3, fPars: 'uniform sampler2D uHojasN;' + fPars, fMap, fNormal, uniforms, fColor: tint }), t); },
-      P: () => { const [t, uniforms] = con(U); return pon(fx(new THREE.MeshStandardMaterial({ map: TEX.hojas, vertexColors: true, alphaTest: .40, side: THREE.DoubleSide, alphaToCoverage: true, roughness: .55 }), { key: 'planta', pv: 2, tramo: true, wind: .0016, flutter: .02, foliage: .38, nearFade: 3.2, aparta: .5, fPars: 'uniform sampler2D uHojasN;' + fPars, fMap, fNormal, uniforms, fColor: tint }), t); },
+      L: () => { const [t, uniforms] = con(U); return pon(fx(new THREE.MeshStandardMaterial({ map: TEX.hojas, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide, alphaToCoverage: true, roughness: .62 }), { ...corto, key: 'hoja', pv: 2, tramo: true, wind: .0011, flutter: .012, foliage: .42, nearFade: 5.5, aparta: 1.3, fPars: 'uniform sampler2D uHojasN;' + fPars, fMap, fNormal, uniforms, fColor: tint }), t); },
+      P: () => { const [t, uniforms] = con(U); return pon(fx(new THREE.MeshStandardMaterial({ map: TEX.hojas, vertexColors: true, alphaTest: .40, side: THREE.DoubleSide, alphaToCoverage: true, roughness: .55 }), { ...corto, key: 'planta', pv: 2, tramo: true, wind: .0016, flutter: .02, foliage: .38, nearFade: 3.2, aparta: .5, fPars: 'uniform sampler2D uHojasN;' + fPars, fMap, fNormal, uniforms, fColor: tint }), t); },
       R: () => { const [t, uniforms] = con({}); return pon(fx(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }), { key: 'roca', pv: 1, tramo: true, uniforms, fPars: GLSL_RELIEVE + 'vec3 rN;',
         fColor: /* glsl */`{ vec3 wn = aMundo(vNormal); vec2 ro; vec4 a = envuelve(${CAPA.roca}., vWPos * .36, wn, rN, ro); rugoso = ro.x; ocl = ro.y; diffuseColor.rgb *= a.rgb * ${neutra('roca')} * .60; float li = texture2D(uNoise, vWPos.xz * .19 + vWPos.y * .13).b;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .41, .30) * (.4 + a.a), smoothstep(.60, .70, li) * .40);   // líquenes
@@ -7474,9 +7675,9 @@ class Lejos {
     // dónde empieza la copa, entre -1 (pie) y 1 (punta): la cuarta parte más baja de las hojas, sin contar lianas
     const U = g.attributes.uv, Y = []; for (let i = 0; i < P.count; i++) if (U.getX(i) > -.5) Y.push(P.getY(i)); Y.sort((a, b) => a - b); return { cy, m: m * 1.02, copa: Y.length ? clamp((Y[Y.length >> 2] - cy) / (m * 1.02) - .12, -1.2, .8) : -1.2 };
   }
-  /* Hace las fotos: T = lado de cada una en píxeles. Dos láminas: color sin luz, y relieve con la oclusión y si es hoja o madera */
-  hornea(r, sp, T) {
-    const c = r.capabilities, n = ARBOLES.length; T = Math.min(T, c.maxTextureSize / FOTOS / 2 | 0); this.T = T; this.lam?.dispose(); this.rel?.dispose(); const op = { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 2 };
+  /* Hace las fotos: T = lado de cada una en píxeles; con 0 no hay bosque lejano. Dos láminas: color sin luz, y relieve con la oclusión y si es hoja o madera */
+  * hornea(r, sp, T) {
+    this.pedido = -1; this.nada = !T; this.mesh.visible = !!T; if (!T) { this.pedido = 0; return; } const P = T, c = r.capabilities, n = ARBOLES.length; T = Math.min(T, c.maxTextureSize / FOTOS / 2 | 0); this.T = T; this.lam?.dispose(); this.rel?.dispose(); const op = { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 2 };
     this.lam = new THREE.WebGLRenderTarget(T * FOTOS, T * n, { ...op, colorSpace: THREE.SRGBColorSpace }); this.rel = new THREE.WebGLRenderTarget(T * FOTOS, T * n, op); const tira = [0, 1].map(k => new THREE.WebGLRenderTarget(T * FOTOS * 2, T * 2, { colorSpace: k ? THREE.NoColorSpace : THREE.SRGBColorSpace }));
     const cam = new THREE.OrthographicCamera(0, FOTOS, 1, 0, -4, 4), esc = new THREE.Scene();
     const mat = [0, 1].map(k => new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexColors: true, toneMapped: false, defines: k ? { RELIEVE: 1 } : {}, uniforms: { uH: { value: TEX.hojas }, uHN: { value: TEX.hojasN }, uMatA: FX.uMatA, uMatB: FX.uMatB, uNoise: FX.uNoise },
@@ -7492,13 +7693,14 @@ class Lejos {
           #endif
         }` }));
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending, uniforms: { t: { value: null } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform sampler2D t; varying vec2 u; void main(){ gl_FragColor = texture2D(t, u); }' })), eq = new THREE.Scene(); q.frustumCulled = false; eq.add(q);
-    const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(), ac = r.autoClear, m = new THREE.Matrix4(); r.setClearColor(0, 0);
+    const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(), ac = r.autoClear, m = new THREE.Matrix4();
     const M = Array.from({ length: FOTOS }, () => { const o = new THREE.Mesh(undefined, mat[0]); o.matrixAutoUpdate = false; o.frustumCulled = false; esc.add(o); return o; });
-    ARBOLES.forEach((e, i) => {
+    for (const [i, e] of ARBOLES.entries()) {
       const K = this.caja[i]; M.forEach((o, k) => { const alto = k >= LADOS, a = (alto ? (k - LADOS) / ALTOS : k / LADOS) * TAU, z = .5 * .988 / K.m; o.geometry = sp[e].geos[0]; o.matrix.makeTranslation(k + .5, .5, 0).multiply(m.makeScale(z, z, z)).multiply(m.makeRotationX(alto ? EL1 : EL0 * .5)).multiply(m.makeRotationY(-a)).multiply(m.makeTranslation(0, -K.cy, 0)); o.matrixWorldNeedsUpdate = true; });
-      [this.lam, this.rel].forEach((L, k) => { for (const o of M) o.material = mat[k]; r.autoClear = true; r.setRenderTarget(tira[k]); r.render(esc, cam); r.autoClear = false; L.scissorTest = true; L.viewport.set(0, T * i, T * FOTOS, T); L.scissor.copy(L.viewport); L.texture.mipmapsAutoUpdate = i === n - 1; q.material.uniforms.t.value = tira[k].texture; r.setRenderTarget(L); r.render(eq, cam); });
-    });
-    r.setRenderTarget(null); r.setClearColor(cc, ca); r.autoClear = ac; for (const o of [...tira, ...mat, q.geometry, q.material]) o.dispose(); for (const L of [this.lam, this.rel]) { L.viewport.set(0, 0, T * FOTOS, T * n); L.scissorTest = false; } this.U.uLamina.value = this.lam.texture; this.U.uRelieve.value = this.rel.texture;
+      for (const [k, L] of [this.lam, this.rel].entries()) { for (const o of M) o.material = mat[k]; r.setClearColor(0, 0); r.autoClear = true; r.setRenderTarget(tira[k]); r.render(esc, cam); r.autoClear = false; L.scissorTest = true; L.viewport.set(0, T * i, T * FOTOS, T); L.scissor.copy(L.viewport); L.texture.mipmapsAutoUpdate = i === n - 1; q.material.uniforms.t.value = tira[k].texture; r.setRenderTarget(L); r.render(eq, cam); r.setClearColor(cc, ca); r.autoClear = ac; TURNOS.espera(r); }
+      if (TURNOS.rota) break; if (TURNOS.toca()) yield i / n;   // de árbol en árbol, esperando a que la gráfica acabe cada uno
+    }
+    r.setRenderTarget(null); for (const o of [...tira, ...mat, q.geometry, q.material]) o.dispose(); for (const L of [this.lam, this.rel]) { L.viewport.set(0, 0, T * FOTOS, T * n); L.scissorTest = false; } this.U.uLamina.value = this.lam.texture; this.U.uRelieve.value = this.rel.texture; if (!TURNOS.rota) this.pedido = P;
   }
 }
 
@@ -8848,16 +9050,17 @@ const GLSL_VPERICO = /* glsl */`
       if (aTipo.x > .5 && aTipo.x < 1.5 && p.y < .755) { float k = smoothstep(-.13, .13, p.x), L = .755 - p.y, a = (mix(uFalda.y, uFalda.x, k) * smoothstep(-.13, .02, p.z) - mix(uFalda.w, uFalda.z, k) * smoothstep(.02, -.10, p.z)) , b = 0., y = 0., z = 0., d = L / 6.; for (int i = 0; i < 6; i++) { float l = (float(i) + .5) * d; b = a * smoothstep(0., .05, l) * mix(1., .34, smoothstep(.075, .145, l)); y += cos(b) * d; z += sin(b) * d; } float c = cos(b), s = sin(b); p.y += L - y + .19 * max(0., z); p.x += sign(p.x) * abs(z) * .42 * smoothstep(.05, .17, abs(p.x)); p.z += z; n = vec3(n.x, n.y * c + n.z * s, n.z * c - n.y * s); }
     #endif
     #ifdef USE_SKINNING
-      mat4 sm = skinWeight.x * getBoneMatrix(skinIndex.x) + skinWeight.y * getBoneMatrix(skinIndex.y) + skinWeight.z * getBoneMatrix(skinIndex.z) + skinWeight.w * getBoneMatrix(skinIndex.w); sm = bindMatrixInverse * sm * bindMatrix;
-      p = (sm * vec4(p, 1.)).xyz; n = mat3(sm) * n; t = mat3(sm) * t; frente = mat3(sm) * frente;
+      mat4 sm = skinWeight.x * getBoneMatrix(skinIndex.x) + skinWeight.y * getBoneMatrix(skinIndex.y) + skinWeight.z * getBoneMatrix(skinIndex.z) + skinWeight.w * getBoneMatrix(skinIndex.w);   // la malla va atada a su propio esqueleto: bindMatrix es la identidad y bindMatrixInverse anula modelMatrix, así que los huesos ya la dejan en su sitio del mundo
+      mat3 gi = mat3(sm); vec4 w = sm * vec4(p, 1.); w /= w.w;   // los pesos no siempre suman justo 1: sin dividir, el vértice se iría lejos
+    #else
+      mat3 gi = mat3(modelMatrix); vec4 w = modelMatrix * vec4(p, 1.);
     #endif
-    vec4 w = modelMatrix * vec4(p, 1.);
     #ifdef CAPAS
       w.xyz += uViento * h * h * min(aTipo.z, .05);
     #else
       if ((aTipo.x > 6.5 && aTipo.x < 7.5) || aTipo.x > 12.5) w.xyz += uViento * aTipo.z * aTipo.z * .10;
     #endif
-    vN = mat3(modelMatrix) * n; vT = mat3(modelMatrix) * t; vB = position; vNB = normal; vPelo = aPelo; vTipo = aTipo; vH = h; vW = w.xyz; vCara = dot(normalize(cameraPosition - vW), normalize(mat3(modelMatrix) * frente));   // 1 = se le ve de frente, -1 = de espaldas
+    vN = gi * n; vT = gi * t; vB = position; vNB = normal; vPelo = aPelo; vTipo = aTipo; vH = h; vW = w.xyz; vCara = dot(normalize(cameraPosition - vW), normalize(gi * frente));   // 1 = se le ve de frente, -1 = de espaldas
     #ifndef NO_FOG
       vWPos = w.xyz; vec4 wm = textureLod(uWorld, (vWPos.xz + 641.25) / 1282.5, 0.); vMist = wm.b; vDos = 1. - .60 * smoothstep(.10, .72, wm.a) * smoothstep(17., 6., vWPos.y - wm.r); vSol = solP(vWPos, normalize(vN)); vAire = aire(vWPos, vMist); vPup = pupila();
     #endif
@@ -8946,12 +9149,15 @@ const GLSL_FMELENA = /* glsl */`
   ${GLSL_FCOMUN}
   void main(){
     if (vTipo.x > 7.15 && vTipo.x < 7.5 && !gl_FrontFacing) discard;   // el pelo de dentro de la oreja no asoma por detrás
-    if (vTipo.x > 13.5) { if (abs(dot(normalize(cameraPosition - vW), normalize(vN))) > mix(.30, 1.05, vTipo.y * vTipo.y)) discard; float a = atan(vPelo.y, vPelo.x) / 6.2831853; vec3 c = aLineal(textureLod(uPint, vec2(a + .5, vPelo.z), 1.5).rgb) * mix(.84, 1.12, fract(vTipo.y * 7.31)) * mix(.84, 1.10, vTipo.z); sal(luzPelo(c, normalize(vN), normalize(vT), normalize(cameraPosition - vW), vTipo.w, .9), 1. - .75 * vTipo.z * vTipo.z); return; }   // pelusa
-    float t = vTipo.z, x = vPelo.w, sem = vTipo.y; vec4 m = texture2D(uMech, vec2(sem * 17.3 + x * (vTipo.x > 7.5 ? .075 : .055), sem * 7.7 + t * (vTipo.x > 7.5 ? .13 : .21))); float u = mix(.06, .72, t * t) + x * x * mix(.22, 1.05, t) - .05, w = fwidth(m.r) * .7 + .05, al = smoothstep(u - w, u + w, m.r) * smoothstep(1., .86, t) * (vTipo.x > 13.2 ? smoothstep(0., .36, t + .42 * (m.r - .45)) : vTipo.x > 7.15 && vTipo.x < 7.5 ? smoothstep(0., .34, t + .40 * (m.r - .42)) : smoothstep(0., .10, t + .06 * m.g)); al = clamp((al - .5) / max(fwidth(al), .02) + .5, 0., 1.);
+    vec3 c, V = normalize(cameraPosition - vW), T = normalize(vT), N = normalize(vN); float ao = vTipo.w, ra = .9, al = 1. - .75 * vTipo.z * vTipo.z;
+    if (vTipo.x > 13.5) { if (abs(dot(V, N)) > mix(.30, 1.05, vTipo.y * vTipo.y)) discard; float a = atan(vPelo.y, vPelo.x) / 6.2831853; c = aLineal(textureLod(uPint, vec2(a + .5, vPelo.z), 1.5).rgb) * mix(.84, 1.12, fract(vTipo.y * 7.31)) * mix(.84, 1.10, vTipo.z); }   // pelusa
+    else {
+    float t = vTipo.z, x = vPelo.w, sem = vTipo.y; vec4 m = texture2D(uMech, vec2(sem * 17.3 + x * (vTipo.x > 7.5 ? .075 : .055), sem * 7.7 + t * (vTipo.x > 7.5 ? .13 : .21))); float u = mix(.06, .72, t * t) + x * x * mix(.22, 1.05, t) - .05, w = fwidth(m.r) * .7 + .05; al = smoothstep(u - w, u + w, m.r) * smoothstep(1., .86, t) * (vTipo.x > 13.2 ? smoothstep(0., .36, t + .42 * (m.r - .45)) : vTipo.x > 7.15 && vTipo.x < 7.5 ? smoothstep(0., .34, t + .40 * (m.r - .42)) : smoothstep(0., .10, t + .06 * m.g)); al = clamp((al - .5) / max(fwidth(al), .02) + .5, 0., 1.);
     if (al < .02) discard;
-    vec3 c, V = normalize(cameraPosition - vW), T = normalize(vT), N = normalize(vN); bool h = vTipo.x < 7.5; if (h && !gl_FrontFacing) N = -N; N = normalize(N + cross(T, N) * (m.a - .5) * .7);
+    bool h = vTipo.x < 7.5; if (h && !gl_FrontFacing) N = -N; N = normalize(N + cross(T, N) * (m.a - .5) * .7);
     if (h) c = aLineal(vPelo.rgb) * mix(.72, 1.12, m.g) * (vTipo.x > 7.15 ? mix(.84, 1.16, smoothstep(0., .30, t)) * mix(1., .62, smoothstep(.60, 1., t)) : 1.); else { float at = smoothstep(.015, -.045, vB.z) * smoothstep(.10, -.60, vCara); c = aLineal(vPelo.rgb) * mix(.52, 1.22, smoothstep(.05, .95, m.g)) * mix(.84, 1.10, fract(sem * 5.17)); c *= mix(1., mix(.66, 1.04, smoothstep(.05, .75, t)) * mix(.72, 1.14, fract(sem * 7.31)), at); }
-    sal(luzPelo(c * mix(.72, 1.06, smoothstep(0., .5, t)), N, T, V, vTipo.w * mix(.70, 1., t), mix(.4, 1., t)), al);
+    c *= mix(.72, 1.06, smoothstep(0., .5, t)); ao *= mix(.70, 1., t); ra = mix(.4, 1., t); }
+    sal(luzPelo(c, N, T, V, ao, ra), al);
   }`;
 
 const GLSL_FPIEL = /* glsl */`
@@ -8966,9 +9172,9 @@ const GLSL_FPIEL = /* glsl */`
   vec3 oro(vec3 N, vec3 V, float rug){ vec3 R = reflect(-V, N); float az = atan(R.x, R.z), e = R.y * .62 + .21 + .20 * sin(az * 3.4 + 2.2) * (1. - abs(R.y)) + .07 * sin(az * 9. + R.y * 5.); vec3 c = mix(vec3(.030, .011, .002), vec3(.250, .105, .012), smoothstep(.0, .22, e)); c = mix(c, vec3(.640, .330, .050), smoothstep(.20, .46, e)); c = mix(c, vec3(1., .760, .300), smoothstep(.50, .74, e)); c = mix(c, vec3(1., .930, .680), smoothstep(.76, .95, e)); float s = max(dot(R, uSolD), 0.); return c * (.34 + .62 * pSolC.r * (.40 + .60 * max(dot(N, uSolD), 0.)) + cielo(N.y).g * .5) + vec3(1., .86, .52) * (pow(s, 60.) * .7 + pow(s, 9.) * .07) * pSolC; }
   vec3 mate(vec3 c, vec3 N, vec3 V, float ao, float env, float brillo, float dur){ float d = dot(N, uSolD), k = clamp((d + env) / (1. + env), 0., 1.); vec3 H = normalize(uSolD + V); return c * (pSolC * k * mix(.6, 1., ao) + (cielo(N.y) * 1.08 + relleno(N, V, k)) * ao) + (pSolC * pow(max(dot(N, H), 0.), dur) * step(0., d) + cielo(reflect(-V, N).y) * .10) * brillo; }
   void main(){
-    float k = vTipo.x, ao = vTipo.w; vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (!gl_FrontFacing) N = -N; vec3 c;
+    float k = vTipo.x, ao = vTipo.w; vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (!gl_FrontFacing) N = -N; vec3 c, T = vec3(0.), P = vec3(.3, .05, 14.); vec2 oj = vec2(0.); float ra = .6; int luz = 2;   // luz: 1 pelo, 2 mate (P: envolvente, brillo y dureza), 3 oro
     if (k < .5) { // piel con el pelo más corto, bajo las capas
-      float a; vec2 da; contorno(a, da); vec4 m = mechon(a, da); c = dedos(pinta(a, da)); float l = smoothstep(.0015, .008, vTipo.z) * (fino() ? .70 : 1.), hb = mix(.72, 1., l) * smoothstep(.0, .0012, vTipo.z); vec3 T = normalize(vT), B = cross(T, N), M = normalize(N + (B * (m.a - .5) * .5 + T * .1) * hb); c *= mix(1., mix(.64, 1.12, m.r) * mix(.82, 1.16, m.g), hb); sal(luzPelo(c, M, T, V, ao * mix(1., mix(.55, .92, m.r), l), mix(.7, .35, l)), 1.);
+      float a; vec2 da; contorno(a, da); vec4 m = mechon(a, da); c = dedos(pinta(a, da)); float l = smoothstep(.0015, .008, vTipo.z) * (fino() ? .70 : 1.), hb = mix(.72, 1., l) * smoothstep(.0, .0012, vTipo.z); T = normalize(vT); N = normalize(N + (cross(T, N) * (m.a - .5) * .5 + T * .1) * hb); c *= mix(1., mix(.64, 1.12, m.r) * mix(.82, 1.16, m.g), hb); luz = 1; ao *= mix(1., mix(.55, .92, m.r), l); ra = mix(.7, .35, l);
     } else if (k < 1.5) { // camiseta
       vec3 p = vB; float ax = abs(p.x); vec3 q = vec3(ax, p.yz) - vec3(${MANGA.S.map(v => v.toFixed(4)).join(',')}), u = vec3(${MANGA.u.map(v => v.toFixed(5)).join(',')}); float t = dot(q, u), g, s, tel = 1.; vec2 uv;
       if (vPelo.x > 0. && ax > .15) { vec3 r = q - u * t; float gx = dot(r, vec3(.748, .663, 0.)), gz = r.z; g = degrees(atan(abs(gz), gx)); s = rayasManga(g); s = max(s, aa(${(MANGA.L - .036).toFixed(4)}, t)); uv = vec2(g / 57.3 * .092, t); float fold = abs(t - ${(MANGA.L - .036).toFixed(4)}); tel = 1. - .38 * smoothstep(.0045, .0, fold); tel *= 1. - .34 * smoothstep(.0032, .0, vPelo.x); }
@@ -8977,21 +9183,25 @@ const GLSL_FPIEL = /* glsl */`
       // escudo y marca, estampados en el pecho
       if (p.z > .05) { vec2 e = (p.xy - vec2(.1235, 1.0405)) / vec2(.128, .128) + .5; if (e.x > 0. && e.x < 1. && e.y > 0. && e.y < 1.) { vec4 d = texture2D(uCalco, vec2(e.x * .5, e.y)); c = mix(c, aLineal(d.rgb), d.a); } e = (p.xy - vec2(-.1100, 1.0130)) / vec2(.092, .092) + .5; if (e.x > 0. && e.x < 1. && e.y > 0. && e.y < 1.) { vec4 d = texture2D(uCalco, vec2(.5 + e.x * .5, e.y)); c = mix(c, aLineal(d.rgb), d.a); } }
       vec3 X = normalize(cross(vec3(0., 1., 0.), N) + vec3(1e-4, 0., 0.)); N = normalize(N + (X * (tj.r - .5) + vec3(0., 1., 0.) * (tj.g - .5)) * .30 * cerca); c *= tel * mix(1., .90 + .16 * tj.b, cerca);
-      sal(mate(c, N, V, ao, .28, .05, 14.), 1.);
-    } else if (k < 2.5) sal(oro(N, V, .2), 1.);
+      P.x = .28;
+    } else if (k < 2.5) luz = 3;
     else if (k < 3.5) { // ojo: aPelo = dirección local (a, b, c) y lado
       vec3 e = normalize(vPelo.xyz); vec3 g = normalize(vec3(-.0204 + uMira.x * vPelo.w, -.0015 + uMira.y, .0564)), h = normalize(vec3(g.z, 0., -g.x)), w = e - g; float d = length(vec2(dot(w, h) * 1.05, dot(w, cross(g, h)) * .955)) + step(dot(e, g), 0.) * 2., i = 1. - aa(.402, d); c = mix(vec3(.700, .620, .560), vec3(.790, .715, .660), smoothstep(-.5, .3, e.y)); c *= 1. + .16 * smoothstep(.53, .42, d); c = mix(c, vec3(.0022, .0020, .0026), i);
-      float som = smoothstep(.66, .10, e.y) * smoothstep(1.05, .55, abs(e.x)); c *= mix(.74, 1., som); vec3 L = mate(c, N, V, 1., .5, 0., 1.); vec2 f = vec2(e.x * vPelo.w, e.y) - vec2(g.x * vPelo.w + .222, g.y + .165); L = mix(L, vec3(1.15), 1. - smoothstep(.056, .076, length(f))); float sp = pow(max(dot(N, normalize(uSolD + V)), 0.), 400.); sal(L * (1. - .6 * i * (1. - smoothstep(.0, .3, L.r))) + pSolC * sp * .05 * (1. - i), 1.);
+      float som = smoothstep(.66, .10, e.y) * smoothstep(1.05, .55, abs(e.x)); c *= mix(.74, 1., som); ao = 1.; P = vec3(.5, 0., 1.); oj = vec2(i, 1. - smoothstep(.056, .076, length(vec2(e.x * vPelo.w, e.y) - vec2(g.x * vPelo.w + .222, g.y + .165))));
     } else if (k < 4.5) { // nariz de cuero
-      c = vec3(.172, .066, .052); vec3 q = vB * 210.; float b = sin(q.x + sin(q.y * 1.3)) * sin(q.y * 1.1 + sin(q.z)) * sin(q.z * .9 + q.x * .3); float ax = abs(vB.x); c *= mix(1., .16, smoothstep(.0085, .0045, length(vec2((ax - .0235) * .62, vB.y - 1.4415 - (ax - .0235) * .25))) * step(.27, vB.z)); c *= 1. - .45 * smoothstep(.0022, .0, ax) * smoothstep(1.452, 1.440, vB.y); c *= .82 + .30 * smoothstep(1.435, 1.468, vB.y); sal(mate(c * (1. + b * .10), normalize(N + b * .05), V, ao, .30, .16, 16.), 1.);
-    } else if (k < 5.5) { c = vec3(.262, .158, .130) * (.92 + .16 * sin(vB.x * 900.) * sin(vB.y * 870.) * sin(vB.z * 910.)); sal(mate(c, N, V, ao, .35, .12, 18.), 1.); }
-    else if (k < 6.5) { float t = vPelo.x; c = mix(vec3(.013, .008, .006), vec3(.150, .092, .058), smoothstep(.30, .55, t) * smoothstep(.95, .60, t)); sal(mate(c, N, V, ao, .25, .45, 40.), 1.); }
-    else if (k < 7.5) { c = aLineal(vPelo.rgb); vec3 T = normalize(vT); sal(luzPelo(c * mix(.62, 1.10, vTipo.z), N, T, V, ao * mix(.55, 1., vTipo.z), vTipo.z), 1.); }
-    else if (k < 8.5) { c = mix(vec3(.0060, .0035, .0028), mix(vec3(.300, .218, .180), vec3(.455, .350, .290), smoothstep(.10, .55, vPelo.x)), smoothstep(.085, .125, vPelo.x)); sal(mate(c, N, V, ao, .35, .04, 20.), 1.); }
-    else if (k < 9.5) { vec3 tj = texture2D(uTejido, vPelo.xy * 110.).rgb; float cerca = clamp(1. - fwidth(vPelo.y) * 330., 0., 1.); c = vec3(.835, .825, .820) * mix(1., .96 + .05 * tj.b, cerca); sal(mate(c, N, V, ao, .30, .04, 14.), 1.); }
-    else if (k < 10.5) { float a; vec2 da; contorno(a, da); vec4 m = mechaOreja(a, da); c = colorOreja(vPelo.z, vTipo.y, vPelo.w); c *= mix(mix(.70, 1.18, m.r), mix(.90, 1.06, m.r), gBor); vec3 T = normalize(vT); sal(luzPelo(c, normalize(N + (m.a - .5) * .5 * normalize(cross(T, N) + 1e-4)), T, V, ao, .6), 1.); }
-    else if (k < 11.5) { float d = texture2D(uMedalla, vPelo.xy).r * vPelo.z; c = oro(N, V, .4) * mix(1., .30, d); c = mix(c, vec3(.60, .38, .11) * (.55 + .6 * max(dot(N, uSolD), 0.)), .45); sal(c, 1.); }
-    else sal(mate(aLineal(vPelo.rgb), N, V, ao, .3, vPelo.w, 26.), 1.);
+      c = vec3(.172, .066, .052); vec3 q = vB * 210.; float b = sin(q.x + sin(q.y * 1.3)) * sin(q.y * 1.1 + sin(q.z)) * sin(q.z * .9 + q.x * .3); float ax = abs(vB.x); c *= mix(1., .16, smoothstep(.0085, .0045, length(vec2((ax - .0235) * .62, vB.y - 1.4415 - (ax - .0235) * .25))) * step(.27, vB.z)); c *= 1. - .45 * smoothstep(.0022, .0, ax) * smoothstep(1.452, 1.440, vB.y); c *= .82 + .30 * smoothstep(1.435, 1.468, vB.y); c *= 1. + b * .10; N = normalize(N + b * .05); P = vec3(.30, .16, 16.);
+    } else if (k < 5.5) { c = vec3(.262, .158, .130) * (.92 + .16 * sin(vB.x * 900.) * sin(vB.y * 870.) * sin(vB.z * 910.)); P = vec3(.35, .12, 18.); }
+    else if (k < 6.5) { float t = vPelo.x; c = mix(vec3(.013, .008, .006), vec3(.150, .092, .058), smoothstep(.30, .55, t) * smoothstep(.95, .60, t)); P = vec3(.25, .45, 40.); }
+    else if (k < 7.5) { c = aLineal(vPelo.rgb); T = normalize(vT); luz = 1; c *= mix(.62, 1.10, vTipo.z); ao *= mix(.55, 1., vTipo.z); ra = vTipo.z; }
+    else if (k < 8.5) { c = mix(vec3(.0060, .0035, .0028), mix(vec3(.300, .218, .180), vec3(.455, .350, .290), smoothstep(.10, .55, vPelo.x)), smoothstep(.085, .125, vPelo.x)); P = vec3(.35, .04, 20.); }
+    else if (k < 9.5) { vec3 tj = texture2D(uTejido, vPelo.xy * 110.).rgb; float cerca = clamp(1. - fwidth(vPelo.y) * 330., 0., 1.); c = vec3(.835, .825, .820) * mix(1., .96 + .05 * tj.b, cerca); P.y = .04; }
+    else if (k < 10.5) { float a; vec2 da; contorno(a, da); vec4 m = mechaOreja(a, da); c = colorOreja(vPelo.z, vTipo.y, vPelo.w); c *= mix(mix(.70, 1.18, m.r), mix(.90, 1.06, m.r), gBor); T = normalize(vT); luz = 1; N = normalize(N + (m.a - .5) * .5 * normalize(cross(T, N) + 1e-4)); }
+    else if (k < 11.5) luz = 3;
+    else { c = aLineal(vPelo.rgb); P = vec3(.3, vPelo.w, 26.); }
+    if (luz == 1) c = luzPelo(c, N, T, V, ao, ra);
+    else if (luz == 2) { c = mate(c, N, V, ao, P.x, P.y, P.z); if (k > 2.5 && k < 3.5) { c = mix(c, vec3(1.15), oj.y); c = c * (1. - .6 * oj.x * (1. - smoothstep(.0, .3, c.r))) + pSolC * pow(max(dot(N, normalize(uSolD + V)), 0.), 400.) * .05 * (1. - oj.x); } }
+    else { c = oro(N, V, .2); if (k > 10.) { c *= mix(1., .30, texture2D(uMedalla, vPelo.xy).r * vPelo.z); c = mix(c, vec3(.60, .38, .11) * (.55 + .6 * max(dot(N, uSolD), 0.)), .45); } }
+    sal(c, 1.);
   }`;
 
 /* Tejido de punto: RG = relieve, B = sombra entre los puntos */
@@ -15446,7 +15656,7 @@ const LEJOS = { rugidoJ: 70, estalla: 90, caeJ: 60, sismo: 46, saltoJ: 40, gruni
 const PIOS = ['pajaro1', 'pajaro2', 'pajaro3', 'pajaro4', 'pajaro5', 'pajaro2', 'pajaro4'], NOCTURNOS = ['buho', 'ranita', 'ranita', 'rana'];
 
 class Sound {
-  constructor() { this.on = false; this.mute = false; this.S = {}; this.buf = {}; this.ult = {}; this.vivas = 0; this.L = {}; this.esc = undefined; this.vMus = this.vEf = 1; this.nav = 0; this.tp = 0; this.tg = 0; this.nb = 3; this.baja = false; try { this.mute = localStorage.getItem('perico-mudo') === '1'; } catch (_) { /* sin almacenamiento */ } }
+  constructor() { this.on = false; this.mute = false; this.S = {}; this.buf = {}; this.ult = {}; this.vivas = 0; this.L = {}; this.esc = undefined; this.vMus = this.vEf = 1; this.nav = 0; this.tp = 0; this.tg = 0; this.nb = 3; this.baja = false; try { this.mute = store.get('mudo') === '1'; } catch (_) { /* sin almacenamiento */ } }
   /* Recibe lo calculado en la carga y va haciendo el resto de uno en uno, sin parar el juego */
   prepara(S) { this.S = S; const L = Object.keys(MUESTRAS).filter(k => !S[k]), sigue = () => { const k = L.shift(); if (!k) { for (const q in HECHO) delete HECHO[q]; this.listo = true; return; } this.hace(k); setTimeout(sigue, 40); }; setTimeout(sigue, 300); }
   hace(k) { if (this.buf[k] || this.S[k]) return; const a = muestra(k); if (this.ctx) this.mete(k, a); else this.S[k] = a; }
@@ -15495,7 +15705,7 @@ class Sound {
   /* Volumen de la música y de los efectos, de 0 a 1 */
   volumen(m, e) { this.vMus = m * m; this.vEf = e * e; this.vm = null; if (this.sfxB) this.sfxB.gain.setTargetAtTime(.80 * this.vEf, this.ctx.currentTime, .05); }
   golpeado() { this.tg = .32; }
-  setMute(m) { this.mute = m; try { localStorage.setItem('perico-mudo', m ? '1' : '0'); } catch (_) { /* sin almacenamiento */ } if (this.master) this.master.gain.setTargetAtTime(m ? 0 : .95, this.ctx.currentTime, .05); }
+  setMute(m) { this.mute = m; store.set('mudo', m ? '1' : '0'); if (this.master) this.master.gain.setTargetAtTime(m ? 0 : .95, this.ctx.currentTime, .05); }
   pause(p) { if (!this.ctx || !this.on) return; (p ? this.ctx.suspend() : this.ctx.resume()).catch(() => {}); }
 }
 
@@ -15569,6 +15779,8 @@ class UI {
     load(f, t) {  this.$('cBarra').style.width = f * 100 + '%'; this.$('carga').setAttribute('aria-valuenow', Math.round(f * 100)); if (t) { this.$('cTexto').textContent = t; ARRANQUE.paso(t); } }
   flash(id, cls = 'ver', ms = 0) { const e = this.$(id); e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); if (ms) { clearTimeout(this.tm[id]); this.tm[id] = setTimeout(() => e.classList.remove(cls), ms); } }
   toast(t, { c = '#2a63e8', ms = 2600 } = {}) { const e = this.$('aviso'); e.textContent = t; e.style.setProperty('--c', c); this.flash('aviso', 'ver', ms); }
+  /* Aviso que se ve en cualquier pantalla, también en pausa y con la cortina echada. Sin texto, se quita */
+  noticia(t = '', ms = 0, c = '#2a63e8') { const e = this.$('noticia'); clearTimeout(this.tm.noticia); e.textContent = t; e.hidden = !t; e.style.setProperty('--c', c); if (ms) this.tm.noticia = setTimeout(() => { e.hidden = true; }, ms); }
   place(n, sub) { const e = this.$('cartel'); e.replaceChildren(el('b', '', n), sub ? el('span', '', sub) : ''); this.flash('cartel', 'ver', 3800); }
   hint(t, ms = 6500) { const e = this.$('pista'); if (!t) return e.classList.remove('ver'); e.textContent = t; this.flash('pista', 'ver', ms); }
   botin(ico, txt, col) { const B = this.$('botin'), k = ico + txt.replace(/\d+/g, ''), u = B.lastElementChild; const d = el('div', '', txt, icono(ico)); if (col) d.lastChild.style.color = col; d.dataset.k = k; if (u && u.dataset.k === k) u.remove(); B.append(d); while (B.children.length > 4) B.firstChild.remove(); setTimeout(() => d.remove(), 2600); }
@@ -15576,7 +15788,7 @@ class UI {
   async wipe(fn) { const c = this.$('cortina'); c.className = 'cerrar'; await wait(this.calm ? 60 : 480); await fn(); await nextFrame(); await wait(60); c.className = 'abrir'; await wait(this.calm ? 60 : 420); c.className = ''; }
   confirma(id, txt) { const b = this.$(id), a = b.textContent; if (b.dataset.si) { clearTimeout(this.tm[id]); b.textContent = b.dataset.si; delete b.dataset.si; return true; } b.dataset.si = a; b.textContent = txt; this.tm[id] = setTimeout(() => { if (b.dataset.si) { b.textContent = b.dataset.si; delete b.dataset.si; } }, 3600); return false; }
   /* Paneles que se abren encima de la portada o de la pausa: 'controles', 'ajustes' o ninguno */
-  dialogo(k) { const a = this.dlg; this.dlg = k || null; for (const n of ['controles', 'ajustes']) this.$(n).hidden = n !== k; if (k) { this.vuelveA = document.activeElement; if (k === 'ajustes') this.$('oVibra').hidden = !MU.juego.vibra.hay(); else { const m = MU.input.ultimo === 'mando'; this.$('cTeclas').hidden = m; this.$('cMando').parentElement.open = m; } this.$(k === 'controles' ? 'bCierraC' : 'bCierraA').focus({ preventScroll: true }); } else if (a) this.vuelveA?.focus?.({ preventScroll: true }); }
+  dialogo(k) { const a = this.dlg; this.dlg = k || null; for (const n of ['controles', 'ajustes']) this.$(n).hidden = n !== k; if (k) { this.vuelveA = document.activeElement; if (k === 'ajustes') { this.$('oVibra').hidden = !MU.juego.vibra.hay(); MU.juego.cuentaCalidad(); } else { const m = MU.input.ultimo === 'mando'; this.$('cTeclas').hidden = m; this.$('cMando').parentElement.open = m; } this.$(k === 'controles' ? 'bCierraC' : 'bCierraA').focus({ preventScroll: true }); } else if (a) this.vuelveA?.focus?.({ preventScroll: true }); }
   golpe() { this.flash('golpe'); }
   agotado() { this.flash('hAguanteC', 'agotado', 1500); }
   objetivo(t) { const e = this.$('objetivo'); if (this.L.obj === t) return; this.L.obj = t; e.textContent = t || ''; e.classList.remove('fuera'); }
@@ -16139,7 +16351,7 @@ function preparaAjustes(g) {
   const $ = id => document.getElementById(id), num = (k, d) => { const v = store.get(k); return v === null || !isFinite(+v) ? d : clamp(+v, 0, 100); }, sel = (id, k, d, f) => { const e = $(id), v = store.get(k); e.value = [...e.options].some(o => o.value === v) ? v : d; f(e.value); e.addEventListener('change', () => { store.set(k, e.value); f(e.value); }); };
   sel('sDific', 'dificultad', 'normal', v => { MU.dif = DIFICULTAD[v]; $('nDific').textContent = MU.dif.nota; });
   sel('sCamara', 'camara', '1', v => { g.input.sens = +v; });
-  for (const e of document.querySelectorAll('.sCalidad')) e.addEventListener('change', () => { store.set('calidad', e.value); store.set('suave', '0'); g.pickTier(); });
+  for (const e of document.querySelectorAll('.sCalidad')) e.addEventListener('change', () => { store.set('calidad', e.value); ARRANQUE.olvida(); g.cambia(); });
   const si = (id, v, f) => { const e = $(id); e.checked = v; e.addEventListener('change', () => f(e.checked)); return e; };
   si('sInvierte', store.get('invierte') === '1', v => { g.input.ty = v ? -1 : 1; store.set('invierte', v ? '1' : '0'); }); g.input.ty = store.get('invierte') === '1' ? -1 : 1;
   const so = si('sSonido', !g.snd.mute, v => g.snd.setMute(!v)); si('sVibra', g.vibra.on, v => { g.vibra.on = v; store.set('vibra', v ? '1' : '0'); if (v) g.vibra.golpe(.5); });
@@ -16273,6 +16485,7 @@ class Foto {
    ===================================================================== */
 const NIVELES = ['baja', 'media', 'alta', 'ultra'];
 const LASTRE = [[1, 1], [.76, .9], [.56, .8], [.4, .7]];   // [cuánta hierba, hasta dónde llega el detalle]
+const CUARENTA = 25;   // ms por imagen que se dan por buenos en Baja cuando ir más deprisa costaría verlo borroso
 class Ajuste {
   constructor(g) { this.g = g; this.E = [[1, 0]]; this.i = this.ini = 0; this.iv = []; this.hz = 16.7; this.salta = 1; this.cb = 0; this.parones = 0; this.espera = 4000; this.limpia(); }
   limpia() { this.malas = this.buenas = this.prueba = this.tope = this.holgado = this.calma = 0; this.subio = 999; this.paciencia = 8; this.ep = null; this.techo = 0; this.F = {}; this.vacia(); }
@@ -16287,10 +16500,10 @@ class Ajuste {
   /* Peldaños de la calidad elegida: [nitidez, lastre]. Se rehacen al cambiar de calidad o de tamaño de pantalla.
      Quien elige una calidad a mano la quiere nítida: ahí la resolución baja como mucho un 15 % */
   arma(sigue) {
-    const g = this.g, q = g.q, D = this.D = window.devicePixelRatio || 1, pts = innerWidth * innerHeight, cabe = Math.sqrt(q.mp * 1e6 / pts), alto = Math.min(g.coarse && esTableta() ? q.tab : q.dpr[1], g.coarse ? 1.5 : 2, D, Math.max(q.dpr[0], Math.sqrt(q.techo * 1e6 / pts))), base = Math.min(alto, Math.max(q.dpr[0], cabe)), suelo = Math.min(base, Math.max(q.dpr[0], base * (g.mode === 'auto' ? .68 : .85))), E = [], N = [g.coarse && !esTableta() ? base : alto], u = () => N[N.length - 1];
+    const g = this.g, q = g.q, D = this.D = window.devicePixelRatio || 1, pts = innerWidth * innerHeight, cabe = Math.sqrt(q.mp * (g.justa ? .78 : 1) * 1e6 / pts), alto = Math.min(g.coarse && esTableta() ? q.tab : q.dpr[1], g.coarse ? 1.5 : 2, D, Math.max(q.dpr[0], Math.sqrt(q.techo * 1e6 / pts))), base = Math.min(alto, Math.max(q.dpr[0], cabe)), suelo = Math.min(base, Math.max(q.dpr[0], base * (g.mode === 'auto' ? .68 : .85))), E = [], N = [g.coarse && !esTableta() ? base : alto], u = () => N[N.length - 1];
     while (u() * .87 > base * 1.03) N.push(u() * .87); if (u() > base * 1.01) N.push(base); for (const n of N) E.push([n, 0]); const ini = E.length - 1; let c = 1; E.push([base, 1]); N.length = 0; N.push(base); while (u() * .87 > suelo * 1.05) N.push(u() * .87); if (u() > suelo * 1.01) N.push(suelo);
     for (const n of N.slice(1)) { E.push([n, c]); if (c < 3) E.push([n, ++c]); } while (c < 3) E.push([u(), ++c]);
-    const antes = this.i - this.ini; this.E = E; this.ini = ini; this.techo = 0; this.F = {}; if (!sigue) this.limpia(); this.pon(sigue && antes > 0 ? Math.min(ini + antes, E.length - 1) : ini);
+    const antes = this.i - this.ini; this.nit = g.tier === 'baja' ? base * .9 : 0; this.E = E; this.ini = ini; this.techo = 0; this.F = {}; if (!sigue) this.limpia(); this.pon(sigue && antes > 0 ? Math.min(ini + antes, E.length - 1) : ini);
   }
   pon(i) { const g = this.g; this.i = clamp(i, 0, this.E.length - 1); const [n, c] = this.E[this.i], otra = this.q !== g.q; if (this.c !== c || otra) { this.c = c; this.q = g.q; g.lastre(c, otra); } if (Math.abs((g.dpr || 0) - n) > .004) { g.dpr = n; g.resize(); } this.malas = this.buenas = 0; this.vacia(400); }
   /* Un fotograma más: ms entre imágenes y, dentro de ellos, js de cálculo propio */
@@ -16298,10 +16511,10 @@ class Ajuste {
     if (this.g.st !== 'juego') { this.vacia(this.espera); return; } if (this.quieto > 0) { this.quieto -= Math.min(ms, 250); return; } this.espera = 1200;
     if (ms > 250) { if (++this.parones < 3) return; } else this.parones = 0;   // un parón suelto (guardar, volver de otra pestaña) no cuenta; tres seguidos, sí
     const m = Math.min(ms, this.parones ? 400 : 100); this.tv += ms; this.n++; this.s += m; this.x = Math.max(this.x, m); this.js += js; if (this.tv < 1500 || this.n < 6) return;
-    const media = (this.s - this.x) / (this.n - 1), j = this.js / this.n; this.vacia(); this.g.frameMs = media; if (this.D !== (window.devicePixelRatio || 1)) this.arma(true); else this.juzga(media, j);
+    const media = (this.s - this.x) / (this.n - 1), j = this.js / this.n; this.vacia(); this.g.frameMs = media; this.g.medido = true; if (this.D !== (window.devicePixelRatio || 1)) this.arma(true); else this.juzga(media, j);
   }
   juzga(m, j) {
-    if (this.tope && m < this.tope * .82) this.tope = 0; const base = Math.max(16.7, this.tope), lenta = m > base * 1.14, buena = m < base * 1.055, fatal = m > 45 && m > base * 1.3; this.malas = lenta ? this.malas + 1 : 0; this.buenas = lenta ? 0 : buena ? this.buenas + 1 : Math.max(0, this.buenas - 1);
+    if (this.tope && m < this.tope * .82) this.tope = 0; const base = Math.max(16.7, this.tope, this.E[this.i][0] < this.nit ? CUARENTA : 0), lenta = m > base * 1.14, buena = m < base * 1.055, fatal = m > 45 && m > base * 1.3; this.malas = lenta ? this.malas + 1 : 0; this.buenas = lenta ? 0 : buena ? this.buenas + 1 : Math.max(0, this.buenas - 1);
     this.holgado = lenta || this.i > this.ini || this.tope ? 0 : this.holgado + 1; this.subio++; this.calma = lenta ? 0 : this.calma + 1; if (this.calma === 200) this.paciencia = 8;   // cinco minutos sin apuros: vuelve a probar pronto
     // acaba de subir un peldaño: si no aguanta, lo devuelve y la próxima vez espera el doble
     if (this.prueba) { if (this.malas > 1) { this.prueba = 0; this.falla(this.i); this.paciencia = Math.min(128, this.paciencia * 2); this.pon(this.i + 1); return; } if (++this.prueba > 6) this.prueba = 0; }
@@ -16312,12 +16525,14 @@ class Ajuste {
   /* No queda nada que bajar y sigue lento. Treinta por segundo clavados que no mejoran con nada: es el aparato quien los limita, no el dibujo */
   fondo(m, j) {
     const g = this.g, e = this.ep, sirvio = m < e.m * .9, corte = !sirvio && m < 38 && j < m * .6; this.ep = null;
-    const a = NIVELES.indexOf(g.tier); if (g.mode === 'auto' && a > 0 && !corte && m > (a > 1 ? 22 : 28)) { g.setTier(NIVELES[a - 1]); return; }
+    const a = NIVELES.indexOf(g.tier); if (g.mode === 'auto' && a > 0 && !corte && m > (a > 1 ? 22 : 28)) { g.bajaCalidad(NIVELES[a - 1]); return; }
     if (g.mode !== 'auto' && a > 0 && !corte && m > 34 && !this.dicho) { this.dicho = true; g.ui.toast(`Este aparato va justo con la calidad ${g.tier}. En Ajustes puedes elegir la ${NIVELES[a - 1]}.`, { ms: 6500 }); }
+    // no llega a sesenta ni con lo mínimo: mejor cuarenta y nítido que cuarenta y tantas y borroso. De lo medido arriba y abajo sale el peldaño
+    if (sirvio && m < CUARENTA) { const E = this.E, peso = i => E[i][0] ** 2 - E[i][1] * .04, u = this.i, k = (e.m - m) / Math.max(peso(e.i) - peso(u), .01); let i = u; while (i > e.i && m + k * (peso(i - 1) - peso(u)) <= CUARENTA) i--; this.tope = CUARENTA; if (i !== u) this.pon(i); return; }
     this.tope = m; if (!sirvio) this.pon(e.i);
   }
   /* En automático, si bajó de calidad por un mal rato y lleva tres minutos sobrado, la recupera. Se hace en la pausa, donde no se nota */
-  respiro() { const g = this.g, L = NIVELES, a = L.indexOf(g.tier); if (g.mode !== 'auto' || this.holgado < 120 || a >= L.indexOf(g.tierIni) || this.vueltas > 1) return; this.vueltas = (this.vueltas || 0) + 1; setTimeout(() => { if (g.st === 'pausa') { g.setTier(L[a + 1]); g.draw(0, g.al, Game.NOIN); } }, 250); }
+  respiro() { const g = this.g, L = NIVELES, a = L.indexOf(g.tier); if (g.mode !== 'auto' || this.holgado < 120 || a >= L.indexOf(g.tierIni) || this.vueltas > 1) return; this.vueltas = (this.vueltas || 0) + 1; setTimeout(() => { if (g.st === 'pausa') { store.set('nivel', L[a + 1]); g.cambia(L[a + 1]); } }, 250); }
 }
 
 /* =====================================================================
@@ -16361,33 +16576,54 @@ const VELA = { w: null, async pon(si) { this.si = si; try { if (window.PericoApp
    20g. ARRANQUE SEGURO: si el aparato no puede con todo, se abre más ligero
    Mientras carga, y en los dos primeros minutos de juego, queda guardada una
    marca que se borra al salir bien. Si al abrir sigue puesta, la vez anterior
-   el juego se cerró de golpe (casi siempre por falta de memoria) y esta vez
-   se baja un escalón de calidad. En Ajustes se puede volver a subir.
+   el juego se cerró de golpe y esta vez se baja un escalón de calidad. Si lo
+   que cayó fue la gráfica en mitad de una obra, se apunta cuál era y esa se
+   hace más sencilla. En Ajustes se puede volver a subir.
    ===================================================================== */
+const VERSION = '1.1', OBRAS = ['hojas', 'materia', 'nubes', 'arboles', 'sombra', 'suelo'];
 const ARRANQUE = {
-  q: { n: 0, vivo: 0, cal: '', jugando: 0, paso: '', baja: 0 }, suave: false, fuera: false, sale: false, t: 0,
+  // mal: obras que tumbaron la gráfica (1 = se hace más pequeña, 2 = se hace sin ella); veces: caídas seguidas; caida: cuándo fue la última
+  q: { n: 0, vivo: 0, cal: '', jugando: 0, paso: '', baja: 0, obra: '', mal: {}, veces: 0, caida: 0, rein: 0 }, suave: false, fuera: false, sale: false, t: 0,
   guarda() { store.set('arranque', JSON.stringify(this.q)); },
   abre(tactil) {
-    let a = null; try { a = JSON.parse(store.get('arranque')); } catch (_) { /* no había nada guardado */ }
-    this.suave = store.get('suave') === '1'; if (a) this.q.n = (a.n || 0) + (a.vivo ? 1 : 0);
-    if (a && a.vivo) { window.perico.antes = a.paso || ''; if (a.baja || this.q.n >= (tactil ? 1 : 2)) this.afloja(a); }
-    if (this.suave) Object.assign(TIERS.baja, { capas: 256, hojas: 128, isla: 1024, foto: 64, dpr: [.6, .8], tab: 1, mp: .7, techo: 1 });
+    const q = this.q; let a = null; try { a = JSON.parse(store.get('arranque')); } catch (_) { /* no había nada guardado */ }
+    // una versión nueva olvida los apuros de la anterior, que quizá ya están arreglados
+    if (store.get('version') !== VERSION) { store.set('version', VERSION); store.set('nivel', ''); if (store.get('suave') === '1') { store.set('suave', '0'); store.set('calidad', 'auto'); } a = null; }
+    this.suave = store.get('suave') === '1'; if (a) { q.n = (a.n || 0) + (a.vivo ? 1 : 0); q.mal = a.mal || {}; if (a.vivo) { q.veces = a.veces || 0; q.caida = a.caida || 0; q.rein = a.rein || 0; } }
+    if (a && a.vivo) { window.perico.antes = (a.paso || '') + (a.obra ? ', ' + a.obra : ''); if (a.baja || q.n >= (tactil ? 1 : 2)) this.afloja(a); }
+    if (q.veces > 2) for (const k of OBRAS) q.mal[k] = 2; if (this.suave) Object.assign(TIERS.baja, { capas: 256, hojas: 128, isla: 1024, foto: 64, dpr: [.6, .8], tab: 1, mp: .7, techo: 1 });
     // cambiar de app o cerrar la página no es un fallo
     document.addEventListener('visibilitychange', () => { if (this.sale) return;   /* al recargar para rescatar, la marca se queda */
       if (document.hidden) { if (this.q.vivo) { this.quita(); this.fuera = true; } } else if (this.fuera) { this.fuera = false; this.q.vivo = 1; this.guarda(); } }); addEventListener('pagehide', () => { if (!this.sale) this.quita(); });
   },
   /* Un escalón menos: si estaba jugando, el siguiente; si ni siquiera terminó de cargar, el más ligero */
   afloja(a) {
-    const O = Object.keys(TIERS), i = O.indexOf(a.cal); store.set('calidad', a.jugando && i > 0 ? O[i - 1] : 'baja'); if (i === 0) { this.suave = true; store.set('suave', '1'); } this.q.n = 0;
-    document.getElementById('cLento').textContent = 'La última vez el juego se cerró solo, así que ahora se abre con gráficos más sencillos. Puedes cambiarlos en Ajustes.';
+    const O = Object.keys(TIERS), i = O.indexOf(a.cal); store.set('calidad', a.jugando && i > 0 ? O[i - 1] : 'baja'); if (i === 0 && (!a.obra || a.veces > 2)) { this.suave = true; store.set('suave', '1'); } this.q.n = 0;
+    document.getElementById('cLento').textContent = (a.caida ? 'Los gráficos se han reiniciado mientras se preparaba el juego' : 'La última vez el juego se cerró solo') + ', así que ahora se abre con otros más sencillos. Puedes cambiarlos en Ajustes.';
   },
   pon(cal, jugando) { this.q.cal = cal; this.q.jugando = jugando; this.q.vivo = 1; this.fuera = false; this.guarda(); },
   quita() { this.fuera = false; if (this.q.vivo) { this.q.vivo = 0; this.guarda(); } },
   paso(t) { this.q.paso = t; if (this.q.vivo) this.guarda(); },
+  /* Lo que está haciendo la gráfica ahora mismo */
+  obra(n) { if (this.q.obra === n) return; this.q.obra = n; if (this.q.vivo) this.guarda(); },
   juega(si, cal) { clearTimeout(this.t); if (si) { this.q.paso = 'Jugando'; this.pon(cal, 1); this.t = setTimeout(() => this.bien(), 12e4); } else if (this.q.jugando) this.bien(); else this.quita(); },
-  bien() { this.q.n = this.q.jugando = 0; this.quita(); },
-  /* La gráfica se ha caído a media carga: se empieza otra vez con menos. Si ya era lo mínimo, o no se puede guardar, se explica */
-  rescata() { if (this.sale) return; if (!this.suave) { this.q.vivo = this.q.baja = 1; this.guarda(); if (store.get('arranque')) { this.sale = true; location.reload(); return; } } window.perico.falla('memoria'); },
+  bien() { this.q.n = this.q.jugando = this.q.veces = this.q.rein = 0; this.quita(); },
+  /* Quien elige la calidad a mano la quiere entera: se olvida lo aprendido */
+  olvida() { this.suave = false; store.set('suave', '0'); store.set('nivel', ''); this.q.mal = {}; this.guarda(); },
+  /* La gráfica se ha caído a media carga: se apunta en qué obra y se empieza otra vez con menos. A la cuarta, o si no se puede guardar, se explica */
+  rescata() {
+    if (this.sale) return; const q = this.q, o = q.obra; q.veces++; q.caida = Date.now(); q.vivo = q.baja = 1; if (o) q.mal[o] = Math.min(2, (q.mal[o] || 0) + 1); this.guarda(); this.sale = true;
+    if (q.veces > 3 || !store.get('arranque')) window.perico.falla('grafica'); else location.reload();
+  },
+  /* Se cayó porque el juego no estaba a la vista: al volver se empieza de nuevo, sin rebajar nada */
+  aplaza() { this.quita(); this.sale = true; document.addEventListener('visibilitychange', () => { if (!document.hidden) location.reload(); }); },
+  /* La app de Android puede cerrarse del todo y abrirse otra vez, que es la forma más rápida de recuperar una gráfica bloqueada */
+  reabre() { if (!window.PericoApp?.reinicia) return false; this.sale = true; this.guarda(); window.PericoApp.reinicia(); setTimeout(() => location.reload(), 6000); return true; },
+  /* El navegador no da gráficos 3D. Si acaba de haber una caída es que los tiene bloqueados un par de minutos: en la app se abre de nuevo y en la web se espera */
+  sinGL(e) {
+    const q = this.q, s = (Date.now() - q.caida) / 1000; if (!(q.caida && s >= 0 && s < 150)) { window.perico.falla(q.n || this.suave ? 'memoria' : 'gl', e); return; }
+    q.vivo = 1; if (!q.rein) { q.rein = 1; if (this.reabre()) return; } this.guarda(); this.sale = true; window.perico.espera(Math.max(5, Math.ceil(130 - s)));
+  },
 };
 
 /* =====================================================================
@@ -16424,12 +16660,16 @@ const INSTALA = {
    mp: millones de píxeles con los que se empieza y techo: hasta dónde se sube si sobran fuerzas.
    cesped, grass, matas: cuántas y hasta qué distancia. shadow: mapa de sombras en vivo; caja: metros que cubre; escena: si incluye el escenario */
 const TIERS = {
-  baja: { cal: 0, pos: null, capas: 512, hojas: 256, isla: 2048, dpr: [.75, 1], tab: 1.5, mp: 1.1, techo: 2, far: 480, k: .56, thin: 100, cesped: [0, 11], grass: [1000, 21], matas: [220, 24], menudos: [0, 10], aire: [70, 9], apoyos: [22, 1], t: [48, 120, 260], shadow: 0, caja: 0, escena: false, water: 0, mist: 0, rays: 0, bichos: [10, 85], foto: 128, gotas: 1300 },
+  baja: { cal: 0, pos: null, capas: 512, hojas: 256, isla: 2048, dpr: [.75, 1], tab: 1.5, mp: 1.1, techo: 2, far: 480, k: .56, thin: 100, cesped: [0, 11], grass: [1000, 21], matas: [220, 24], menudos: [0, 10], aire: [70, 9], apoyos: [22, 1], t: [48, 120, 260], shadow: 0, caja: 0, escena: false, water: 0, mist: 0, rays: 0, bichos: [10, 85], foto: 128, gotas: 1300, suelo: 2048 },
   media: { cal: 1, pos: { lig: 1, msaa: 4, bloom: 4, bloom0: 4, nit: .14 }, capas: 512, hojas: 384, isla: 3072, dpr: [.9, 1.5], tab: 1.5, mp: 2.3, techo: 3.4, far: 800, k: .82, thin: 160, cesped: [1200, 7.5], grass: [3000, 28], matas: [560, 28], menudos: [450, 12], aire: [180, 11], apoyos: [32, 1], t: [68, 170, 360], shadow: 1024, caja: 15, escena: false, water: 1, mist: 1, rays: 1, bichos: [16, 120], foto: 128, gotas: 2800, aros: 240 },
   alta: { cal: 2, pos: { msaa: 4, ao: 8, rayos: 8, bloom: 6, dof: 1, nit: .14, reflejo: 1, ssr: 15 }, capas: 1024, hojas: 512, isla: 4096, dpr: [1, 2], tab: 1.5, mp: 4.2, techo: 6, far: 1200, k: 1.2, thin: 300, cesped: [6000, 12], grass: [11000, 38], matas: [2400, 36], menudos: [2800, 20], aire: [420, 13], apoyos: [38, .62], t: [90, 220, 460], shadow: 2048, caja: 38, escena: true, water: 1, mist: 1, rays: 0, bichos: [24, 170], foto: 170, gotas: 4400, aros: 420 },
   ultra: { cal: 3, pos: { msaa: 4, ao: 14, rayos: 16, bloom: 6, dof: 1, nit: .16, reflejo: 1, ssr: 28 }, capas: 1024, hojas: 512, isla: 4096, dpr: [1, 2], tab: 1.5, mp: 6, techo: 9, far: 1600, k: 1.6, thin: 480, cesped: [15000, 17], grass: [26000, 56], matas: [4200, 46], menudos: [7000, 28], aire: [900, 15], apoyos: [52, .62], t: [120, 300, 600], shadow: 2048, caja: 30, escena: true, water: 1, mist: 1, rays: 0, bichos: [32, 220], foto: 256, gotas: 6000, aros: 600 },
 };
-const store = { get(k) { try { return localStorage.getItem('perico-' + k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem('perico-' + k, v); } catch (_) { /* navegación privada */ } } };
+/* La partida y los ajustes. En la app de Android los guarda también la propia app, que los escribe al momento: el navegador que lleva dentro se toma su tiempo */
+const store = {
+  get(k) { k = 'perico-' + k; try { const v = window.PericoApp?.lee?.(k); if (typeof v === 'string') return v; } catch (_) { /* la app no contesta */ } try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { k = 'perico-' + k; v = String(v); try { localStorage.setItem(k, v); } catch (_) { /* navegación privada */ } try { window.PericoApp?.guarda?.(k, v); } catch (_) { /* la app no contesta */ } },
+};
 const INICIO = { x: -341, z: 429.5, yaw: 1.72 };
 const MIRADOR = Math.atan2(SUN.x, SUN.z) + .60;   // desde dónde se ve la portada: cerca del sol, para que le dé en la cara
 const nextFrame = () => new Promise(r => { let d = false; const f = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(f); setTimeout(f, 60); });
@@ -16437,36 +16677,80 @@ const SIM = new Set(['juego', 'escena', 'hoguera', 'lectura', 'premio', 'final']
 
 class Game {
   constructor() {
-    this.canvas = document.getElementById('lienzo'); const coarse = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches); MU.juego = this; this.ui = MU.ui = new UI(coarse); this.snd = MU.snd = new Sound(); this.vibra = MU.vibra = new Vibra(); MU.dif = DIFICULTAD.normal; this.al = 1; this.st = 'carga'; this.frameMs = 16; this.coarse = coarse; this.aj = new Ajuste(this); this.lod = 1; this.js = 0; this.lastC = 0; this.pend = {}; this.acc = 0; this.freno = 0;
+    this.canvas = document.getElementById('lienzo'); const coarse = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer: fine)').matches); MU.juego = this; this.ui = MU.ui = new UI(coarse); this.snd = MU.snd = new Sound(); this.vibra = MU.vibra = new Vibra(); MU.dif = DIFICULTAD.normal; this.al = 1; this.st = 'carga'; this.frameMs = 16; this.coarse = coarse; this.aj = new Ajuste(this); this.lod = 1; this.js = 0; this.lastC = 0; this.pend = {}; this.acc = 0; this.freno = 0; this.gpu = ''; this.listos = new WeakSet(); this.cola = Promise.resolve();
   }
   async load() {
-    const ui = this.ui; ARRANQUE.abre(this.coarse); let r; try { r = this.r = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); } catch (e) { window.perico.falla(ARRANQUE.q.n || ARRANQUE.suave ? 'memoria' : 'gl', e); throw e; }
+    const ui = this.ui; ARRANQUE.abre(this.coarse); let r; try { r = this.r = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); } catch (e) { ARRANQUE.sinGL(e); throw e; }
+    { const gl = r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); this.gpu = window.perico.gpu = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); window.perico.mas = () => `versión ${VERSION}, calidad ${ARRANQUE.q.cal}${ARRANQUE.suave ? ' suave' : ''}, caídas ${ARRANQUE.q.veces}, encargo más largo ${Math.round(TURNOS.peor)} ms de ${Math.round(TURNOS.total)}`; }
     this.rotos = 0; r.debug.onShaderError = (gl, p, v, f) => { this.rotos++; const t = [gl.getProgramInfoLog(p), gl.getShaderInfoLog(v), gl.getShaderInfoLog(f)].filter(Boolean).join(' ').trim() || 'sin datos'; window.perico.anota('Shader: ' + t.slice(0, 200)); console.error('Shader: ' + t.slice(0, 900)); };
-    { const gl = r.getContext(); this.msaa = gl.getContextAttributes().antialias && gl.getParameter(gl.SAMPLES) > 1 ? 1 : 0; } r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.info.autoReset = false; r.setClearColor('#a9dbe2'); const t0 = this.detecta(), q0 = TIERS[t0]; ARRANQUE.pon(t0, 0); MU.cal = q0.cal; this.rev = new Revelado(r); this.laminas = new Laminas(r); this.materia = new Materia(r); this.nubes = new Nubes(this.rev); this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.sinGr = true; if (this.st === 'carga' && !document.hidden) { ARRANQUE.rescata(); return; } this.pause(); this.ui.toast('Recuperando los gráficos…', { ms: 1e6 }); clearTimeout(this.gT); this.gT = setTimeout(() => (this.st === 'carga' ? window.perico.falla('memoria') : this.ui.toast(window.perico.app ? 'No se han podido recuperar los gráficos. Cierra el juego y vuelve a abrirlo.' : 'No se han podido recuperar los gráficos. Recarga la página para seguir.', { ms: 1e6, c: '#ff5468' })), 9000); }); this.canvas.addEventListener('webglcontextrestored', () => this.vuelve());
-    const scene = this.scene = new THREE.Scene(), cam = this.cam = MU.cam = new THREE.PerspectiveCamera(60, 1, .25, 6000), run = async (g, a, b, t, n) => { ui.load(a, t); await nextFrame(); let i = 0; for (const _ of g) { ui.load(lerp(a, b, Math.min(1, ++i / n))); await nextFrame(); } }; this.fr = MU.fr = new THREE.Frustum(); this.fm = new THREE.Matrix4(); scene.matrixAutoUpdate = false;
-    await run(buildTextures(), 0, .05, 'Dibujando la isla', 3); this.laminas.hornea(q0.hojas); await run(this.materia.hornea(this.capas(q0)), .06, .12, 'Tallando la piedra y la madera', N_CAPAS); await run(this.nubes.hace(), .12, .13, 'Soplando las nubes', 8); await run(buildWorld(), .13, .34, 'Levantando montañas y ríos', 6); const flora = this.flora = new Flora(scene); await run(flora.plant({ under: 1, edge: 1 }), .34, .48, 'Plantando la selva', 6); if (MAR_ABIERTO) levantaIslas(flora); allanaCampo(flora); flora.finish({ nearCap: 700 }); await nextFrame();
+    { const gl = r.getContext(); this.msaa = gl.getContextAttributes().antialias && gl.getParameter(gl.SAMPLES) > 1 ? 1 : 0; } r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.info.autoReset = false; r.setClearColor('#a9dbe2'); const t0 = this.detecta(), q0 = TIERS[t0]; ARRANQUE.pon(t0, 0); MU.cal = q0.cal; this.rev = new Revelado(r); this.laminas = new Laminas(r); this.materia = new Materia(r); this.nubes = new Nubes(this.rev); this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.pierde(); }); this.canvas.addEventListener('webglcontextrestored', () => this.vuelve());
+    const scene = this.scene = new THREE.Scene(), cam = this.cam = MU.cam = new THREE.PerspectiveCamera(60, 1, .25, 6000), run = async (g, a, b, t, n, obra = '') => { ui.load(a, t); if (obra) ARRANQUE.obra(obra); await nextFrame(); let i = 0; for (const _ of g) { ui.load(lerp(a, b, Math.min(1, ++i / n))); await nextFrame(); } await sigue(); if (obra) ARRANQUE.obra(''); };
+    // sin gráfica no se sigue: el aviso de que se ha perdido llega enseguida y vuelve a empezar
+    const sigue = async () => { if (!TURNOS.rota) return; setTimeout(() => { if (!document.hidden) ARRANQUE.rescata(); }, 2500); await new Promise(() => {}); }; this.fr = MU.fr = new THREE.Frustum(); this.fm = new THREE.Matrix4(); scene.matrixAutoUpdate = false;
+    { const T = this.tallas(q0); await run(buildTextures(), 0, .04, 'Dibujando la isla', 3); await run(this.laminas.hornea(T.hojas), .04, .06, '', 4, 'hojas'); if (T.capas) await run(this.materia.hornea(T.capas), .06, .12, 'Tallando la piedra y la madera', N_CAPAS * 2, 'materia'); else this.materia.llana(); if (!this.nubes.fuera) await run(this.nubes.hace(), .12, .13, 'Soplando las nubes', 4, 'nubes'); } await run(buildWorld(), .13, .34, 'Levantando montañas y ríos', 6); const flora = this.flora = new Flora(scene); await run(flora.plant({ under: 1, edge: 1 }), .34, .48, 'Plantando la selva', 6); if (MAR_ABIERTO) levantaIslas(flora); allanaCampo(flora); flora.finish({ nearCap: 700 }); await nextFrame();
     ui.load(.50, 'Colocando ruinas y senderos'); await nextFrame(); makeMaterials(flora); const isla = this.isla = MU.isla = new Isla(scene); isla.build(); await nextFrame(); if (MAR_ABIERTO) { construyeMar(isla); await nextFrame(); } isla.mallas = isla.zones.flatMap(z => z.meshes).filter(m => m.castShadow); for (const o of flora.caidos) Phys.prism(o); const cil = flora.trunks.map(t => Phys.cyl(t[0], t[1], t[2] - 2, t[2] + t[4], t[3], { kind: 'tronco' })); MU.palmas = flora.trunks.filter(t => !t.isla && t[3] < .45 && sampleGrid(World.sand, t[0], t[1]) > .3); await nextFrame(); buildWorldTextures(); ui.load(.55); await nextFrame();
     const sun = this.sun = new THREE.DirectionalLight('#fff1d6', 3.4); sun.position.set(SUN.x, SUN.y, SUN.z).multiplyScalar(100); this.hemi = new THREE.HemisphereLight('#bfe4ff', '#5f6b35', 1.7); sun.layers.enableAll(); this.hemi.layers.enableAll(); scene.add(sun, sun.target, this.hemi); this.som = new Sombras(isla, flora); this.clima = MU.clima = new Clima(scene); this.ter = new Terrain(); scene.add(this.ter.group); this.wat = new Water(); scene.add(this.wat.group); this.sky = makeSky(); scene.add(this.sky); this.cesped = makeGrass(TIERS.ultra.cesped[0], 14, true); this.grass = makeGrass(TIERS.ultra.grass[0], 36); this.matas = makeMatas(TIERS.ultra.matas[0], 34); this.menudos = makeMenudos(TIERS.ultra.menudos[0], TIERS.ultra.menudos[1]); this.aire = makeAire(TIERS.ultra.aire[0], TIERS.ultra.aire[1]); scene.add(this.cesped, this.grass, this.matas, this.menudos, this.aire); this.apoyos = MU.apoyos = new Apoyos(scene, flora); this.mist = new MistField(isla.wisps).mesh; scene.add(this.mist); this.rays = makeShafts(isla.shafts); scene.add(this.rays); await nextFrame();
     MU.sfx = (k, v, q) => this.snd.fx(k, v, q); MU.sfx3 = (k, x, y, z, v = 1, q) => this.snd.fx3(k, x, y, z, v, q); this.parts = MU.parts = new Particles(scene, 900); this.cosas = MU.cosas = new Cosas(scene, isla, this.parts); this.cuerpos = MU.cuerpos = new Sueltos(scene, this.parts); this.reparto = reparte(this.cuerpos); this.gol = MU.gol = new Porteria(scene); await nextFrame();
     await run(cargaBichos(), .57, .74, 'Despertando a los animales', 24); this.bichos = MU.bichos = new Bichos(scene);
-    this.pl = MU.pl = new Player(isla, this.parts, MU.sfx); this.pl.reset(INICIO); await run(preparaTalla(ROPA[t0]), .74, .78, 'Peinando a Perico', ROPA[t0].lejos ? 14 : 7); this.view = MU.view = new PericoView(scene, this.pl, r, t0); this.view.cam = cam; await nextFrame(); this.armas = MU.armas = new Armas(scene); await nextFrame(); this.fauna = MU.fauna = new Fauna(scene); this.guard = MU.guard = new Guardia(scene); this.jefe = MU.jefe = new Jefe(scene); this.amigos = MU.amigos = new Amigos(scene); ui.load(.79); await nextFrame(); this.barca = MU.barca = new Barca(scene); this.mar = MU.mar = MAR_ABIERTO ? new Mar(scene) : null; await nextFrame(); asientaRocas(flora, cil); this.chase = MU.chase = new Chase(cam, this.pl); this.chase.calm = ui.calm; this.chase.reset(this.pl.pos, this.pl.yaw); this.input = MU.input = new Input(this.canvas, ui); this.av = MU.av = new Aventura(this); this.foto = new Foto(this); ui.buildMap(isla); await nextFrame();
-    { const g = buildSounds(); let i = 0, n = g.next(); while (!n.done) { ui.load(.80 + .13 * Math.min(1, ++i / 8), 'Afinando los tambores'); await nextFrame(); n = g.next(); } this.snd.prepara(n.value); }
-    this.pickTier(); this.resize(); addEventListener('resize', () => { MANOS.coloca(); this.aj.arma(true); this.resize(); }); ui.load(.94, 'Últimos retoques'); await nextFrame(); this.av.limpia(); this.menuCam(0); await this.compila(); this.draw(0, 1);
-    if (this.rotos && this.tier !== 'baja') { this.rotos = 0; store.set('calidad', 'baja'); this.pickTier(); await this.compila(); this.draw(0, 1); }   // si a esta gráfica se le atraganta algún efecto, la calidad Baja no los lleva
+    this.pl = MU.pl = new Player(isla, this.parts, MU.sfx); this.pl.reset(INICIO); await run(preparaTalla(ROPA[t0]), .74, .78, 'Peinando a Perico', ROPA[t0].lejos ? 14 : 7); ARRANQUE.obra('pelaje'); this.view = MU.view = new PericoView(scene, this.pl, r, t0); this.view.cam = cam; ARRANQUE.obra(''); await nextFrame(); this.armas = MU.armas = new Armas(scene); await nextFrame(); this.fauna = MU.fauna = new Fauna(scene); this.guard = MU.guard = new Guardia(scene); this.jefe = MU.jefe = new Jefe(scene); this.amigos = MU.amigos = new Amigos(scene); ui.load(.79); await nextFrame(); this.barca = MU.barca = new Barca(scene); this.mar = MU.mar = MAR_ABIERTO ? new Mar(scene) : null; await nextFrame(); asientaRocas(flora, cil); this.chase = MU.chase = new Chase(cam, this.pl); this.chase.calm = ui.calm; this.chase.reset(this.pl.pos, this.pl.yaw); this.input = MU.input = new Input(this.canvas, ui); this.av = MU.av = new Aventura(this); this.foto = new Foto(this); ui.buildMap(isla); await nextFrame();
+    { const g = buildSounds(); let i = 0, n = g.next(); while (!n.done) { ui.load(.80 + .06 * Math.min(1, ++i / 8), 'Afinando los tambores'); await nextFrame(); n = g.next(); } this.snd.prepara(n.value); }
+    await run(this.obras(this.detecta()), .86, .89, 'Últimos retoques', 14); this.pickTier(); this.resize(); addEventListener('resize', () => { MANOS.coloca(); this.aj.arma(true); this.resize(); }); this.av.limpia(); this.menuCam(0); const estrena = async a => { ARRANQUE.obra('dibujo'); const V = this.canvas.style; V.visibility = 'hidden'; this.rev.callado = true; this.draw(0, 1); this.rev.callado = false; await this.compila(f => ui.load(lerp(a, 1, f)), true); if (!TURNOS.rota) { this.draw(0, 1); TURNOS.espera(r); } V.visibility = ''; await sigue(); ARRANQUE.obra(''); }; await estrena(.89);
+    if (this.rotos && this.tier !== 'baja') { this.rotos = 0; store.set('calidad', 'baja'); this.pickTier(); await estrena(.94); }   // si a esta gráfica se le atraganta algún efecto, la calidad Baja no los lleva
     ui.load(1); await document.fonts.ready; await nextFrame(); this.bind(); this.go('portada'); this.lista = true; setTimeout(() => { if (this.st === 'portada') ARRANQUE.quita(); }, 3000); this.lastT = performance.now(); r.setAnimationLoop(t => this.frame(t));
   }
   /* ------------------------------------------------ calidad gráfica */
   detecta() {
-    const s = store.get('calidad') || 'auto'; let t = TIERS[s] ? s : 'auto'; if (t === 'auto') { const gl = this.r.getContext(), ex = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(gl.getParameter(ex ? ex.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), slow = /swiftshader|llvmpipe|software|mali-(4|t|g3|g5[0-2])|adreno \(tm\) [2-5]|powervr|apple a(8|9|10)\b/i.test(gpu), mem = navigator.deviceMemory || 8, cpu = navigator.hardwareConcurrency || 8; t = slow || mem <= 2 || cpu <= 2 ? 'baja' : this.coarse || mem <= 4 || cpu <= 4 ? 'media' : 'alta'; } return t;
+    const s = store.get('calidad') || 'auto', O = NIVELES, mem = navigator.deviceMemory || 8, cpu = navigator.hardwareConcurrency || 8, justa = /swiftshader|llvmpipe|software|mali-(4|t|g3|g5)|adreno \(tm\) ([2-5]\d\d|6[01]\d|70\d)\b|powervr|videocore|apple a(8|9|10)\b/i.test(this.gpu);
+    this.justa = justa; if (TIERS[s]) return s; let t = justa || mem <= 2 || cpu <= 2 ? 'baja' : this.coarse || mem <= 4 || cpu <= 4 ? 'media' : 'alta'; const a = store.get('nivel'); if (TIERS[a] && O.indexOf(a) < O.indexOf(t)) t = a; return t;   // nivel: hasta dónde llegó este aparato la última vez
   }
-  /* Puntos por lado de cada textura de suelo, piedra y madera. En un móvil no hacen falta tantos */
-  capas(q) {  return this.coarse ? Math.min(512, q.capas) : q.capas; }
-  /* Prepara los shaders antes de dibujar, para el lienzo en el que se va a pintar */
-  async compila() { const r = this.r; r.setRenderTarget(this.rev.on ? this.rev.rt : null); try { await r.compileAsync(this.scene, this.cam); } catch (_) { /* se compilará al dibujar */ } r.setRenderTarget(null); }
-  pickTier() { const s = this.mode = store.get('calidad') || 'auto', t = this.tierIni = this.detecta(); this.setTier(t); if (this.view.tier !== t) { this.view.viste(t); this.view.reset(); } for (const e of document.querySelectorAll('.sCalidad')) e.value = s; }
+  /* Tamaño de cada obra en una calidad. En un móvil no hacen falta texturas tan grandes. Si alguna tumbó la gráfica, va más pequeña o, a la segunda, sin ella */
+  tallas(q) {
+    const m = ARRANQUE.q.mal, k = (n, v, a, b = 0) => (m[n] > 1 ? b : m[n] ? Math.min(v, a) : v); let capas = this.coarse ? Math.min(512, q.capas) : q.capas;  this.nubes.fuera = m.nubes > 1; this.nubes.mini = m.nubes === 1;
+    return { hojas: k('hojas', q.hojas, 128, 64), capas: k('materia', capas, 256), foto: k('arboles', q.foto, 64), isla: k('sombra', q.isla, 1024), suelo: q.suelo ? k('suelo', q.suelo, 1024, 1) : 0 };
+  }
+  /* Lo que la gráfica pinta de antemano para cada calidad, por turnos. Lo que ya está hecho no se repite */
+  * obras(k) {
+    const r = this.r, q = TIERS[k], T = this.tallas(q), L = this.flora.lejos, A = ARRANQUE, N = this.nubes;
+    if (this.laminas.pedido !== T.hojas) { A.obra('hojas'); yield* this.laminas.hornea(T.hojas); } if (this.materia.pedido !== T.capas) { A.obra('materia'); if (T.capas) yield* this.materia.hornea(T.capas); else this.materia.llana(); }
+    if (L.pedido !== T.foto) { A.obra('arboles'); yield* L.hornea(r, this.flora.sp, T.foto); } if (this.som.pedido !== T.isla) { A.obra('sombra'); yield* this.som.hornea(r, T.isla); }
+    if (this.ter.pedido !== T.suelo) { A.obra('suelo'); if (T.suelo > 1) yield* this.ter.hornea(r, T.suelo); else if (T.suelo) this.ter.llano(); else this.ter.suelta(); }
+    if (!N.fuera) { A.obra('nubes'); yield* N.hace(); N.nivel(k); if (!N.on) yield* N.panorama(); } A.obra('');
+  }
+  /* Prepara los programas antes de dibujar, de pocos en pocos, para el lienzo en el que se va a pintar. Con estreno, dibuja además cada cosa por su cuenta en una esquina */
+  async compila(avanza, estreno) {
+    const r = this.r, S = this.scene, L = S.children.filter(o => !o.isLight), P = r.info.programs; let t = performance.now(); const respira = async i => { if (performance.now() - t < 70) return; avanza?.((i + 1) / L.length); await nextFrame(); t = performance.now(); };
+    for (const [i, o] of L.entries()) {
+      const n = P.length; r.setRenderTarget(this.rev.on ? this.rev.rt : null); let p; try { p = r.compileAsync(o, this.cam, S); } catch (_) { /* se compilará al dibujar */ } r.setRenderTarget(null);
+      if (P.length > n) { await Promise.race([p, wait(15e3)]); for (const q of P) { if (this.listos.has(q)) continue; this.listos.add(q); try { q.getUniforms(); q.getAttributes(); } catch (_) { /* ya se verá al dibujar */ } await respira(i); } }
+      if (estreno && o.visible) { this.asoma(o, L); if (TURNOS.rota) return; await respira(i); }
+    }
+  }
+  /* Una sola cosa, en una esquina: lo que la gráfica deja para el primer uso (subir la forma, terminar el programa) va cosa por cosa y no todo de golpe en la primera imagen */
+  asoma(o, L) {
+    const r = this.r, rt = this.rev.on ? this.rev.rt : null, ve = L.map(q => q.visible), c = this.cam, m = c.layers.mask, a = r.autoClear; for (const q of L) q.visible = q === o; c.layers.enable(1); r.autoClear = true;
+    r.setRenderTarget(rt); if (rt) { rt.viewport.set(0, 0, 64, 64); rt.scissor.copy(rt.viewport); rt.scissorTest = true; r.setRenderTarget(rt); } else { r.setViewport(0, 0, 64, 64); r.setScissor(0, 0, 64, 64); r.setScissorTest(true); }
+    try { r.render(this.scene, c); } finally { if (!rt) { const z = r.getSize(Game._z); r.setScissorTest(false); r.setViewport(0, 0, z.x, z.y); r.setScissor(0, 0, z.x, z.y); } r.setRenderTarget(null); r.autoClear = a; c.layers.mask = m; L.forEach((q, i) => { q.visible = ve[i]; }); } TURNOS.espera(r);
+  }
+  pickTier() { const t = this.elegida(); this.setTier(t); this.arregla(t); }
+  elegida() { const s = this.mode = store.get('calidad') || 'auto'; for (const e of document.querySelectorAll('.sCalidad')) e.value = s; return this.tierIni = this.detecta(); }
+  /* Perico, con el detalle que toca */
+  arregla(t) { if (this.view.tier !== t) { this.view.viste(t); this.view.reset(); } }
+  /* Cambia de calidad sin dejar el aparato clavado: primero las obras, por turnos, y después los programas. Mientras tanto se queda la última imagen */
+  cambia(k) {
+    return this.cola = this.cola.then(async () => {
+      if (this.sinGr) return; const t = k || this.elegida(); this.quieto = true; this.ui.noticia(k ? 'Ajustando los gráficos a este aparato…' : 'Preparando los gráficos…'); try { for (const _ of this.obras(t)) await nextFrame(); if (TURNOS.rota) return; this.setTier(t); this.arregla(t); await this.compila(); if (!TURNOS.rota) this.draw(0, this.al, Game.NOIN); } finally { this.quieto = false; this.lastT = performance.now(); if (!this.sinGr) this.ui.noticia(); this.cuentaCalidad(); }
+    }).catch(e => console.error(e));
+  }
+  /* No puede con esta calidad en plena partida. Preparar la siguiente lleva unos segundos, así que se hace con la cortina echada; la próxima vez empezará ya con ella */
+  async bajaCalidad(k) { if (this.busy || this.dying > 0 || this.st !== 'juego') return; this.busy = true; store.set('nivel', k); this.av.salva(); await this.ui.wipe(() => this.cambia(k)); this.busy = false; }
+  /* La línea que hay debajo de la calidad, en Ajustes: con qué se está dibujando de verdad */
+  cuentaCalidad() {
+    const e = document.getElementById('nCalidad'), D = { baja: 'Baja', media: 'Media', alta: 'Alta', ultra: 'Ultra' }, c = this.canvas, k = this.rev.on ? this.rev.k : 1, g = (this.gpu.match(/(Adreno[^,)]*\)? ?\d+|Mali-\w+(?: MC\d+)?|PowerVR [\w ]+|Apple [\w ]+|Xclipse \d+|GeForce [\w ]+|Radeon [\w ]+|Intel[^,(]*(?:\([^)]*\))? ?[\w ]*|SwiftShader)/) || [])[1];
+    e.textContent = `Ahora: ${D[this.tier]}, ${Math.round(c.width * k)} × ${Math.round(c.height * k)} puntos${this.medido ? `, unas ${Math.round(1000 / this.frameMs)} imágenes por segundo` : ''}${g ? `. Gráfica: ${g.trim()}` : ''}.`;
+  }
   setTier(k) {
     const q = this.q = MU.q = TIERS[k], r = this.r, sun = this.sun, sh = q.shadow > 0, movil = this.coarse; this.tier = k; calidadShaders(this.scene, q.cal); this.rev.nivel({ pos: q.pos && { ...q.pos, lig: q.pos.lig || movil, reflejo: q.pos.reflejo && !(movil && k === 'alta') } });
-    if (this.laminas.C !== q.hojas) this.laminas.hornea(q.hojas); if (this.materia.N !== this.capas(q)) for (const _ of this.materia.hornea(this.capas(q))); if (this.flora.lejos.T !== q.foto) this.flora.lejos.hornea(r, this.flora.sp, q.foto); if (this.som.N !== q.isla) this.som.hornea(r, q.isla); this.nubes.nivel(k); if (!this.nubes.on) this.nubes.entera();
+    TURNOS.entero(this.obras(k));   // si ya están hechas, no cuesta nada
     this.ter.uniforms.uFar.value = q.far; for (const [m, [, R]] of [[this.cesped, q.cesped], [this.grass, q.grass], [this.matas, q.matas], [this.menudos, q.menudos], [this.aire, q.aire]]) m.material.uniforms.uR.value = R; this.menudos.visible = q.menudos[0] > 0; this.aire.geometry.instanceCount = q.aire[0]; this.cesped.visible = q.cesped[0] > 0; this.grass.material.uniforms.uR0.value = q.cesped[0] ? q.cesped[1] * .6 : 0; this.mist.visible = !!q.mist; this.rays.visible = !!q.rays; this.wat.inMat.uniforms.uQ.value = this.wat.seaMat.uniforms.uQ.value = q.water;
     // en Media, la sombra en vivo es solo la de los personajes; el escenario ya la trae en la foto de la isla
     if (r.shadowMap.enabled !== sh || sun.castShadow !== sh || sun.shadow.mapSize.x !== q.shadow) { r.shadowMap.enabled = sun.castShadow = sh; r.shadowMap.type = THREE.PCFShadowMap; if (sh) { this.mapaSol(q.shadow); } this.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
@@ -16493,11 +16777,20 @@ class Game {
   go(s) { this.st = s; if (this.lista) ARRANQUE.juega(s === 'juego' || s === 'escena', this.tier); VELA.pon(s === 'juego' || s === 'escena'); MU.jugando = s === 'juego'; this.ui.state(s); this.input.on = s === 'juego'; if (s === 'juego') this.input.captura(); else { this.input.clear(); this.input.libera(); } if (s === 'portada') document.getElementById('bJugar').focus({ preventScroll: true }); if (s === 'juego') this.canvas.focus({ preventScroll: true }); this.pend = {}; }
   async start(nueva) { if (this.busy) return; this.busy = true; this.snd.pause(false); await this.ui.wipe(async () => { this.av.empieza(nueva); }); this.busy = false; }
   nueva() { if (this.av.hay() && !this.ui.confirma('bNueva', 'Se borrará la partida. Pulsa otra vez')) return; this.start(true); }
-  /* El móvil soltó la gráfica (al cambiar de app o bloquear la pantalla) y la ha devuelto */
-  async vuelve() {
-    clearTimeout(this.gT); const r = this.r, q = this.q; this.view?.repasa(); if (this.laminas?.C) this.laminas.hornea(this.laminas.C); if (this.materia?.N) for (const _ of this.materia.hornea(this.materia.N)); if (q) { this.flora.lejos.hornea(r, this.flora.sp, q.foto); this.som.hornea(r, q.isla); this.mapaSol(this.sun.shadow.mapSize.x); this.rev.libera(); this.nubes.ruido = this.nubes.on = false; for (const _ of this.nubes.hace()); this.nubes.entera(); this.resize(); }
-    if (this.st !== 'carga') { await this.compila(); if (this.r.getContext().isContextLost()) return; this.draw(0, 1); this.lastT = performance.now(); }
-    this.sinGr = false; this.ui.toast('Gráficos recuperados.', { ms: 1600 });
+  /* La gráfica se ha perdido: el móvil la suelta al cambiar de app o bloquear la pantalla, y la reinicia si un encargo tarda demasiado */
+  pierde() {
+    this.sinGr = TURNOS.rota = true; clearTimeout(this.gT); if (this.st === 'carga') { if (document.hidden) ARRANQUE.aplaza(); else ARRANQUE.rescata(); return; }
+    this.pause(); this.ui.noticia('Recuperando los gráficos…'); this.gT = setTimeout(() => {
+      if (!document.hidden && window.PericoApp?.reinicia) { this.ui.noticia('Los gráficos no vuelven. El juego se abre otra vez y tu partida está guardada.'); this.gT = setTimeout(() => { const q = ARRANQUE.q; q.cal = this.tier; q.jugando = q.vivo = q.baja = 1; q.caida = Date.now(); ARRANQUE.reabre(); }, 2500); return; }
+      this.ui.noticia(window.perico.app ? 'No se han podido recuperar los gráficos. Cierra el juego y vuelve a abrirlo.' : 'No se han podido recuperar los gráficos. Recarga la página para seguir.', 0, '#ff5468');
+    }, 9000);
+  }
+  /* Y la ha devuelto vacía: se pinta otra vez lo que solo existía en ella */
+  vuelve() {
+    clearTimeout(this.gT); if (this.st === 'carga') return; TURNOS.otra(); return this.cola = this.cola.then(async () => {
+      const N = this.nubes; this.view?.repasa(); this.laminas.pedido = this.materia.pedido = this.flora.lejos.pedido = this.som.pedido = this.ter.pedido = -1; this.materia.hechas.clear(); this.listos = new WeakSet(); this.mapaSol(this.sun.shadow.mapSize.x); this.rev.libera(); N.ruido = N.on = false;
+      for (const _ of this.obras(this.tier)) await nextFrame(); if (TURNOS.rota) return; this.resize(); await this.compila(); if (TURNOS.rota || this.r.getContext().isContextLost()) return; this.draw(0, 1); this.lastT = performance.now(); this.sinGr = false; this.ui.noticia('Gráficos recuperados.', 1600);
+    }).catch(e => console.error(e));
   }
   pause() { if (this.st !== 'juego') return; this.av.salva(); this.aj.respiro(); this.go('pausa'); this.snd.pause(true); document.getElementById('bSeguir').focus({ preventScroll: true }); }
   resume() { if (this.st !== 'pausa') return; this.snd.pause(false); this.go('juego'); this.lastT = performance.now(); }
@@ -16516,7 +16809,7 @@ class Game {
   /* Coloca a Perico y a la cámara de golpe */
   ponEn(at, o = {}) { const pl = this.pl; pl.reset(at); pl.ev.length = 0; pl.inv = o.inv ?? 1; pl.golpeado = false; this.view.reset(); this.view.fija = null; this.chase.reset(pl.pos, at.cam ?? pl.yaw); this.armas.reset(); this.dying = 0; this.pend = {}; this.acc = 0; this.flora.cull.set(1e9, 0, 0); this.amigos?.recoloca(); }
   /* ------------------------------------------------ bucle */
-  frame(now) { const c = now - this.lastC; this.lastC = now; if (this.sinGr) { this.lastT = now; return; } if (!this.aj.toca(c)) return; const ms = now - this.lastT; this.lastT = now; if (ms > 0) this.aj.mide(ms, this.js); const dt = clamp(ms / 1000, 0, .1), a = performance.now(); if (this.st === 'pausa' || this.st === 'revelado') { this.input.read(dt); return; } this.tick(dt); this.js = performance.now() - a; }
+  frame(now) { const c = now - this.lastC; this.lastC = now; if (this.sinGr || this.quieto) { this.lastT = now; return; } if (!this.aj.toca(c)) return; const ms = now - this.lastT; this.lastT = now; if (ms > 0) this.aj.mide(ms, this.js); const dt = clamp(ms / 1000, 0, .1), a = performance.now(); if (this.st === 'pausa' || this.st === 'revelado') { this.input.read(dt); return; } this.tick(dt); this.js = performance.now() - a; }
   tick(dt) {
     const I = this.input.read(dt), sim = SIM.has(this.st), P = this.pend; let al = 1; if (this.st === 'libro') { this.ui.libroTick(dt, I); return; } if (this.st === 'foto') { this.foto.tick(dt, I); return; }
     if (this.st === 'juego') { for (const n of DE_UNA) if (I[n]) P[n] = true; if (I.arma) P.arma = I.arma; } if (this.freno > 0 && !this.ui.calm) { this.freno -= dt; dt *= .06; } FX.uTime.value += dt;
@@ -16527,7 +16820,7 @@ class Game {
     const pl = this.pl, play = this.st === 'juego', S = this._i || (this._i = {}), P = this.pend; S.x = play ? I.x : 0; S.y = play ? I.y : 0; S.jumpHeld = play && I.jumpHeld; S.corre = play && I.corre; S.ataqueHeld = play && I.ataqueHeld; S.apunta = play && I.apunta; for (const n of DE_UNA) { S[n] = play && !!P[n]; P[n] = false; } S.arma = play ? P.arma || 0 : 0; P.arma = 0; const B = this.barca; B.anota(); B.entrada(S); this.amigos.entrada(S); this.armas.step(h, S, this.chase); pl.step(h, S, this.chase.yaw, this.chase.pitch); this.cuerpos.paso(h); if (pl.mode !== 'barca') B.sola(h); if (S.usar) this.av.usar(); if (S.poder) this.av.poder(); if (S.poderSig) this.av.cambiaPoder(); if (S.sentido) this.av.sentido(); if (S.fruta) this.av.come(); if (S.llama) this.amigos.silba();
   }
   events() {
-    const pl = this.pl, C = this.chase; for (const [k, a] of pl.ev) { if (k === 'dano') { C.shake = Math.max(C.shake, .3 + a * .012); this.ui.golpe(a); this.snd.golpeado?.(); } else if (k === 'muerte') this.dying = 2.1; else if (k === 'aterriza') { C.cae(a); if (a > 16) C.shake = Math.max(C.shake, clamp((a - 14) * .02, 0, .5)); } else if (k === 'agotado') this.ui.agotado(); else if (k === 'perdido') this.respawn({ perdido: true }); this.av.evento(k, a); } pl.ev.length = 0; if (this.dying > 0) { this.dying -= this.lastDt || .016; if (this.dying <= 0) this.respawn({ muerte: true }); }
+    const pl = this.pl, C = this.chase; for (const [k, a] of pl.ev) { if (k === 'dano') { C.shake = Math.max(C.shake, .3 + a * .012); this.ui.golpe(a); this.snd.golpeado?.(); } else if (k === 'muerte') this.dying = 2.1; else if (k === 'aterriza') { C.cae(a); if (a > 16) C.shake = Math.max(C.shake, clamp((a - 14) * .02, 0, .5)); } else if (k === 'agotado') this.ui.agotado(); else if (k === 'perdido') this.respawn({ perdido: true }); this.av.evento(k, a); } pl.ev.length = 0; if (this.dying > 0) { this.dying -= this.lastDt || .016; if (this.dying <= 0) { if (this.busy) this.dying = .1; else this.respawn({ muerte: true }); } }
   }
   /* En vertical, Perico se encuadra en el hueco que dejan el título y el botón: [distancia, altura a la que mira] */
   hueco() {
@@ -16562,7 +16855,7 @@ class Game {
     this.wat.bajo.visible = C.y < w + .05 && w > -900; if (this.wat.bajo.visible) { const B = this.wat.bajo; B.position.set(C.x, n, C.z); B.updateMatrix(); B.updateMatrixWorld(true); B.material.uniforms.uOlas.value = mar ? 1 : 0; }
   }
 }
-Game.NOIN = { lx: 0, ly: 0 }; Game._d = V3();
+Game.NOIN = { lx: 0, ly: 0 }; Game._d = V3(); Game._z = new THREE.Vector2();
 Game._ejes = (() => { const S = V3(SUN.x, SUN.y, SUN.z), D = V3(S.z, 0, -S.x).normalize(); return [D, V3().crossVectors(S, D)]; })();
 const juego = new Game();
 INSTALA.pon();
