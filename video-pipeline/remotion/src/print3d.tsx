@@ -396,12 +396,16 @@ export const logoMap = (slug: string): THREE.CanvasTexture => {
     if (!id) return !fill || fill === "currentColor" ? "#ffffff" : fill;
     const def = svg.match(new RegExp(`<linearGradient[^>]*id="${id}"[^>]*>[\\s\\S]*?</linearGradient>`))?.[0];
     if (!def) return "rgba(0,0,0,0)";
-    const n = (q: string) => Number(attr(def, q) ?? 0);
+    const n = (q: string) => {
+      const v = attr(def, q) ?? "0";
+      if (!v.endsWith("%")) return Number(v);
+      return q[0] === "x" ? vx + (parseFloat(v) / 100) * vw : vy + (parseFloat(v) / 100) * vh; // en % (WhatsApp): sobre el logo entero
+    };
     const gr = g.createLinearGradient(n("x1"), n("y1"), n("x2"), n("y2"));
     for (const s of def.match(/<stop[^>]*>/g) ?? []) {
       const c = new THREE.Color(attr(s, "stop-color") ?? "#fff");
       const hex = parseInt(c.getHexString(), 16);
-      gr.addColorStop(Number(attr(s, "offset") ?? 0), `rgba(${hex >> 16},${(hex >> 8) & 255},${hex & 255},${attr(s, "stop-opacity") ?? 1})`);
+      gr.addColorStop(parseFloat(attr(s, "offset") ?? "0") / (attr(s, "offset")?.endsWith("%") ? 100 : 1), `rgba(${hex >> 16},${(hex >> 8) & 255},${hex & 255},${attr(s, "stop-opacity") ?? 1})`);
     }
     return gr;
   };

@@ -1,0 +1,32 @@
+{
+ "display": [
+  { "spoken": "Yéminai", "display": "Gemini" },
+  { "spoken": "Guásap", "display": "WhatsApp" }
+ ],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "candado": "drop",
+  "fallo": "oscuro",
+  "calma": "camino",
+  "util": "groove",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "boveda": "a monumental round steel bank vault door half open at the end of a dark marble hall seen from the center, deep blue light pouring out from inside, polished reflective floor, light haze, symmetrical, large empty dark space at the top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+  "fibra": "a dark round tunnel made of thousands of thin glowing blue fiber optic strands running toward the center, tiny points of light, soft haze, symmetrical, large empty dark space in the center, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "taller": "a locksmith workbench at night seen from the front, brass gears, springs and small metal lock parts scattered along the bottom edge, cold blue rim light and one warm lamp on the left, dark wall behind, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos",
+  "terraza": "a bright terrace table in the early morning with green plants on both sides, soft golden sunlight, softly blurred city rooftops far away, a cup of coffee on the lower right, large empty space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos"
+ },
+ "segments": [
+  { "id": "hook", "tempo": 1.06, "gap": 0.16, "text": "Google frena a Yéminai, para que no ayude a romper el cifrado de tus chats y tu banco." },
+  { "id": "lema", "tempo": 1.0, "gap": 0.16, "text": "Te lo cuento en menos de un minuto." },
+  { "id": "candado", "tempo": 1.05, "gap": 0.16, "text": "El cifrado es el candado de internet. Sus modelos más nuevos se negarán a forzarlo." },
+  { "id": "fallo", "tempo": 1.06, "gap": 0.16, "text": "Se suma a OpenAI y Anthropic, que hallaron con IA puntos débiles en parte de ese cifrado." },
+  { "id": "calma", "tempo": 1.04, "gap": 0.16, "text": "Dicen que no hay peligro inmediato." },
+  { "id": "util", "tempo": 1.05, "gap": 0.16, "text": "Lo útil: Guásap ya estrena un cifrado más fuerte. Ten la aplicación siempre al día." },
+  { "id": "opinion", "tempo": 1.05, "gap": 0.16, "text": "Mi opinión: buen freno, pero quien busca fallos para arreglarlos también necesita la llave." },
+  { "id": "cierre", "tempo": 1.05, "gap": 0.0, "text": "¿Crees que la IA acabará leyendo tus chats? Te leo en comentarios." }
+ ]
+}
