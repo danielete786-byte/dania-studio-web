@@ -8890,7 +8890,8 @@ class Racimo {
   primero(q) { const m = this.m; m.geometry.setDrawRange(q.a, q.n); m.count = q.c; if (this.H) for (const k in q.u) this.H[k].value = q.u[k]; }
   /* El primer tramo lo ha dibujado three.js. Los demás van detrás con lo mismo puesto: solo cambia desde qué copia se empieza */
   resto(r) {
-    const T = this.T; if (T.length < 2) return; const gl = r.getContext(), p = r.properties.get(this.m.material).currentProgram, U = p.getUniforms(), l = p.getAttributes().instanceMatrix.location, pon = o => { for (let k = 0; k < 4; k++) gl.vertexAttribPointer(l + k, 4, gl.FLOAT, false, 64, o * 64 + k * 16); };
+    const T = this.T, p = T.length > 1 && r.properties.get(this.m.material).currentProgram, at = p && p.getAttributes().instanceMatrix; if (!at) return;   // con un tramo no hay más; y si la gráfica no ha podido con el programa, tampoco
+    const gl = r.getContext(), U = p.getUniforms(), l = at.location, pon = o => { for (let k = 0; k < 4; k++) gl.vertexAttribPointer(l + k, 4, gl.FLOAT, false, 64, o * 64 + k * 16); };
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.getVertexAttrib(l, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING)); for (let i = 1; i < T.length; i++) { const q = T[i]; if (q.u && q.u !== T[i - 1].u) for (const k in q.u) U.setValue(gl, k, q.u[k]); pon(q.o); gl.drawElementsInstanced(gl.TRIANGLES, q.n, gl.UNSIGNED_INT, q.a * 4, q.c); } pon(0);
   }
 }
