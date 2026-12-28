@@ -16,6 +16,7 @@ import android.os.Environment;
 import android.os.Process;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.Display;
 import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.View;
@@ -39,6 +40,8 @@ import android.widget.TextView;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * El juego entero va dentro de la app (assets/juego.html) y se ve en un WebView a pantalla completa.
@@ -184,6 +187,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Modos de la pantalla con el tamaño que tiene ahora: solo cambian en cuántas veces se refresca por segundo. */
+    @SuppressWarnings("deprecation")
+    private List<Display.Mode> modos() {
+        List<Display.Mode> l = new ArrayList<Display.Mode>();
+        Display d = getWindowManager().getDefaultDisplay();
+        Display.Mode ahora = d.getMode();
+        for (Display.Mode m : d.getSupportedModes()) {
+            if (m.getPhysicalWidth() == ahora.getPhysicalWidth() && m.getPhysicalHeight() == ahora.getPhysicalHeight()) l.add(m);
+        }
+        return l;
+    }
+
     /** Lo que el juego puede pedirle a la app (window.PericoApp). */
     public final class Puente {
         /** La pantalla no se apaga mientras se juega. */
@@ -194,6 +209,38 @@ public class MainActivity extends Activity {
                 public void run() {
                     if (si) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
+
+        /** Refrescos por segundo que admite la pantalla, por ejemplo "60,90". */
+        @JavascriptInterface
+        public String hercios() {
+            StringBuilder s = new StringBuilder();
+            for (Display.Mode m : modos()) {
+                if (s.length() > 0) s.append(',');
+                s.append(Math.round(m.getRefreshRate()));
+            }
+            return s.toString();
+        }
+
+        /**
+         * Pide a la pantalla un refresco que el juego pueda llenar siempre. A 90 veces por segundo, un aparato que da 60 imágenes
+         * enseña unas el doble de tiempo que otras y se ve a tirones; a 60 van todas iguales. Con 0 decide el sistema.
+         */
+        @JavascriptInterface
+        public void pantalla(final int hercios) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    int modo = 0;
+                    for (Display.Mode m : modos()) {
+                        if (Math.round(m.getRefreshRate()) == hercios) modo = m.getModeId();
+                    }
+                    WindowManager.LayoutParams p = getWindow().getAttributes();
+                    if (p.preferredDisplayModeId == modo) return;
+                    p.preferredDisplayModeId = modo;
+                    getWindow().setAttributes(p);
                 }
             });
         }
