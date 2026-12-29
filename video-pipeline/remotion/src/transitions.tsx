@@ -32,6 +32,8 @@
  *   Bancos, seguridad, secretos                "vault"   puerta redonda de cámara acorazada: gira la rueda y se abre (dir -1: bisagra a la dcha)  SafeLock3D (vault3d)  lock
  *   Pájaros, programas espía, rastreo         "feather" un ala enorme barre la pantalla y deja plumas sueltas (dir -1: de derecha a izquierda)  Finch3D (finch3d)  whoosh
  *   Encierros, bloqueos, liberar algo         "cage"    caen los barrotes de latón de una jaula y se levantan (dir -1: se abren a los lados)  Cage3D (finch3d)  lock
+ *   Laboratorios, intrusos, robos             "door"    puerta corredera de acero con franjas de peligro: se cierra, el piloto pasa a verde y se abre (dir -1: en vertical)  LabDoor3D (heist3d)  lock
+ *   Accesos, credenciales, contraseñas        "card"    una credencial gigante pasa por el lector y su haz descubre la escena (dir -1: de dcha a izda)  KeyCard3D (heist3d)  scan
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
@@ -41,9 +43,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -1161,7 +1163,141 @@ const CageEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
     </AbsoluteFill>
   );
 };
-const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter };
+// ---------------------------------------------------------------- laboratorio: puerta corredera con franjas de peligro que se cierra, da paso (piloto verde) y se abre
+const DoorEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("dor");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const SHUT = 4;
+  const shut = interpolate(f, [-1, SHUT - 0.5], [1, 0], { ...clamp, easing: Easing.in(Easing.quad) });
+  const o = interpolate(f, [SHUT + 2.4, DONE], [0, 1], { ...clamp, easing: Easing.bezier(0.6, 0, 0.8, 0.7) });
+  const hit = f >= SHUT ? Math.exp(-(f - SHUT) / 1.8) * 12 * Math.sin((f - SHUT) * 2.6) : 0;
+  const ok = f >= SHUT + 1.6;
+  const led = ok ? "#3BE08A" : "#FF4336";
+  const vert = dir === -1; // en vertical las hojas vienen de arriba y de abajo
+  const [LW, LH] = vert ? [H, W] : [W, H]; // la hoja se dibuja tumbada y se gira
+  const half = LW / 2;
+  const off = (half + 90) * Math.max(shut, o) - hit;
+  const bolt = interpolate(f, [SHUT + 0.6, SHUT + 2.4], [0, 1], clamp);
+  return (
+    <AbsoluteFill>
+      {f >= SHUT ? (
+        <AbsoluteFill>
+          <AbsoluteFill style={{ scale: String(lerp(f, SHUT, DONE, 1.16, 1)) }}>{children}</AbsoluteFill>
+          <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 46%, #fff, ${light} 45%, ${color})`, opacity: interpolate(f, [SHUT + 2, SHUT + 6], [0.85, 0], clamp) }} />
+        </AbsoluteFill>
+      ) : null}
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none", filter: "drop-shadow(0 0 26px rgba(0,0,0,0.6))" }}>
+        <defs>
+          <linearGradient id={`${id}s`} x1="0" y1="0" x2="0.25" y2="1">
+            <stop offset="0" stopColor="#8496C0" />
+            <stop offset="0.42" stopColor="#4C5E8C" />
+            <stop offset="1" stopColor="#222E52" />
+          </linearGradient>
+          <pattern id={`${id}h`} width="96" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="96" height="96" fill="#12172A" />
+            <rect width="48" height="96" fill="#F2B02C" />
+          </pattern>
+        </defs>
+        <g transform={vert ? `translate(${W} 0) rotate(90)` : undefined}>
+          {[-1, 1].map((s) => (
+            <g key={s} transform={`translate(${(half + s * off).toFixed(1)} 0) scale(${s} 1)`}>
+              <rect x={0} y={-80} width={half + 140} height={LH + 160} fill={`url(#${id}s)`} />
+              <rect x={0} y={-80} width={92} height={LH + 160} fill={`url(#${id}h)`} />
+              <rect x={92} y={-80} width={12} height={LH + 160} fill="#0C1226" />
+              <rect x={0} y={-80} width={5} height={LH + 160} fill="#F4F8FF" opacity={0.7} />
+              {Array.from({ length: Math.ceil(LH / 480) }, (_, i) => (
+                <g key={i}>
+                  <rect x={160} y={70 + i * 480} width={half - 220} height={360} rx={34} fill="none" stroke="#1B2648" strokeWidth={10} />
+                  <rect x={160} y={64 + i * 480} width={half - 220} height={360} rx={34} fill="none" stroke="#B9C8E8" strokeWidth={4} opacity={0.5} />
+                  {[0, 1].map((k) => (
+                    <circle key={k} cx={190 + k * (half - 280)} cy={100 + i * 480} r={9} fill="#C9D6F2" opacity={0.8} />
+                  ))}
+                </g>
+              ))}
+              <rect x={128} y={-80} width={9} height={LH + 160} fill={led} opacity={0.95} />
+            </g>
+          ))}
+          {/* cerrojo central: dos medias piezas que se separan con las hojas */}
+          {[-1, 1].map((s) => (
+            <g key={s} transform={`translate(${(half + s * off).toFixed(1)} ${LH / 2}) scale(${s} 1)`}>
+              <path d="M 0 -190 A 190 190 0 0 1 0 190 Z" fill="#2A3862" stroke="#C9D6F2" strokeWidth={8} />
+              <path d="M 0 -132 A 132 132 0 0 1 0 132 Z" fill="#0A1024" stroke={led} strokeWidth={14} />
+              <rect x={0} y={-24 - 40 * bolt} width={96} height={48} rx={14} fill={led} />
+              <rect x={0} y={-24 + 40 * bolt} width={96} height={48} rx={14} fill={led} opacity={0.7} />
+            </g>
+          ))}
+        </g>
+      </svg>
+      {f >= SHUT && f < SHUT + 3 ? <AbsoluteFill style={{ background: led, opacity: 0.16 }} /> : null}
+    </AbsoluteFill>
+  );
+};
+// ---------------------------------------------------------------- credencial: una tarjeta gigante pasa por el lector y su haz descubre la escena nueva
+const CardEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("crd");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const p = interpolate(f, [-0.5, DONE - 0.6], [0, 1], { ...clamp, easing: Easing.bezier(0.45, 0.05, 0.6, 1) });
+  const TILT = 0.12; // inclinación del haz: desplazamiento de arriba abajo respecto al alto
+  const x = -520 + p * (W + 1040);
+  const xT = x + TILT * H * 0.5;
+  const xB = x - TILT * H * 0.5;
+  const m = (v: number) => (dir === 1 ? v : W - v);
+  const clip = `polygon(${m(-900)}px 0px, ${m(xT)}px 0px, ${m(xB)}px ${H}px, ${m(-900)}px ${H}px)`;
+  const flash = Math.sin(Math.PI * Math.min(1, p * 1.02));
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: clip }}>
+        <AbsoluteFill style={{ translate: `${(dir * (1 - p) * -90).toFixed(1)}px 0`, scale: String(1.08 - 0.08 * p) }}>{children}</AbsoluteFill>
+        <AbsoluteFill style={{ background: `linear-gradient(${dir === 1 ? 90 : 270}deg, rgba(255,255,255,0) 40%, ${light} 100%)`, opacity: 0.5 * flash }} />
+      </AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
+        <defs>
+          <linearGradient id={`${id}b`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor={light} stopOpacity="0" />
+            <stop offset="0.42" stopColor={light} stopOpacity="0.8" />
+            <stop offset="0.5" stopColor="#ffffff" />
+            <stop offset="0.58" stopColor={light} stopOpacity="0.8" />
+            <stop offset="1" stopColor={light} stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={`${id}c`} x1="0" y1="0" x2="0.6" y2="1">
+            <stop offset="0" stopColor="#E6EEFC" />
+            <stop offset="0.5" stopColor="#B4C4E2" />
+            <stop offset="1" stopColor="#7E92BD" />
+          </linearGradient>
+        </defs>
+        <g transform={dir === 1 ? undefined : `translate(${W} 0) scale(-1 1)`}>
+          {/* haz del lector, de arriba abajo */}
+          <g transform={`matrix(1 0 ${-TILT} 1 ${(x + TILT * H * 0.5).toFixed(1)} 0)`}>
+            <rect x={-110} y={-60} width={220} height={H + 120} fill={`url(#${id}b)`} />
+          </g>
+          {/* la credencial */}
+          <g transform={`translate(${x.toFixed(1)} 830) rotate(7)`} style={{ filter: "drop-shadow(-26px 24px 22px rgba(0,0,0,0.55))" }}>
+            <rect x={-330} y={-500} width={660} height={1000} rx={56} fill={`url(#${id}c)`} stroke="#F6FAFF" strokeWidth={8} />
+            <path d="M -330 -444 a 56 56 0 0 1 56 -56 H 274 a 56 56 0 0 1 56 56 V -270 H -330 Z" fill={color} />
+            <rect x={-70} y={-476} width={140} height={34} rx={17} fill="#0B142C" />
+            <rect x={-262} y={-214} width={270} height={320} rx={28} fill="#152347" />
+            <circle cx={-127} cy={-94} r={62} fill={light} />
+            <path d="M -232 106 a 105 96 0 0 1 210 0 Z" fill={light} />
+            {[0, 1, 2].map((i) => (
+              <rect key={i} x={56} y={-196 + i * 74} width={[210, 170, 120][i]} height={34} rx={17} fill="#3B4E7E" opacity={0.9 - i * 0.2} />
+            ))}
+            <rect x={56} y={26} width={110} height={82} rx={16} fill="#E7B23C" stroke="#8A5F0C" strokeWidth={5} />
+            <path d="M 56 54 H 166 M 56 80 H 166 M 111 26 V 108" stroke="#8A5F0C" strokeWidth={4} />
+            <rect x={-330} y={180} width={660} height={112} fill="#0B142C" />
+            {Array.from({ length: 22 }, (_, i) => (
+              <rect key={i} x={-262 + i * 24} y={344} width={6 + 10 * random(`cd${i}`)} height={96} fill="#152347" />
+            ))}
+          </g>
+        </g>
+      </svg>
+    </AbsoluteFill>
+  );
+};
+const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).

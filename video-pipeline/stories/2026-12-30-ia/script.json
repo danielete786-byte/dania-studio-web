@@ -1,0 +1,34 @@
+{
+ "display": [
+  { "spoken": "Yéminai", "display": "Gemini" },
+  { "spoken": "Jáidroyen", "display": "Hydrogen" },
+  { "spoken": "Cárbon", "display": "Carbon" },
+  { "spoken": "cuatro", "display": "4" }
+ ],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "asalto": "drop",
+  "botin": "oscuro",
+  "datos": "camino",
+  "util": "groove",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "servidores": "a dark modern data center aisle at night seen from the center, tall black server cabinets on both sides with tiny blue lights, warm golden Christmas string lights hanging along the cabinets, polished reflective floor, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+  "puerta": "a massive round-edged brushed steel laboratory security door at the end of a dark concrete corridor, cold blue light leaking around its edges, green pine garland with small warm lights on the side walls, wet reflective floor with a little snow, light haze, symmetrical, large empty dark space in the top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+  "laboratorio": "a dark futuristic chemistry laboratory seen from the center aisle, shelves with glowing blue glass flasks and polished metal instruments on both sides, deep blue and violet light, polished reflective floor, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no labels, no numbers",
+  "salon": "a cozy living room at night, decorated Christmas tree with warm golden lights on the right, wooden table in the foreground, window with falling snow and deep blue night outside, soft warm lamp light on the left, shallow depth of field, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers"
+ },
+ "segments": [
+  { "id": "hook", "tempo": 1.05, "gap": 0.16, "text": "Hackean a Google y roban código de dos modelos de Yéminai." },
+  { "id": "lema", "tempo": 1.0, "gap": 0.16, "text": "Te lo cuento en menos de un minuto." },
+  { "id": "asalto", "tempo": 1.05, "gap": 0.16, "text": "En Navidad, alguien se coló en un entorno de pruebas, por un fallo con la credencial de un empleado." },
+  { "id": "botin", "tempo": 1.02, "gap": 0.16, "text": "Copió código de Yéminai cuatro Jáidroyen, y Cárbon." },
+  { "id": "datos", "tempo": 1.04, "gap": 0.16, "text": "Google no ve señales de que tocara tus datos, pero no aclara si robó los pesos: el cerebro de la IA." },
+  { "id": "util", "tempo": 1.03, "gap": 0.16, "text": "Lo útil: pasa la Revisión de Seguridad de tu cuenta de Google. Son dos minutos." },
+  { "id": "opinion", "tempo": 1.03, "gap": 0.16, "text": "Mi opinión: me preocupa más lo que Google no aclara." },
+  { "id": "cierre", "tempo": 1.04, "gap": 0.0, "text": "¿Crees que lo ha contado todo? Te leo en comentarios." }
+ ]
+}

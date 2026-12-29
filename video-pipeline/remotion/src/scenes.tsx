@@ -1,41 +1,40 @@
 /**
- * HISTORIA: «Anthropic retira de Claude un módulo oculto que inspeccionaba ordenadores» (IA · 29 dic 2026).
- * - Centro de ayuda de Claude, «Removing a fraud prevention test from Claude»: prueba antifraude en Claude Desktop, del 15 al 27 de diciembre, en
- *   menos del 10 % de las cuentas Free, Pro, Max y Ultra que usan la app (nunca en Team, Enterprise ni API).
- * - Recogía identificadores del equipo (cifrados con hash), componentes, sistema, estado del antivirus, si había VPN o proxy, zona horaria… De ahí
- *   «tus piezas, tu antivirus y si usabas VPN». Anthropic dice que no leyó chats, documentos ni lo que se escribe, y que borra lo recogido salvo lo
- *   que deba guardar por ley. Objetivo que declara: cuentas falsas creadas en masa para revender acceso.
- * - «Oculto» y «sin avisar»: lo destapó un desarrollador al analizar la app; no se había anunciado (The Next Web, Cybernews, Hipertextual).
- * - Lo útil: la versión 20.3155.2 (canal estable, 28 dic) ya no lleva el código; la prueba está apagada para todo el mundo.
- * - «Umber Finch» es el nombre interno; «finch» es pinzón en inglés: de ahí el pájaro.
- * Fuentes: Centro de ayuda de Claude (Anthropic), The Next Web, Hipertextual, Cybernews, BleepingComputer, Gizmodo.
+ * HISTORIA: «Hackean a Google y roban código de dos modelos de Gemini» (IA · 29 dic 2026).
+ * - Alphabet, formulario 8-K ante la SEC del 29 dic 2026, y comunicado de Google: un atacante entró los días 24 y 25 de diciembre en un entorno de
+ *   pruebas aislado en la nube para modelos Gemini, aprovechando un fallo relacionado con la credencial de un empleado, y se llevó copias de código
+ *   de versiones de Gemini 4 Hydrogen y Gemini 4 Carbon.
+ * - «No hay señales» de manipulación de modelos, de ayuda desde dentro ni de acceso a datos de clientes, usuarios o entrenamiento. Colabora con las
+ *   autoridades para identificar al atacante (de ahí el nivel de búsqueda).
+ * - No se sabe quién fue, cuánto código es ni si incluía los pesos: Google habla solo de código y no menciona los pesos (Xataka, Reuters).
+ * - Lo útil es un consejo propio, no algo que pida Google: Revisión de Seguridad de la cuenta (myaccount.google.com/security-checkup); la página
+ *   oficial habla de dos minutos y repasa dispositivos, aplicaciones con acceso y actividad reciente.
+ * - Hidrógeno (1 electrón) y carbono (6): de ahí los átomos con la estrella de Gemini por núcleo.
+ * Fuentes: Alphabet (SEC, 8-K), CNBC, Reuters, Xataka, Hipertextual, The Hacker News.
  *
- * Estilo: «el pinzón espía», azul noche y pardo. Kit 3D nuevo: finch3d.tsx (pinzón mecánico de cuerda que vuela y escanea, caja de la app con el logo
- * real en la puerta, portátil, jaula, percha, bloque de datos que se deshace) y dos cortes nuevos en transitions.tsx: «feather» (un ala barre la
- * pantalla) y «cage» (caen y se levantan los barrotes). Sonidos nuevos (aleteo y piada): src/tools/sfx-pajaro.py.
+ * Estilo: «robo de Navidad en el laboratorio», azul noche con los cuatro colores de Google. Kit 3D nuevo: heist3d.tsx (ladrón con gorro de Navidad,
+ * saco, átomos, campanas de cristal, credencial, lector, puerta de laboratorio, láseres, iceberg, lista de seguridad, bolas) y dos cortes nuevos en
+ * transitions.tsx: «door» (puerta corredera con franjas de peligro) y «card» (una credencial gigante pasa por el lector).
  * Logos reales en 3D. Fotos UHD generadas con IA en local (./img.sh). Música a medida: tts/score.py.
  */
 import React, { useMemo } from "react";
 import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
-import { Globe3D } from "./agents3d";
 import { CommentBubble } from "./art";
-import { Chat3D, Check3D, Shield3D } from "./blocks3d";
+import { Check3D, Shield3D } from "./blocks3d";
 import { useShake } from "./components";
-import { Button3D, Mask3D, Profile3D } from "./faces3d";
-import { AppBox3D, Cage3D, DataBlock3D, Finch3D, Laptop3D, Perch3D, ScanCone3D } from "./finch3d";
+import { Profile3D } from "./faces3d";
 import { Embers, lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, TEAR, WhiteFlash } from "./fx";
-import { Doc3D } from "./gov3d";
+import { Atom3D, Bauble3D, Checkup3D, GlassCase3D, GOO, Iceberg3D, KeyCard3D, LabDoor3D, Lasers3D, Reader3D, Sack3D, Thief3D } from "./heist3d";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, msToF, popSpring, seg, wordF } from "./lib";
-import { Chip3D, Glow3D, V3 } from "./models3d";
+import { Brain3D, Magnifier3D } from "./limit3d";
+import { Glow3D, V3 } from "./models3d";
 import { GtaFx, HookBadge, NewsBar, SceneDef, SceneProps } from "./news";
 import { AiImageNote, Glint, UhdPhoto } from "./photo";
 import { Cam, projectCam, Reflect3D, Text3D, World3D } from "./print3d";
-import { BrandLogo3D, Pedestal3D, RingTimer3D } from "./props3d";
+import { BrandLogo3D, Pedestal3D, RingTimer3D, Snow3D } from "./props3d";
 import { makeEnter, PORTAL, TRANS_SFX } from "./transitions";
-import { Plate3D } from "./vault3d";
 
-const IMG = "2026-12-29-ia"; // ./img.sh stories/2026-12-29-ia (nido, placa, archivo, ventana)
+const IMG = "2026-12-30-ia"; // ./img.sh stories/2026-12-30-ia (servidores, puerta, laboratorio, salon)
 const PI = Math.PI;
 
 // ---------- colores ----------
@@ -45,33 +44,33 @@ const BLUE_XL = "#E1F0FF";
 const RED = "#E5261F";
 const RED_L = "#FFB0A8";
 const GOLD = "#F7B733";
-const UMB = "#D9782E"; // el pardo anaranjado del pinzón
-const UMB_L = "#FFC38A";
 const GOLD_L = "#FFE08A";
 const YES = "#2ECC71";
+const YES_L = "#9CF0BD";
 const NIGHT = "#030818";
 const FLOOR = "#040A1C";
 const WARM = "#FFE2C4";
 const COOL = "#7FA6FF";
 const BODY = "#3C4A6B"; // peanas
-const EMB: [string, string, string] = ["#FFF6E6", "#FFD27A", "#8FC4FF"];
+const EMB: [string, string, string] = ["#FFFFFF", "#D6E8FF", "#8FC4FF"]; // nieve
+const GO4 = [GOO.blue, GOO.red, GOO.yellow, GOO.green];
 
 // ---------- tiempos (fotogramas dentro de cada escena) ----------
 const st = (id: string) => (id === "hook" ? 0 : seg(id).startMs - 160);
 const W = (id: string, q: string, n = 0) => wordF(id, q, st(id), n);
 const len = (a: string, b: string) => msToF(st(b)) - msToF(st(a));
 
-const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={6} label="NOTICIA IA" date="29 DIC" />;
+const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={7} label="NOTICIA IA" date="29 DIC" />;
 
 // ---------- transiciones ----------
-const Open = makeEnter("feather", 1, UMB, UMB_L, -4);
+const Open = makeEnter("door", 1, BLUE, BLUE_L, -4);
 const scanIn = makeEnter("scan", 1, BLUE, BLUE_L);
-const portalIn = makeEnter("portal", 1, BLUE, BLUE_L);
-const maskIn = makeEnter("mask", 1, "#E5261F", RED_L);
-const featherIn = makeEnter("feather", -1, UMB, UMB_L);
-const cageUp = makeEnter("cage", 1, GOLD, GOLD_L);
-const featherIn2 = makeEnter("feather", 1, UMB, UMB_L);
-const cageSide = makeEnter("cage", -1, GOLD, GOLD_L);
+const cardIn = makeEnter("card", 1, "#2F6FE0", BLUE_L);
+const doorIn = makeEnter("door", 1, BLUE, BLUE_L);
+const cipherIn = makeEnter("cipher", 1, BLUE, BLUE_L);
+const cardIn2 = makeEnter("card", -1, "#1FA05A", YES_L);
+const levelIn = makeEnter("level", 1, BLUE, BLUE_L);
+const doorDown = makeEnter("door", -1, GOLD, GOLD_L);
 
 /** Altura a la que debe mirar la cámara para que el punto `p` caiga en la línea `py` de la pantalla. */
 const aim = (cam: V3, p: V3, py: number, fov = 34): V3 => {
@@ -99,8 +98,6 @@ const keys = (f: number, xs: number[], ys: number[], easing = Easing.bezier(0.45
 const SINE = Easing.inOut(Easing.sin);
 const lerpN = (a: number, b: number, t: number) => a + (b - a) * t;
 const SWEEP = Easing.bezier(0.6, 0, 0.2, 1);
-/** Botes amortiguados desde `t`. */
-const bounce = (f: number, t: number, amp = 0.2, decay = 9, speed = 3.2) => (f >= t ? Math.abs(Math.sin((f - t) / speed)) * amp * Math.exp(-(f - t) / decay) : 0);
 const kick = (f: number, t: number, d = 6) => (f >= t ? Math.exp(-(f - t) / d) : 0);
 
 // ---------- piezas 2D ----------
@@ -192,157 +189,152 @@ const NameTag: React.FC<{ x: number; y: number; at: number; out?: number; childr
   );
 };
 
-/** Plumas que saltan desde un punto y caen balanceándose. */
-const QUILL = "M 0 0 C 10 -10 40 -15 72 -13 C 90 -12 100 -7 100 0 C 100 7 90 12 72 13 C 40 15 10 10 0 0 Z";
-const Feathers: React.FC<{ at: number; x: number; y: number; seed: string; n?: number }> = ({ at, x, y, seed, n = 10 }) => {
-  const f = useCurrentFrame() - at;
-  if (f < 0 || f > 46) return null;
+/** Trocitos de código en 3D que vuelan de un punto a otro (de `at` en adelante). */
+const TOKENS = ["</>", "01", "#", "()", "10", "<>", "+", "</>"];
+const CodeFlight: React.FC<{ at: number; from: V3; to: V3; n?: number; gap?: number; up?: number; color?: string; size?: number; dur?: number }> = ({ at, from, to, n = 8, gap = 2.2, up = 0.7, color = "#7CC8FF", size = 0.2, dur = 15 }) => {
+  const f = useCurrentFrame();
+  const m = useMemo(() => new THREE.MeshBasicMaterial({ color, toneMapped: false }), [color]);
   return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.45))" }}>
+    <>
       {Array.from({ length: n }, (_, i) => {
-        const r = (k: string) => random(`${seed}${k}${i}`);
-        const a = -PI / 2 + (i % 2 ? 1 : -1) * (0.62 + 0.95 * r("a"));
-        const v = 16 + 20 * r("v");
-        const d = 1 - Math.exp(-f / 7);
-        const px = x + (i % 2 ? 60 : -60) + Math.cos(a) * v * 10 * d + 26 * Math.sin(f / 5 + i);
-        const py = y + Math.sin(a) * v * 7 * d + 0.16 * f * f + 1.4 * f;
-        return (
-          <g key={i} transform={`translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(r("r") * 360 + 40 * Math.sin(f / 6 + i)).toFixed(1)}) scale(${(0.7 + 0.75 * r("s")).toFixed(2)} ${(0.8 + 0.4 * Math.cos(f / 4 + i)).toFixed(2)})`} opacity={interpolate(f, [30, 46], [1, 0], clamp)}>
-            <path d={QUILL} fill={["#74421D", UMB, UMB_L, "#A85F28"][i % 4]} />
-            <path d="M 2 0 H 92" stroke="rgba(255,240,220,0.8)" strokeWidth={2} />
-          </g>
-        );
+        const t = f - at - i * gap;
+        if (t < 0 || t > dur) return null;
+        const q = t / dur;
+        const e = q * q * (3 - 2 * q);
+        const dx = 0.5 * (random(`cx${i}`) - 0.5);
+        const dy = 0.6 * (random(`cy${i}`) - 0.3);
+        const p: V3 = [lerpN(from[0] + dx, to[0], e), lerpN(from[1] + dy, to[1], e) + up * Math.sin(PI * q), lerpN(from[2], to[2], e)];
+        return <Text3D key={i} text={TOKENS[i % TOKENS.length]} material={m} mode="none" size={size} depth={0.04} bevel={0.008} position={p} rotation={[0.2, Math.sin(t / 3 + i) * 0.7, 0.3 * Math.sin(t / 4 + i * 2)]} scale={Math.min(1, t / 3) * (1 - 0.6 * Math.max(0, q - 0.7) / 0.3)} />;
       })}
-    </svg>
+    </>
   );
 };
+/** Paso de puntillas: fase para ir de `x0` a `x1`. */
+const steps = (d: number, stride = 0.42) => (d / stride) * PI;
 
 // =====================================================================
-// 1. GANCHO — la app de Claude se abre: dentro hay un pinzón mecánico que sale volando y escanea un ordenador
+// 1. GANCHO — se abre la puerta: el ladrón con gorro de Navidad roba el código a la G de Google y de su saco salen los dos modelos de Gemini
 // =====================================================================
-const HK = { ret: W("hook", "retira"), cla: W("hook", "claude"), mod: W("hook", "modulo"), ocu: W("hook", "oculto"), ins: W("hook", "inspeccionaba"), ord: W("hook", "ordenadores"), sin: W("hook", "sin"), avi: W("hook", "avisar"), end: len("hook", "lema") };
-const OPEN = HK.mod - 5; // se abre la puerta del logo
-const FLY = HK.ins - 8; // el pinzón echa a volar
-const LAND = FLY + 15; // y se planta encima del portátil
-const ALERT = HK.sin + 2;
-const BOX_H: V3 = [-0.74, 0, -0.15];
-const LAP_H: V3 = [0.95, 0, 0.55];
-const hookCam = (f: number): Cam => orbit(keys(f, [-6, OPEN, FLY, HK.end + 8], [-0.26, -0.06, 0.04, 0.16], SINE), keys(f, [-4, OPEN - 3, OPEN + 8, FLY, LAND + 4, HK.end + 8], [10.6, 10.9, 10.1, 10.4, 11.4, 11]), 1.75, 1112);
-/** Vuelo en arco entre dos puntos. */
-const arc = (q: number, a: V3, b: V3, up: number): V3 => [lerpN(a[0], b[0], q), lerpN(a[1], b[1], q) + up * Math.sin(PI * q), lerpN(a[2], b[2], q)];
+const HK = { hac: W("hook", "hackean"), goo: W("hook", "google"), rob: W("hook", "roban"), cod: W("hook", "codigo"), dos: W("hook", "dos"), mod: W("hook", "modelos"), gem: W("hook", "gemini"), end: len("hook", "lema") };
+const GRAB = HK.rob - 2; // salta la alarma y empieza a robar
+const POP = HK.dos - 5; // la G se va y salen los modelos del saco
+const POP2 = Math.max(POP + 7, HK.mod - 3);
+const hookCam = (f: number): Cam => orbit(keys(f, [-6, GRAB, POP, HK.end + 8], [-0.2, 0.02, 0.06, -0.12], SINE), keys(f, [-4, GRAB - 3, GRAB + 6, POP, POP + 10, HK.end + 8], [10.4, 10.9, 10.2, 10.5, 11.1, 10.6]), 1.7, 1116);
 const HookWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const open = lerp(f, OPEN, OPEN + 13, 0, 1, Easing.out(Easing.back(1.25)));
-  const fly = lerp(f, FLY, LAND, 0, 1, Easing.inOut(Easing.quad));
-  const out = lerp(f, FLY - 4, FLY + 4, 0, 1);
-  const lap = lerp(f, FLY - 6, FLY + 6, 0, 1, Easing.out(Easing.back(1.1)));
-  const logoOut = lerp(f, FLY - 8, FLY + 3, 0, 1, SWEEP);
-  const alert = lerp(f, ALERT - 1, ALERT + 2, 0, 1);
-  const hover = f >= LAND ? 0.05 * Math.sin((f - LAND) / 3.2) : 0;
-  const B = arc(fly, [BOX_H[0], 0.24, BOX_H[2] + 0.12], [LAP_H[0] - 0.06, 1.16, LAP_H[2] + 0.2], 0.5);
-  const peek = lerp(f, OPEN + 6, OPEN + 14, 0, 1);
-  const anth = lerp(f, -6, 1, 0, 1, Easing.out(Easing.back(1.3)));
-  const scan = lerp(f, LAND - 1, LAND + 4, 0, 1);
+  const alarm = lerp(f, GRAB - 1, GRAB + 2, 0, 1);
+  const creep = lerp(f, -8, GRAB - 1, 0, 1, Easing.inOut(Easing.quad));
+  const out = lerp(f, POP - 3, POP + 7, 0, 1, SWEEP);
+  const mid = lerp(f, POP - 2, POP + 8, 0, 1, Easing.inOut(Easing.cubic));
+  const tx = lerpN(lerpN(1.75, 0.92, creep), 0, mid);
+  const reach = lerp(f, GRAB - 3, GRAB + 3, 0, 1) * (1 - mid);
+  const h1 = lerp(f, POP, POP + 9, 0, 1, Easing.out(Easing.back(1.7)));
+  const h2 = lerp(f, POP2, POP2 + 9, 0, 1, Easing.out(Easing.back(1.7)));
+  const shine = kick(f, HK.gem, 8);
+  const blink = alarm * (0.55 + 0.45 * Math.sin(f / 2.2));
   return (
-    <World3D {...hookCam(f)} warm={WARM} cool={COOL} env={0.62} sunK={1.5} sun={[2.5, 6, 6]} bloom={0.7}>
+    <World3D {...hookCam(f)} warm={WARM} cool={COOL} env={0.64} sunK={1.55} sun={[2.5, 6, 6]} bloom={0.7}>
       <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
         {(m) => (
           <>
-            <group position={BOX_H} rotation={[0, 0.16 - 0.06 * open + 0.03 * Math.sin(f / 13), 0]} scale={0.84 * (1 + 0.04 * kick(f, OPEN, 5))}>
-              <AppBox3D open={open} glow={1} />
-            </group>
-            {logoOut < 1 ? (
-              <group position={[1.02 + 1.9 * logoOut, 0, 0.2]}>
-                <Pedestal3D h={0.62} r={0.42} color={UMB} body={BODY} on={1} />
-                <group position={[0, 1.16 + 0.05 * Math.sin(f / 8), 0.05]} rotation={[0, 0.3 * Math.sin(f / 13), 0]} scale={anth}>
-                  <BrandLogo3D slug="anthropic" size={0.92} depth={0.2} color="#E7D9C6" />
+            {out < 1 ? (
+              <group position={[-0.82 - 3.4 * out, 0, -0.25]}>
+                <Pedestal3D h={0.3} r={0.64} color={alarm > 0.5 ? RED : BLUE} body={BODY} on={1} />
+                <group position={[0.05 * alarm * Math.sin(f * 1.9), 1.12 + 0.03 * Math.sin(f / 8), 0]} rotation={[0, 0.34 * Math.sin(f / 15 + 0.6), 0.05 * alarm * Math.sin(f * 1.7)]} scale={1 - 0.1 * alarm * (0.5 + 0.5 * Math.sin(f / 3))}>
+                  <BrandLogo3D slug="google" size={1.28} depth={0.32} glow={0.1} />
                 </group>
               </group>
             ) : null}
-            {lap > 0 ? (
-              <group position={[LAP_H[0] + 2.2 * (1 - lap), 0, LAP_H[2]]} rotation={[0, -0.2, 0]} scale={0.62}>
-                <Laptop3D on={1} screen={alert > 0.5 ? "#7A1414" : "#12357E"} scan={f >= LAND ? ((f - LAND) / 22) % 1 : 0} scanColor={alert > 0.5 ? "#FF9C93" : "#7CC4FF"}>
-                  {[0.4, 0.12, -0.16, -0.44].map((y, i) => (
-                    <mesh key={y} position={[-0.26 + 0.05 * i, y, 0]}>
-                      <planeGeometry args={[1.3 - 0.24 * i, 0.1]} />
-                      <meshBasicMaterial color={alert > 0.5 ? "#D96A60" : "#4E86D8"} toneMapped={false} />
-                    </mesh>
-                  ))}
-                </Laptop3D>
+            <group position={[tx, 0, 0.35 - 0.5 * mid]} rotation={[0, lerpN(-0.5, 0, mid) + 0.05 * Math.sin(f / 7), 0]} scale={0.8}>
+              <Thief3D
+                walk={steps(1.75 - tx, 0.2)}
+                amp={f < GRAB ? 0.5 : 0.5 * Math.sin(PI * mid)}
+                look={f < GRAB ? 0.45 * Math.sin(f / 6) : -0.1 + 0.15 * Math.sin(f / 5)}
+                nod={0.05}
+                wide={alarm > 0.5 && mid < 0.5 ? 1.35 : 1}
+                armL={[lerpN(0.35, 1.55, reach) * (1 - mid) + 1.0 * mid, 0.3 + 0.75 * mid]}
+                armR={[lerpN(0.35, 1.45, reach) * (1 - mid) + 1.0 * mid, 0.3 + 0.75 * mid]}
+                sack={mid > 0.4 ? 0 : 0.45 + 0.4 * reach}
+                lean={0.05}
+              />
+            </group>
+            {mid > 0.4 ? (
+              <group position={[0, 0.05 * kick(f, POP + 6, 5), 0.72]} scale={[0.8 + 0.06 * kick(f, POP, 5), 0.72 * popSpring(f, 30, POP + 2), 0.8]}>
+                <Sack3D open />
               </group>
             ) : null}
-            {open > 0.05 ? (
-              <group position={[B[0], B[1] + hover, B[2]]} rotation={[0, keys(f, [OPEN + 8, OPEN + 18, FLY, LAND], [0.2, -0.15, 0.9, -0.12]), 0]} scale={lerpN(0.6, 0.5, fly)}>
-                <Finch3D open={out} flap={out * 0.62 * Math.sin(f * 1.25)} legs={1 - out} look={f < FLY ? 0.5 * Math.sin((f - OPEN) / 5) : 0} nod={f >= LAND ? 0.5 : 0} beak={f < FLY ? peek * Math.max(0, Math.sin((f - OPEN) / 2.4)) : 0} eye={1} eyeColor={alert > 0.5 ? "#FF5A48" : "#58B4FF"} fan={out} />
-              </group>
-            ) : null}
-            {!m ? <ScanCone3D from={[LAP_H[0] - 0.04, 1.66 + hover, LAP_H[2] + 0.42]} to={[LAP_H[0], 0.14, LAP_H[2] + 0.1]} r={0.78} on={scan} color={alert > 0.5 ? "#FF5A48" : "#3FA2FF"} /> : null}
-            {!m && f >= LAND
-              ? [0, 1, 2, 3, 4].map((i) => {
-                  const q = ((f - LAND) / 20 + i / 5) % 1;
-                  return (
-                    <mesh key={i} position={[LAP_H[0] + (0.42 - 0.34 * q) * Math.cos(i * 2.4), 0.2 + 1.35 * q, LAP_H[2] + 0.3 + 0.3 * Math.sin(i * 2.4)]} rotation={[0.2, f / 9 + i, 0.2]} scale={Math.sin(PI * q)}>
-                      <boxGeometry args={[0.13, 0.13, 0.02]} />
-                      <meshBasicMaterial color={alert > 0.5 ? "#FF9C93" : "#9CD0FF"} toneMapped={false} />
-                    </mesh>
-                  );
-                })
-              : null}
+            {[[h1, -1.08, 1] as const, [h2, 1.08, 6] as const].map(([q, x, n]) =>
+              q > 0 ? (
+                <group key={x} position={[x * Math.min(1, q), lerpN(0.75, 1.24 + 0.05 * Math.sin(f / 7 + x), Math.min(1, q)), 0.6]} rotation={[0, 0.16 * Math.sin(f / 11 + x), 0]} scale={Math.max(0.01, 0.54 * q * (1 + 0.12 * shine))}>
+                  <Atom3D n={n} t={f} />
+                </group>
+              ) : null,
+            )}
+            {!m && f >= GRAB ? <CodeFlight at={GRAB} from={[-0.7, 1.2, 0.2]} to={[1.1, 1.05, 0.1]} n={9} gap={2} size={0.23} color="#9AD4FF" /> : null}
+            <group position={[0, 0, -1.7]}>
+              <Lasers3D on={(f < GRAB ? 0.85 : 0.35 + 0.65 * blink) * (1 - out)} w={5.4} h={2.7} />
+            </group>
           </>
         )}
       </Reflect3D>
-      <Ripple at={OPEN + 3} x={BOX_H[0]} z={0.6} r={2} color={UMB_L} />
-      <Ripple at={LAND} x={LAP_H[0]} z={0.7} r={1.9} />
-      <Glow3D color={alert > 0.5 ? RED : BLUE} size={5.6} position={[0.3, 1.1, -1.9]} opacity={0.5} />
+      <Ripple at={GRAB} x={-0.6} z={0.5} r={2.6} color={RED_L} />
+      <Ripple at={POP + 4} z={0.7} r={2.4} />
+      <Snow3D n={26} seed="hk" box={[5, 5, 4]} color="#DCEBFF" />
+      <Glow3D color={alarm > 0.5 && mid < 0.6 ? RED : BLUE} size={6} position={[0, 1.2, -2.3]} opacity={0.42 + 0.2 * blink} />
     </World3D>
   );
 };
 const Hook: React.FC<SceneProps> = ({ dur }) => {
   const f = useCurrentFrame();
-  const a = useShake(OPEN + 2, 10, 11);
-  const b = useShake(ALERT, 11, 11);
-  const h = projectCam([BOX_H[0], 0.85, 0.6], hookCam(OPEN + 2));
-  const s = projectCam([LAP_H[0], 0.7, 0.8], hookCam(ALERT));
+  const a = useShake(GRAB, 13, 13);
+  const b = useShake(POP + 2, 9, 10);
+  const g = projectCam([-0.75, 1.12, 0.2], hookCam(GRAB));
+  const s = projectCam([0, 0.75, 0.8], hookCam(POP + 2));
+  const L = projectCam([-1.08, 0.6, 0.7], hookCam(f));
+  const R = projectCam([1.08, 0.6, 0.7], hookCam(f));
+  const red = f >= GRAB && f < POP + 2;
   return (
     <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x}px ${a.y + b.y}px` }}>
       <Open>
         <AbsoluteFill style={{ background: NIGHT }}>
-          <UhdPhoto dir={IMG} name="placa" dur={dur} zoom={[1.28, 1.12]} base={[0, 0]} par={[-24, 26]} dim={0.1} tint={f >= ALERT ? RED : BLUE} />
-          {vignette(0.74)}
-          <SpeedLines cx={540} cy={820} opacity={f < OPEN ? 0.3 : lerp(f, OPEN, OPEN + 6, 0.3, 0)} />
+          <UhdPhoto dir={IMG} name="servidores" dur={dur} zoom={[1.3, 1.14]} base={[0, 0]} par={[-22, 24]} dim={0.08} tint={red ? RED : BLUE} />
+          {vignette(0.72)}
+          <SpeedLines cx={540} cy={820} opacity={f < 14 ? 0.3 : lerp(f, 14, 24, 0.3, 0)} />
           <HookWorld />
           {capShade(0.6)}
         </AbsoluteFill>
       </Open>
-      <Shockwave at={OPEN + 1} x={h.x} y={h.y} color={UMB_L} max={820} width={26} />
-      <Sparks at={OPEN + 1} x={h.x} y={h.y} seed="op" n={46} speed={32} colors={["#fff", UMB_L, UMB, BLUE_L]} />
-      <Feathers at={OPEN + 3} x={h.x} y={h.y} seed="hk" n={9} />
-      <WhiteFlash at={OPEN + 1} peak={0.3} dur={6} />
-      <Feathers at={FLY + 3} x={h.x + 150} y={h.y - 60} seed="hk2" n={7} />
-      <Shockwave at={ALERT} x={s.x} y={s.y} color={RED_L} max={760} width={26} />
-      <Sparks at={ALERT} x={s.x} y={s.y} seed="al" n={44} speed={30} colors={["#fff", RED_L, RED]} />
+      {red ? <AbsoluteFill style={{ background: `radial-gradient(ellipse 80% 60% at 50% 45%, rgba(229,38,31,0) 40%, rgba(229,38,31,0.42) 100%)`, opacity: 0.5 + 0.5 * Math.sin(f / 2.2) }} /> : null}
+      <Shockwave at={GRAB} x={g.x} y={g.y} color={RED_L} max={840} width={26} />
+      <Sparks at={GRAB} x={g.x} y={g.y} seed="gr" n={50} speed={32} colors={["#fff", ...GO4]} />
+      <WhiteFlash at={GRAB} peak={0.3} dur={6} />
+      <Shockwave at={POP + 2} x={s.x} y={s.y} color={BLUE_L} max={820} width={26} />
+      <Sparks at={POP + 2} x={s.x} y={s.y} seed="po" n={46} speed={32} colors={["#fff", BLUE_L, GOLD_L]} />
+      <Sparks at={HK.gem} x={L.x} y={L.y - 170} seed="g1" n={24} speed={22} dur={16} colors={["#fff", BLUE_L]} />
+      <Sparks at={HK.gem} x={R.x} y={R.y - 170} seed="g2" n={24} speed={22} dur={16} colors={["#fff", BLUE_L]} />
       <HookBadge label="ÚLTIMA HORA" date="29 DIC 2026" />
-      <Note top={164} />
-      <Title text="CLAUDE TENÍA" at={-6} size={160} top={208} out={FLY - 1} tone="white" shine={6} />
-      <Title text="UN MÓDULO OCULTO" at={HK.mod - 4} size={126} top={388} out={FLY - 1} tone="gold" shine={HK.ocu + 3} />
-      <Title text="INSPECCIONABA" at={FLY + 1} size={150} top={212} tone="white" shine={HK.ins + 10} />
-      <Title text="ORDENADORES" at={HK.ord - 4} size={158} top={380} tone="blue" shine={HK.ord + 7} />
-      <div style={{ position: "absolute", inset: 0, translate: "-214px 0" }}>
-        <Tag at={HK.sin - 1} top={560} size={84} bg={`linear-gradient(180deg, #FFD7D2, #FF6A5E 50%, ${RED})`} color="#2A0503">
-          SIN AVISAR
-        </Tag>
-      </div>
-      <Pill at={8} size={38} border={UMB_L} glow={UMB} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
-        ANTHROPIC YA LO HA RETIRADO
+      <Note top={106} />
+      <Title text="HACKEAN" at={-6} size={172} top={200} out={GRAB - 1} tone="red" shine={6} />
+      <Title text="A GOOGLE" at={HK.goo - 4} size={164} top={386} out={GRAB - 1} tone="white" shine={HK.goo + 6} />
+      <Title text="ROBAN CÓDIGO" at={GRAB + 1} size={156} top={208} tone="white" shine={HK.cod + 6} />
+      <Title text="DE 2 MODELOS DE GEMINI" at={POP} size={100} top={384} tone="gold" shine={HK.gem} />
+      <NameTag x={L.x} y={L.y} at={POP + 9} size={34} bg="rgba(9,38,104,0.94)">
+        HYDROGEN
+      </NameTag>
+      <NameTag x={R.x} y={R.y} at={POP2 + 9} size={34} bg="rgba(9,38,104,0.94)">
+        CARBON
+      </NameTag>
+      <Pill at={8} size={38} border={BLUE_L} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
+        CONFIRMADO POR GOOGLE
       </Pill>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 2. LEMA — cronómetro de neón con las piezas del vídeo en órbita
+// 2. LEMA — cronómetro de neón con las piezas del robo en órbita
 // =====================================================================
-const LM = { menos: W("lema", "menos"), min: W("lema", "minuto"), dur: len("lema", "pajaro") };
+const LM = { menos: W("lema", "menos"), min: W("lema", "minuto"), dur: len("lema", "asalto") };
 const RS = PORTAL.r; // 1 unidad = radio del aro
 const LCAM_D = 1920 / (2 * RS * Math.tan((17 * PI) / 180));
 const LCAM: Cam = { cam: [0, 0, LCAM_D], look: [0, 0, 0], fov: 34 };
@@ -353,22 +345,20 @@ const LemaWorld: React.FC = () => {
   const pale = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#D5E2F5", roughness: 0.5, clearcoat: 0.2, envMapIntensity: 0.5 }), []);
   const blue = useMemo(() => new THREE.MeshPhysicalMaterial({ color: BLUE, roughness: 0.28, clearcoat: 1, emissive: "#0B3FA8", emissiveIntensity: 0.6 }), []);
   const items: React.ReactNode[] = [
-    <group key="b" scale={0.36} position={[0, -0.34, 0]} rotation={[0, Math.sin(f / 9) * 0.5, 0]}>
-      <AppBox3D />
+    <group key="t" scale={0.36} position={[0, -0.42, 0]} rotation={[0, Math.sin(f / 9) * 0.5, 0]}>
+      <Thief3D walk={f / 2.4} amp={0.5} armL={[0.5, 0.5]} armR={[0.5, 0.5]} />
     </group>,
-    <group key="f" scale={0.5} position={[0, -0.36, 0]} rotation={[0, Math.sin(f / 8) * 0.4, 0]}>
-      <Finch3D open={0.9} flap={0.6 * Math.sin(f * 1.1)} legs={0} fan={0.8} />
+    <group key="a" scale={0.38}>
+      <Atom3D n={6} t={f * 1.5} />
     </group>,
-    <group key="c" scale={0.34} position={[0, -0.38, 0]} rotation={[0, f / 14, 0]}>
-      <Cage3D />
+    <group key="k" scale={0.42} rotation={[0.1, Math.sin(f / 8) * 0.6, 0.12]}>
+      <KeyCard3D strap={false} />
     </group>,
-    <group key="l" scale={0.32} position={[0, -0.2, 0]} rotation={[0.1, Math.sin(f / 10) * 0.6, 0]}>
-      <Laptop3D scan={(f / 20) % 1}>
-        <BrandLogo3D slug="claude" size={0.8} depth={0.06} />
-      </Laptop3D>
+    <group key="g" scale={0.52} rotation={[0, Math.sin(f / 10) * 0.6, 0]}>
+      <BrandLogo3D slug="google" size={1.2} depth={0.3} />
     </group>,
-    <group key="s" scale={0.34} rotation={[0, Math.sin(f / 9 + 2) * 0.6, 0]}>
-      <Shield3D color="#1F7BFF" back="#0B3FA8" rim="#A9B8D0" />
+    <group key="s" scale={0.52} position={[0, -0.28, 0]} rotation={[0, Math.sin(f / 9 + 2) * 0.5, 0]}>
+      <Sack3D />
     </group>,
   ];
   const pulse = 1 + 0.06 * kick(f, LM.menos, 5);
@@ -412,576 +402,578 @@ const LemaScene: React.FC<SceneProps> = ({ dur }) => {
 };
 
 // =====================================================================
-// 3. UMBER FINCH — el pinzón abre las alas y después va apuntando: tus piezas, tu antivirus y si usas VPN
+// 3. EL ASALTO — de puntillas por la nieve hasta el entorno de pruebas; después, la credencial agrietada que el lector da por buena
 // =====================================================================
-const PA = { umb: W("pajaro", "umber"), fin: W("pajaro", "umber") + 10, nom: W("pajaro", "nombre"), paj: W("pajaro", "pajaro"), apu: W("pajaro", "apuntaba"), pie: W("pajaro", "piezas"), ant: W("pajaro", "antivirus"), usa: W("pajaro", "usabas"), vpn: W("pajaro", "vpn"), dur: len("pajaro", "prueba") };
-const SPREAD = PA.fin - 2; // abre las alas
-const TOUR = PA.apu - 7; // empieza la ronda
-const STOPS = [PA.pie, PA.ant, PA.vpn]; // se planta encima de cada cosa
-const PX = [-1.2, 0, 1.2];
-const paCam = (f: number): Cam => orbit(keys(f, [0, SPREAD, TOUR, PA.dur], [0.42, 0.12, -0.08, 0.14], SINE), keys(f, [0, SPREAD - 3, SPREAD + 5, TOUR - 1, TOUR + 11, PA.dur], [8, 7.6, 8.2, 8, 12.3, 11.9]), 1.8, keys(f, [TOUR - 1, TOUR + 11], [1150, 1096]));
-const PaWorld: React.FC = () => {
+const AS = { nav: W("asalto", "navidad"), alg: W("asalto", "alguien"), col: W("asalto", "colo"), ent: W("asalto", "entorno"), pru: W("asalto", "pruebas"), fal: W("asalto", "fallo"), cre: W("asalto", "credencial"), emp: W("asalto", "empleado"), dur: len("asalto", "botin") };
+const DOOR = AS.col - 3; // se abre la puerta
+const PAN = AS.fal - 7; // la cámara se va al lector
+const SWIPE = AS.cre + 6; // la credencial toca el lector
+const X2 = 6.2;
+const asCam = (f: number): Cam => {
+  const x = lerp(f, PAN, PAN + 10, 0, X2, SWEEP);
+  return orbit(keys(f, [0, DOOR, PAN, PAN + 10, AS.dur], [-0.2, -0.02, 0.06, -0.12, 0.12], SINE), keys(f, [0, DOOR - 2, DOOR + 10, PAN, PAN + 10, SWIPE, AS.dur], [13.2, 12.6, 11.9, 11.8, 9.7, 9.2, 8.9]), 1.62, 1116, x);
+};
+const AsWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const ink = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#C9DBF7", roughness: 0.5, envMapIntensity: 0.5 }), []);
-  const sp = lerp(f, SPREAD - 3, SPREAD + 5, 0, 1, Easing.out(Easing.back(1.6)));
-  const tour = lerp(f, TOUR - 1, TOUR + 9, 0, 1, SWEEP);
-  const wings = f < TOUR ? sp * (1 - 0.25 * lerp(f, SPREAD + 16, SPREAD + 26, 0, 1)) : 1;
-  const flap = f < TOUR ? 0.42 * sp * Math.sin((f - SPREAD) / 2.6) * Math.exp(-(f - SPREAD) / 26) : 0.6 * Math.sin(f * 1.25);
-  const bx = keys(f, [TOUR, STOPS[0] - 3, STOPS[0] + 5, STOPS[1] - 3, STOPS[1] + 6, STOPS[2] - 3], [0, PX[0], PX[0], PX[1], PX[1], PX[2]]);
-  const dip = STOPS.reduce((s, t) => s + kick(f, t, 5) * (f >= t ? 1 : 0), 0);
-  const by = lerpN(0.36, 1.56, tour) - 0.12 * dip + (f >= TOUR ? 0.05 * Math.sin(f / 3.4) : 0);
-  const cone = f >= STOPS[0] - 4 ? 1 : 0;
-  const next = (x: number) => Math.min(1, Math.abs(bx - x) < 0.35 ? 1 : 0);
+  const open = lerp(f, DOOR, DOOR + 10, 0, 1, Easing.inOut(Easing.cubic));
+  const walk = lerp(f, 2, DOOR + 4, 0, 1, Easing.inOut(Easing.quad));
+  const inn = lerp(f, DOOR + 6, PAN + 4, 0, 1, Easing.inOut(Easing.quad));
+  const tx = lerpN(-1.85, 0, walk);
+  const tz = lerpN(1.35, 0.95, walk) - 1.15 * inn;
+  const card = lerp(f, PAN + 4, PAN + 14, 0, 1, Easing.out(Easing.back(1.3)));
+  const go = lerp(f, SWIPE - 8, SWIPE, 0, 1, Easing.in(Easing.quad));
+  const bad = lerp(f, AS.cre - 2, AS.cre + 3, 0, 1);
+  const ok = lerp(f, SWIPE + 1, SWIPE + 4, 0, 1);
+  const post = usePost();
   return (
-    <World3D {...paCam(f)} warm={WARM} cool={COOL} env={0.62} sunK={1.5} sun={[2, 6, 6]} bloom={0.7}>
-      <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
+    <World3D {...asCam(f)} warm={WARM} cool={COOL} env={0.64} sunK={1.55} sun={[2 + (f > PAN ? X2 : 0), 6, 6]} bloom={0.7}>
+      <Reflect3D y={0} strength={0.22} size={26} color={FLOOR}>
         {(m) => (
           <>
-            <group position={[0, 0, -3 * tour]} scale={1 - 0.999 * tour}>
-              <Perch3D h={0.36} w={1.05} />
-            </group>
-            <group position={[bx, by, lerpN(0, 0.1, tour)]} rotation={[0, f < TOUR ? -0.2 + 0.14 * Math.sin(f / 15) : 0.24 * Math.sin(f / 9), 0]} scale={lerpN(0.74, 0.42, tour) * popSpring(f, 30, -5)}>
-              <Finch3D open={wings} flap={flap} legs={1 - tour} look={f < TOUR ? 0.4 * Math.sin(f / 9) : 0} nod={tour * 0.55} tilt={f < TOUR ? 0.16 * Math.sin(f / 12) : 0} beak={f < TOUR ? Math.max(0, Math.sin((f - SPREAD) / 2.2)) * (f >= SPREAD && f < SPREAD + 18 ? 1 : 0) : 0} fan={wings} />
-            </group>
-            {tour > 0
-              ? PX.map((x, i) => {
-                  const q = popSpring(f, 30, TOUR + 1 + i * 2);
-                  const hit = STOPS[i];
-                  const on = f >= hit ? 1 : 0.35;
-                  return (
-                    <group key={x} position={[x, 0, 0.1]} scale={q}>
-                      <Pedestal3D h={0.42} r={0.4} color={f >= hit ? UMB : BLUE} body={BODY} on={on} />
-                      <group position={[0, 0.82 + 0.03 * Math.sin(f / 8 + i), 0.05]} scale={1 + 0.14 * kick(f, hit, 6)}>
-                        {i === 0 ? (
-                          <group rotation={[0.92, 0.32 * Math.sin(f / 13), 0.06]} scale={0.165}>
-                            <Chip3D accent="#3FA2FF" lidColor="#24448A">
-                              <Text3D text="CPU" at={TOUR - 6} stagger={1} mode="rise" material={ink} size={1.05} depth={0.05} bevel={0.01} position={[0, 0, 0.02]} />
-                            </Chip3D>
-                          </group>
-                        ) : i === 1 ? (
-                          <group rotation={[0, 0.24 * Math.sin(f / 11), 0]} scale={0.38}>
-                            <Shield3D color="#1F7BFF" back="#0B3FA8" rim="#A9B8D0" />
-                            <group position={[0, 0.06, 0.22]} scale={0.7}>
-                              <Check3D color="#DDEBFF" />
-                            </group>
-                          </group>
-                        ) : (
-                          <group scale={0.32}>
-                            <Globe3D on={0.8} color="#5CC2FF" t={f * 2.4} />
-                            <mesh rotation={[1.25, 0.2, 0]} material={tunnel()}>
-                              <torusGeometry args={[1.32, 0.1, 16, 72]} />
-                            </mesh>
-                          </group>
-                        )}
-                      </group>
+            {f < PAN + 10 ? (
+              <>
+                <group position={[0, 0, -0.35]} scale={0.72}>
+                  <LabDoor3D open={open} glow={0.75 + 0.35 * open} />
+                  {GO4.map((c, i) => (
+                    <group key={c} position={[-1.8 + i * 1.2, 2.78, 0.42]}>
+                      <Bauble3D color={c} r={0.15} drop={0.12 + 0.1 * (i % 2)} swing={0.16 * Math.sin(f / 9 + i * 1.4)} />
                     </group>
-                  );
-                })
-              : null}
-            {!m && cone ? <ScanCone3D from={[bx, by + 0.42, 0.34]} to={[bx, 0.44, 0.16]} r={0.46} on={0.5 + 0.5 * Math.max(...PX.map(next))} /> : null}
-          </>
-        )}
-      </Reflect3D>
-      <Ripple at={SPREAD} r={2.6} color={UMB_L} />
-      {STOPS.map((t, i) => (
-        <Ripple key={i} at={t} x={PX[i]} z={0.2} r={1.3} color={UMB_L} />
-      ))}
-      <Glow3D color={f < TOUR ? UMB : BLUE} size={5.8} position={[0, 1.2, -2.2]} opacity={0.5} />
-    </World3D>
-  );
-};
-const tunnel = (() => {
-  let v: THREE.MeshPhysicalMaterial | null = null;
-  return () => (v ??= new THREE.MeshPhysicalMaterial({ color: "#D9782E", roughness: 0.3, clearcoat: 1 }));
-})();
-const Pajaro: React.FC<SceneProps> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const a = useShake(SPREAD, 9, 10);
-  const c = projectCam([0, 0.95, 0.3], paCam(SPREAD));
-  const cam = paCam(f);
-  return (
-    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x}px ${a.y}px` }}>
-      <UhdPhoto dir={IMG} name="nido" dur={dur} zoom={[1.1, 1.3]} base={[0, 0]} par={[-26, 26]} dim={0.1} blur={f >= TOUR ? 3 : 1} tint={BLUE} />
-      {vignette(0.76)}
-      <PaWorld />
-      {capShade(0.62)}
-      <Embers n={20} seed="pa" size={0.7} speed={1.1} opacity={0.6} palette={EMB} />
-      <Shockwave at={SPREAD} x={c.x} y={c.y} color={UMB_L} max={860} width={26} />
-      <Sparks at={SPREAD} x={c.x} y={c.y} seed="sp" n={36} speed={30} colors={["#fff", UMB_L, GOLD_L]} />
-      <Feathers at={SPREAD + 1} x={c.x} y={c.y} seed="pa" n={12} />
-      {STOPS.map((t, i) => {
-        const p = projectCam([PX[i], 0.85, 0.3], paCam(t));
-        return (
-          <React.Fragment key={i}>
-            <Shockwave at={t} x={p.x} y={p.y} color={UMB_L} max={360} width={16} />
-            <Sparks at={t} x={p.x} y={p.y} seed={`it${i}`} n={24} speed={22} dur={16} colors={["#fff", UMB_L, BLUE_L]} />
-          </React.Fragment>
-        );
-      })}
-      <Bar active={1} />
-      <Note />
-      <Title text="UMBER FINCH" at={PA.umb - 4} size={168} top={208} out={TOUR - 1} tone="gold" shine={SPREAD + 5} />
-      <Title text="NOMBRE DE PÁJARO" at={PA.nom - 3} size={124} top={392} out={TOUR - 1} tone="white" shine={PA.paj + 4} />
-      <Title text="APUNTABA DATOS" at={TOUR + 1} size={142} top={212} tone="white" shine={PA.apu + 8} />
-      <Title text="DE TU EQUIPO" at={TOUR + 6} size={146} top={374} tone="blue" shine={PA.pie + 6} />
-      {PX.map((x, i) => {
-        const p = projectCam([x, 0, 0.5], cam);
-        return (
-          <NameTag key={x} x={p.x} y={p.y + 24} at={STOPS[i] - 1} size={i === 1 ? 31 : 34}>
-            <span style={{ color: "#8FF0B4", marginRight: 8 }}>✓</span>
-            {["PIEZAS", "ANTIVIRUS", "VPN"][i]}
-          </NameTag>
-        );
-      })}
-      <Pill at={PA.paj - 3} size={38} border={UMB_L} glow={UMB} style={{ position: "absolute", left: 0, right: 0, top: 1204, ...(f >= TOUR - 1 ? { opacity: 0 } : {}) }}>
-        «FINCH» ES PINZÓN EN INGLÉS
-      </Pill>
-    </AbsoluteFill>
-  );
-};
-
-// =====================================================================
-// 4. LA PRUEBA — según Anthropic, contra perfiles falsos; muro de diez cuentas con una sola marcada
-// =====================================================================
-const PR = { seg: W("prueba", "segun"), emp: W("prueba", "empresa"), era: W("prueba", "era"), pru: W("prueba", "prueba"), con: W("prueba", "contra"), per: W("prueba", "perfiles"), fal: W("prueba", "falsos"), men: W("prueba", "menos"), pct: W("prueba", "10"), cue: W("prueba", "cuentas"), dur: len("prueba", "calma") };
-const CARDS = PR.con - 5; // entran las fichas
-const MASKS = PR.fal - 2; // caen las caretas
-const WALL = PR.men - 5; // muro de diez cuentas
-const PICK = PR.pct + 6; // se enciende una
-const prCam = (f: number): Cam => orbit(keys(f, [0, CARDS, WALL, PR.dur], [-0.26, 0, 0.1, -0.12], SINE), keys(f, [0, CARDS, MASKS + 3, WALL - 1, WALL + 10, PR.dur], [10.4, 11, 10.6, 10.8, 12.2, 11.7]), 1.8, 1110);
-const WX = (i: number): V3 => [((i % 5) - 2) * 0.68, i < 5 ? 1.32 : 0.48, 0.1];
-const LIT = 7;
-const PrWorld: React.FC = () => {
-  const f = useCurrentFrame();
-  const a = 1 - lerp(f, CARDS - 2, CARDS + 7, 0, 1, SWEEP);
-  const b = lerp(f, CARDS, CARDS + 9, 0, 1, SWEEP) - lerp(f, WALL - 2, WALL + 7, 0, 1, SWEEP);
-  const w = lerp(f, WALL, WALL + 8, 0, 1);
-  const pick = lerp(f, PICK - 2, PICK + 4, 0, 1);
-  const bird: V3 = f < CARDS ? [0, 1.43, 0.1] : [keys(f, [CARDS, MASKS, WALL, WALL + 8, PICK - 7, PICK + 3], [0, 1.05, 1.0, 1.12, 1.12, WX(LIT)[0]]), keys(f, [CARDS, CARDS + 8, WALL, WALL + 8, PICK - 7, PICK + 3], [1.43, 1.26, 1.3, 2.16, 2.16, 0.98]), keys(f, [WALL, PICK], [0.5, 0.75])];
-  const air = f < CARDS ? 0 : 1;
-  return (
-    <World3D {...prCam(f)} warm={WARM} cool={COOL} env={0.62} sunK={1.5} sun={[2, 6, 6]} bloom={0.68}>
-      <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
-        {(m) => (
-          <>
-            {a > 0 ? (
-              <group position={[0, 0, -2.6 * (1 - a)]} scale={0.3 + 0.7 * a}>
-                <Pedestal3D h={0.4} r={0.6} color={UMB} body={BODY} on={a} />
-                <group position={[0, 1.0, 0.05]} rotation={[0, 0.2 * Math.sin(f / 12), 0]}>
-                  <BrandLogo3D slug="anthropic" size={1.24} depth={0.26} color="#E7D9C6" />
+                  ))}
+                </group>
+                {open > 0.04
+                  ? [-1, 1].map((s) => (
+                      <group key={s} position={[s * 0.5, 1.2 + 0.04 * Math.sin(f / 7 + s), -0.78]} scale={0.3 * Math.min(1, open * 1.4)}>
+                        <Atom3D n={s < 0 ? 1 : 6} t={f} />
+                      </group>
+                    ))
+                  : null}
+                <group position={[tx, 0, tz]} rotation={[0, lerpN(0.95, 0, lerp(f, DOOR - 4, DOOR + 6, 0, 1)) + PI * lerp(f, DOOR + 3, DOOR + 10, 0, 1, Easing.inOut(Easing.quad)), 0]} scale={0.7}>
+                  <Thief3D walk={steps(walk * 1.9 + inn * 1.6, 0.21)} amp={0.62 * (walk < 1 || inn > 0 ? 1 : 0)} look={f < DOOR ? -0.5 * Math.sin(f / 5) : 0} armL={[0.75, 0.5]} armR={[0.75, 0.5]} sack={0.35} lean={0.1} />
+                </group>
+              </>
+            ) : null}
+            {f > PAN ? (
+              <group position={[X2, 0, 0]}>
+                <group position={[0.72, 0, 0]} rotation={[0, -0.3 + 0.04 * Math.sin(f / 9), 0]}>
+                  <mesh material={post} position={[0, 0.2, -0.05]}>
+                    <cylinderGeometry args={[0.1, 0.16, 0.6, 24]} />
+                  </mesh>
+                  <group position={[0, 1.06 - 0.05 * kick(f, SWIPE, 4), 0]} scale={1.06}>
+                    <Reader3D ok={ok} pulse={kick(f, SWIPE + 1, 8)} />
+                  </group>
+                </group>
+                <group position={[lerpN(lerpN(-3.4, -0.78, card), -0.06, go) - 0.5 * lerp(f, SWIPE + 3, SWIPE + 12, 0, 1, Easing.out(Easing.quad)), 0.98 + 0.03 * Math.sin(f / 7), 0.62]} rotation={[0, 0.3 - 0.22 * go + 0.12 * Math.sin(f / 10), 0.16 * (1 - card) - 0.06 * Math.sin(f / 8)]} scale={0.86}>
+                  <KeyCard3D bad={bad} strap={!m} />
                 </group>
               </group>
             ) : null}
-            {b > 0
-              ? [-1.16, 0, 1.16].map((x, i) => {
-                  const q = lerp(f, CARDS + i * 2, CARDS + 9 + i * 2, 0, 1, Easing.out(Easing.back(1.3)));
-                  const d = lerp(f, MASKS - 5 + i * 2, MASKS + 1 + i * 2, 0, 1, Easing.in(Easing.quad));
-                  return (
-                    <group key={x} position={[x * (0.4 + 0.6 * b), 0.62 - 1.4 * (1 - q), 0.1]} rotation={[0, -x * 0.12 + 0.07 * Math.sin(f / 10 + i), 0]} scale={0.72 * Math.max(0.001, b)}>
-                      <Profile3D />
-                      {d > 0 ? (
-                        <group position={[0, 0.34 + 1.6 * (1 - d), 0.34]} rotation={[-0.5 * (1 - d), 0, 0.05 * Math.sin(f / 7 + i)]} scale={0.6}>
-                          <Mask3D color="#D85A50" edge="#FFC9C2" />
-                        </group>
-                      ) : null}
-                    </group>
-                  );
-                })
-              : null}
-            {w > 0
-              ? Array.from({ length: 10 }, (_, i) => {
-                  const [x, y, z] = WX(i);
-                  const q = lerp(f, WALL + (i % 5) + (i < 5 ? 0 : 2), WALL + 8 + (i % 5) + (i < 5 ? 0 : 2), 0, 1, Easing.out(Easing.back(1.4)));
-                  const on = i === LIT ? pick : 0;
-                  return (
-                    <group key={i} position={[x, y, z + 0.34 * on]} rotation={[0, 0.1 * Math.sin(f / 11 + i), 0]} scale={0.46 * q * (1 + 0.2 * on)}>
-                      <Profile3D />
-                      {on > 0 ? (
-                        <mesh key="marco" position={[0, 0, -0.07]}>
-                          <boxGeometry args={[1.46, 1.76, 0.06]} />
-                          <meshBasicMaterial color="#F0913A" toneMapped={false} />
-                        </mesh>
-                      ) : (
-                        <mesh key="sombra" position={[0, 0, 0.3]} renderOrder={4}>
-                          <planeGeometry args={[1.32, 1.62]} />
-                          <meshBasicMaterial color="#030818" transparent opacity={0.45 * pick} depthWrite={false} />
-                        </mesh>
-                      )}
-                    </group>
-                  );
-                })
-              : null}
-            <group position={[bird[0], bird[1] + 0.04 * Math.sin(f / 3.4) * air, bird[2]]} rotation={[0, f < CARDS ? 0.35 * Math.sin(f / 11) : -0.2 * Math.sin(f / 9), 0]} scale={0.4 * popSpring(f, 30, -5)}>
-              <Finch3D open={air} flap={0.6 * air * Math.sin(f * 1.25)} legs={1 - air} nod={0.4 * air} look={f < CARDS ? 0.4 * Math.sin(f / 8) : 0} fan={air} />
-            </group>
-            {!m && f >= CARDS + 4 && f < WALL ? <ScanCone3D from={[bird[0], bird[1] + 0.4, 0.75]} to={[bird[0], 0.3, 0.3]} r={0.5} on={0.9} /> : null}
           </>
         )}
       </Reflect3D>
-      <Ripple at={MASKS + 1} r={2.8} color={RED_L} />
-      <Ripple at={PICK} x={WX(LIT)[0]} z={0.4} r={2} color={UMB_L} />
-      <Glow3D color={f >= CARDS && f < WALL ? RED : BLUE} size={5.8} position={[0, 1.2, -2.2]} opacity={0.44} />
+      <Ripple at={DOOR + 2} z={0.8} r={2.4} />
+      <Ripple at={SWIPE} x={X2 + 0.4} z={0.8} r={2.3} color={YES_L} />
+      <Snow3D n={80} seed="as" box={[6, 6, 5]} color="#DCEBFF" />
+      <Glow3D color={BLUE} size={6} position={[0, 1.2, -2.2]} opacity={0.5} />
+      <Glow3D color="#7DBBFF" size={2.4} position={[0, 1.2, -1.02]} opacity={0.75 * open * (f < PAN + 10 ? 1 : 0)} />
+      <Glow3D color={ok > 0.5 ? YES : RED} size={5.4} position={[X2, 1.2, -1.8]} opacity={0.42} />
     </World3D>
   );
 };
-const Prueba: React.FC<SceneProps> = ({ dur }) => {
+const usePost = () => useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#5E719C", metalness: 0.4, roughness: 0.35, clearcoat: 0.6 }), []);
+const Asalto: React.FC<SceneProps> = ({ dur }) => {
   const f = useCurrentFrame();
-  const a = useShake(MASKS + 1, 10, 11);
-  const p = projectCam([WX(LIT)[0], WX(LIT)[1], 0.5], prCam(PICK));
+  const a = useShake(DOOR + 1, 8, 10);
+  const b = useShake(SWIPE, 11, 11);
+  const d = projectCam([0, 1, 0.3], asCam(DOOR + 2));
+  const c = projectCam([X2 - 0.6, 1.0, 0.8], asCam(AS.cre));
+  const r = projectCam([X2 + 0.5, 1.05, 0.5], asCam(SWIPE));
+  const pan = lerp(f, PAN, PAN + 10, 0, 1, SWEEP);
   return (
-    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x}px ${a.y}px` }}>
-      <UhdPhoto dir={IMG} name="archivo" dur={dur} zoom={[1.1, 1.3]} base={[0, 0]} par={[24, -24]} dim={0.12} blur={1.5} tint={f >= MASKS && f < WALL ? RED : BLUE} />
+    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x}px ${a.y + b.y}px` }}>
+      <AbsoluteFill style={{ translate: `${(-46 * pan).toFixed(1)}px 0`, scale: "1.1" }}>
+        <UhdPhoto dir={IMG} name="puerta" dur={dur} zoom={[1.08, 1.26]} base={[0, 0]} par={[-20, 20]} dim={0.1 + 0.08 * pan} blur={1 + 2.4 * pan} tint={f >= SWIPE ? YES : f >= AS.cre - 2 ? RED : BLUE} />
+      </AbsoluteFill>
       {vignette(0.76)}
-      <PrWorld />
+      <AsWorld />
       {capShade(0.62)}
-      {[-1.16, 0, 1.16].map((x, i) => {
-        const q = projectCam([x, 0.88, 0.4], prCam(MASKS + 1 + i * 2));
-        return (
-          <React.Fragment key={x}>
-            <Shockwave at={MASKS + 1 + i * 2} x={q.x} y={q.y} color={RED_L} max={360} width={16} />
-            <Sparks at={MASKS + 1 + i * 2} x={q.x} y={q.y} seed={`ms${i}`} n={20} speed={22} dur={15} colors={["#fff", RED_L, RED]} />
-          </React.Fragment>
-        );
-      })}
-      <Shockwave at={PICK} x={p.x} y={p.y} color={UMB_L} max={520} width={20} />
-      <Sparks at={PICK} x={p.x} y={p.y} seed="pk" n={34} speed={26} colors={["#fff", UMB_L, GOLD_L]} />
+      <Embers n={26} seed="as" size={0.8} speed={0.8} opacity={0.75} palette={EMB} />
+      <Shockwave at={DOOR + 1} x={d.x} y={d.y} color={BLUE_L} max={720} width={24} />
+      <Sparks at={DOOR + 1} x={d.x} y={d.y} seed="do" n={34} speed={26} colors={["#fff", BLUE_L]} />
+      <Shockwave at={AS.cre} x={c.x} y={c.y} color={RED_L} max={520} width={22} />
+      <Sparks at={AS.cre} x={c.x} y={c.y} seed="cr" n={34} speed={26} colors={["#fff", RED_L, RED]} />
+      <Shockwave at={SWIPE + 1} x={r.x} y={r.y} color={YES_L} max={760} width={24} />
+      <Sparks at={SWIPE + 1} x={r.x} y={r.y} seed="sw" n={40} speed={28} colors={["#fff", YES_L, YES]} />
+      <WhiteFlash at={SWIPE + 1} peak={0.2} dur={6} />
       <Bar active={2} />
       <Note />
-      <Title text="ERA UNA PRUEBA" at={PR.emp - 4} size={142} top={212} out={CARDS + 1} tone="white" shine={PR.era + 2} />
-      <Pill at={PR.seg + 1} size={42} border={UMB_L} glow={UMB} style={{ position: "absolute", left: 0, right: 0, top: 1204, ...(f >= WALL ? { opacity: 0 } : {}) }}>
-        ESO DICE ANTHROPIC
-      </Pill>
-      <Title text="CONTRA PERFILES" at={CARDS + 3} size={132} top={212} out={WALL - 1} tone="white" shine={PR.per + 4} />
-      <Title text="FALSOS" at={PR.fal - 4} size={176} top={362} out={WALL - 1} tone="red" shine={MASKS + 6} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 176, height: 478, opacity: lerp(f, WALL, WALL + 6, 0, 1), background: "linear-gradient(90deg, rgba(3,8,24,0.86) 0%, rgba(3,8,24,0.7) 52%, rgba(3,8,24,0) 88%)", maskImage: "linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent)" }} />
-      <GtaFx name="ia29-contador" from={WALL + 1} durationInFrames={90} style={{ translate: "20px -372px", scale: "0.87", transformOrigin: "80px 590px" }} />
-      <Pill at={PICK} size={36} border={UMB_L} glow={UMB} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
-        PLANES FREE, PRO, MAX Y ULTRA
+      <Title text="EN NAVIDAD" at={AS.nav - 6} size={164} top={212} out={DOOR - 2} tone="gold" shine={AS.nav + 5} />
+      {f < PAN + 1 ? (
+        <Tag at={AS.nav + 5} top={404} size={62}>
+          {f < DOOR - 2 ? "24 Y 25 DE DICIEMBRE" : "DONDE PRUEBAN GEMINI"}
+        </Tag>
+      ) : null}
+      <Title text="SE COLÓ" at={DOOR} size={176} top={206} out={PAN + 1} tone="white" shine={AS.col + 6} />
+      <Title text="POR UN FALLO" at={PAN + 3} size={146} top={212} tone="white" shine={AS.fal + 6} />
+      <Title text="CON UNA CREDENCIAL" at={AS.cre - 4} size={118} top={376} tone="red" shine={AS.cre + 6} />
+      <Pill at={AS.emp - 2} size={38} border={RED_L} glow={RED} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
+        LA CREDENCIAL ERA DE UN EMPLEADO
       </Pill>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 5. LO QUE ASEGURA — el haz se estrella en un cristal: chats y documentos, sin leer; después, los datos se borran
+// 4. EL BOTÍN — se levantan las campanas y una copia de luz de cada modelo vuela al saco (los originales siguen ahí)
 // =====================================================================
-const CL = { ase: W("calma", "asegura"), ley: W("calma", "leyo"), cha: W("calma", "chats"), doc: W("calma", "documentos"), bor: W("calma", "borrando"), dat: W("calma", "datos"), dur: len("calma", "util") };
-const STOPB = CL.ley + 1; // el haz choca con el cristal
-const ERASE = CL.bor - 5; // cambia la escena
-const clCam = (f: number): Cam => orbit(keys(f, [0, ERASE, CL.dur], [-0.2, 0.06, -0.14], SINE), keys(f, [0, STOPB - 3, STOPB + 4, ERASE, ERASE + 9, CL.dur], [11.8, 11.4, 11, 11.2, 10.4, 10]), 1.8, 1112);
-const ClWorld: React.FC = () => {
+const BO = { cop: W("botin", "copio"), cod: W("botin", "codigo"), gem: W("botin", "gemini"), hyd: W("botin", "hydrogen"), car: W("botin", "carbon"), dur: len("botin", "datos") };
+const LIFT = BO.cop - 1;
+const FLYS = [BO.hyd - 6, BO.car - 6];
+const LANDS = [FLYS[0] + 14, FLYS[1] + 14];
+const FX1 = BO.gem - 4; // efecto GTA: nivel de búsqueda
+const boCam = (f: number): Cam => orbit(keys(f, [0, LIFT, FLYS[0], BO.dur], [0.18, 0.04, -0.05, 0.08], SINE), keys(f, [0, LIFT + 8, FLYS[0], BO.dur], [12.2, 11.4, 11.5, 10.9]), 1.8, 1112);
+const CX = 1.14;
+const BoWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const sw = lerp(f, ERASE - 2, ERASE + 8, 0, 1, SWEEP);
-  const plate = lerp(f, STOPB - 7, STOPB, 0, 1);
-  const hit = f >= STOPB ? ((f - STOPB) / 18) % 2.2 : 0;
-  const era = lerp(f, ERASE + 5, CL.dur + 4, 0, 1, Easing.inOut(Easing.quad));
+  const lift = lerp(f, LIFT, LIFT + 12, 0, 1, Easing.out(Easing.cubic));
+  const hit = LANDS.reduce((s, t) => s + kick(f, t, 5), 0);
   return (
-    <World3D {...clCam(f)} warm={WARM} cool={COOL} env={0.62} sunK={1.5} sun={[2, 6, 6]} bloom={0.68}>
+    <World3D {...boCam(f)} warm={WARM} cool={COOL} env={0.64} sunK={1.55} sun={[2, 6, 6]} bloom={0.7}>
       <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
         {(m) => (
           <>
-            {sw < 1 ? (
-              <group position={[3.8 * sw, 0, 0]}>
-                <group position={[0.42, 1.16 + 0.04 * Math.sin(f / 8), 0]} rotation={[0, -0.3 + 0.08 * Math.sin(f / 11), 0]} scale={0.66 * popSpring(f, 30, Math.min(2, CL.cha - 8)) * (1 + 0.12 * kick(f, CL.cha, 6))}>
-                  <Chat3D color="#A9BEE2" dots={BLUE} />
-                </group>
-                <group position={[1.22, 0.76 + 0.03 * Math.sin(f / 9 + 1), -0.1]} rotation={[0, -0.36 + 0.06 * Math.sin(f / 10), 0.04]} scale={0.46 * popSpring(f, 30, 0) * (1 + 0.12 * kick(f, CL.doc, 6))}>
-                  <Doc3D title={["TUS", "DOCUMENTOS"]} accent="#1F7BFF" sign={0} lines={6} size={0.24} />
-                </group>
-                {!m && plate > 0 ? (
-                  <group position={[-0.24, 0.98, 0.5]} rotation={[0, -0.85, 0]} scale={0.98}>
-                    <Plate3D on={plate} hit={Math.min(1, hit)} color="#1C9A58" light="#C9FFDF" />
+            {[-1, 1].map((s, i) => {
+              const n = (i === 0 ? 1 : 6) as 1 | 6;
+              const q = lerp(f, FLYS[i], LANDS[i], 0, 1, Easing.inOut(Easing.quad));
+              const base: V3 = [s * CX, 0.88, 0];
+              const to: V3 = [0, 0.72, 1.05];
+              return (
+                <React.Fragment key={s}>
+                  <group position={[s * CX, 0, 0]} rotation={[0, -s * 0.12, 0]} scale={0.6}>
+                    <GlassCase3D lift={1.46 * lift + 0.05 * Math.sin(f / 9 + i) * lift} label={i === 0 ? "HYDROGEN" : "CARBON"} on={0.8 + kick(f, FLYS[i], 8)} color={BLUE} rise={0.74}>
+                      <group scale={0.7 + 0.08 * kick(f, FLYS[i], 7)}>
+                        <Atom3D n={n} t={f} />
+                      </group>
+                    </GlassCase3D>
                   </group>
-                ) : null}
-                <group position={[-1.12, 0, 0.1]}>
-                  <Perch3D h={0.5} w={0.7} />
-                  <group position={[0, 0.5, 0]} rotation={[0, 1.1 + 0.06 * Math.sin(f / 9), 0]} scale={0.62}>
-                    <Finch3D open={0.35 * kick(f, STOPB, 7)} flap={0.4} nod={0.1} look={0.1 * Math.sin(f / 7)} tilt={0.1 * Math.sin(f / 11)} />
-                  </group>
-                </group>
-                {!m ? <ScanCone3D from={[-0.78, 1.3, 0.3]} to={[-0.22, 1.0, 0.44]} r={0.36} on={lerp(f, STOPB - 8, STOPB - 2, 0, 1)} rings={2} /> : null}
-              </group>
-            ) : null}
-            {sw > 0 ? (
-              <group position={[-3.6 * (1 - sw), 0, 0]}>
-                <Pedestal3D h={0.16} r={0.95} color={BLUE} body={BODY} on={1} />
-                <group position={[-0.12, 0.14, 0]} rotation={[0, -0.22 + 0.06 * Math.sin(f / 12), 0]} scale={0.86}>
-                  <DataBlock3D p={era} />
-                </group>
-              </group>
-            ) : null}
+                  {!m && q > 0 && q < 1 ? (
+                    <group position={[lerpN(base[0], to[0], q), lerpN(base[1], to[1], q) + 0.75 * Math.sin(PI * q), lerpN(base[2] + 0.4, to[2], q)]} rotation={[0, q * 3.2 * s, 0]} scale={lerpN(0.5, 0.2, q * q)}>
+                      <Atom3D n={n} t={f * 2} holo />
+                    </group>
+                  ) : null}
+                </React.Fragment>
+              );
+            })}
+            <group position={[0, 0, 0.05]} scale={0.74}>
+              <Thief3D look={f < FLYS[0] ? 0.4 * Math.sin(f / 5) : f < FLYS[1] ? -0.4 : 0.4} nod={0.08 + 0.1 * hit} armL={[1.1 + 0.6 * lift, 0.7 + 0.25 * Math.sin(f / 4) * lift]} armR={[1.1 + 0.6 * lift, 0.7 - 0.25 * Math.sin(f / 4) * lift]} wide={1 + 0.3 * lift} />
+            </group>
+            <group position={[0, 0.03 * hit, 1.05]} scale={[0.66 * (1 + 0.1 * hit), 0.66 * (1 - 0.06 * hit), 0.66 * (1 + 0.1 * hit)]}>
+              <Sack3D open />
+            </group>
           </>
         )}
       </Reflect3D>
-      <Ripple at={STOPB} x={-0.2} z={0.4} r={2.4} color="#9CF0BD" />
-      <Glow3D color={f >= ERASE ? BLUE : YES} size={5.6} position={[0, 1.2, -2]} opacity={0.42} />
+      <CodeFlight at={LIFT + 8} from={[-CX, 0.95, 0.4]} to={[0, 0.7, 1.1]} n={7} gap={3} size={0.15} dur={16} up={0.6} />
+      <CodeFlight at={LIFT + 10} from={[CX, 0.95, 0.4]} to={[0, 0.7, 1.1]} n={7} gap={3} size={0.15} dur={16} up={0.6} color="#FFD98A" />
+      <Ripple at={LIFT} r={2.6} />
+      {LANDS.map((t) => (
+        <Ripple key={t} at={t} z={1.1} r={2} color={GOLD_L} />
+      ))}
+      <Glow3D color={BLUE} size={6} position={[0, 1.2, -2.2]} opacity={0.55} />
     </World3D>
   );
 };
-const Calma: React.FC<SceneProps> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const a = useShake(STOPB, 8, 10);
-  const c = projectCam([-0.24, 1, 0.6], clCam(STOPB));
+const Botin: React.FC<SceneProps> = ({ dur }) => {
+  const a = useShake(LIFT + 1, 8, 10);
+  const b = useShake(LANDS[1], 10, 10);
   return (
-    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x}px ${a.y}px` }}>
-      <UhdPhoto dir={IMG} name="archivo" dur={dur} zoom={[1.42, 1.28]} base={[0, 0]} par={[24, -24]} dim={0.16} blur={2} tint={f >= ERASE ? BLUE : "#1C9A58"} />
-      {vignette(0.76)}
-      <ClWorld />
+    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x}px ${a.y + b.y}px` }}>
+      <UhdPhoto dir={IMG} name="laboratorio" dur={dur} zoom={[1.12, 1.28]} base={[0, 0]} par={[22, -22]} dim={0.12} blur={1} tint={BLUE} />
+      {vignette(0.8)}
+      <BoWorld />
       {capShade(0.62)}
-      <Shockwave at={STOPB} x={c.x} y={c.y} color="#9CF0BD" max={760} width={24} />
-      <Sparks at={STOPB} x={c.x} y={c.y} seed="cl" n={40} speed={28} colors={["#fff", "#9CF0BD", YES]} />
-      <WhiteFlash at={STOPB} peak={0.24} dur={6} />
-      {f >= ERASE + 6 ? <Embers n={34} seed="er" size={0.9} speed={2.2} opacity={0.8} palette={EMB} /> : null}
+      <Embers n={18} seed="bo" size={0.7} speed={0.9} opacity={0.55} palette={EMB} />
+      {[0, 1].map((i) => {
+        const p = projectCam([i ? CX : -CX, 0.88, 0.2], boCam(FLYS[i]));
+        const q = projectCam([0, 0.75, 1.1], boCam(LANDS[i]));
+        return (
+          <React.Fragment key={i}>
+            <Shockwave at={FLYS[i]} x={p.x} y={p.y} color={BLUE_L} max={400} width={18} />
+            <Sparks at={FLYS[i]} x={p.x} y={p.y} seed={`fl${i}`} n={26} speed={22} dur={16} colors={["#fff", BLUE_L]} />
+            <Shockwave at={LANDS[i]} x={q.x} y={q.y} color={GOLD_L} max={560} width={22} />
+            <Sparks at={LANDS[i]} x={q.x} y={q.y} seed={`la${i}`} n={34} speed={26} colors={["#fff", GOLD_L, BLUE_L]} />
+          </React.Fragment>
+        );
+      })}
       <Bar active={3} />
       <Note />
-      <Title text="DICE QUE NO LEYÓ" at={CL.ase - 1} size={128} top={212} out={ERASE - 1} tone="white" shine={STOPB + 3} />
-      <Title text="CHATS NI DOCUMENTOS" at={CL.cha - 4} size={111} top={364} out={ERASE - 1} tone="green" shine={CL.doc + 3} />
-      <Title text="Y ESTÁ BORRANDO" at={ERASE + 1} size={132} top={212} tone="white" shine={CL.bor + 6} />
-      <Title text="LOS DATOS" at={CL.dat - 5} size={172} top={364} tone="blue" shine={CL.dat + 4} />
-      <Pill at={3} size={40} border="#9CF0BD" glow={YES} style={{ position: "absolute", left: 0, right: 0, top: 1204, ...(f >= ERASE ? { opacity: 0 } : {}) }}>
-        LO AFIRMA ANTHROPIC
-      </Pill>
-      <Pill at={ERASE + 3} size={38} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
-        SALVO LO QUE EXIJA LA LEY
+      <Title text="COPIÓ CÓDIGO" at={BO.cop - 4} size={160} top={216} out={FX1 - 1} tone="white" shine={BO.cod + 5} />
+      <GtaFx name="ia30-busca" from={FX1} style={{ translate: "0 -58px" }} />
+      <Pill at={BO.gem} size={38} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
+        2 MODELOS DE GEMINI 4
       </Pill>
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 6. LO ÚTIL — se actualiza la app en el ordenador y el pinzón sale volando de la pantalla
+// 5. TUS DATOS Y LOS PESOS — la lupa no encuentra nada raro en tus datos; en la otra campana, el cerebro aparece y desaparece
 // =====================================================================
-const UT = { uti: W("util", "util"), act: W("util", "actualiza"), cla: W("util", "claude"), ord: W("util", "ordenador"), ver: W("util", "version"), nue: W("util", "nueva"), ya: W("util", "ya"), lle: W("util", "lleva"), dur: len("util", "opinion") };
-const PUSH = UT.cla + 5; // se pulsa el botón
-const DONE_AT = UT.ver + 1; // termina la actualización
-const GO = UT.nue - 2; // el pinzón se va
-const FX2 = UT.nue - 12; // el sello cae 17 fotogramas después
-const utCam = (f: number): Cam => orbit(keys(f, [0, DONE_AT, UT.dur], [-0.22, 0.02, 0.18], SINE), keys(f, [0, PUSH - 4, PUSH + 4, GO, UT.dur], [11.4, 10.4, 10, 10.6, 11.2]), 1.9, 1112);
-const UtWorld: React.FC = () => {
+const DA = { goo: W("datos", "google"), sen: W("datos", "senales"), toc: W("datos", "tocara"), dat: W("datos", "datos"), per: W("datos", "pero"), acl: W("datos", "aclara"), rob: W("datos", "robo"), pes: W("datos", "pesos"), cer: W("datos", "cerebro"), dur: len("datos", "util") };
+const SAFE = DA.dat - 2; // escudo con el visto
+const PAN2 = DA.per - 2;
+const ASK = DA.rob - 2; // el cerebro empieza a fallar
+const daCam = (f: number): Cam => {
+  const x = lerp(f, PAN2, PAN2 + 11, 0, X2, SWEEP);
+  return orbit(keys(f, [0, SAFE, PAN2, PAN2 + 11, DA.dur], [0.2, 0.02, -0.04, 0.14, -0.14], SINE), keys(f, [0, SAFE - 3, SAFE + 5, PAN2, PAN2 + 11, DA.cer, DA.dur], [10.8, 10.2, 9.7, 9.9, 10.4, 9.7, 9.4]), 1.7, 1112, x);
+};
+const DaWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const press = f >= PUSH ? 1 - lerp(f, PUSH + 3, PUSH + 7, 0, 1) : 0;
-  const prog = lerp(f, PUSH + 3, DONE_AT - 1, 0, 1);
-  const done = f >= DONE_AT;
-  const go = lerp(f, GO, GO + 38, 0, 1);
-  const pop = lerp(f, GO - 1, GO + 6, 0, 1);
-  const B: V3 = [keys(f, [GO, GO + 8, GO + 25, GO + 38], [0.2, 0.92, 1.06, 2.9]), keys(f, [GO, GO + 8, GO + 25, GO + 38], [0.8, 0.98, 0.96, 1.5]) + 0.05 * Math.sin(f / 3), keys(f, [GO, GO + 8, GO + 38], [-0.3, 0.6, 1])];
-  const size = keys(f, [GO, GO + 8, GO + 38], [0.12, 0.5, 0.58]);
-  const drop = lerp(f, -5, 2, 0, 1, Easing.out(Easing.back(1.2)));
+  const gold = useMemo(() => new THREE.MeshPhysicalMaterial({ color: GOLD, roughness: 0.28, clearcoat: 1, emissive: "#8A4E00", emissiveIntensity: 0.6 }), []);
+  const look = lerp(f, 2, SAFE - 4, 0, 1);
+  const safe = popSpring(f, 30, SAFE - 3);
+  const t = f - ASK;
+  const there = t < 0 ? 1 : random(`pz${Math.floor(t / 4)}`) > 0.46 || Math.floor(t / 4) % 3 === 0 ? 1 : 0;
+  const ask = popSpring(f, 30, ASK + 1);
   return (
-    <World3D {...utCam(f)} warm={WARM} cool={COOL} env={0.68} sunK={1.65} sun={[-2.5, 6, 6]} bloom={0.62}>
-      <Reflect3D y={0} strength={0.22} size={12} color={FLOOR}>
+    <World3D {...daCam(f)} warm={WARM} cool={COOL} env={0.64} sunK={1.5} sun={[2 + (f > PAN2 ? X2 : 0), 6, 6]} bloom={0.68}>
+      <Reflect3D y={0} strength={0.24} size={26} color={FLOOR}>
         {(m) => (
           <>
-            <group position={[0, 1.6 * (1 - drop), 0.1]} rotation={[0, 0.05 * Math.sin(f / 13), 0]} scale={0.98 * (1 + 0.03 * kick(f, DONE_AT, 6))}>
-              <Laptop3D on={1} screen={done ? "#0F5A36" : "#12357E"} scan={done ? 0 : prog > 0 ? (prog * 2.2) % 1 : 0}>
-                <group position={[0, 0.3, 0.04]} rotation={[0, 0.3 * Math.sin(f / 12), 0]}>
-                  <BrandLogo3D slug="claude" size={0.62} depth={0.12} />
+            {f < PAN2 + 11 ? (
+              <>
+                <group position={[-0.5, 0, -0.1]}>
+                  <Pedestal3D h={0.34} r={0.7} color={f >= SAFE ? YES : BLUE} body={BODY} on={1} />
+                  <group position={[0, 1.16 + 0.03 * Math.sin(f / 8), 0.02]} rotation={[0, 0.24 * Math.sin(f / 12), 0]} scale={0.8 * popSpring(f, 30, -4)}>
+                    <Profile3D />
+                  </group>
                 </group>
-                <group position={[0, -0.34, 0.1]} scale={0.62 * popSpring(f, 30, 2)}>
-                  <Button3D text={done ? "AL DÍA" : "ACTUALIZAR"} color={done ? "#12924A" : "#D9662E"} press={press} p={done ? 0 : prog} />
+                <group position={[0.92, 0.82 + 0.04 * Math.sin(f / 7), 0.5]} rotation={[0, -0.24 + 0.1 * Math.sin(f / 9), 0]} scale={0.56 * safe}>
+                  <Shield3D color="#1F9A55" back="#0E5C31" rim="#A9B8D0" />
+                  <group position={[0, 0.06, 0.22]} scale={0.72}>
+                    <Check3D color="#D9F7E6" />
+                  </group>
                 </group>
-              </Laptop3D>
-            </group>
-            {done ? (
-              <group position={[-1.02, 1.42, 0.35]} rotation={[0, 0.2, 0]} scale={0.4 * popSpring(f, 30, DONE_AT)}>
-                <mesh rotation={[PI / 2, 0, 0]}>
-                  <cylinderGeometry args={[0.72, 0.72, 0.16, 48]} />
-                  <meshPhysicalMaterial color="#189A50" roughness={0.35} clearcoat={0.8} />
-                </mesh>
-                <group position={[0, 0.02, 0.14]} scale={0.8}>
-                  <Check3D color="#E8FFF1" />
-                </group>
-              </group>
+                {!m && f < SAFE + 8 ? (
+                  <group position={[-0.5 + 0.55 * Math.sin(look * 7), 1.42 + 0.42 * Math.cos(look * 5.2), 0.95]} rotation={[0, 0, -0.5]} scale={0.9 * (1 - lerp(f, SAFE - 2, SAFE + 7, 0, 1)) * popSpring(f, 30, 0)}>
+                    <Magnifier3D />
+                  </group>
+                ) : null}
+              </>
             ) : null}
-            {!m && pop > 0 && go < 1 ? (
-              <group position={B} rotation={[0, keys(f, [GO, GO + 10, GO + 22, GO + 30], [0.2, -0.3, -0.1, 1.1]), -0.06]} scale={size}>
-                <Finch3D open={1} flap={0.7 * Math.sin(f * 1.3)} legs={0} fan={1} beak={Math.max(0, Math.sin(f / 2.2))} />
+            {f > PAN2 ? (
+              <group position={[X2, 0, 0]}>
+                <group position={[-0.34, 0, 0]} scale={0.78}>
+                  <GlassCase3D label="PESOS" color={f >= ASK ? GOLD : BLUE} on={0.8 + 0.4 * kick(f, ASK, 9)} rise={0.86}>
+                    <group visible={there === 1} rotation={[0, -0.5 + f / 26, 0]} scale={0.66}>
+                      <Brain3D glow={0.6 + kick(f, DA.cer, 9)} />
+                    </group>
+                    <group visible={there === 0} rotation={[0, f / 26, 0]} scale={0.6}>
+                      <mesh>
+                        <icosahedronGeometry args={[0.92, 2]} />
+                        <meshBasicMaterial color="#5FB4FF" wireframe transparent opacity={0.4} toneMapped={false} />
+                      </mesh>
+                    </group>
+                  </GlassCase3D>
+                </group>
+                <group position={[1.0, 1.06 + 0.05 * Math.sin(f / 6), 0.5]} rotation={[0, -0.25 + 0.3 * Math.sin(f / 9), 0.08 * Math.sin(f / 7)]} scale={ask * (1 + 0.14 * kick(f, DA.pes, 6))}>
+                  <Text3D text="?" material={gold} mode="none" size={1.14} depth={0.3} bevel={0.045} />
+                </group>
               </group>
             ) : null}
           </>
         )}
       </Reflect3D>
-      <Ripple at={DONE_AT} r={2.8} color="#9CF0BD" />
-      <Glow3D color={done ? YES : BLUE} size={5.2} position={[0, 1.2, -2]} opacity={0.36} />
+      <Ripple at={SAFE} x={0.3} z={0.5} r={2.5} color={YES_L} />
+      <Ripple at={ASK} x={X2} z={0.5} r={2.5} color={GOLD_L} />
+      <Ripple at={DA.cer} x={X2 - 0.3} z={0.4} r={2.2} />
+      <Glow3D color={f >= SAFE ? YES : BLUE} size={5.6} position={[0, 1.2, -2]} opacity={0.42} />
+      <Glow3D color={f >= ASK ? "#B87A12" : BLUE} size={5.6} position={[X2, 1.2, -2]} opacity={0.42} />
+    </World3D>
+  );
+};
+const Datos: React.FC<SceneProps> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const a = useShake(SAFE, 8, 10);
+  const b = useShake(ASK, 10, 11);
+  const s = projectCam([0.92, 0.84, 0.6], daCam(SAFE));
+  const q = projectCam([X2 + 1.1, 1.2, 0.6], daCam(ASK));
+  const c = projectCam([X2 - 0.34, 1.3, 0.2], daCam(DA.cer));
+  const pan = lerp(f, PAN2, PAN2 + 11, 0, 1, SWEEP);
+  const go = f >= PAN2 + 1;
+  return (
+    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x}px ${a.y + b.y}px` }}>
+      <AbsoluteFill style={{ translate: `${(-46 * pan).toFixed(1)}px 0`, scale: "1.1" }}>
+        <UhdPhoto dir={IMG} name="servidores" dur={dur} zoom={[1.34, 1.18]} base={[0, 0]} par={[-22, 22]} dim={0.16} blur={2.2} tint={f >= ASK ? "#B87A12" : f >= SAFE && !go ? "#1C9A58" : BLUE} />
+      </AbsoluteFill>
+      {vignette(0.78)}
+      <DaWorld />
+      {capShade(0.62)}
+      <Embers n={18} seed="da" size={0.7} speed={0.9} opacity={0.55} palette={EMB} />
+      <Shockwave at={SAFE} x={s.x} y={s.y} color={YES_L} max={760} width={24} />
+      <Sparks at={SAFE} x={s.x} y={s.y} seed="sa" n={40} speed={28} colors={["#fff", YES_L, YES]} />
+      <Shockwave at={ASK} x={q.x} y={q.y} color={GOLD_L} max={760} width={26} />
+      <Sparks at={ASK} x={q.x} y={q.y} seed="as2" n={44} speed={30} colors={["#fff", GOLD_L, GOLD]} />
+      <Sparks at={DA.cer} x={c.x} y={c.y} seed="ce" n={34} speed={24} colors={["#fff", BLUE_L]} />
+      <Bar active={4} />
+      <Note />
+      <Title text="TUS DATOS" at={DA.goo - 2} size={164} top={210} out={PAN2} tone="white" shine={DA.dat + 2} />
+      <Title text="SIN SEÑALES DE ACCESO" at={DA.sen - 4} size={104} top={394} out={PAN2} tone="green" shine={SAFE + 3} />
+      <Title text="PERO NO ACLARA" at={PAN2 + 3} size={142} top={212} out={ASK - 3} tone="white" shine={DA.acl + 2} />
+      <Title text="¿ROBÓ LOS PESOS?" at={ASK - 2} size={130} top={214} tone="gold" shine={DA.pes + 5} />
+      <Title text="EL CEREBRO DE LA IA" at={DA.cer - 4} size={114} top={370} tone="blue" shine={DA.cer + 8} />
+      <Pill at={6} size={38} style={{ position: "absolute", left: 0, right: 0, top: 1204, ...(go ? { opacity: 0 } : {}) }}>
+        SEGÚN GOOGLE
+      </Pill>
+      <Pill at={ASK + 5} size={38} border={GOLD_L} glow={GOLD} style={{ position: "absolute", left: 0, right: 0, top: 1204 }}>
+        GOOGLE NO LO ACLARA
+      </Pill>
+    </AbsoluteFill>
+  );
+};
+
+// =====================================================================
+// 6. LO ÚTIL — la Revisión de Seguridad de la cuenta de Google, paso a paso
+// =====================================================================
+const UT = { uti: W("util", "util"), pas: W("util", "pasa"), rev: W("util", "revision"), seg: W("util", "seguridad"), cue: W("util", "cuenta"), goo: W("util", "google"), dos: W("util", "dos"), min: W("util", "minutos"), dur: len("util", "opinion") };
+const ROWS = [
+  { text: "DISPOSITIVOS", at: UT.seg + 2 },
+  { text: "APPS CON ACCESO", at: UT.cue + 4 },
+  { text: "ACTIVIDAD", at: UT.goo + 6 },
+];
+const FX2 = UT.cue - 6; // efecto GTA: objetivo de misión
+const FIN = UT.min + 2;
+const utCam = (f: number): Cam => orbit(keys(f, [0, UT.seg, FIN, UT.dur], [0.24, 0.02, -0.1, 0.06], SINE), keys(f, [0, UT.rev, UT.cue, FIN - 2, FIN + 5, UT.dur], [11.6, 10.6, 10.9, 10.7, 10.1, 9.9]), 1.65, 1118);
+const UtWorld: React.FC = () => {
+  const f = useCurrentFrame();
+  const inn = popSpring(f, 30, -3);
+  const done = popSpring(f, 30, FIN - 2);
+  return (
+    <World3D {...utCam(f)} warm={WARM} cool={COOL} env={0.66} sunK={1.55} sun={[2, 6, 6]} bloom={0.66}>
+      <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
+        {() => (
+          <>
+            <group position={[-0.02 - 0.4 * Math.min(1, done), 0.92 + 0.025 * Math.sin(f / 9), 0]} rotation={[-0.05, 0.14 * Math.sin(f / 13) - 0.05, 0]} scale={0.68 * inn}>
+              <Checkup3D rows={ROWS} title="REVISIÓN" color={GOO.blue} />
+            </group>
+            {done > 0.01 ? (
+              <group position={[0.96, 0.74 + 0.04 * Math.sin(f / 7), 0.6]} rotation={[0, -0.26 + 0.12 * Math.sin(f / 9), 0]} scale={0.56 * done}>
+                <Shield3D color="#1F9A55" back="#0E5C31" rim="#A9B8D0" />
+                <group position={[0, 0.06, 0.22]} scale={0.72}>
+                  <Check3D color="#D9F7E6" />
+                </group>
+              </group>
+            ) : null}
+            {GO4.map((c, i) => (
+              <group key={c} position={[[-1.72, 1.62, -1.3, 1.34][i], [2.9, 2.75, 3.2, 3.15][i], [-0.3, -0.4, 0.1, 0][i]]}>
+                <Bauble3D color={c} r={0.15} drop={0.5 + 0.2 * (i % 2)} swing={0.12 * Math.sin(f / 10 + i * 1.6)} />
+              </group>
+            ))}
+          </>
+        )}
+      </Reflect3D>
+      <Ripple at={UT.seg} r={2.5} />
+      <Ripple at={FIN} x={0.6} z={0.6} r={2.7} color={YES_L} />
+      <Snow3D n={24} seed="ut" box={[5, 5, 4]} color="#EAF3FF" />
+      <Glow3D color={f >= FIN ? YES : BLUE} size={5.8} position={[0, 1.3, -1.9]} opacity={0.4} />
     </World3D>
   );
 };
 const Util: React.FC<SceneProps> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const a = useShake(DONE_AT, 7, 10);
-  const p = projectCam([0, 0.52, -0.3], utCam(PUSH));
-  const d = projectCam([0, 0.9, -0.2], utCam(DONE_AT));
-  const g = projectCam([0.92, 1.3, 0.6], utCam(GO + 8));
-  const tap = lerp(f, PUSH - 10, PUSH - 2, 1, 0, EASE_MOVE);
+  const a = useShake(FIN, 9, 10);
+  const d = projectCam([0.96, 0.76, 0.7], utCam(FIN));
   return (
     <AbsoluteFill style={{ background: NIGHT, translate: `${a.x}px ${a.y}px` }}>
-      <AbsoluteFill style={{ filter: "brightness(1.6) saturate(1.22)" }}>
-        <UhdPhoto dir={IMG} name="ventana" dur={dur} zoom={[1.1, 1.24]} base={[0, 0]} par={[-24, 24]} dim={0} blur={0.6} tint={f >= DONE_AT ? "#1C7A48" : "#3A2A12"} />
+      <AbsoluteFill style={{ filter: "brightness(1.24) saturate(1.12)" }}>
+        <UhdPhoto dir={IMG} name="salon" dur={dur} zoom={[1.08, 1.22]} base={[0, 0]} par={[-24, 24]} dim={0.04} blur={1} tint={BLUE} />
       </AbsoluteFill>
-      {vignette(0.46)}
+      {vignette(0.56)}
       <UtWorld />
       {capShade(0.62)}
-      <Shockwave at={PUSH} x={p.x} y={p.y} color={UMB_L} max={360} width={18} />
-      <Sparks at={PUSH} x={p.x} y={p.y} seed="pu" n={20} speed={20} dur={15} colors={["#fff", UMB_L]} />
-      <Shockwave at={DONE_AT} x={d.x} y={d.y} color="#9CF0BD" max={860} width={26} />
-      <Sparks at={DONE_AT} x={d.x} y={d.y} seed="dn" n={44} speed={30} colors={["#fff", "#9CF0BD", YES]} />
-      <WhiteFlash at={DONE_AT} peak={0.22} dur={6} />
-      <Feathers at={GO + 6} x={g.x} y={g.y} seed="ut" n={8} />
-      <Bar active={4} />
+      {ROWS.map((r, i) => {
+        const p = projectCam([-0.57, 1.06 - i * 0.354, 0.2], utCam(r.at));
+        return (
+          <React.Fragment key={r.text}>
+            <Shockwave at={r.at} x={p.x} y={p.y} color={YES_L} max={230} width={13} />
+            <Sparks at={r.at} x={p.x} y={p.y} seed={`rw${i}`} n={18} speed={17} dur={14} colors={["#fff", YES_L]} />
+          </React.Fragment>
+        );
+      })}
+      <Shockwave at={FIN} x={d.x} y={d.y} color={YES_L} max={820} width={26} />
+      <Sparks at={FIN} x={d.x} y={d.y} seed="fi" n={46} speed={30} colors={["#fff", YES_L, YES]} />
+      <WhiteFlash at={FIN} peak={0.2} dur={6} />
+      <Bar active={5} />
       <Note />
-      <Pill at={2} size={46} bg={BLUE} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 206, rotate: "-2deg" }}>
+      <Pill at={2} size={46} bg={BLUE} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 198, rotate: "-2deg" }}>
         📌 LO ÚTIL
       </Pill>
-      <Title text="ACTUALIZA CLAUDE" at={UT.act - 4} size={126} top={288} out={DONE_AT + 1} tone="white" shine={UT.act + 8} />
-      <Title text="EN TU ORDENADOR" at={UT.ord - 5} size={128} top={430} out={DONE_AT + 1} tone="blue" shine={UT.ord + 5} />
-      <Title text="LA VERSIÓN NUEVA" at={DONE_AT + 3} size={124} top={290} tone="white" shine={UT.nue + 4} />
-      <Title text="YA NO LO LLEVA" at={UT.ya - 3} size={142} top={428} tone="green" shine={UT.lle + 3} />
-      {f >= PUSH - 12 && f < PUSH + 12 ? <Tap x={p.x + 150 * tap} y={p.y + 190 * tap} down={f >= PUSH - 1 && f < PUSH + 4} opacity={interpolate(f, [PUSH - 12, PUSH - 8, PUSH + 6, PUSH + 12], [0, 1, 1, 0], clamp)} /> : null}
-      <Pill at={UT.act + 6} size={38} style={{ position: "absolute", left: 0, right: 0, top: 1204, ...(f >= FX2 ? { opacity: 0 } : {}) }}>
-        DESCARGA OFICIAL: CLAUDE.AI/DOWNLOAD
+      <Title text="PASA LA REVISIÓN" at={UT.pas - 4} size={122} top={276} out={FX2 - 1} tone="white" shine={UT.rev + 4} />
+      <Title text="DE SEGURIDAD" at={UT.seg - 5} size={140} top={404} out={FX2 - 1} tone="blue" shine={UT.seg + 5} />
+      <GtaFx name="ia30-objetivo" from={FX2} style={{ translate: "0 8px" }} />
+      <Pill at={UT.rev + 4} size={34} style={{ position: "absolute", left: 0, right: 0, top: 1206 }}>
+        MYACCOUNT.GOOGLE.COM/SECURITY-CHECKUP
       </Pill>
-      <GtaFx name="ia29-sello" from={FX2} durationInFrames={64} style={{ translate: "0 -46px", scale: "0.78" }} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 7. OPINIÓN — la jaula atrapa al perfil falso (bien); el pinzón escondido queda bajo el foco (no)
+// 7. OPINIÓN — el iceberg: arriba, lo que Google cuenta; debajo del agua, lo que no aclara
 // =====================================================================
-const OP = { op: W("opinion", "opinion"), caz: W("opinion", "cazar"), tra: W("opinion", "tramposos"), bie: W("opinion", "bien"), hac: W("opinion", "hacerlo"), esc: W("opinion", "escondidas"), no: W("opinion", "no"), dur: len("opinion", "cierre") };
-const TRAP = OP.tra + 3; // cae la jaula
-const DARK = OP.hac - 5; // se apaga la luz
-const SPOT = OP.esc + 3; // el foco descubre al pinzón
-const NOPE = OP.no + 1;
-const opCam = (f: number): Cam => orbit(keys(f, [0, TRAP, DARK, OP.dur], [-0.24, 0, 0.08, -0.12], SINE), keys(f, [0, TRAP - 4, TRAP + 4, DARK, SPOT, OP.dur], [12, 11.4, 10.8, 11.2, 10.4, 9.9]), 1.8, 1118);
+const OP = { op: W("opinion", "opinion"), pre: W("opinion", "preocupa"), mas: W("opinion", "mas"), goo: W("opinion", "google"), no: W("opinion", "no"), acl: W("opinion", "aclara"), dur: len("opinion", "cierre") };
+const DIVE = OP.mas - 5; // la cámara baja y se ve lo de debajo
+const DEEP = OP.no; // se ilumina la parte hundida
+const opCam = (f: number): Cam => orbit(keys(f, [0, DIVE, OP.dur], [-0.26, -0.06, 0.16], SINE), keys(f, [0, DIVE, DIVE + 14, OP.dur], [9.2, 9.6, 12.2, 11.6]), 1.15, keys(f, [0, DIVE, DIVE + 14, OP.dur], [1120, 1100, 914, 904]));
 const OpWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const fall = lerp(f, TRAP - 8, TRAP, 0, 1, Easing.in(Easing.quad));
-  const out = lerp(f, DARK - 2, DARK + 8, 0, 1, SWEEP);
-  const inn = lerp(f, DARK, DARK + 9, 0, 1, Easing.out(Easing.cubic));
-  const spot = lerp(f, SPOT - 2, SPOT + 1, 0, 1);
-  const red = lerp(f, NOPE - 1, NOPE + 2, 0, 1);
-  const jump = kick(f, SPOT, 9);
+  const deep = lerp(f, DEEP - 2, DEEP + 4, 0, 1);
+  const gold = useMemo(() => new THREE.MeshPhysicalMaterial({ color: GOLD, roughness: 0.28, clearcoat: 1, emissive: "#C67A08", emissiveIntensity: 1.25, transparent: true }), []);
+  const water = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#1C5FC4", transparent: true, opacity: 0.5, roughness: 0.12, clearcoat: 1, envMapIntensity: 1.1, depthWrite: false, side: THREE.DoubleSide }), []);
+  const bob = 0.05 * Math.sin(f / 10);
+  const ice = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#9CC0EE", roughness: 0.35, clearcoat: 0.9, flatShading: true }), []);
   return (
-    <World3D {...opCam(f)} warm={WARM} cool={COOL} env={0.62 - 0.2 * out} sunK={1.55 - 0.75 * out + 0.5 * spot} sun={[2, 6, 6]} bloom={0.66}>
-      <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
-        {(m) => (
-          <>
-            {out < 1 ? (
-              <group position={[-3.8 * out, 0, 0]}>
-                <group position={[0, 0.6 + 0.04 * Math.sin(f / 7) - 0.02 * fall, 0]} rotation={[0, 0.25 * Math.sin(f / (f > TRAP ? 4 : 11)), 0]} scale={0.52 * popSpring(f, 30, -3)}>
-                  <Profile3D />
-                  <group position={[0, 0.34, 0.34]} scale={0.6}>
-                    <Mask3D color="#D85A50" edge="#FFC9C2" />
-                  </group>
-                </group>
-                {fall > 0 ? (
-                  <group position={[0, 2.9 * (1 - fall) + bounce(f, TRAP, 0.12, 5, 2), 0]} rotation={[0, 0.2, 0.03 * kick(f, TRAP, 7) * Math.sin(f * 1.6)]} scale={0.74}>
-                    <Cage3D />
-                  </group>
-                ) : null}
-                {f >= OP.bie - 3 ? (
-                  <group position={[1.18, 1.1, 0.5]} rotation={[0, -0.2 + 0.1 * Math.sin(f / 8), 0]} scale={0.5 * popSpring(f, 30, OP.bie - 3)}>
-                    <mesh rotation={[PI / 2, 0, 0]}>
-                      <cylinderGeometry args={[0.72, 0.72, 0.16, 48]} />
-                      <meshPhysicalMaterial color="#189A50" roughness={0.35} clearcoat={0.8} />
-                    </mesh>
-                    <group position={[0, 0.02, 0.14]} scale={0.8}>
-                      <Check3D color="#E8FFF1" />
-                    </group>
-                  </group>
-                ) : null}
-              </group>
-            ) : null}
-            {inn > 0 ? (
-              <group position={[3.4 * (1 - inn), 0, 0]}>
-                <group position={[-0.42, 0, -0.2]} rotation={[0, 0.24, 0]} scale={0.8}>
-                  <AppBox3D open={0.52} glow={0.4} />
-                </group>
-                <group position={[0.5 + 0.24 * spot, 0.12 * jump, 0.62]} rotation={[0, -0.24 + 0.2 * Math.sin(f / 8) * (1 - spot), 0]} scale={0.72}>
-                  <Finch3D open={0.75 * jump} flap={0.5 * Math.sin(f * 1.1)} look={spot > 0 ? 0.16 * Math.sin(f / 3) : 0.6 * Math.sin(f / 6)} nod={0.1} beak={jump} eye={1} eyeColor={red > 0.5 ? "#FF5A48" : "#58B4FF"} fan={0.3 + 0.5 * jump} />
-                </group>
-                {!m ? <ScanCone3D from={[0.2, 3.9, 1.8]} to={[0.72, 0, 0.62]} r={0.95} on={0.75 * spot} color={red > 0.5 ? "#FF5A48" : "#FFDFA0"} rings={0} /> : null}
-              </group>
-            ) : null}
-          </>
-        )}
-      </Reflect3D>
-      <Ripple at={TRAP} r={2.8} color={GOLD_L} />
-      <Ripple at={SPOT} x={0.7} z={0.6} r={2.2} color={GOLD_L} />
-      <Ripple at={NOPE} x={0.7} z={0.6} r={2.8} color={RED_L} />
-      <Glow3D color={red > 0.5 ? RED : f >= DARK ? "#2A3F78" : YES} size={5.6} position={[0, 1.2, -2]} opacity={0.4} />
+    <World3D {...opCam(f)} warm={WARM} cool={COOL} env={0.5} sunK={1.0} sun={[4, 5, 5]} bloom={0.6}>
+      <group position={[-0.2, bob, 0]} rotation={[0, 0.35 + f / 160, 0.02 * Math.sin(f / 12)]} scale={0.76}>
+        <Iceberg3D glow={0.5 * deep} color="#6E9BD6" />
+      </group>
+      <group position={[-0.28, 1.05 + bob, 0.1]} rotation={[0, 0.3 * Math.sin(f / 13), 0]} scale={popSpring(f, 30, 0)}>
+        <BrandLogo3D slug="google" size={0.54} depth={0.16} glow={0.1} />
+      </group>
+      {/* el ladrón se aleja sobre una placa de hielo */}
+      <group position={[lerpN(0.92, 1.18, lerp(f, 0, OP.dur, 0, 1)), 0.04 + 0.04 * Math.sin(f / 8 + 1), lerpN(0.9, 0.1, lerp(f, 0, OP.dur, 0, 1))]} rotation={[0.03 * Math.sin(f / 9), -0.35, 0.04 * Math.sin(f / 7)]}>
+        <mesh material={ice} scale={[0.5, 0.12, 0.4]}>
+          <cylinderGeometry args={[1, 0.8, 1, 9]} />
+        </mesh>
+        <group position={[0, 0.06, 0]} scale={0.36}>
+          <Thief3D sack={0.9} look={0.4 * Math.sin(f / 9)} armL={[0.4, 0.4]} armR={[2.5 + 0.3 * Math.sin(f / 3), 0.35]} />
+        </group>
+      </group>
+      <mesh rotation={[-PI / 2, 0, 0]} material={water} renderOrder={-1}>
+        <circleGeometry args={[16, 72]} />
+      </mesh>
+      {[1.7, 2.3, 3.1].map((r, i) => (
+        <mesh key={r} rotation={[-PI / 2, 0, 0]} position={[-0.2, 0.012, 0]} scale={r + 0.12 * Math.sin(f / 9 + i)} renderOrder={4}>
+          <ringGeometry args={[0.985, 1, 96]} />
+          <meshBasicMaterial color="#BFE0FF" transparent opacity={0.34 - 0.08 * i} depthWrite={false} toneMapped={false} />
+        </mesh>
+      ))}
+      {deep > 0 ? (
+        <group position={[-0.16, -0.66 + bob, 1.5]} rotation={[0, 0.25 * Math.sin(f / 9), 0]} scale={popSpring(f, 30, DEEP - 2) * (1 + 0.12 * kick(f, OP.acl, 6))}>
+          <Text3D text="?" material={gold} mode="none" size={0.92} depth={0.26} bevel={0.04} />
+        </group>
+      ) : null}
+      <Glow3D color="#3E86F0" size={7} position={[-0.2, -1.2, -2.2]} opacity={0.35 + 0.35 * deep} />
     </World3D>
   );
 };
 const Opinion: React.FC<SceneProps> = ({ dur }) => {
   const f = useCurrentFrame();
-  const a = useShake(TRAP, 11, 11);
-  const b = useShake(NOPE, 11, 11);
-  const c = projectCam([0, 0.7, 0.8], opCam(TRAP));
-  const g = projectCam([0.72, 0.7, 0.9], opCam(NOPE));
-  const night = lerp(f, DARK - 2, DARK + 6, 0, 1);
+  const a = useShake(DEEP, 11, 11);
+  const line = projectCam([0, 0, 2.4], opCam(f)).y;
+  const far = projectCam([0, 0, -13], opCam(f)).y;
+  const tip = projectCam([-0.28, 1.05, 0], opCam(f));
+  const deepP = projectCam([-0.16, -0.66, 1.5], opCam(DEEP));
+  const deep = lerp(f, DEEP - 2, DEEP + 4, 0, 1);
   return (
-    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x}px ${a.y + b.y}px` }}>
-      <UhdPhoto dir={IMG} name="nido" dur={dur} zoom={[1.34, 1.2]} base={[0, 0]} par={[26, -26]} dim={0.14 + 0.3 * night} blur={2.4} tint={f >= NOPE ? RED : f >= DARK ? "#1B2C58" : "#1C9A58"} />
-      {vignette(0.76)}
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, #050B22 0%, #0B2050 34%, #1B4C9C 58%, #0A1E4E 100%)", translate: `${a.x}px ${a.y}px` }}>
+      {/* cielo con estrellas y luna */}
+      {Array.from({ length: 46 }, (_, i) => (
+        <div key={i} style={{ position: "absolute", left: random(`sx${i}`) * 1080, top: random(`sy${i}`) * 900, width: 3 + 3 * random(`ss${i}`), height: 3 + 3 * random(`ss${i}`), borderRadius: 9, background: "#DCEBFF", opacity: 0.35 + 0.5 * Math.abs(Math.sin(f / 14 + i)) }} />
+      ))}
+      <div style={{ position: "absolute", left: 104, top: 566, width: 118, height: 118, borderRadius: 999, background: "radial-gradient(circle at 38% 36%, #F4F8FF, #B7CBEF 62%, #8FA9DA)", boxShadow: "0 0 90px 30px rgba(143,196,255,0.45)" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: far, bottom: 0, background: "linear-gradient(180deg, #2E74D6 0px, #12408F 170px, #071C4C 520px, #030A22 100%)" }} />
+      {/* rayos de luz bajo el agua */}
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, opacity: 0.22, filter: "blur(9px)" }}>
+        {[0, 1, 2, 3, 4].map((i) => {
+          const x = 110 + i * 215 + 26 * Math.sin(f / 16 + i);
+          return <polygon key={i} points={`${x},${line} ${x + 80},${line} ${x + 190 - i * 60},${line + 760} ${x - 60 - i * 40},${line + 760}`} fill="url(#ray)" />;
+        })}
+        <defs>
+          <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#9CD0FF" stopOpacity="0.7" />
+            <stop offset="1" stopColor="#9CD0FF" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+      </svg>
       <OpWorld />
-      {capShade(0.62)}
-      <Embers n={18} seed="op" size={0.7} speed={0.9} opacity={0.55} palette={EMB} />
-      <Shockwave at={TRAP} x={c.x} y={c.y} color={GOLD_L} max={780} width={26} />
-      <Sparks at={TRAP} x={c.x} y={c.y} seed="tr" n={44} speed={30} colors={["#fff", GOLD_L, GOLD]} />
-      <WhiteFlash at={TRAP} peak={0.24} dur={6} />
-      <Feathers at={SPOT + 1} x={g.x} y={g.y - 40} seed="op" n={8} />
-      <Shockwave at={NOPE} x={g.x} y={g.y} color={RED_L} max={820} width={28} />
-      <Sparks at={NOPE} x={g.x} y={g.y} seed="no" n={46} speed={30} colors={["#fff", RED_L, RED]} />
-      <Bar active={5} />
-      <Note />
-      <Pill at={OP.op - 3} size={42} bg={BLUE} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 206, rotate: "-2deg" }}>
+      {/* bruma del agua por delante de la parte hundida */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: line, bottom: 0, background: `linear-gradient(180deg, rgba(18,72,170,${0.3 - 0.26 * deep}) 0%, rgba(6,24,74,${0.42 - 0.38 * deep}) 32%, rgba(3,8,24,0.92) 60%, rgba(3,8,24,0.96) 100%)` }} />
+      {vignette(0.6)}
+      {capShade(0.5)}
+      <Embers n={34} seed="op" size={0.9} speed={0.7} opacity={0.8} palette={EMB} />
+      <Shockwave at={DEEP} x={deepP.x} y={deepP.y} color={GOLD_L} max={820} width={28} />
+      <Sparks at={DEEP} x={deepP.x} y={deepP.y} seed="dp" n={46} speed={30} colors={["#fff", GOLD_L, GOLD]} />
+      <Bar active={6} />
+      <Pill at={OP.op - 3} size={42} bg={BLUE} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 198, rotate: "-2deg" }}>
         <svg width={38} height={36} viewBox="0 0 38 36">
           <path d="M 6 3 H 32 a 4 4 0 0 1 4 4 V 22 a 4 4 0 0 1 -4 4 H 18 L 9 34 V 26 H 6 a 4 4 0 0 1 -4 -4 V 7 a 4 4 0 0 1 4 -4 Z" fill="#fff" />
           <path d="M 9 11 H 29 M 9 18 H 23" stroke={BLUE} strokeWidth={3.4} strokeLinecap="round" />
         </svg>
         MI OPINIÓN
       </Pill>
-      <Title text="CAZAR TRAMPOSOS" at={OP.caz - 3} size={130} top={290} out={DARK - 1} tone="white" shine={TRAP + 3} />
-      <Title text="ESTÁ BIEN" at={OP.bie - 5} size={156} top={434} out={DARK - 1} tone="green" shine={OP.bie + 4} />
-      <Title text="A ESCONDIDAS" at={DARK + 3} size={150} top={290} tone="white" shine={SPOT + 3} />
-      <Title text="NO" at={NOPE - 4} size={196} top={450} tone="red" shine={NOPE + 5} />
+      <Title text="ME PREOCUPA MÁS" at={OP.pre - 4} size={118} top={272} tone="white" shine={OP.mas + 4} />
+      <Title text="LO QUE NO ACLARA" at={OP.goo - 3} size={122} top={398} tone="gold" shine={OP.acl + 5} />
+      <NameTag x={tip.x + 226} y={tip.y - 34} at={OP.op + 6} size={32}>
+        LO QUE CUENTA
+      </NameTag>
+      <NameTag x={deepP.x + 262} y={deepP.y + 40} at={DEEP + 6} size={32} bg="rgba(122,72,0,0.94)">
+        ¿Y LOS PESOS?
+      </NameTag>
+      {f >= dur - 1 ? <WhiteFlash at={dur - 1} peak={0.2} dur={4} /> : null}
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 8. CIERRE — la pregunta: con el SÍ, el pinzón abre las alas y te escanea; con el NO, cae la jaula
+// 8. CIERRE — la pregunta: con el SÍ, visto bueno; con el NO, el ladrón asoma por detrás de la G
 // =====================================================================
-const CI = { segu: W("cierre", "seguirias"), usa: W("cierre", "usando"), mir: W("cierre", "mira"), equ: W("cierre", "equipo"), avi: W("cierre", "avisar"), te: W("cierre", "te"), com: W("cierre", "comentarios") };
-const TAPS = [CI.equ - 2, CI.equ + 15];
-const ciCam = (f: number): Cam => orbit(keys(f, [0, 130], [-0.18, 0.16], SINE), keys(f, [0, 20, 130], [12.4, 11.6, 11]), 1.6, 958);
+const CI = { cre: W("cierre", "crees"), con: W("cierre", "contado"), tod: W("cierre", "todo"), te: W("cierre", "te"), com: W("cierre", "comentarios") };
+const TAPS = [CI.con - 1, CI.con + 14];
+const ciCam = (f: number): Cam => orbit(keys(f, [0, 120], [-0.16, 0.14], SINE), keys(f, [0, 20, 120], [12.2, 11.4, 10.8]), 1.6, 956);
 const CiWorld: React.FC = () => {
   const f = useCurrentFrame();
   const yes = lerp(f, TAPS[0] + 1, TAPS[0] + 6, 0, 1, Easing.out(Easing.back(1.5))) - lerp(f, TAPS[1] - 2, TAPS[1] + 3, 0, 1);
-  const fall = lerp(f, TAPS[1] - 4, TAPS[1] + 4, 0, 1, Easing.in(Easing.quad));
-  const shut = TAPS[1] + 4;
-  const caught = f >= shut;
+  const pop = lerp(f, TAPS[1], TAPS[1] + 8, 0, 1, Easing.out(Easing.back(1.4)));
+  const gold = useMemo(() => new THREE.MeshPhysicalMaterial({ color: GOLD, roughness: 0.28, clearcoat: 1, emissive: "#8A4E00", emissiveIntensity: 0.6 }), []);
   return (
-    <World3D {...ciCam(f)} warm={WARM} cool={COOL} env={0.62} sunK={1.5} sun={[2, 6, 6]} bloom={0.68}>
+    <World3D {...ciCam(f)} warm={WARM} cool={COOL} env={0.64} sunK={1.5} sun={[2, 6, 6]} bloom={0.68}>
       <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
-        {(m) => (
+        {() => (
           <>
-            <group position={[0, 0.02 + 0.16 * Math.max(0, yes) + bounce(f, shut, 0.08, 6, 2), 0]} rotation={[0, 0.16 * Math.sin(f / 11), 0]} scale={0.68 * popSpring(f, 30, -4)}>
-              <Finch3D open={Math.max(0, yes)} flap={0.5 * Math.sin(f * 1.1) * Math.max(0, yes)} legs={1} look={f < TAPS[0] ? 0.5 * Math.sin(f / 9) : caught ? 0.4 * Math.sin(f / 5) : 0} tilt={0.14 * Math.sin(f / 10)} beak={yes > 0.5 ? 0.6 : 0} eye={1} fan={Math.max(0.3, yes)} />
+            <group position={[-0.42 * pop, 0, 0]}>
+              <Pedestal3D h={0.2} r={0.56} color={yes > 0.4 ? YES : pop > 0.5 ? GOLD : BLUE} body={BODY} on={1} />
+              <group position={[0, 0.8 + 0.025 * Math.sin(f / 8) + 0.06 * Math.max(0, yes), 0.04]} rotation={[0, 0.3 * Math.sin(f / 13), 0.06 * kick(f, TAPS[1], 9) * Math.sin(f)]}>
+                <BrandLogo3D slug="google" size={0.92} depth={0.26} glow={0.1} />
+              </group>
+              {yes > 0.02 ? (
+                <group position={[0.74, 0.56, 0.55]} rotation={[0, -0.2, 0]} scale={0.56 * yes}>
+                  <mesh rotation={[PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[0.6, 0.6, 0.14, 48]} />
+                    <meshPhysicalMaterial color="#189A50" roughness={0.35} clearcoat={0.8} />
+                  </mesh>
+                  <group position={[0, 0.02, 0.12]} scale={0.7}>
+                    <Check3D color="#D9F7E6" />
+                  </group>
+                </group>
+              ) : null}
             </group>
-            {fall > 0 ? (
-              <group position={[0, 2.8 * (1 - fall) + bounce(f, shut, 0.08, 5, 2), 0]} rotation={[0, 0.2, 0]} scale={0.63}>
-                <Cage3D />
+            {pop > 0 ? (
+              <group position={[lerpN(0.1, 0.92, pop), 0, lerpN(-0.6, 0.3, pop)]} rotation={[0, -0.24 + 0.1 * Math.sin(f / 6), 0]} scale={0.62}>
+                <Thief3D sack={0.8} wide={1.25} look={-0.2 + 0.25 * Math.sin(f / 5)} armR={[2.6 + 0.35 * Math.sin(f / 2.6), 0.4]} armL={[0.3, 0.35]} />
               </group>
             ) : null}
-            {!m && yes > 0 ? <ScanCone3D from={[0, 0.94, 0.6]} to={[0, 0.5, 5.4]} r={1.5} on={0.5 * yes} /> : null}
+            {pop > 0
+              ? [[-1.5, 1.35, 0.2, 0.46], [1.62, 1.62, -0.3, 0.4]].map(([x, y, z, s], i) => (
+                  <group key={i} position={[x, y + 0.05 * Math.sin(f / 6 + i), z]} rotation={[0, 0.4 * Math.sin(f / 8 + i), i ? -0.14 : 0.14]} scale={popSpring(f, 30, TAPS[1] + 4 + i * 3)}>
+                    <Text3D text="?" material={gold} mode="none" size={s} depth={0.14} bevel={0.02} />
+                  </group>
+                ))
+              : null}
           </>
         )}
       </Reflect3D>
-      <Ripple at={shut} r={2.6} color={GOLD_L} />
-      <Glow3D color={yes > 0.4 ? BLUE : UMB} size={5} position={[0, 1, -1.8]} opacity={0.5} />
+      <Ripple at={TAPS[1] + 4} r={2.6} color={GOLD_L} />
+      <Snow3D n={22} seed="ci" box={[5, 5, 4]} color="#DCEBFF" />
+      <Glow3D color={yes > 0.4 ? YES : BLUE} size={5} position={[0, 1, -1.8]} opacity={0.5} />
     </World3D>
   );
 };
@@ -994,25 +986,25 @@ const Cierre: React.FC<SceneProps> = ({ dur }) => {
   const ty = tapY + 4 + interpolate(f, [TAPS[0] - 12, TAPS[0] - 3], [170, 0], clamp);
   const press = (at: number) => 1 - 0.1 * Math.sin(interpolate(f, [at, at + 7], [0, PI], clamp));
   const B = [
-    { t: "SÍ", c: BLUE, l: BLUE_L },
-    { t: "NO", c: "#D9551E", l: UMB_L },
+    { t: "SÍ", c: "#1D9C55", l: YES_L },
+    { t: "NO", c: "#D9551E", l: GOLD_L },
   ];
-  const c = projectCam([0, 0.7, 0.4], ciCam(TAPS[1] + 4));
+  const c = projectCam([0.7, 0.9, 0.4], ciCam(TAPS[1] + 4));
   return (
     <AbsoluteFill style={{ background: NIGHT }}>
-      <UhdPhoto dir={IMG} name="placa" dur={dur} zoom={[1.24, 1.1]} par={[24, -24]} dim={0.12} blur={1} tint={BLUE} />
-      {vignette(0.72)}
+      <UhdPhoto dir={IMG} name="laboratorio" dur={dur} zoom={[1.28, 1.12]} par={[24, -24]} dim={0.14} blur={1.4} tint={BLUE} />
+      {vignette(0.74)}
       <CiWorld />
       {capShade(0.62)}
-      <Embers n={18} seed="ci" size={0.7} speed={0.9} opacity={0.6} palette={EMB} />
-      <Shockwave at={TAPS[1] + 4} x={c.x} y={c.y} color={GOLD_L} max={620} width={22} />
-      <Feathers at={TAPS[1] + 5} x={c.x} y={c.y - 40} seed="ci" n={10} />
-      <Bar active={6} />
+      <Embers n={20} seed="ci" size={0.7} speed={0.9} opacity={0.6} palette={EMB} />
+      <Shockwave at={TAPS[1] + 3} x={c.x} y={c.y} color={GOLD_L} max={640} width={22} />
+      <Sparks at={TAPS[1] + 3} x={c.x} y={c.y} seed="ci2" n={36} speed={26} colors={["#fff", ...GO4]} />
+      <Bar active={7} />
       <Note />
-      <Title text="¿SEGUIRÍAS" at={1} size={164} top={212} tone="white" shine={CI.segu + 8} />
-      <Title text="USÁNDOLA?" at={CI.usa - 2} size={172} top={386} tone="gold" shine={CI.usa + 8} />
+      <Title text="¿LO HA CONTADO" at={1} size={140} top={212} tone="white" shine={CI.con + 4} />
+      <Title text="TODO?" at={CI.tod - 4} size={176} top={360} tone="gold" shine={CI.tod + 6} />
       {B.map((p, i) => (
-        <div key={p.t} style={{ position: "absolute", left: bx[i] - 200, width: 400, top: tapY - 56, height: 112, borderRadius: 28, background: `linear-gradient(180deg, ${p.l}, ${p.c} 45%)`, color: "#fff", border: "4px solid rgba(255,255,255,0.65)", fontFamily: FONT_HEAD, fontSize: 84, lineHeight: "102px", textAlign: "center", scale: String(popSpring(f, fps, 6 + i * 3) * press(TAPS[i])), textShadow: "0 3px 8px rgba(0,0,0,0.45)", boxShadow: `0 10px 0 ${C.ink}, 0 0 ${f >= TAPS[i] && f < TAPS[i] + 14 ? 70 : 26}px ${p.c}` }}>
+        <div key={p.t} style={{ position: "absolute", left: bx[i] - 200, width: 400, top: tapY - 56, height: 112, borderRadius: 28, background: `linear-gradient(180deg, ${p.l}, ${p.c} 45%)`, color: "#fff", border: "4px solid rgba(255,255,255,0.65)", fontFamily: FONT_HEAD, fontSize: 84, lineHeight: "102px", textAlign: "center", scale: String(popSpring(f, fps, 5 + i * 3) * press(TAPS[i])), textShadow: "0 3px 8px rgba(0,0,0,0.45)", boxShadow: `0 10px 0 ${C.ink}, 0 0 40px ${p.c}88` }}>
           {p.t}
         </div>
       ))}
@@ -1039,7 +1031,7 @@ const Cierre: React.FC<SceneProps> = ({ dur }) => {
         TE LEO EN COMENTARIOS
       </Tag>
       <div style={{ position: "absolute", left: 40, right: 40, top: 1246, textAlign: "center", whiteSpace: "nowrap", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 22, lineHeight: 1.3, color: "#fff", opacity: lerp(f, 6, 16, 0, 0.85), textShadow: "0 2px 6px #000" }}>
-        Fuentes: Centro de ayuda de Claude · The Next Web · Hipertextual · Cybernews
+        Fuentes: Alphabet (SEC) · CNBC · Reuters · Xataka · The Hacker News
       </div>
     </AbsoluteFill>
   );
@@ -1049,26 +1041,32 @@ const Cierre: React.FC<SceneProps> = ({ dur }) => {
 // MINIATURA (portada 1080×1920; zona clave y 240-1680)
 // =====================================================================
 const ThumbWorld: React.FC = () => (
-  <World3D {...orbit(-0.04, 9.3, 1.8, 1066, 0)} warm={WARM} cool={COOL} env={0.68} sunK={1.65} sun={[2.5, 6, 6]} bloom={0.72}>
+  <World3D {...orbit(-0.06, 9.2, 1.75, 1064, 0)} warm={WARM} cool={COOL} env={0.7} sunK={1.7} sun={[2.5, 6, 6]} bloom={0.72}>
     <Reflect3D y={0} strength={0.26} size={12} color={FLOOR}>
       {() => (
         <>
-          <group position={[0.36, 0, -0.35]} rotation={[0, -0.06, 0]} scale={1.02}>
-            <AppBox3D open={0.62} glow={1} />
+          <group position={[-0.62, 0, -0.5]}>
+            <Pedestal3D h={0.3} r={0.74} color={RED} body={BODY} on={1} />
+            <group position={[0, 1.25, 0.02]} rotation={[0, 0.3, 0]}>
+              <BrandLogo3D slug="google" size={1.6} depth={0.4} glow={0.12} />
+            </group>
           </group>
-          <group position={[0.62, 0.02, 0.85]} rotation={[0, -0.34, 0]} scale={1.02}>
-            <Finch3D look={0.1} beak={0.7} tilt={-0.08} fan={0.6} open={0.12} flap={0.2} />
+          <group position={[0.72, 0, 0.5]} rotation={[0, -0.36, 0]} scale={0.9}>
+            <Thief3D sack={0.95} look={0.16} tilt={-0.06} wide={1.2} armL={[1.25, 0.25]} armR={[0.5, 0.45]} walk={0.9} amp={0.35} />
+          </group>
+          <group position={[0, 0, -1.9]}>
+            <Lasers3D w={5.6} h={2.9} />
           </group>
         </>
       )}
     </Reflect3D>
-    <Glow3D color={BLUE} size={5.8} position={[0.2, 1.4, -1.8]} opacity={0.62} />
-    <Glow3D color={UMB} size={3.6} position={[0.5, 0.9, -1.6]} opacity={0.4} />
+    <Glow3D color={RED} size={5} position={[0.4, 1.4, -2]} opacity={0.5} />
+    <Glow3D color={BLUE} size={5} position={[-0.8, 1.2, -1.8]} opacity={0.55} />
   </World3D>
 );
 export const Thumbnail: React.FC = () => (
   <AbsoluteFill style={{ background: NIGHT }}>
-    <UhdPhoto dir={IMG} name="placa" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0} tint={BLUE} />
+    <UhdPhoto dir={IMG} name="servidores" dur={1} zoom={[1.12, 1.12]} par={[0, 0]} dim={0} tint={BLUE} />
     {vignette(0.6)}
     <ThumbWorld />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(3,8,24,0) 54%, rgba(3,8,24,0.88) 65%, rgba(3,8,24,0.95) 100%)" }} />
@@ -1076,13 +1074,13 @@ export const Thumbnail: React.FC = () => (
       <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1106, display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <MetalText text="CLAUDE TENÍA" size={180} top="#FFFFFF" mid="#EAF3FF" bot="#A9BEDF" shineAt={-100} glow="rgba(31,123,255,0.7)" />
-      <div style={{ marginTop: 4 }}>
-        <MetalText text="UN MÓDULO OCULTO" size={134} top="#FFFBEA" mid={GOLD_L} bot="#E08A1E" shineAt={-100} glow={GOLD} />
+      <MetalText text="HACKEAN" size={196} top="#FFF1EF" mid="#FF9C93" bot="#F0302B" shineAt={-100} glow={RED} />
+      <div style={{ marginTop: 2 }}>
+        <MetalText text="A GOOGLE" size={186} top="#FFFFFF" mid="#EAF3FF" bot="#A9BEDF" shineAt={-100} glow="rgba(31,123,255,0.7)" />
       </div>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1530, display: "flex", justifyContent: "center" }}>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 68, lineHeight: 1.14, color: "#04173A", background: `linear-gradient(180deg, ${BLUE_XL}, ${BLUE_L} 55%, ${BLUE})`, padding: "0 30px 5px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 60px ${BLUE}88`, whiteSpace: "nowrap" }}>INSPECCIONABA ORDENADORES</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1552, display: "flex", justifyContent: "center" }}>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 70, lineHeight: 1.14, color: "#04173A", background: `linear-gradient(180deg, ${BLUE_XL}, ${BLUE_L} 55%, ${BLUE})`, padding: "0 30px 5px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 60px ${BLUE}88`, whiteSpace: "nowrap" }}>ROBAN CÓDIGO DE GEMINI</div>
     </div>
     <AiImageNote top={1700} text="FONDO GENERADO CON IA" />
   </AbsoluteFill>
@@ -1091,22 +1089,22 @@ export const Thumbnail: React.FC = () => (
 export const SCENES: SceneDef[] = [
   { key: "hook", firstSeg: "hook", C: Hook },
   { key: "lema", firstSeg: "lema", C: LemaScene, Enter: scanIn, overlap: TEAR, sfx: null },
-  { key: "pajaro", firstSeg: "pajaro", C: Pajaro, Enter: portalIn, overlap: TEAR, sfx: null },
-  { key: "prueba", firstSeg: "prueba", C: Prueba, Enter: maskIn, overlap: TEAR, sfx: null },
-  { key: "calma", firstSeg: "calma", C: Calma, Enter: featherIn, overlap: TEAR, sfx: null },
-  { key: "util", firstSeg: "util", C: Util, Enter: cageUp, overlap: TEAR, sfx: null },
-  { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: featherIn2, overlap: TEAR, sfx: null },
-  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: cageSide, overlap: TEAR, sfx: null },
+  { key: "asalto", firstSeg: "asalto", C: Asalto, Enter: cardIn, overlap: TEAR, sfx: null },
+  { key: "botin", firstSeg: "botin", C: Botin, Enter: doorIn, overlap: TEAR, sfx: null },
+  { key: "datos", firstSeg: "datos", C: Datos, Enter: cipherIn, overlap: TEAR, sfx: null },
+  { key: "util", firstSeg: "util", C: Util, Enter: cardIn2, overlap: TEAR, sfx: null },
+  { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: levelIn, overlap: TEAR, sfx: null },
+  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: doorDown, overlap: TEAR, sfx: null },
 ];
 
 const CUTS: [string, string, number][] = [
   ["lema", TRANS_SFX.scan, 0.46],
-  ["pajaro", TRANS_SFX.portal, 0.5],
-  ["prueba", TRANS_SFX.mask, 0.46],
-  ["calma", TRANS_SFX.feather, 0.46],
-  ["util", TRANS_SFX.cage, 0.5],
-  ["opinion", TRANS_SFX.feather, 0.46],
-  ["cierre", TRANS_SFX.cage, 0.5],
+  ["asalto", TRANS_SFX.card, 0.44],
+  ["botin", TRANS_SFX.door, 0.5],
+  ["datos", TRANS_SFX.cipher, 0.46],
+  ["util", TRANS_SFX.card, 0.44],
+  ["opinion", TRANS_SFX.level, 0.46],
+  ["cierre", TRANS_SFX.door, 0.5],
 ];
 export const SfxCues: React.FC = () => {
   const g = (id: string, f: number) => (id === "hook" ? 0 : sceneF(id)) + f;
@@ -1116,75 +1114,70 @@ export const SfxCues: React.FC = () => {
       {CUTS.map(([id, src, v]) => (
         <Sfx key={id} at={sceneF(id) - 1} src={src} volume={v} />
       ))}
-      {/* cortes nuevos: el aleteo del ala y el golpe de los barrotes */}
-      {["calma", "opinion"].map((id) => cue(id, 0, "flutter", 0.4))}
-      {["util", "cierre"].map((id) => cue(id, 3, "impact", 0.34))}
-      {/* gancho: se abre la app, asoma el pinzón, vuela y escanea */}
-      {cue("hook", 0, "flutter", 0.4)}
-      {cue("hook", 2, "boom", 0.34)}
-      {cue("hook", OPEN, "lock", 0.44)}
-      {cue("hook", OPEN + 2, "impact", 0.36)}
-      {cue("hook", OPEN + 9, "chirp", 0.34)}
-      {cue("hook", FLY, "flutter", 0.46)}
-      {cue("hook", LAND, "scan", 0.4)}
-      {cue("hook", HK.ord, "tick", 0.3)}
-      {cue("hook", ALERT, "impact", 0.42)}
-      {cue("hook", ALERT + 1, "glitch", 0.3)}
+      {/* cortes nuevos: el golpe de la puerta y el pitido de la credencial */}
+      {["botin", "cierre"].map((id) => cue(id, 3, "impact", 0.36))}
+      {["botin", "cierre"].map((id) => cue(id, 6, "whoosh", 0.3))}
+      {["asalto", "util"].map((id) => cue(id, 6, "blip", 0.3))}
+      {/* gancho: se abre la puerta, salta la alarma, roba y salen los dos modelos */}
+      {cue("hook", 0, "lock", 0.46)}
+      {cue("hook", 2, "boom", 0.36)}
+      {cue("hook", HK.goo - 2, "impact", 0.34)}
+      {cue("hook", GRAB, "glitch", 0.36)}
+      {cue("hook", GRAB, "impact", 0.44)}
+      {cue("hook", GRAB + 6, "whoosh", 0.32)}
+      {cue("hook", HK.cod, "slash", 0.24)}
+      {cue("hook", POP, "whoosh", 0.34)}
+      {cue("hook", POP + 2, "pop", 0.44)}
+      {cue("hook", POP2 + 1, "pop", 0.42)}
+      {cue("hook", HK.gem, "shimmer", 0.4)}
       {/* lema */}
       {cue("lema", LM.menos - 1, "stamp", 0.44)}
       {cue("lema", LM.min, "ding", 0.26)}
-      {/* umber finch */}
-      {cue("pajaro", SPREAD - 2, "flutter", 0.46)}
-      {cue("pajaro", SPREAD, "impact", 0.34)}
-      {cue("pajaro", SPREAD + 6, "chirp", 0.36)}
-      {cue("pajaro", TOUR, "whoosh", 0.32)}
-      {cue("pajaro", TOUR + 3, "flutter", 0.34)}
-      {STOPS.map((t, i) => cue("pajaro", t, "scan", [0.32, 0.3, 0.32][i]))}
-      {STOPS.map((t, i) => cue("pajaro", t + 1, "tick", [0.4, 0.4, 0.42][i]))}
-      {/* la prueba */}
-      {cue("prueba", PR.emp - 4, "pop", 0.3)}
-      {cue("prueba", CARDS, "whoosh", 0.32)}
-      {[0, 1, 2].map((i) => cue("prueba", MASKS + 1 + i * 2, "stamp", 0.36))}
-      {cue("prueba", MASKS + 1, "impact", 0.34)}
-      {cue("prueba", WALL, "bars", 0.3)}
-      {cue("prueba", WALL + 6, "tick", 0.3)}
-      {cue("prueba", PICK, "ding", 0.42)}
-      {cue("prueba", PICK, "impact", 0.3)}
-      {/* lo que asegura */}
-      {cue("calma", STOPB - 8, "scan", 0.3)}
-      {cue("calma", STOPB, "lock", 0.4)}
-      {cue("calma", STOPB, "impact", 0.32)}
-      {cue("calma", CL.cha, "pop", 0.34)}
-      {cue("calma", CL.doc, "pop", 0.32)}
-      {cue("calma", ERASE, "whoosh", 0.3)}
-      {cue("calma", ERASE + 6, "shimmer", 0.36)}
-      {cue("calma", CL.dat, "collapse", 0.26)}
+      {/* el asalto */}
+      {cue("asalto", AS.nav, "ding", 0.34)}
+      {cue("asalto", AS.nav + 6, "stamp", 0.34)}
+      {cue("asalto", DOOR, "lock", 0.42)}
+      {cue("asalto", DOOR + 2, "whoosh", 0.32)}
+      {cue("asalto", AS.ent, "tick", 0.3)}
+      {cue("asalto", PAN + 1, "whoosh", 0.36)}
+      {cue("asalto", AS.cre, "glitch", 0.36)}
+      {cue("asalto", SWIPE, "blip", 0.44)}
+      {cue("asalto", SWIPE + 2, "ding", 0.42)}
+      {cue("asalto", SWIPE + 2, "impact", 0.3)}
+      {/* el botín */}
+      {cue("botin", LIFT + 1, "riser", 0.24)}
+      {cue("botin", BO.cod, "scan", 0.28)}
+      {FLYS.map((t) => cue("botin", t, "whoosh", 0.32))}
+      {LANDS.map((t, i) => cue("botin", t, "pop", [0.42, 0.46][i]))}
+      {LANDS.map((t) => cue("botin", t + 1, "impact", 0.32))}
+      {/* tus datos y los pesos */}
+      {cue("datos", 6, "scan", 0.28)}
+      {cue("datos", SAFE, "ding", 0.42)}
+      {cue("datos", SAFE, "impact", 0.3)}
+      {cue("datos", PAN2 + 1, "whoosh", 0.34)}
+      {cue("datos", ASK, "impact", 0.4)}
+      {cue("datos", ASK + 3, "glitch", 0.3)}
+      {cue("datos", DA.pes, "stamp", 0.34)}
+      {cue("datos", DA.cer, "magic", 0.3)}
       {/* útil */}
       {cue("util", UT.uti - 1, "pop", 0.3)}
-      {cue("util", PUSH, "pop", 0.46)}
-      {cue("util", PUSH + 4, "scan", 0.26)}
-      {cue("util", DONE_AT, "ding", 0.46)}
-      {cue("util", GO, "flutter", 0.46)}
-      {cue("util", GO + 4, "chirp", 0.36)}
-      {cue("util", FX2 + 17, "stamp", 0.44)}
+      {ROWS.map((r) => cue("util", r.at, "tick", 0.46))}
+      {ROWS.map((r) => cue("util", r.at + 1, "pop", 0.3))}
+      {cue("util", FX2 + 2, "whoosh", 0.26)}
+      {cue("util", FIN, "ding", 0.46)}
+      {cue("util", FIN, "impact", 0.28)}
       {/* opinión */}
       {cue("opinion", OP.op - 2, "pop", 0.28)}
-      {cue("opinion", TRAP - 8, "whoosh_down", 0.3)}
-      {cue("opinion", TRAP, "lock", 0.46)}
-      {cue("opinion", TRAP, "impact", 0.4)}
-      {cue("opinion", OP.bie, "ding", 0.36)}
-      {cue("opinion", DARK, "whoosh", 0.3)}
-      {cue("opinion", SPOT, "snap", 0.42)}
-      {cue("opinion", SPOT + 2, "chirp", 0.34)}
-      {cue("opinion", NOPE, "impact", 0.46)}
-      {cue("opinion", NOPE, "stamp", 0.4)}
+      {cue("opinion", OP.pre, "stamp", 0.32)}
+      {cue("opinion", DIVE, "whoosh_down", 0.36)}
+      {cue("opinion", DEEP, "boom", 0.42)}
+      {cue("opinion", DEEP + 1, "impact", 0.4)}
       {/* cierre */}
-      {cue("cierre", 11, "pop", 0.26)}
+      {cue("cierre", 10, "pop", 0.26)}
       {TAPS.map((t) => cue("cierre", t, "pop", 0.42))}
-      {cue("cierre", TAPS[0] + 2, "flutter", 0.4)}
-      {cue("cierre", TAPS[0] + 3, "scan", 0.28)}
-      {cue("cierre", TAPS[1] + 4, "lock", 0.46)}
-      {cue("cierre", TAPS[1] + 6, "chirp", 0.3)}
+      {cue("cierre", TAPS[0] + 3, "ding", 0.32)}
+      {cue("cierre", TAPS[1] + 3, "impact", 0.36)}
+      {cue("cierre", TAPS[1] + 5, "glitch", 0.26)}
       {cue("cierre", CI.te - 2, "impact", 0.34)}
       {cue("cierre", CI.com, "pop", 0.4)}
     </>
