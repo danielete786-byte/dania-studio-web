@@ -597,12 +597,12 @@ const PrWorld: React.FC = () => {
                     <group key={i} position={[x, y, z + 0.34 * on]} rotation={[0, 0.1 * Math.sin(f / 11 + i), 0]} scale={0.46 * q * (1 + 0.2 * on)}>
                       <Profile3D />
                       {on > 0 ? (
-                        <mesh position={[0, 0, -0.07]}>
-                          <boxGeometry args={[1.3 + 0.16 * on, 1.6 + 0.16 * on, 0.06]} />
+                        <mesh key="marco" position={[0, 0, -0.07]}>
+                          <boxGeometry args={[1.46, 1.76, 0.06]} />
                           <meshBasicMaterial color="#F0913A" toneMapped={false} />
                         </mesh>
                       ) : (
-                        <mesh position={[0, 0, 0.3]} renderOrder={4}>
+                        <mesh key="sombra" position={[0, 0, 0.3]} renderOrder={4}>
                           <planeGeometry args={[1.32, 1.62]} />
                           <meshBasicMaterial color="#030818" transparent opacity={0.45 * pick} depthWrite={false} />
                         </mesh>
