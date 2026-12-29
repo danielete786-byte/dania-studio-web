@@ -80,6 +80,10 @@
   "handle": "@googlegemini",
   "fuente": "su canal oficial de YouTube (youtube.com/@GoogleGemini, citado por el canal de Google) enlaza tiktok.com/@googlegemini (27 dic. 2026)"
  },
+ "hipertextual": {
+  "handle": "@hipertextualcom",
+  "fuente": "enlaces de su canal oficial de YouTube (youtube.com/@hipertextual, que enlaza hipertextual.com y tiktok.com/@hipertextualcom), 29 dic. 2026"
+ },
  "_no_mencionar": {
   "thehill": "sin comprobar: thehill.com no se pudo abrir desde aquí (13 dic. 2026)",
   "time": "sin comprobar: time.com no se pudo abrir desde aquí (13 dic. 2026)",
@@ -134,7 +138,7 @@
   "scopely": "sin comprobar: no se encontró ninguna fuente oficial de Scopely con su cuenta de TikTok (17 dic. 2026); vale también para Pokémon GO y Monopoly GO",
   "pif": "sin comprobar: www.pif.gov.sa no está entre los sitios a los que se puede acceder desde aquí (17 dic. 2026); vale también para Savvy Games Group y Savvy Entertainment",
   "mistral": "sin comprobar: mistral.ai no está entre los sitios a los que llega este entorno y no hay otra fuente oficial a mano (18 dic. 2026); vale también para Mistral AI y Le Chat/Vibe",
-  "thenextweb": "sin comprobar: thenextweb.com no está entre los sitios a los que llega este entorno (18 dic. 2026)",
+  "thenextweb": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (29 dic. 2026)",
   "trendingtopics": "sin comprobar: trendingtopics.eu no está entre los sitios a los que llega este entorno (18 dic. 2026)",
   "iointeractive": "sin comprobar: la web de IO Interactive (ioi.dk) no enlaza ninguna cuenta de TikTok (19 dic. 2026); para 007 First Light usa @007gameioi",
   "faa": "sin comprobar: la web de la FAA (faa.gov) no se puede cargar desde aquí y no hay anuncio oficial de su cuenta de TikTok (20 dic. 2026)",
@@ -154,6 +158,7 @@
   "xai": "sin comprobar: su canal de YouTube no muestra enlaces (27 dic. 2026); vale también para Grok",
   "whatsapp": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)",
   "9to5google": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)",
-  "googledeepmind": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)"
+  "googledeepmind": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)",
+  "cybernews": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (29 dic. 2026)"
  }
 }

@@ -1,0 +1,34 @@
+{
+ "display": [
+  { "spoken": "Clod", "display": "Claude" },
+  { "spoken": "Ámber Finch", "display": "Umber Finch" },
+  { "spoken": "uve pe ene", "display": "VPN" },
+  { "spoken": "diez por ciento", "display": "10 %" }
+ ],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "pajaro": "drop",
+  "prueba": "oscuro",
+  "calma": "camino",
+  "util": "groove",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "nido": "a small empty bird nest woven from thin copper wires and dark electric cables, resting on top of a dark computer motherboard at the bottom of the frame, macro photography seen from the front, cold blue rim light, deep dark background, light haze, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no birds, no text, no logos, no numbers",
+  "placa": "macro view from a very low angle across a dark computer motherboard that looks like a city at night, small chips and metal capacitors on both sides, thin glowing blue lines running toward the center, shallow depth of field, light haze, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+  "archivo": "a long dark archive room seen from the center aisle, tall metal shelves full of plain blank cardboard boxes on both sides, cold blue light at the far end, polished reflective floor, light haze, symmetrical, large empty dark space in the center, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+  "ventana": "an open empty brass birdcage standing on the lower left of a wooden table beside a wide open window, early morning golden sunlight, light white curtains, green plants on the right, softly blurred garden and pale blue sky, large empty bright space in the center and top, cinematic, photorealistic, ultra detailed, no people, no birds, no text, no logos"
+ },
+ "segments": [
+  { "id": "hook", "tempo": 1.1, "gap": 0.16, "text": "Anthropic retira de Clod un módulo oculto que inspeccionaba ordenadores sin avisar." },
+  { "id": "lema", "tempo": 1.0, "gap": 0.16, "text": "Te lo cuento en menos de un minuto." },
+  { "id": "pajaro", "tempo": 1.1, "gap": 0.16, "text": "Ámber Finch, con nombre de pájaro, apuntaba tus piezas, tu antivirus y hasta si usabas uve pe ene." },
+  { "id": "prueba", "tempo": 1.1, "gap": 0.16, "text": "Según la empresa, era una prueba contra perfiles falsos, en menos del diez por ciento de las cuentas." },
+  { "id": "calma", "tempo": 1.09, "gap": 0.16, "text": "Asegura que no leyó chats ni documentos, y que está borrando los datos." },
+  { "id": "util", "tempo": 1.09, "gap": 0.16, "text": "Lo útil: actualiza Clod en tu ordenador. La versión nueva ya no lo lleva." },
+  { "id": "opinion", "tempo": 1.08, "gap": 0.16, "text": "Mi opinión: cazar tramposos está bien. Hacerlo a escondidas, no." },
+  { "id": "cierre", "tempo": 1.09, "gap": 0.0, "text": "¿Seguirías usando una aplicación que mira tu equipo sin avisar? Te leo en comentarios." }
+ ]
+}

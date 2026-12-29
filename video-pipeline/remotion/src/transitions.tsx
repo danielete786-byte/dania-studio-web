@@ -30,6 +30,8 @@
  *   Estafas, suplantaciones, identidades        "mask"    una careta se planta delante y se entra por un ojo (dir -1: por el otro)  Mask3D (faces3d)  whoosh
  *   Cifrado, contraseñas, privacidad           "cipher"  la escena vieja se vuelve letras al azar y se descifra en la nueva (dir -1: de abajo arriba)  CipherRing3D (vault3d)  scan
  *   Bancos, seguridad, secretos                "vault"   puerta redonda de cámara acorazada: gira la rueda y se abre (dir -1: bisagra a la dcha)  SafeLock3D (vault3d)  lock
+ *   Pájaros, programas espía, rastreo         "feather" un ala enorme barre la pantalla y deja plumas sueltas (dir -1: de derecha a izquierda)  Finch3D (finch3d)  whoosh
+ *   Encierros, bloqueos, liberar algo         "cage"    caen los barrotes de latón de una jaula y se levantan (dir -1: se abren a los lados)  Cage3D (finch3d)  lock
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
@@ -39,9 +41,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -1057,7 +1059,109 @@ const VaultEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
     </AbsoluteFill>
   );
 };
-const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter };
+// ---------------------------------------------------------------- pájaros, espías: un ala enorme barre la pantalla
+const QUILL = "M 0 0 C 60 -58 240 -92 430 -80 C 540 -72 600 -40 600 0 C 600 40 540 72 430 80 C 240 92 60 58 0 0 Z";
+const FeatherEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const x = interpolate(f, [-1, DONE - 1], [-560, W + 820], { ...clamp, easing: Easing.bezier(0.35, 0.1, 0.6, 0.95) }); // costura entre las dos escenas
+  const beat = Math.sin(f / 1.7) * 26;
+  // borde curvo del ala
+  const edge = (y: number) => 230 * Math.sin((y / H) * Math.PI) + beat * (y / H - 0.5) * 2;
+  const pts = Array.from({ length: 13 }, (_, i) => (i / 12) * H);
+  const seam = `M -900 -20 ${pts.map((y) => `L ${(x + edge(y) - 330).toFixed(0)} ${y.toFixed(0)}`).join(" ")} L -900 ${H + 20} Z`;
+  const row = (n: number, off: number, w: number, fills: string[], k: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const y = ((i + 0.5) / n) * (H + 260) - 130;
+      const a = (y / H - 0.5) * 46 + (random(`fq${k}${i}`) - 0.5) * 7 + beat * 0.12;
+      return (
+        <g key={`${k}${i}`} transform={`translate(${(x + edge(y) + off).toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(2)}) scale(${w})`}>
+          <path d={QUILL} fill={fills[i % fills.length]} stroke="rgba(20,8,2,0.55)" strokeWidth={5} />
+          <path d="M 10 0 H 560" stroke="rgba(255,236,210,0.55)" strokeWidth={6} strokeLinecap="round" />
+          <path d="M 160 0 L 230 -56 M 260 0 L 340 -64 M 360 0 L 440 -58 M 160 0 L 230 56 M 260 0 L 340 64 M 360 0 L 440 58" stroke="rgba(30,12,3,0.28)" strokeWidth={5} />
+        </g>
+      );
+    });
+  return (
+    <AbsoluteFill style={{ scale: dir === 1 ? "1 1" : "-1 1" }}>
+      <AbsoluteFill style={{ clipPath: `path("${seam}")` }}>
+        <AbsoluteFill style={{ scale: dir === 1 ? "1 1" : "-1 1" }}>
+          <AbsoluteFill style={{ scale: String(lerp(f, 0, DONE, 1.12, 1)) }}>{children}</AbsoluteFill>
+        </AbsoluteFill>
+      </AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none", filter: "drop-shadow(18px 0 26px rgba(0,0,0,0.55))" }}>
+        {row(12, -120, 1.12, ["#3F2412", "#4B2B16"], 0)}
+        {row(13, -330, 1, ["#74421D", "#80491F"], 1)}
+        {row(14, -520, 0.86, [color, "#A85F28"], 2)}
+        {row(15, -640, 0.62, [light, "#E2C6A0"], 3)}
+        {/* plumas sueltas */}
+        {Array.from({ length: 9 }, (_, i) => {
+          const y = random(`fy${i}`) * H + f * (10 + 18 * random(`fv${i}`));
+          return (
+            <g key={i} transform={`translate(${(x - 420 - random(`fx${i}`) * 520 + f * 6).toFixed(0)} ${y.toFixed(0)}) rotate(${(random(`fr${i}`) * 360 + f * 11 * (i % 2 ? 1 : -1)).toFixed(0)}) scale(${(0.24 + 0.2 * random(`fs${i}`)).toFixed(2)})`} opacity={interpolate(f, [DONE - 4, DONE], [1, 0], clamp)}>
+              <path d={QUILL} fill={[color, light, "#74421D"][i % 3]} />
+              <path d="M 10 0 H 560" stroke="rgba(255,236,210,0.7)" strokeWidth={9} />
+            </g>
+          );
+        })}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+// ---------------------------------------------------------------- jaula: caen los barrotes, y se levantan (o se abren) con la escena nueva detrás
+const CageEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("cge");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const SHUT = 4;
+  const N = 9;
+  const o = interpolate(f, [SHUT + 2, DONE], [0, 1], { ...clamp, easing: Easing.bezier(0.6, 0, 0.85, 0.6) });
+  const hit = f >= SHUT ? Math.exp(-(f - SHUT) / 2.2) * 14 * Math.sin((f - SHUT) * 2.4) : 0;
+  return (
+    <AbsoluteFill>
+      {f >= SHUT ? (
+        <AbsoluteFill>
+          <AbsoluteFill style={{ scale: String(lerp(f, SHUT, DONE, 1.14, 1)) }}>{children}</AbsoluteFill>
+          <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 45%, #fff, ${light} 45%, ${color})`, opacity: interpolate(f, [SHUT, SHUT + 4], [0.9, 0], clamp) }} />
+        </AbsoluteFill>
+      ) : null}
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none", filter: "drop-shadow(14px 18px 16px rgba(0,0,0,0.55))" }}>
+        <defs>
+          <linearGradient id={`${id}b`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#6B3D0C" />
+            <stop offset="0.3" stopColor="#FFE3A0" />
+            <stop offset="0.55" stopColor="#E0A03A" />
+            <stop offset="1" stopColor="#6B3D0C" />
+          </linearGradient>
+          <linearGradient id={`${id}h`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#6B3D0C" />
+            <stop offset="0.3" stopColor="#FFE3A0" />
+            <stop offset="0.6" stopColor="#E0A03A" />
+            <stop offset="1" stopColor="#6B3D0C" />
+          </linearGradient>
+        </defs>
+        {Array.from({ length: N }, (_, i) => {
+          const fall = interpolate(f, [-1 + (i % 3) * 0.5, SHUT - 0.6 + (i % 3) * 0.3], [-1, 0], { ...clamp, easing: Easing.in(Easing.quad) });
+          const side = i - (N - 1) / 2;
+          const px = 60 + i * 120 + (dir === -1 ? Math.sign(side || 1) * o * 760 : 0);
+          const py = fall * (H + 260) + hit - (dir === 1 ? o * (H + 420) : 0);
+          return (
+            <g key={i} transform={`translate(${px.toFixed(1)} ${py.toFixed(1)})`}>
+              <rect x={-23} y={-200} width={46} height={H + 330} rx={20} fill={`url(#${id}b)`} />
+            </g>
+          );
+        })}
+        {[300, 1010, 1690].map((y, k) => {
+          const fall = interpolate(f, [k * 0.4, SHUT], [-1, 0], { ...clamp, easing: Easing.in(Easing.quad) });
+          return <rect key={y} x={-60} y={y - 30} width={W + 120} height={58} rx={26} fill={`url(#${id}h)`} opacity={dir === -1 ? 1 - Math.min(1, o * 5) : 1} transform={`translate(0 ${(fall * (H + 260) + hit - (dir === 1 ? o * (H + 420) : 0)).toFixed(1)})`} />;
+        })}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).
