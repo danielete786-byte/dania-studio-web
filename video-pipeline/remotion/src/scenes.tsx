@@ -903,6 +903,7 @@ const Opinion: React.FC<SceneProps> = ({ dur }) => {
       <Shockwave at={LEAD} x={h.x} y={h.y} color={GOLD_L} max={900} width={28} />
       <Sparks at={LEAD} x={h.x} y={h.y} seed="ld" n={56} speed={34} colors={["#fff", GOLD_L, GOLD, BLUE_L]} />
       <Bar active={6} />
+      <Note />
       <Pill at={OP.op - 4} size={42} bg={BLUE} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 198, rotate: "-2deg" }}>
         <svg width={38} height={36} viewBox="0 0 38 36">
           <path d="M 6 3 H 32 a 4 4 0 0 1 4 4 V 22 a 4 4 0 0 1 -4 4 H 18 L 9 34 V 26 H 6 a 4 4 0 0 1 -4 -4 V 7 a 4 4 0 0 1 4 -4 Z" fill="#fff" />
