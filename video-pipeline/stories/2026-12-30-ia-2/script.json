@@ -1,0 +1,35 @@
+{
+ "display": [
+  { "spoken": "Dómin", "display": "Domyn" },
+  { "spoken": "Júpiter", "display": "Jupiter" },
+  { "spoken": "veinticuatro", "display": "24" },
+  { "spoken": "dos mil veintisiete", "display": "2027" },
+  { "spoken": "Chat yi pi ti", "display": "ChatGPT" }
+ ],
+ "musica": {
+  "hook": "intro",
+  "lema": "tension",
+  "quien": "drop",
+  "tamano": "groove",
+  "objetivo": "oscuro",
+  "util": "groove",
+  "opinion": "camino",
+  "cierre": "final"
+ },
+ "imagenes": {
+  "gimnasio": "a dark futuristic gym at night seen from the center aisle, black rubber floor with wet reflections, tall racks with round weight plates and dumbbells on both sides, deep blue light strips on the walls, two warm golden spotlights from above, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+  "superordenador": "a gigantic supercomputer hall seen from the center aisle, long rows of tall glossy black server cabinets with tiny blue and golden lights on both sides, high dark ceiling, polished reflective floor, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+  "jupiter": "the giant planet Jupiter with swirling orange and cream cloud bands rising huge behind the horizon of an icy moon, cracked blue ice surface with frozen ridges in the foreground, deep black starry sky, soft blue rim light, large empty dark space in the top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+  "estadio": "an empty modern athletics stadium at night seen from the middle of the running track, wet blue track with white lane lines leading to the horizon, bright floodlights on both sides, empty dark stands, light haze, deep blue sky, symmetrical, large empty dark space in the top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers"
+ },
+ "segments": [
+  { "id": "hook", "tempo": 1.05, "gap": 0.16, "text": "Europa ya entrena su propia IA. Se llama Europa, y será gratis." },
+  { "id": "lema", "tempo": 1.0, "gap": 0.16, "text": "Te lo cuento en menos de un minuto." },
+  { "id": "quien", "tempo": 1.05, "gap": 0.16, "text": "La lidera la italiana Dómin, elegida por la Comisión Europea. Entrena en superordenadores como Júpiter, en Alemania." },
+  { "id": "tamano", "tempo": 1.03, "gap": 0.16, "text": "Tendrá cerca de un billón de parámetros: las conexiones de su cerebro." },
+  { "id": "objetivo", "tempo": 1.03, "gap": 0.16, "text": "El objetivo: no depender de Estados Unidos ni de China." },
+  { "id": "util", "tempo": 1.04, "gap": 0.16, "text": "Lo útil: hablará veinticuatro idiomas, también español, y saldrá en dos mil veintisiete. Si hoy te ofrecen descargarla, desconfía." },
+  { "id": "opinion", "tempo": 1.03, "gap": 0.16, "text": "Mi opinión: llega tarde, pero la necesitamos." },
+  { "id": "cierre", "tempo": 1.04, "gap": 0.0, "text": "¿La usarías en vez de Chat yi pi ti? Te leo en comentarios." }
+ ]
+}

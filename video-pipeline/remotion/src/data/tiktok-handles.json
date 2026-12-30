@@ -84,6 +84,10 @@
   "handle": "@hipertextualcom",
   "fuente": "enlaces de su canal oficial de YouTube (youtube.com/@hipertextual, que enlaza hipertextual.com y tiktok.com/@hipertextualcom), 29 dic. 2026"
  },
+ "financialtimes": {
+  "handle": "@financialtimes",
+  "fuente": "su canal oficial de YouTube (youtube.com/@FinancialTimes, con ft.com) enlaza tiktok.com/@financialtimes (30 dic. 2026)"
+ },
  "_no_mencionar": {
   "thehill": "sin comprobar: thehill.com no se pudo abrir desde aquí (13 dic. 2026)",
   "time": "sin comprobar: time.com no se pudo abrir desde aquí (13 dic. 2026)",
@@ -159,6 +163,8 @@
   "whatsapp": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)",
   "9to5google": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)",
   "googledeepmind": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)",
-  "cybernews": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (29 dic. 2026)"
+  "cybernews": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (29 dic. 2026)",
+  "comisioneuropea": "su canal oficial de YouTube (youtube.com/@EuropeanCommission) enlaza Facebook, X, Instagram y LinkedIn, pero ninguna cuenta de TikTok (30 dic. 2026)",
+  "domyn": "su canal de YouTube (youtube.com/@domyn) no publica enlaces y su web no se pudo abrir desde aquí (30 dic. 2026)"
  }
 }

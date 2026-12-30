@@ -34,6 +34,8 @@
  *   Encierros, bloqueos, liberar algo         "cage"    caen los barrotes de latón de una jaula y se levantan (dir -1: se abren a los lados)  Cage3D (finch3d)  lock
  *   Laboratorios, intrusos, robos             "door"    puerta corredera de acero con franjas de peligro: se cierra, el piloto pasa a verde y se abre (dir -1: en vertical)  LabDoor3D (heist3d)  lock
  *   Accesos, credenciales, contraseñas        "card"    una credencial gigante pasa por el lector y su haz descubre la escena (dir -1: de dcha a izda)  KeyCard3D (heist3d)  scan
+ *   Unión Europea, Europa                     "stars"   las doce estrellas de la bandera salen del centro y se abren en corro; dentro aparece la escena (dir: giro)  StarRing3D (europa3d)  shimmer
+ *   Gimnasio, entrenar, deporte               "plate"   un disco de pesas gigante rueda por la pantalla y deja detrás la escena nueva (dir -1: de dcha a izda)  Barbell3D (europa3d)  whoosh
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
@@ -43,9 +45,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "stars" | "plate" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", stars: "shimmer", plate: "whoosh", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -1297,7 +1299,116 @@ const CardEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
     </AbsoluteFill>
   );
 };
-const KINDS = { glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
+// ---------------------------------------------------------------- estrellas de la UE: el corro de doce estrellas se abre desde el centro
+const star5 = (x: number, y: number, r: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const q = i % 2 ? r * 0.4 : r;
+    return `${(x + Math.cos(a) * q).toFixed(1)},${(y + Math.sin(a) * q).toFixed(1)}`;
+  }).join(" ");
+const StarsEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("eus");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const cx = W / 2;
+  const cy = 900;
+  const p = f / (DONE - 0.4);
+  const out = interpolate(p, [0, 0.3, 1], [120, 560, 1720], { ...clamp, easing: Easing.bezier(0.45, 0, 0.55, 1) });
+  const band = interpolate(p, [0, 0.3, 1], [120, 420, 470], clamp);
+  const inn = Math.max(0, out - band);
+  const mid = interpolate(p, [0, 0.3, 1], [70, 330, 1480], { ...clamp, easing: Easing.bezier(0.45, 0, 0.55, 1) });
+  const size = interpolate(p, [0, 0.3, 1], [26, 92, 200], clamp);
+  const rot = dir * (0.9 * (1 - p) + 0.12);
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: `circle(${inn.toFixed(1)}px at ${cx}px ${cy}px)` }}>
+        <AbsoluteFill style={{ scale: String(1.14 - 0.14 * p) }}>{children}</AbsoluteFill>
+      </AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+        <defs>
+          <radialGradient id={`${id}b`} gradientUnits="userSpaceOnUse" cx={cx} cy={cy} r={out}>
+            <stop offset={Math.max(0, inn / out)} stopColor="#0A2A86" />
+            <stop offset={Math.min(1, (inn / out + 1) / 2)} stopColor={color} />
+            <stop offset="1" stopColor="#0A2A86" />
+          </radialGradient>
+          <linearGradient id={`${id}g`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FFF0B0" />
+            <stop offset="0.45" stopColor={light} />
+            <stop offset="1" stopColor="#D98A0A" />
+          </linearGradient>
+        </defs>
+        <path fillRule="evenodd" fill={`url(#${id}b)`} d={`M ${cx - out} ${cy} a ${out} ${out} 0 1 0 ${2 * out} 0 a ${out} ${out} 0 1 0 ${-2 * out} 0 Z ${inn > 1 ? `M ${cx - inn} ${cy} a ${inn} ${inn} 0 1 0 ${2 * inn} 0 a ${inn} ${inn} 0 1 0 ${-2 * inn} 0 Z` : ""}`} />
+        <circle cx={cx} cy={cy} r={out} fill="none" stroke={light} strokeWidth={10} />
+        {inn > 1 ? <circle cx={cx} cy={cy} r={inn} fill="none" stroke={light} strokeWidth={10} /> : null}
+        {Array.from({ length: 12 }, (_, i) => {
+          const a = (i / 12) * Math.PI * 2 + rot;
+          return <polygon key={i} points={star5(cx + Math.sin(a) * mid, cy - Math.cos(a) * mid, size)} fill={`url(#${id}g)`} stroke="#7A4A00" strokeWidth={4} strokeLinejoin="round" />;
+        })}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+// ---------------------------------------------------------------- disco de pesas: rueda por la pantalla y deja detrás la escena nueva
+const PlateEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("plt");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const R = 1090;
+  const cy = H / 2;
+  const p = interpolate(f, [-0.5, DONE - 0.4], [0, 1], { ...clamp, easing: Easing.bezier(0.4, 0.05, 0.6, 1) });
+  const cx = -R - 20 + p * (W + 2 * R + 40);
+  const half = cy + 60;
+  const ch = Math.sqrt(R * R - half * half);
+  const xE = cx - ch;
+  const rot = ((cx + R) / R) * (180 / Math.PI) * 0.8;
+  const flip = dir === 1 ? undefined : `translate(${W}px, 0px) scale(-1, 1)`;
+  // la zona nueva queda a la izquierda del borde de atrás del disco
+  const path = dir === 1 ? `M -400 -60 L ${xE} -60 A ${R} ${R} 0 0 0 ${xE} ${H + 60} L -400 ${H + 60} Z` : `M ${W + 400} -60 L ${W - xE} -60 A ${R} ${R} 0 0 1 ${W - xE} ${H + 60} L ${W + 400} ${H + 60} Z`;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: `path("${path}")` }}>
+        <AbsoluteFill style={{ translate: `${(dir * (1 - p) * -90).toFixed(1)}px 0` }}>{children}</AbsoluteFill>
+      </AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", transform: flip, transformOrigin: "0 0" }}>
+        <defs>
+          <radialGradient id={`${id}a`} gradientUnits="userSpaceOnUse" cx={cx} cy={cy} r={R}>
+            <stop offset="0.3" stopColor={color} />
+            <stop offset="0.74" stopColor="#0C2C8C" />
+            <stop offset="0.76" stopColor="#081D60" />
+            <stop offset="0.8" stopColor={color} />
+            <stop offset="0.95" stopColor="#1C4FCB" />
+            <stop offset="1" stopColor="#071A55" />
+          </radialGradient>
+          <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#F3F7FF" />
+            <stop offset="0.5" stopColor="#A9B7D3" />
+            <stop offset="1" stopColor="#5E6F93" />
+          </linearGradient>
+        </defs>
+        <circle cx={cx} cy={cy} r={R} fill={`url(#${id}a)`} />
+        <circle cx={cx} cy={cy} r={R - 8} fill="none" stroke={light} strokeOpacity={0.55} strokeWidth={9} />
+        <circle cx={cx} cy={cy} r={R * 0.77} fill="none" stroke="#04123F" strokeWidth={20} />
+        <g transform={`rotate(${rot.toFixed(2)} ${cx} ${cy})`}>
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (i / 12) * Math.PI * 2;
+            const x = cx + Math.sin(a) * R * 0.56;
+            const y = cy - Math.cos(a) * R * 0.56;
+            return <polygon key={i} points={star5(x, y, 104)} transform={`rotate(${(i * 30).toFixed(0)} ${x} ${y})`} fill={light} stroke="#8A5200" strokeWidth={6} strokeLinejoin="round" />;
+          })}
+          <circle cx={cx} cy={cy} r={196} fill={`url(#${id}m)`} stroke="#3B4A70" strokeWidth={12} />
+          <circle cx={cx} cy={cy} r={84} fill="#050B1E" />
+          {[0, 1, 2, 3].map((i) => (
+            <circle key={i} cx={cx + Math.cos((i * Math.PI) / 2 + 0.6) * 140} cy={cy + Math.sin((i * Math.PI) / 2 + 0.6) * 140} r={18} fill="#3B4A70" />
+          ))}
+        </g>
+        <path d={`M ${cx - R * 0.62} ${cy - R * 0.7} A ${R * 0.93} ${R * 0.93} 0 0 1 ${cx + R * 0.2} ${cy - R * 0.91}`} fill="none" stroke="#ffffff" strokeOpacity={0.4} strokeWidth={34} strokeLinecap="round" />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+const KINDS = { stars: StarsEnter, plate: PlateEnter, glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).
