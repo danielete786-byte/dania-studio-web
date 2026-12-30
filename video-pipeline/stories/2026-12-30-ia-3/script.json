@@ -1,0 +1,60 @@
+{
+  "display": [
+    {
+      "spoken": "Niu Yorc Taims",
+      "display": "New York Times"
+    }
+  ],
+  "musica": {
+    "hook": "intro",
+    "util": "drop",
+    "negocios": "groove",
+    "perdon": "oscuro",
+    "opinion": "camino",
+    "cierre": "final"
+  },
+  "imagenes": {
+    "salon": "an elegant private lounge in a modern mountain lodge at night, long dark polished wooden table seen from one end with a few empty wine glasses and small candles on both sides, floor to ceiling windows with deep blue dusk and dark pine trees outside, dim warm light, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+    "galeria": "a dark futuristic gallery corridor at night seen from the center, walls covered with many small blank glowing square panels, magenta, violet and warm orange light, glossy black reflective floor, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+    "ciudad": "a modern financial district at blue hour seen from a wide empty plaza at street level, tall glass skyscrapers with small warm lights rising on both sides, wet dark stone pavement with reflections, low clouds, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+    "plato": "an empty dark television quiz show studio, glossy black round stage floor, strong blue light beams on the left side and strong red light beams on the right side, dark empty seats far behind, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers"
+  },
+  "segments": [
+    {
+      "id": "hook",
+      "tempo": 1.04,
+      "gap": 0.16,
+      "text": "Los humanos son muy estúpidos. Lo dijo el jefe de IA de Meta."
+    },
+    {
+      "id": "util",
+      "tempo": 1.05,
+      "gap": 0.16,
+      "text": "Meta entrena su IA con tus publicaciones públicas. Lo útil: en Europa puedes negarte, en el Centro de Privacidad de Instagram."
+    },
+    {
+      "id": "negocios",
+      "tempo": 1.05,
+      "gap": 0.16,
+      "text": "Según el Niu Yorc Taims, también dijo que la IA montará negocios mejor que nosotros."
+    },
+    {
+      "id": "perdon",
+      "tempo": 1.04,
+      "gap": 0.16,
+      "text": "Ya ha pedido perdón, pero asegura que está sacado de contexto."
+    },
+    {
+      "id": "opinion",
+      "tempo": 1.03,
+      "gap": 0.16,
+      "text": "Mi opinión: quien hace la IA que usas debería respetarte."
+    },
+    {
+      "id": "cierre",
+      "tempo": 1.03,
+      "gap": 0.0,
+      "text": "¿Crees que tiene razón? Te leo en comentarios."
+    }
+  ]
+}

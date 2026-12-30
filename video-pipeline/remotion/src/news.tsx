@@ -1,6 +1,7 @@
 /**
  * Piezas comunes del formato "noticia en menos de un minuto".
- * Úsalas en scenes.tsx: TechBackdrop, NewsBar, HookBadge, Lema, Poll, Counter, CodeWindow.
+ * Úsalas en scenes.tsx: TechBackdrop, NewsBar, HookBadge, FixedLine, MidPoll, Poll, Counter, CodeWindow.
+ * Desde el 30 dic 2026 (README → Estructura «retención») el lema va escrito con FixedLine, no dicho: `Lema` queda para vídeos antiguos.
  */
 import React from "react";
 import * as SI from "simple-icons";
@@ -86,6 +87,50 @@ export const HookBadge: React.FC<{ label: string; date: string; color?: string; 
         {label}
       </div>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 800, fontSize: 30, color: C.white, opacity: 0.85 }}>{date}</div>
+    </div>
+  );
+};
+
+/** El lema del canal, escrito y pequeño en el gancho: la voz ya no lo dice (30 dic 2026: ahí se iba la gente). Encima de los subtítulos (y ≤ 1275). */
+export const FixedLine: React.FC<{ top?: number; hand?: string; bg?: string }> = ({ top = 1226, hand = "#F7B733", bg = "rgba(4,12,34,0.82)" }) => (
+  <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: FONT_BODY, fontWeight: 900, fontSize: 32, lineHeight: 1.2, color: "#fff", background: bg, border: "2px solid rgba(255,255,255,0.45)", borderRadius: 999, padding: "7px 26px 7px 18px", whiteSpace: "nowrap" }}>
+      <svg width={36} height={38} viewBox="0 0 36 38">
+        <rect x={14} y={0} width={8} height={6} rx={2} fill="#fff" />
+        <circle cx={18} cy={21} r={14} fill="none" stroke="#fff" strokeWidth={4} />
+        <path d="M 18 21 V 12 M 18 21 L 24 24" stroke={hand} strokeWidth={4} strokeLinecap="round" />
+      </svg>
+      Te lo cuento en menos de 1 minuto
+    </div>
+  </div>
+);
+
+/** La pregunta del cierre, ya a mitad del vídeo (s 10-20), con dos botones que laten: contestar cuesta un segundo. Sin porcentajes: no hay votos reales.
+ *  En la escena siguiente se repite con `at` negativo para que no vuelva a entrar. Sitio: sube el suelo del mundo 3D (`orbit(…, 1112)`) y ponla en y 1146-1262. */
+export const MidPoll: React.FC<{ at: number; question: string; yes?: string; no?: string; top?: number; color?: string; light?: string; size?: number }> = ({
+  at,
+  question,
+  yes = "SÍ",
+  no = "NO",
+  top = 1146,
+  color = C.nv,
+  light = C.nvLight,
+  size = 66,
+}) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (f < at) return null;
+  const beat = (k: number) => 1 + 0.07 * Math.max(0, Math.sin((f - at) / 5.5 + k * Math.PI));
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center", scale: String(popSpring(f, fps, at)) }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 18, background: "rgba(4,12,34,0.95)", border: `4px solid ${light}`, borderRadius: 28, padding: "9px 12px 9px 30px", boxShadow: `0 10px 0 ${C.ink}, 0 0 44px ${color}88` }}>
+        <span style={{ fontFamily: FONT_HEAD, fontSize: size, lineHeight: 1.16, color: "#fff", whiteSpace: "nowrap", marginRight: 8 }}>{question}</span>
+        {([[yes, "#1D9C55", "#9CF0BD"], [no, "#D9361E", "#FF9C7C"]] as const).map(([t, c, l], i) => (
+          <span key={t} style={{ minWidth: 146, padding: "0 12px", textAlign: "center", fontFamily: FONT_HEAD, fontSize: size - 4, lineHeight: "82px", color: "#fff", borderRadius: 20, background: `linear-gradient(180deg, ${l}, ${c} 46%)`, border: "3px solid rgba(255,255,255,0.7)", textShadow: "0 4px 0 rgba(0,0,0,0.35)", whiteSpace: "nowrap", scale: String(beat(i)) }}>
+            {t}
+          </span>
+        ))}
+      </div>
     </div>
   );
 };

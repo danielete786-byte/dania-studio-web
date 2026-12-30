@@ -1,6 +1,6 @@
 # Vídeos «Te lo cuento en menos de un minuto»
 
-Sistema para producir **vídeos verticales de noticias de última hora** (1080×1920, 30 fps, **≤ 35 s**) con motion graphics hechos en código (Remotion), **voz masculina en español** (siempre la misma, clonada de `tts/voice/ref.wav`) y subtítulos palabra a palabra.
+Sistema para producir **vídeos verticales de noticias de última hora** (1080×1920, 30 fps, **25-28 s, máximo 35 s**) con motion graphics hechos en código (Remotion), **voz masculina en español** (siempre la misma, clonada de `tts/voice/ref.wav`) y subtítulos palabra a palabra.
 
 Dos categorías diarias:
 
@@ -28,12 +28,14 @@ imagegen/     gen.py (RealVisXL V5 Lightning + Real-ESRGAN x4 + Depth Anything V
 remotion/     plantilla: src/scenes.tsx (la historia), src/news.tsx (piezas comunes y BrandLogo), src/fx.tsx (kit del estilo v2),
               src/transitions.tsx (cortes y marcas de cada tema), src/models3d.tsx (modelos 3D tematizados, Three.js),
               src/print3d.tsx + src/props3d.tsx (estilo v3: mundos 3D a pantalla completa, impresión 3D, texto y atrezo en 3D),
+              src/burro3d.tsx (personitas articuladas `Human3D`, móvil grabadora, tira de audio, tijeras, publicaciones, rascacielos, móvil con ajustes),
               src/photo.tsx (fotos UHD con parallax 2.5D), src/tools/logos.mjs + src/data/logos.json (logos reales),
               src/tools/glyphs.py + src/data/anton-glyphs.json (contornos de Anton para el texto en 3D),
               src/theme.ts (color), src/cabecera.tsx (cabecera animada del perfil de TikTok)
 remotion/examples/   escenas de vídeos ya hechos; modelos del estilo v2: mh-wilds-switch2-v2-scenes.tsx (estructura)
               y openai-ingresos-scenes.tsx (tematizado: transiciones de bolsa, logos reales, modelos 3D y fotos UHD);
-              estilo v3: claude-opus-5-6-scenes.tsx (todas las escenas son mundos 3D a pantalla completa)
+              estilo v3: claude-opus-5-6-scenes.tsx (todas las escenas son mundos 3D a pantalla completa);
+              **estructura «retención» (la vigente): meta-wang-humanos-estupidos-scenes.tsx**
 stories/      una carpeta por vídeo (no se suben a git, salvo el ejemplo)
 ```
 
@@ -46,7 +48,9 @@ cd video-pipeline
 ```
 
 ### 1. Investigar la noticia (WebSearch)
-- Noticia de **las últimas 24 horas** de la categoría. Elige **la más importante**, no la más llamativa.
+- Noticia de **las últimas 24 horas** de la categoría. Entre las importantes, elige **la que más engancha**: conflicto, peligro,
+  poder y leyes o dinero, con nombres que todo el mundo conoce (los datos: [Estructura «retención»](#estructura-retención-obligatoria-desde-el-30-dic-2026)).
+  Lanzamientos de producto, solo si son enormes o el usuario los pide.
 - **Verifícala con al menos 2 medios fiables** (agencias, medios generalistas o especializados serios, comunicados oficiales). Los agregadores y blogs sirven solo como pista.
 - Rumores, filtraciones y acusaciones: o se descartan o se dicen como tales («según…», «supuestas…»). Nada de inventar cifras.
 - Si no hay nada sólido de hoy, usa la noticia verificada más importante de los últimos 2-3 días y dilo en el mensaje de entrega.
@@ -56,12 +60,12 @@ cd video-pipeline
 ```json
 {
   "segments": [
-    {"id": "hook",   "gap": 0.3,  "text": "La noticia entera en una frase con gancho."},
-    {"id": "lema",   "gap": 0.4,  "text": "Te lo cuento en menos de un minuto."},
-    {"id": "bloque1","gap": 0.35, "text": "Contexto: qué ha pasado y por qué importa."},
-    {"id": "bloque2","gap": 0.35, "text": "Dato o cifra clave."},
-    {"id": "bloque3","gap": 0.4,  "text": "Consecuencia o lo que viene ahora."},
-    {"id": "cierre", "gap": 0.0,  "text": "¿Pregunta al espectador? Te leo en comentarios."}
+    {"id": "hook",    "gap": 0.2,  "text": "La noticia entera, con el dato fuerte primero, en 8-12 palabras."},
+    {"id": "util",    "gap": 0.2,  "text": "Por qué te afecta. Lo útil: qué puedes hacer tú."},
+    {"id": "bloque1", "gap": 0.2,  "text": "Contexto: qué más ha pasado, con quién lo cuenta."},
+    {"id": "bloque2", "gap": 0.2,  "text": "La otra parte: respuesta, matiz o lo que falta por saber."},
+    {"id": "opinion", "gap": 0.2,  "text": "Mi opinión: una frase corta y razonable."},
+    {"id": "cierre",  "gap": 0.0,  "text": "¿Pregunta de sí o no? Te leo en comentarios."}
   ],
   "display": [
     {"spoken": "veintitrés por ciento", "display": "23%"},
@@ -70,8 +74,9 @@ cd video-pipeline
 }
 ```
 Reglas:
-- **Siempre**: primero la noticia (`hook`) y después, literal, **«Te lo cuento en menos de un minuto.»** (`lema`). Cierre con pregunta + «Te leo en comentarios.»
-- **Máximo 35 s** en total ≈ **80-90 palabras** (la voz va a ~3,1 palabras/s más pausas).
+- **Siempre** el orden de la [Estructura «retención»](#estructura-retención-obligatoria-desde-el-30-dic-2026): noticia → «Lo útil» → contexto → «Mi opinión: …» → pregunta + «Te leo en comentarios.»
+- **«Te lo cuento en menos de un minuto» ya no se dice**: va escrito y pequeño en el gancho (`FixedLine`).
+- **25-28 s** en total ≈ **70-76 palabras** (la voz va a ~3,1 palabras/s más pausas). Máximo, 35 s.
 - Cifras **escritas en palabras** en `text` y con su forma en cifras en `display` (para los subtítulos).
 - Nombres extranjeros que la voz pueda pronunciar mal: escríbelos como suenan («Juang») y corrígelos en `display`.
 - Evita siglas que suenan raras en voz alta (mejor «jefe» o «consejero delegado» que «CEO»).
@@ -82,7 +87,8 @@ Reglas:
 - Si la voz se pasa de 35 s por poco, no recortes datos: añade `"tempo"` (global, junto a `segments`, o en un bloque; 1.04-1.14
   suena natural) y `assemble.py` la acelera sin cambiar el tono (`atempo`). Baja también los `gap` a 0.14-0.2.
 - **Música a medida** (opcional, ver paso 3): clave `"musica"` con el ambiente de cada bloque, p. ej.
-  `{"hook": "intro", "lema": "tension", "ranking": "drop", "polemica": "oscuro", "util": "brillo", "cierre": "final"}`.
+  `{"hook": "intro", "util": "drop", "bloque1": "groove", "bloque2": "oscuro", "opinion": "camino", "cierre": "final"}` (el golpe
+  grande, `drop`, justo al acabar el gancho).
 - Si `stories/<fecha>-<categoría>` ya existe (un vídeo hecho a mano ese día), no la sobrescribas: elige otra noticia y
   usa la carpeta `<fecha>-<categoría>-2`.
 - **Fotos UHD**: añade al mismo `script.json` la clave `"imagenes"` con 3-4 prompts en inglés (escenarios u objetos del
@@ -105,7 +111,7 @@ Revisa la salida: cada toma muestra `sim` (fidelidad según Whisper) y la transc
   `HF_HUB_OFFLINE=1 ~/.video-venv/bin/python tts/gen.py stories/<carpeta> 2 <id>` y vuelve a lanzar `./voice.sh`… o solo
   `~/.video-venv/bin/python tts/assemble.py stories/<carpeta> remotion` y `tts/audio_fx.py`.
 - `sim` baja un poco cuando Whisper escribe cifras: mira la transcripción, no solo el número.
-- `TOTAL` debe ser **≤ 35 s**. Si te pasas, usa `tempo` o recorta el guion.
+- `TOTAL` debe quedar en **25-28 s** (nunca más de 35). Si te pasas, recorta el guion o usa `tempo`.
 - **Banda sonora a medida** (5 s de cómputo, siempre DESPUÉS de `voice.sh` y de `audio_fx.py`, que escriben su propia base):
   `~/.video-venv/bin/python tts/score.py stories/<carpeta> remotion 120` compone sobre los tiempos reales de la locución
   (intro, tensión, drop, groove, juego, oscuro, brillo, camino, final), con golpes en cada corte y hueco para la voz, y
@@ -115,7 +121,7 @@ Revisa la salida: cada toma muestra `sim` (fidelidad según Whisper) y la transc
 ### 4. Escenas → `remotion/src/scenes.tsx` (+ `theme.ts`)
 - Pon el color de la categoría en `remotion/src/theme.ts`.
 - Reescribe `scenes.tsx`: **una escena por bloque del guion**, exporta `SCENES` (orden y `firstSeg` = id del bloque), `SfxCues` y **`Thumbnail`** (la miniatura).
-- Reutiliza `news.tsx`: `TechBackdrop`, `NewsBar`, `HookBadge` («ÚLTIMA HORA»), `Lema` (cronómetro, úsalo tal cual), `Poll` (cierre Sí/No), `Counter`, `CodeWindow`.
+- Reutiliza `news.tsx`: `TechBackdrop`, `NewsBar`, `HookBadge` («ÚLTIMA HORA»), `FixedLine` (el lema, escrito y pequeño), `MidPoll` (la pregunta SÍ/NO a mitad del vídeo), `Poll` (cierre Sí/No), `Counter`, `CodeWindow`.
 - Y `components.tsx`: `MaskLine` (titulares), `Chip`, `Stamp` (sellos), `Hand`, `punch`, `useShake`; `art.tsx`: ilustraciones SVG.
 - **Sigue el [Estilo v2](#estilo-v2-obligatorio-en-todos-los-vídeos), tematizado según la noticia**: copia la estructura de `remotion/examples/mh-wilds-switch2-v2-scenes.tsx` (ejemplo tematizado: `remotion/examples/openai-ingresos-scenes.tsx`) y usa los kits `fx.tsx` (`MetalText`, `Slam`, `Shockwave`, `Sparks`, `Embers`, `Sfx`…) y `transitions.tsx` (el corte y las marcas de impacto de cada tema).
 - Sincroniza todo con la voz: `wordF("<idBloque>", "palabra", startMs)` devuelve el fotograma de esa palabra dentro de la escena.
@@ -126,7 +132,7 @@ Reglas de diseño:
 - **Nada entre y=1290 y el final** salvo los subtítulos (los pone `Video.tsx`); los ~320 px de abajo los tapa la interfaz de TikTok.
 - Titulares en Anton: cada letra ocupa ~0,5 × tamaño → una línea de 120 px admite ~15 caracteres. Parte las líneas largas.
 - Un elemento protagonista por escena; algo pasa cada 1-2 s (entra, se une, se voltea, se sella, tiembla), siempre con su efecto de sonido.
-- Primer fotograma con texto ya visible (gancho inmediato).
+- **El fotograma 0 lleva el titular ENTERO** (quién + qué) y el logo: la mitad de la gente decide antes del segundo 3.
 - **Logos reales, siempre**: desde `remotion/`, `node src/tools/logos.mjs openai nvidia xbox …` busca cada marca en 5 paquetes instalados con `npm ci` (iconify `logos`, `simple-icons`, `lobehub`, CoreUI `cib` y `mdi`) y la guarda en `src/data/logos.json`; después `<BrandLogo slug="openai" size={120} />` de `news.tsx` la pinta (los logos negros, en blanco o en el `color` que le pases). Cubre casi todo: OpenAI, Anthropic, Claude, Gemini, Google, Copilot, Microsoft, Meta, Mistral, xAI, DeepSeek, Perplexity, Nvidia, AMD, Intel, Apple, Amazon, Xbox, Nintendo, Switch, PlayStation, Steam, Epic, Sega, Ubisoft, EA, Activision, Square Enix, Konami, Rockstar… `--buscar <marca>` lista los candidatos y `slug=fuente:nombre` fuerza uno (p. ej. `nvidia=logos:nvidia` para el logotipo con letras). Si ninguna fuente lo tiene (Capcom, Bandai Namco, The Wall Street Journal), el script avisa con ✗ y `BrandLogo` escribe el nombre. Ponlos en el gancho, en las etiquetas de dato y en la miniatura, solo para identificar a las empresas de la noticia: sin deformarlos ni sugerir patrocinio.
 - **Imágenes reales**: siempre que la empresa protagonista tenga imágenes oficiales de prensa en un host permitido del entorno (Rockstar, Nintendo, Capcom, Take-Two, The Game Awards…), úsalas con `Bg` (en `remotion/public/img/`, no se suben a git) integradas en el mundo del estilo v2 (en una pantalla, una carta o una capa con parallax), no como fondo plano, y cita la fuente en el cierre. Nunca fotos de medios de comunicación ni capturas de otras webs o vídeos.
 - Citas de redes sociales: como cita traducida y atribuida, **nunca imitando la interfaz** de la red social.
@@ -296,12 +302,35 @@ el día 1. Hazlo después de YouTube y antes del mensaje de entrega.
 
 Si falta el conector o falla un paso, dilo en la entrega y entrega lo demás igualmente.
 
+## Estructura «retención» (obligatoria desde el 30 dic 2026)
+
+El usuario pidió mejorar los vídeos con sus estadísticas (*«Haz lo necesario para que mejore»*). Lo que decían los datos:
+- **Instagram**: el 54 % se va antes del segundo 3 y se ven 7 s de media.
+- **YouTube** (12 vídeos): en el segundo 4 quedaba el 46 %; en el 9, el 26 %; al final, el 12 %. Mientras sonaba «Te lo cuento
+  en menos de un minuto» se iba 1,5 veces más gente que en el mismo segundo de otros vídeos (es un indicio, no una prueba).
+- Funcionan mejor el conflicto, el peligro, el poder y el dinero con nombres conocidos que los lanzamientos.
+
+| Segundos | Qué | Cómo |
+|---|---|---|
+| 0-4 | **La noticia entera** | Una frase de 8-12 palabras con **el dato fuerte primero** («Los humanos son muy estúpidos. Lo dijo el jefe de IA de Meta»). Sin nombres de versiones, sin «su…» en subordinadas y sin una lista de marcas delante del hecho. El **titular completo y el logo, en pantalla desde el fotograma 0**. `FixedLine` abajo. |
+| 4-12 | **«Lo útil: …»** | Por qué te afecta y qué puedes hacer tú, con los pasos en pantalla. |
+| 10-20 | **Contexto** | Quién lo cuenta, qué más ha pasado y la otra parte. **La pregunta SÍ/NO ya en pantalla** (`MidPoll`), sin porcentajes: no hay votos reales. |
+| 20-27 | **Opinión y pregunta** | «Mi opinión: …», la pregunta y «Te leo en comentarios.» |
+
+- **Duración: 25-28 s** (70-76 palabras). El límite de 35 s es para noticias que de verdad lo necesiten.
+- **Tema**: conflicto, peligro, poder y leyes o dinero, con nombres conocidos. Si dos noticias valen lo mismo, la que se pueda
+  contar en una frase que sorprenda.
+- Sigue igual todo lo demás: mundos 3D a pantalla completa, fotos UHD, logos reales, cortes del tema y 2 efectos gta-fx.
+- **Para saber si funciona**: menos del 40 % de abandono antes del segundo 3 y más de 12 s vistos de media. Cuando el usuario
+  vuelva a pasar sus estadísticas, compara los vídeos desde el 30 dic con los anteriores y ajusta esta sección.
+- Ejemplo completo: `remotion/examples/meta-wang-humanos-estupidos-scenes.tsx`.
+
 ## Publicación útil (TikTok)
 6 dic: TikTok impulsó el vídeo de Drake y Fortnite (+212 visualizaciones) porque *«a ~21 personas les pareció útil tu
 publicación tras haberse compartido y buscado»*, con sus consejos *«Cómo crear una publicación útil»*. El usuario:
 *«Tenlo en cuenta para crear los vídeos, que si los hacemos con ese consejo ganamos más»*. En cada vídeo:
-- **Experiencia real y visuales claros**: más de 20 s (25-35 s), imágenes nítidas y un protagonista por escena.
-- **Detalles útiles**: lo que el espectador puede usar (cifra exacta, fecha y hora de España, precio, plataforma, dónde
+- **Experiencia real y visuales claros**: más de 20 s (25-28 s), imágenes nítidas y un protagonista por escena.
+- **Detalles útiles, pronto** (segundos 4-12, justo detrás de la noticia): lo que el espectador puede usar (cifra exacta, fecha y hora de España, precio, plataforma, dónde
   verlo, cómo conseguirlo, qué cambia para él), en la voz, en pantalla y en la descripción (línea «📌 Lo útil: …»).
 - **Opinión sincera y consejo práctico**: una frase «Mi opinión: …» clara y razonable, con su tarjeta «MI OPINIÓN» en
   pantalla, y un consejo si encaja («si te lo perdiste…», «antes de comprarlo…»). Siempre como opinión, nunca como dato,
@@ -325,8 +354,8 @@ publicación tras haberse compartido y buscado»*, con sus consejos *«Cómo cre
 Desde el 4 dic 2026 **todos los vídeos (IA y videojuegos)** siguen el estilo del de Monster Hunter Wilds, que el usuario aprobó: *«así están durísimos los vídeos, mantén esta forma de hacerlos»*. Desde el 5 dic, además, **tematizado según la noticia y con logos reales**: *«que no tengan siempre las garras esas o arañazos, que sean tematizados según la noticia, los logos reales y eso»*. Estructura: `remotion/examples/mh-wilds-switch2-v2-scenes.tsx`; ejemplo tematizado (IA + bolsa): `remotion/examples/openai-ingresos-scenes.tsx`. Efectos genéricos: `remotion/src/fx.tsx`; cortes y marcas de cada tema: `remotion/src/transitions.tsx` (todo toma el color de acento de `theme.ts` o el que le pases). Producción: ~30 min.
 
 1. **Mundo propio con profundidad, nunca un fondo plano.** Dibuja en SVG un escenario del tema de la noticia y muévelo en parallax: 3-4 capas (`ridge` para siluetas) desplazadas a 0,08 / 0,2 / 0,45 / 0,9 × fotograma, una luz (sol o foco con rayos `repeating-conic-gradient` + máscara radial), partículas (`Embers`, con `palette` en el color de la categoría) y una capa oscura que cambia por escena (`dark`) para que el texto se lea. Ideas: atardecer salvaje para un juego de caza; ciudad de neón, centro de datos o circuito para IA; estadio, galaxia, carretera…
-2. **Gancho que rompe la pantalla (0-4 s).** Titular ya visible en el fotograma 0 (`Slam` con `at` negativo): la pantalla se abre con la transición del tema (`const Open = makeEnter(tipo, 1, color, light, -3)` fuera del componente y `<Open><Mundo /></Open>`) y el titular cae en `MetalText` con el **logo real** al lado (`BrandLogo`). En la palabra clave: `Shockwave` + `Sparks` + `WhiteFlash` + `useShake`/`punch` + separación cromática (`split`) o `Glitchy`, y la marca de impacto del tema (`ArrowMark`, `TargetMark`, `CircleMark`, `PixelBurst`). Luego, un objeto protagonista animado que cuenta la noticia (la consola que se enciende, instala el juego y muestra «¡A CAZAR!»; la barra de ingresos que se queda corta frente al objetivo) y un remate con `Starburst` + `Slam` («¡SALE HOY!»). La pantalla rasgada con garras (`tearClip` + `SlashStrokes`) queda solo para noticias de acción, monstruos, terror o peleas.
-3. **Lema**: el mundo oscurecido, `SpeedLines`, un cronómetro con brillo y «MENOS DE 1 MINUTO» con `Slam` y chispas.
+2. **Gancho que rompe la pantalla (0-4 s).** Titular ENTERO ya visible en el fotograma 0 (`Slam` con `at` negativo): la pantalla se abre con la transición del tema (`const Open = makeEnter(tipo, 1, color, light, -3)` fuera del componente y `<Open><Mundo /></Open>`) y el titular cae en `MetalText` con el **logo real** al lado (`BrandLogo`). En la palabra clave: `Shockwave` + `Sparks` + `WhiteFlash` + `useShake`/`punch` + separación cromática (`split`) o `Glitchy`, y la marca de impacto del tema (`ArrowMark`, `TargetMark`, `CircleMark`, `PixelBurst`). Luego, un objeto protagonista animado que cuenta la noticia (la consola que se enciende, instala el juego y muestra «¡A CAZAR!»; la barra de ingresos que se queda corta frente al objetivo) y un remate con `Starburst` + `Slam` («¡SALE HOY!»). La pantalla rasgada con garras (`tearClip` + `SlashStrokes`) queda solo para noticias de acción, monstruos, terror o peleas.
+3. **Sin escena de lema** (hasta el 30 dic la había): «Te lo cuento en menos de 1 minuto» va escrito en el gancho con `FixedLine` y se pasa directamente a «Lo útil».
 4. **Corte TEMATIZADO entre TODAS las escenas** (`remotion/src/transitions.tsx`): declara fuera de los componentes `const enterUp = makeEnter(tipo, 1, color, light)` (y otra con `-1` para alternar); en `SCENES`, desde la 2.ª escena, `Enter: enterUp`, `overlap: TEAR` y `sfx: null`, y en `SfxCues` el sonido del tipo: `<Sfx at={sceneF(id) - 1} src={TRANS_SFX[tipo]} volume={0.5} />`. El tipo sale de la noticia; si tiene dos caras se combinan dos (en `openai-ingresos-scenes.tsx`, `glitch` en la apertura y `bars` en los cortes, que suben o caen según lo que cuenta cada escena).
 
    | Noticia | `tipo` | Qué se ve | Marcas de impacto | Sonido (`TRANS_SFX`) |
@@ -338,9 +367,12 @@ Desde el 4 dic 2026 **todos los vídeos (IA y videojuegos)** siguen el estilo de
    | Cine, series, tráileres, vídeo o imagen generativa | `iris` | diafragma hexagonal de cámara | `CircleMark` | `shutter` |
    | Espacio, ciencia ficción, robots, velocidad | `warp` | túnel circular con líneas de velocidad y destello | `TargetMark` | `warp` |
    | Diseño, 3D, fabricación, obras, «se construye» | `print` | un cabezal de impresora 3D imprime la escena nueva capa a capa; `-1`: desde arriba | `PrintSparks` | `print` |
-   | Después del lema (o de un aro, un reloj, una lente) | `portal` | un aro incandescente crece y deja ver la escena siguiente; nace donde diga `PORTAL` (coincide con `RingTimer3D`) | `Shockwave` | `warp` |
+   | Un aro, un reloj, una lente, algo que se abre | `portal` | un aro incandescente crece y deja ver la escena siguiente; nace donde diga `PORTAL` (coincide con `RingTimer3D`) | `Shockwave` | `warp` |
    | Polémicas, prohibiciones, bloqueos, retrasos, obras | `tape` | cintas de obra negras y naranjas cruzan la pantalla | — | `barrier` |
    | Opinión, debates, galas, «¿quién gana?» | `curtain` | telón que se cierra y se abre | `Crown3D` | `whoosh` |
+   | Grabaciones, audios filtrados, entrevistas, música | `audio` | la escena se abre en las barras de un ecualizador que crecen; `-1`: se queda en barras que encogen | `Rec3D` | `bars` |
+   | Censura, recortes, montaje, «fuera de contexto» | `cut` | unas tijeras recorren la pantalla y el papel se abre | `Scissors3D` | `snap` |
+   | Redes sociales, perfiles, fotos | `grid` | la escena entra como la cuadrícula de un perfil: 15 publicaciones que saltan en diagonal y se juntan | `Post3D` | `pop` |
    | Acción, monstruos, terror, peleas | `slash` | garras y arañazos (`makeSlashEnter`, `tearClip`, `SlashStrokes`) | `SlashMark` | `slash` |
 
    Las garras (`slash`) ya **no** son el corte por defecto: solo cuando la noticia va de eso.

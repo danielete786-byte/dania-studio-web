@@ -36,6 +36,9 @@
  *   Accesos, credenciales, contraseñas        "card"    una credencial gigante pasa por el lector y su haz descubre la escena (dir -1: de dcha a izda)  KeyCard3D (heist3d)  scan
  *   Unión Europea, Europa                     "stars"   las doce estrellas de la bandera salen del centro y se abren en corro; dentro aparece la escena (dir: giro)  StarRing3D (europa3d)  shimmer
  *   Gimnasio, entrenar, deporte               "plate"   un disco de pesas gigante rueda por la pantalla y deja detrás la escena nueva (dir -1: de dcha a izda)  Barbell3D (europa3d)  whoosh
+ *   Audios filtrados, voz, entrevistas, música "audio"   la onda del sonido salta y se abre: la escena nueva está dentro de las barras (dir -1: fuera; las barras se apagan)  Rec3D (burro3d)  bars
+ *   Recortes, citas fuera de contexto, censura "cut"     unas tijeras cruzan la pantalla y el papel se abre en dos (dir -1: de dcha a izda)  Scissors3D (burro3d)  snap
+ *   Redes sociales, perfiles, fotos            "grid"    la escena entra como la cuadrícula de un perfil: 15 publicaciones que saltan en diagonal y se juntan (dir -1: desde la otra esquina)  Post3D (burro3d)  pop
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
@@ -45,9 +48,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "stars" | "plate" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "stars" | "plate" | "audio" | "cut" | "grid" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", stars: "shimmer", plate: "whoosh", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", stars: "shimmer", plate: "whoosh", audio: "bars", cut: "snap", grid: "pop", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -1408,7 +1411,159 @@ const PlateEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
     </AbsoluteFill>
   );
 };
-const KINDS = { stars: StarsEnter, plate: PlateEnter, glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
+// ---------------------------------------------------------------- audios y voz: la onda salta y se abre
+const AudioEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const N = 13;
+  const CW = W / N;
+  const cy = 800;
+  const full = 1240;
+  const bars = Array.from({ length: N }, (_, i) => {
+    const c = Math.abs(i - (N - 1) / 2) / ((N - 1) / 2); // 0 en el centro, 1 en los lados
+    const wave = (0.22 + 0.78 * Math.abs(Math.sin(i * 1.9 + f * 1.25))) * (1 - 0.5 * c) * 470;
+    if (dir === 1) {
+      const grow = interpolate(f, [-1.2, 2], [0, 1], clamp);
+      const o = interpolate(f, [3.4 + c * 1.8, DONE - 0.6], [0, 1], { ...clamp, easing: Easing.bezier(0.6, 0, 0.75, 1) });
+      return { x: i * CW, h: wave * grow * (1 - o) + full * o, w: CW * (0.6 + 0.42 * o), o };
+    }
+    // al revés: la escena vieja se queda dentro de las barras, que se encogen hasta callarse
+    const o = interpolate(f, [-0.8, 4.2 - c * 1.2], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0, 0.5, 1) });
+    const end = interpolate(f, [6.4 - c * 1.4, DONE - 0.6], [1, 0], { ...clamp, easing: Easing.bezier(0.5, 0, 0.8, 0.6) });
+    return { x: i * CW, h: (full * (1 - o) + wave * o) * end, w: CW * (1.02 - 0.42 * o), o };
+  });
+  const rect = (b: (typeof bars)[number]) => {
+    const x = b.x + (CW - b.w) / 2;
+    return `M ${x.toFixed(1)} ${(cy - b.h).toFixed(1)} H ${(x + b.w).toFixed(1)} V ${(cy + b.h).toFixed(1)} H ${x.toFixed(1)} Z`;
+  };
+  const d = bars.map(rect).join(" ");
+  const path = dir === 1 ? `path("${d}")` : `path(evenodd, "M -4 -4 H ${W + 4} V ${H + 4} H -4 Z ${d}")`;
+  const fade = interpolate(f, [DONE - 3, DONE], [1, 0], clamp);
+  return (
+    <AbsoluteFill>
+      {dir === 1 ? <AbsoluteFill style={{ background: "#040816", opacity: 0.55 * Math.min(1, (f + 1) / 3) }} /> : null}
+      <AbsoluteFill style={{ clipPath: path }}>
+        <AbsoluteFill style={{ scale: String(lerp(f, 0, DONE, 1.08, 1)) }}>{children}</AbsoluteFill>
+      </AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", opacity: fade }}>
+        <line x1={0} x2={W} y1={cy} y2={cy} stroke={light} strokeWidth={6} opacity={0.7} />
+        {bars.map((b, i) =>
+          b.h > 2 ? (
+            <g key={i}>
+              <rect x={b.x + (CW - b.w) / 2} y={cy - b.h} width={b.w} height={2 * b.h} rx={10} fill="none" stroke={i % 3 === 1 ? light : color} strokeWidth={11} />
+              {[-1, 1].map((k) => (
+                <rect key={k} x={b.x + (CW - b.w) / 2 - 3} y={cy + k * b.h - 13} width={b.w + 6} height={26} rx={13} fill={i % 3 === 1 ? "#FFFFFF" : light} />
+              ))}
+            </g>
+          ) : null,
+        )}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- recortes: unas tijeras cruzan y el papel se abre
+const CutEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("cut");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const RUN = 5.4;
+  const p = interpolate(f, [-0.8, RUN], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0.1, 0.7, 0.95) });
+  const o = interpolate(f, [RUN - 1.4, DONE - 0.5], [0, 1], { ...clamp, easing: Easing.bezier(0.55, 0, 0.7, 1) });
+  const [cx, cy, L] = [W / 2, 790, 900];
+  const a = (-8 * dir * Math.PI) / 180;
+  const tip = -L + p * (2 * L + 460); // las tijeras salen por el otro lado
+  const half = 9 + o * 1500;
+  // ranura en coordenadas de la línea de corte; dir -1 la recorre al revés
+  const P = (x: number, y: number) => {
+    const X = x * dir;
+    return `${(cx + X * Math.cos(a) - y * Math.sin(a)).toFixed(1)}px ${(cy + X * Math.sin(a) + y * Math.cos(a)).toFixed(1)}px`;
+  };
+  const end = Math.min(tip, L + 200);
+  const wob = (k: number, i: number) => 5 * Math.sin(i * 2.3 + k * 1.7);
+  const edge = (k: 1 | -1, extra = 0) => Array.from({ length: 9 }, (_, i) => {
+    const q = i / 8;
+    const x = -L - 200 + q * (end + L + 200);
+    return P(x, k * ((half + extra) * Math.min(1, (1 - q) * 5 + (o > 0 ? 1 : 0)) + wob(k, i)));
+  });
+  const poly = (extra: number) => `polygon(${[...edge(-1, extra), P(end + 26, 0), ...edge(1, extra).reverse()].join(", ")})`;
+  const jaw = 5 + 19 * Math.abs(Math.sin(f * 1.45));
+  const blade = (s: 1 | -1) => (
+    <g transform={`rotate(${(s * jaw).toFixed(1)}) scale(1 ${s})`}>
+      <path d="M -40 -34 L 250 -26 Q 420 -12 470 10 Q 330 26 120 20 L -44 10 Z" fill={`url(#${id}s)`} stroke="#4C5A78" strokeWidth={4} strokeLinejoin="round" />
+      <path d="M -20 -18 C -90 -34 -130 -60 -168 -84" fill="none" stroke={color} strokeWidth={36} strokeLinecap="round" />
+      <ellipse cx={-236} cy={-112} rx={86} ry={62} transform="rotate(18 -236 -112)" fill="none" stroke={color} strokeWidth={34} />
+    </g>
+  );
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: "#fff", clipPath: poly(15) }} />
+      <AbsoluteFill style={{ clipPath: poly(0) }}>
+        <AbsoluteFill style={{ scale: String(lerp(f, 0, DONE, 1.1, 1)) }}>{children}</AbsoluteFill>
+        <AbsoluteFill style={{ background: light, opacity: interpolate(f, [0, 8], [0.55, 0], clamp) }} />
+      </AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", overflow: "visible", filter: "drop-shadow(0 16px 18px rgba(0,0,0,0.55))" }}>
+        <defs>
+          <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="0.55" stopColor="#C3CDE0" />
+            <stop offset="1" stopColor="#7E8CAA" />
+          </linearGradient>
+        </defs>
+        <g transform={`translate(${cx} ${cy}) rotate(${-8 * dir}) scale(${dir} 1) translate(${(tip - 330).toFixed(1)} 0)`}>
+          {blade(-1)}
+          {blade(1)}
+          <circle r={17} fill="#F4F8FF" stroke="#4C5A78" strokeWidth={6} />
+        </g>
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- redes sociales: la escena entra como la cuadrícula de un perfil
+const GridEnter: React.FC<EP> = ({ children, dir, light, start }) => {
+  const f = useCurrentFrame() - start;
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const [nx, ny] = [3, 5];
+  const [cw, rh] = [W / nx, H / ny];
+  const tint = ["#F9A03F", "#F77737", "#F4505A", "#E1306C", "#C13584", "#833AB4", "#5851DB"];
+  const gap = interpolate(f, [DONE - 5, DONE - 1], [1, 0], { ...clamp, easing: Easing.bezier(0.6, 0, 0.4, 1) });
+  const cells = Array.from({ length: nx * ny }, (_, n) => {
+    const [c, r] = [n % nx, Math.floor(n / nx)];
+    const k = dir === 1 ? c + r : nx - 1 - c + (ny - 1 - r);
+    const p = interpolate(f, [k * 0.72 - 0.7, k * 0.72 + 2.6], [0, 1], { ...clamp, easing: Easing.bezier(0.2, 1.3, 0.4, 1) });
+    const m = 13 * gap;
+    const [w, h] = [Math.max(0, (cw - m * 2) * p), Math.max(0, (rh - m * 2) * p)];
+    return { n, k, p, x: cw * (c + 0.5) - w / 2, y: rh * (r + 0.5) - h / 2, w, h, show: interpolate(f, [k * 0.72 + 1.4, k * 0.72 + 4.4], [1, 0], clamp) };
+  });
+  const on = cells.filter((c) => c.p > 0.02);
+  const box = ({ x, y, w, h }: (typeof cells)[number]) => `M ${x.toFixed(1)} ${y.toFixed(1)} h ${w.toFixed(1)} v ${h.toFixed(1)} h ${(-w).toFixed(1)} Z`;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: "#0A0A14", opacity: 0.9 * Math.min(1, (f + 1) / 4) }} />
+      <AbsoluteFill style={{ clipPath: on.length ? `path("${on.map(box).join(" ")}")` : "inset(100%)" }}>{children}</AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+        {on.map((c) => (
+          <g key={c.n}>
+            <rect x={c.x} y={c.y} width={c.w} height={c.h} fill={tint[c.k]} opacity={c.show} />
+            <rect x={c.x} y={c.y} width={c.w} height={c.h} fill="none" stroke={light} strokeWidth={5 * gap} />
+            <path
+              transform={`translate(${(c.x + c.w / 2).toFixed(1)} ${(c.y + c.h / 2).toFixed(1)}) scale(${(Math.min(1.15, c.p) * (0.7 + 0.5 * (1 - c.show))).toFixed(3)})`}
+              d="M 0 62 C -96 0 -70 -66 -28 -66 C -10 -66 0 -50 0 -42 C 0 -50 10 -66 28 -66 C 70 -66 96 0 0 62 Z"
+              fill="#fff"
+              opacity={Math.min(1, c.show * 1.6)}
+            />
+          </g>
+        ))}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+const KINDS = { grid: GridEnter, audio: AudioEnter, cut: CutEnter, stars: StarsEnter, plate: PlateEnter, glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).
