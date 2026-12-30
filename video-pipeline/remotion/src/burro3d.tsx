@@ -462,7 +462,7 @@ export const Sky3D: React.FC<{ n: number; sign?: string; color?: string; lit?: s
   const win2 = useLit("#FFD98A", 1);
   const red = useLit("#FF4B4B", 1.1);
   const signM = usePhys("#0B1738", { roughness: 0.4, clearcoat: 0.8 });
-  const signT = useLit("#F3F8FF", 0.62);
+  const signT = useLit("#F3F8FF", 0.4);
   const M = 14;
   const H = 0.235;
   const top = Math.min(M, n) * H;

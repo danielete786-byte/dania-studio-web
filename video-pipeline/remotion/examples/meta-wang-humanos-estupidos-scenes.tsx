@@ -535,8 +535,8 @@ const Negocios: React.FC<SceneProps> = ({ dur }) => {
       <Note />
       <Title text="SEGÚN EL NEW YORK TIMES" at={-1} size={93} top={208} out={SWAP - 1} tone="white" shine={NE.yor + 8} />
       <GtaFx name="ia30c-sello" from={LAND - 4} durationInFrames={61} style={{ translate: "36px -112px", scale: "0.86", transformOrigin: "504px 1372px" }} />
-      <Title text="«LA IA MONTARÁ NEGOCIOS" at={SWAP + 1} size={93} top={210} tone="white" shine={NE.neg + 2} />
-      <Title text="MEJOR QUE NOSOTROS»" at={NE.mej - 4} size={106} top={316} tone="gold" shine={NE.nos + 4} />
+      <Title text="LA IA MONTARÁ NEGOCIOS" at={SWAP + 1} size={97} top={210} tone="white" shine={NE.neg + 2} />
+      <Title text="MEJOR QUE NOSOTROS" at={NE.mej - 4} size={112} top={318} tone="gold" shine={NE.nos + 4} />
       <MidPoll at={NE.mon + 2} question="¿TIENE RAZÓN?" color={BLUE} light={BLUE_L} />
     </AbsoluteFill>
   );
