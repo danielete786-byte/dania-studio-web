@@ -313,9 +313,9 @@ export const Lever3D: React.FC<{ on?: number; label?: string; sub?: string }> = 
   return (
     <group>
       <mesh geometry={g.plate} material={vcMat()} />
-      <Text3D text={label} material={ink} mode="none" size={sub ? 0.15 : 0.17} depth={0.012} bevel={0} position={[sub ? 0 : 0.1, sub ? 0.755 : 0.69, 0.085]} />
+      <Text3D text={label} material={ink} mode="none" size={sub ? 0.15 : 0.165} depth={0.012} bevel={0} position={[sub ? 0 : 0.08, sub ? 0.755 : 0.715, 0.085]} />
       {sub ? <Text3D text={sub} material={ink} mode="none" size={0.105} depth={0.012} bevel={0} position={[0, 0.605, 0.085]} /> : null}
-      <mesh material={bulb} position={[sub ? 0 : -0.4, sub ? -0.7 : 0.69, 0.1]}>
+      <mesh material={bulb} position={[sub ? 0 : -0.4, sub ? -0.7 : 0.715, 0.1]}>
         <sphereGeometry args={[0.06, 22, 16]} />
       </mesh>
       <group position={[0, LV.y, LV.z]} rotation={[leverA(on), 0, 0]}>

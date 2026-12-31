@@ -585,7 +585,7 @@ const MuskWorld: React.FC = () => {
             {f >= TURN - 2 ? (
               <>
                 <group position={[LVX - 3.4 * (1 - inn), 1.02, LVZ]} rotation={[0, 0.16 * (1 - inn), 0]} scale={LS}>
-                  <Lever3D on={on} label="ACCESO" sub="A CLAUDE" />
+                  <Lever3D on={on} label="CLAUDE" />
                 </group>
                 <group position={[BX + 3.2 * (1 - inn), 0, 0.3]} rotation={[0, 0, 0]} scale={BSC}>
                   <Bot3D
@@ -604,7 +604,7 @@ const MuskWorld: React.FC = () => {
         )}
       </Reflect3D>
       {lens > 0.01 && f < TURN + 7 ? (
-        <group position={[0.86 + 3.6 * away, 1.5 + 0.02 * Math.sin(f / 7), 1.0]} rotation={[0, -0.12, 0.04 * Math.sin(f / 11)]} scale={0.98 * lens * (1 + 0.06 * kick(f, MU.mic + 5, 7))}>
+        <group position={[0.9 + 3.6 * away, 1.5 + 0.02 * Math.sin(f / 7), 1.0]} rotation={[0, -0.12, 0.04 * Math.sin(f / 11)]} scale={0.92 * lens * (1 + 0.06 * kick(f, MU.mic + 5, 7))}>
           <Lens3D zoom={zoom} beat={kick(f, MU.can + 8, 9)} slug="claude" />
         </group>
       ) : null}
@@ -616,7 +616,7 @@ const MuskWorld: React.FC = () => {
 const Musk: React.FC<SceneProps> = ({ dur }) => {
   const f = useCurrentFrame();
   const a = useShake(PULL, 11, 12);
-  const l = projectCam([0.86, 1.5, 1.0], muCam(MU.mic + 5));
+  const l = projectCam([0.9, 1.5, 1.0], muCam(MU.mic + 5));
   const tp = leverTip(0);
   const g = projectCam([LVX, 1.02 + tp[1], LVZ + tp[2]], muCam(PULL));
   const shade = lerp(f, COUNT - 4, COUNT + 6, 0, 1) * (1 - lerp(f, TURN - 4, TURN + 5, 0, 1));
