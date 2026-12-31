@@ -1,0 +1,31 @@
+{
+  "display": [
+    { "spoken": "Ílon Mask", "display": "Elon Musk" },
+    { "spoken": "Clod", "display": "Claude" },
+    { "spoken": "Niu Yorc Taims", "display": "New York Times" },
+    { "spoken": "equis", "display": "X" },
+    { "spoken": "Mask", "display": "Musk" }
+  ],
+  "musica": {
+    "hook": "intro",
+    "util": "drop",
+    "copias": "groove",
+    "musk": "oscuro",
+    "opinion": "camino",
+    "cierre": "final"
+  },
+  "imagenes": {
+    "aula": "an empty old school classroom at night seen from the center aisle at low height, rows of small wooden desks on both sides, a large blank dark green chalkboard far away in the center, tall windows with deep blue moonlight on the left, warm lamp glow on the right, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+    "taquillas": "an empty long school hallway at night seen from the center, rows of closed dark blue metal lockers on both sides, glossy dark reflective floor, cyan and violet light strips on the ceiling, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+    "copisteria": "a dark empty copy shop at night seen from the center, large modern grey photocopier machines on both sides, tall shelves full of blank white paper reams, cold white and blue light beams, a warm orange light far away, glossy dark floor, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+    "laboratorio": "an empty dark science laboratory at night seen from the center, long lab benches on both sides with glass flasks and test tubes, teal and blue light, a few warm lamps far away, glossy dark floor, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers"
+  },
+  "segments": [
+    { "id": "hook", "tempo": 1.04, "gap": 0.16, "text": "La IA de Ílon Mask copió en secreto a Clod. Lo cuenta el Niu Yorc Taims." },
+    { "id": "util", "tempo": 1.05, "gap": 0.16, "text": "¿Publicas en equis? Grok también puede aprender de ti. Lo útil: se apaga en Ajustes, Privacidad y seguridad." },
+    { "id": "copias", "tempo": 1.05, "gap": 0.16, "text": "Habría durado más de un año, hasta que Anthropic se quejó." },
+    { "id": "musk", "tempo": 1.05, "gap": 0.16, "text": "Mask responde: fue una cantidad microscópica, y fue él quien cortó el acceso." },
+    { "id": "opinion", "tempo": 1.03, "gap": 0.16, "text": "Mi opinión: copiar a escondidas a un rival no es competir." },
+    { "id": "cierre", "tempo": 1.03, "gap": 0.0, "text": "¿Para ti es trampa? Te leo en comentarios." }
+  ]
+}

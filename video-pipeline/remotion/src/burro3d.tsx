@@ -505,11 +505,12 @@ const setG = once(() => ({
   knob: new THREE.CylinderGeometry(0.135, 0.135, 0.06, 36).rotateX(PI / 2),
 }));
 export type SetRow = { a: string; b?: string };
-export const Settings3D: React.FC<{ step?: number; rows: SetRow[]; title?: string; slug?: string; accent?: string }> = ({ step = 0, rows, title = "INSTAGRAM", slug = "instagram", accent = "#0B6CFF" }) => {
+/** `head` = [color, brillo] de la cabecera (por defecto, los de Instagram); `ts` = tamaño del título. */
+export const Settings3D: React.FC<{ step?: number; rows: SetRow[]; title?: string; slug?: string; accent?: string; head?: [string, string]; ts?: number }> = ({ step = 0, rows, title = "INSTAGRAM", slug = "instagram", accent = "#0B6CFF", head = ["#7A1FC4", "#B0206F"], ts = 0.215 }) => {
   const g = setG();
   const metal = usePhys("#D5DCEA", { metalness: 0.6, roughness: 0.24 });
   const scr = usePhys("#0B1020", { roughness: 0.35, clearcoat: 0.2, specularIntensity: 0.4, envMapIntensity: 0.12, emissive: new THREE.Color("#0D1630"), emissiveIntensity: 0.8 });
-  const bar = usePhys("#7A1FC4", { roughness: 0.45, envMapIntensity: 0.3, emissive: new THREE.Color("#B0206F"), emissiveIntensity: 0.55 });
+  const bar = usePhys(head[0], { roughness: 0.45, envMapIntensity: 0.3, emissive: new THREE.Color(head[1]), emissiveIntensity: 0.55 });
   const ink = useLit("#FFFFFF", 0.98);
   const soft = useLit("#9FB0D4", 0.95);
   const off = usePhys("#1C2743", { roughness: 0.5, envMapIntensity: 0.25, emissive: new THREE.Color("#141E3A"), emissiveIntensity: 0.6 });
@@ -523,7 +524,7 @@ export const Settings3D: React.FC<{ step?: number; rows: SetRow[]; title?: strin
       <group position={[-0.62, 1.19, 0.15]}>
         <BrandLogo3D slug={slug} size={0.3} depth={0.03} color="#FFFFFF" metal={0.05} rough={0.5} glow={0.4} />
       </group>
-      <Text3D text={title} material={ink} mode="none" size={0.215} depth={0.014} bevel={0} position={[0.16, 1.19, 0.14]} />
+      <Text3D text={title} material={ink} mode="none" size={ts} depth={0.014} bevel={0} position={[0.16, 1.19, 0.14]} />
       {rows.map((r, i) => {
         const q = cl01(step - i); // 0 apagada · 1 marcada
         const now = step > i && step <= i + 1.001;
@@ -534,8 +535,8 @@ export const Settings3D: React.FC<{ step?: number; rows: SetRow[]; title?: strin
             <mesh geometry={g.row} material={q <= 0.02 ? off : now ? on : done} />
             <mesh geometry={g.knob} material={metal} position={[-0.62, 0, 0.03]} />
             <Text3D text={String(i + 1)} material={off} mode="none" size={0.17} depth={0.012} bevel={0} position={[-0.62, 0, 0.066]} />
-            <Text3D text={r.a} material={ink} mode="none" size={r.b ? 0.158 : 0.18} depth={0.012} bevel={0} position={[0.14, r.b ? 0.1 : 0, 0.036]} />
-            {r.b ? <Text3D text={r.b} material={q > 0.02 ? ink : soft} mode="none" size={0.158} depth={0.012} bevel={0} position={[0.14, -0.11, 0.036]} /> : null}
+            <Text3D text={r.a} material={ink} mode="none" size={(r.b ? 0.158 : 0.18) * Math.min(1, 13 / r.a.length)} depth={0.012} bevel={0} position={[0.15, r.b ? 0.1 : 0, 0.036]} />
+            {r.b ? <Text3D text={r.b} material={q > 0.02 ? ink : soft} mode="none" size={0.158 * Math.min(1, 13 / r.b.length)} depth={0.012} bevel={0} position={[0.15, -0.11, 0.036]} /> : null}
           </group>
         );
       })}
