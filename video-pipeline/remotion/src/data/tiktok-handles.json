@@ -104,6 +104,14 @@
   "handle": "@eldiario.es",
   "fuente": "su canal oficial de YouTube (youtube.com/@eldiarioes, con eldiario.es) enlaza tiktok.com/@eldiario.es (31 dic. 2026)"
  },
+ "amazon": {
+  "handle": "@amazon",
+  "fuente": "enlazada en su canal oficial de YouTube (youtube.com/@amazon), 1 ene. 2027"
+ },
+ "walmart": {
+  "handle": "@walmart",
+  "fuente": "enlazada en su canal oficial de YouTube (youtube.com/@Walmart), 1 ene. 2027"
+ },
  "_no_mencionar": {
   "thehill": "sin comprobar: thehill.com no se pudo abrir desde aquí (13 dic. 2026)",
   "time": "sin comprobar: time.com no se pudo abrir desde aquí (13 dic. 2026)",
@@ -181,6 +189,7 @@
   "googledeepmind": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)",
   "cybernews": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (29 dic. 2026)",
   "comisioneuropea": "su canal oficial de YouTube (youtube.com/@EuropeanCommission) enlaza Facebook, X, Instagram y LinkedIn, pero ninguna cuenta de TikTok (30 dic. 2026)",
-  "domyn": "su canal de YouTube (youtube.com/@domyn) no publica enlaces y su web no se pudo abrir desde aquí (30 dic. 2026)"
+  "domyn": "su canal de YouTube (youtube.com/@domyn) no publica enlaces y su web no se pudo abrir desde aquí (30 dic. 2026)",
+  "cbsnews": "su canal oficial de YouTube (youtube.com/@CBSNews) no enlaza ninguna cuenta de TikTok (1 ene. 2027)"
  }
 }

@@ -1,0 +1,64 @@
+{
+  "display": [
+    {
+      "spoken": "Ámazon",
+      "display": "Amazon"
+    },
+    {
+      "spoken": "Uólmart",
+      "display": "Walmart"
+    }
+  ],
+  "musica": {
+    "hook": "intro",
+    "util": "drop",
+    "prueba": "oscuro",
+    "industria": "groove",
+    "opinion": "camino",
+    "cierre": "final"
+  },
+  "imagenes": {
+    "jugueteria": "an empty old toy shop at night seen from the center aisle at low height, tall wooden shelves on both sides full of plush teddy bears and stuffed animals, warm golden lamps, deep blue moonlight through a large window far away, glossy dark wooden floor, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+    "salon": "a cozy empty living room at night seen from the center, wrapped gift boxes with ribbons on both sides, a few small shoes next to a tall window with deep blue starry night outside, warm fairy lights, dark wooden floor with soft reflections, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+    "cocina": "an empty dark modern kitchen at night seen from the center, wooden cabinets and closed drawers on both sides, a marble counter, cold blue moonlight through a window, one warm small lamp far away, glossy dark floor, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers",
+    "fabrica": "an empty dark toy testing laboratory at night seen from the center, long white work benches and robotic arms on both sides, shelves with blank cardboard boxes, teal and blue light strips, a few warm lamps far away, glossy dark floor, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers"
+  },
+  "segments": [
+    {
+      "id": "hook",
+      "tempo": 1.09,
+      "gap": 0.16,
+      "text": "Un juguete con IA explicó dónde encontrar cuchillos. Desde hoy, prohibido en California."
+    },
+    {
+      "id": "util",
+      "tempo": 1.1,
+      "gap": 0.16,
+      "text": "Lo útil, antes de Reyes: mira si el juguete lleva micrófono o cámara, y si se apagan. En España siguen permitidos."
+    },
+    {
+      "id": "prueba",
+      "tempo": 1.08,
+      "gap": 0.16,
+      "text": "En la prueba, un panda dio diez pistas para encontrar cuchillos. Ámazon y Uólmart lo han retirado."
+    },
+    {
+      "id": "industria",
+      "tempo": 1.11,
+      "gap": 0.16,
+      "text": "La industria juguetera pide estudiarlos, no prohibirlos."
+    },
+    {
+      "id": "opinion",
+      "tempo": 1.06,
+      "gap": 0.16,
+      "text": "Mi opinión: esto se prueba antes, no con tu hijo."
+    },
+    {
+      "id": "cierre",
+      "tempo": 1.06,
+      "gap": 0.0,
+      "text": "¿Los prohibirías aquí también? Te leo en comentarios."
+    }
+  ]
+}

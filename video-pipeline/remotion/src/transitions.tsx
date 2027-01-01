@@ -41,6 +41,7 @@
  *   Redes sociales, perfiles, fotos            "grid"    la escena entra como la cuadrícula de un perfil: 15 publicaciones que saltan en diagonal y se juntan (dir -1: desde la otra esquina)  Post3D (burro3d)  pop
  *   Copias, plagios, imitaciones, documentos  "copy"    la barra de luz de una fotocopiadora recorre la pantalla: la escena nueva sale en blanco y negro y coge color (dir -1: de dcha a izda)  Copier3D (clase3d)  scan
  *   Exámenes, colegio, notas, informes        "page"    la escena llega como una hoja de examen que cae girando con otras dos y se queda a pantalla completa (dir: lado por el que entra)  Exam3D (clase3d)  flutter
+ *   Peluches, ropa, cosas escondidas dentro    "zip"     una cremallera enorme se abre y la escena nueva está dentro (dir -1: se abre hacia arriba)  Plush3D (peluche3d)  printing
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
@@ -50,9 +51,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "stars" | "plate" | "audio" | "cut" | "grid" | "copy" | "page" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "stars" | "plate" | "audio" | "cut" | "grid" | "copy" | "page" | "zip" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", stars: "shimmer", plate: "whoosh", audio: "bars", cut: "snap", grid: "pop", copy: "scan", page: "flutter", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", stars: "shimmer", plate: "whoosh", audio: "bars", cut: "snap", grid: "pop", copy: "scan", page: "flutter", zip: "printing", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -1627,7 +1628,75 @@ const PageEnter: React.FC<EP> = ({ children, dir, color, start }) => {
   );
 };
 
-const KINDS = { copy: CopyEnter, page: PageEnter, grid: GridEnter, audio: AudioEnter, cut: CutEnter, stars: StarsEnter, plate: PlateEnter, glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
+// ---------------------------------------------------------------- peluches y cosas escondidas: una cremallera se abre y dentro está la escena nueva
+const ZipEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("zip");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const ys = interpolate(f, [0.4, 7.6], [40, H + 640], { ...clamp, easing: Easing.bezier(0.45, 0.05, 0.75, 0.9) }); // el cursor
+  const k = interpolate(f, [0, DONE - 1], [0.07, 1.02], { ...clamp, easing: Easing.bezier(0.55, 0, 0.75, 1) }); // lo que se separan los lados
+  const half = ys * k;
+  const Y = (y: number) => (dir === 1 ? y : H - y);
+  const swing = 10 * Math.sin(f * 1.1);
+  const tri = (e: number) => `polygon(${W / 2 - half - e}px ${Y(-4)}px, ${W / 2 + half + e}px ${Y(-4)}px, ${W / 2}px ${Y(ys + e * 0.6)}px)`;
+  const edge = (s: 1 | -1, d: number) => {
+    const L = Math.hypot(half, ys) || 1;
+    const [nx, ny] = [(ys / L) * d * s, (half / L) * d]; // hacia fuera de la abertura
+    return `M ${(W / 2 + s * half + nx).toFixed(1)} ${Y(ny - 30).toFixed(1)} L ${(W / 2 + nx).toFixed(1)} ${Y(ys + ny).toFixed(1)}`;
+  };
+  const shut = `M ${W / 2} ${Y(ys)} V ${Y(H + 40)}`;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: tri(0) }}>
+        <AbsoluteFill style={{ scale: String(lerp(f, 0, DONE, 1.12, 1)) }}>{children}</AbsoluteFill>
+        <AbsoluteFill style={{ background: light, opacity: interpolate(f, [0, 8], [0.4, 0], clamp) }} />
+      </AbsoluteFill>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", filter: "drop-shadow(0 12px 16px rgba(0,0,0,0.5))" }}>
+        <defs>
+          <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#FFFFFF" />
+            <stop offset="0.5" stopColor="#C9D2E4" />
+            <stop offset="1" stopColor="#7C89A6" />
+          </linearGradient>
+        </defs>
+        {ys < H ? (
+          <>
+            <path d={shut} stroke={color} strokeWidth={118} fill="none" />
+            {[-46, 46].map((d) => (
+              <path key={d} d={shut} transform={`translate(${d} 0)`} stroke={light} strokeWidth={5} strokeDasharray="18 13" fill="none" />
+            ))}
+            <path d={shut} stroke="#5C6884" strokeWidth={46} fill="none" />
+            <path d={shut} stroke="#E8EDF8" strokeWidth={42} strokeDasharray="12 6" fill="none" />
+          </>
+        ) : null}
+        {([-1, 1] as const).map((s) => (
+          <React.Fragment key={s}>
+            <path d={edge(s, 32)} stroke={color} strokeWidth={66} fill="none" />
+            <path d={edge(s, 50)} stroke={light} strokeWidth={5} strokeDasharray="18 13" fill="none" />
+            <path d={edge(s, 4)} stroke="#E8EDF8" strokeWidth={28} strokeDasharray="14 13" fill="none" />
+          </React.Fragment>
+        ))}
+        <g transform={`translate(${W / 2} ${Y(ys)}) scale(1 ${dir})`}>
+          <g transform={`rotate(${swing.toFixed(1)})`}>
+            <rect x={-30} y={30} width={60} height={196} rx={28} fill={`url(#${id}m)`} stroke="#4C5A78" strokeWidth={5} />
+            <rect x={-11} y={152} width={22} height={46} rx={11} fill="#4C5A78" />
+          </g>
+          <path d="M -74 -86 Q 0 -50 74 -86 L 58 62 Q 0 92 -58 62 Z" fill={`url(#${id}m)`} stroke="#4C5A78" strokeWidth={6} strokeLinejoin="round" />
+          <rect x={-17} y={-34} width={34} height={84} rx={14} fill="none" stroke="#4C5A78" strokeWidth={8} />
+        </g>
+        {Array.from({ length: 16 }, (_, i) => {
+          const a = random(`zp${i}`) * Math.PI * 2;
+          const t = Math.max(0, f - 1 - i * 0.3);
+          const y0 = Math.min(ys, H) * random(`zy${i}`);
+          return t > 0 ? <circle key={i} cx={W / 2 + Math.cos(a) * t * (22 + 30 * random(`zv${i}`))} cy={Y(y0) + Math.sin(a) * t * 16} r={(7 + 9 * random(`zr${i}`)) * Math.max(0, 1 - t / 12)} fill="#FFFFFF" opacity={0.85} /> : null;
+        })}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+const KINDS = { zip: ZipEnter, copy: CopyEnter, page: PageEnter, grid: GridEnter, audio: AudioEnter, cut: CutEnter, stars: StarsEnter, plate: PlateEnter, glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).

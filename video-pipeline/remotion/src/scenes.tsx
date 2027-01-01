@@ -1,39 +1,38 @@
 /**
- * ESCENAS — La IA de Elon Musk copió en secreto a Claude, según The New York Times (31 dic 2026).
- * Estructura «retención» (README → Guion): 0-4 s noticia con el titular entero desde el fotograma 0 · 4-12 s «Lo útil» · contexto con la pregunta
- * SÍ/NO en pantalla a mitad (MidPoll) y la respuesta de Musk · «Mi opinión» · pregunta final. «Te lo cuento en menos de 1 minuto» va escrito, no dicho.
- * Mundo propio: una clase donde el robot de Grok le copia el examen al de Claude. Kit 3D nuevo: clase3d.tsx (robots de marca, pupitre, examen, fotocopiadora,
- * microscopio, palanca) y dos cortes nuevos en transitions.tsx: «copy» (barra de luz de fotocopiadora) y «page» (hoja de examen que cae).
- * No se representa a ninguna persona real: son robots con el logo de cada IA. Fotos UHD generadas con IA en local (./img.sh). Música a medida: tts/score.py.
+ * ESCENAS — California prohíbe desde hoy los juguetes con chatbot de IA (1 ene 2027).
+ * Estructura «retención» (README → Guion): 0-4 s noticia con el titular entero desde el fotograma 0 · 4-12 s «Lo útil» · la prueba y la industria con la
+ * pregunta SÍ/NO en pantalla a mitad (MidPoll) · «Mi opinión» · pregunta final. «Te lo cuento en menos de 1 minuto» va escrito, no dicho.
+ * Mundo propio: una juguetería de noche con un panda de peluche que habla. Kit 3D nuevo: peluche3d.tsx (peluches con pelo y altavoz, taco de cuchillos, señal de
+ * prohibido, silueta de California, micrófono, cámara, diez pistas, cinta y escáner) y un corte nuevo en transitions.tsx: «zip» (cremallera), con «wrap» (papel de regalo).
+ * Las diez pistas salen tapadas: no se enseña ninguna. Fotos UHD generadas con IA en local (./img.sh). Música a medida: tts/score.py.
  */
-import React from "react";
+import React, { useMemo } from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import * as THREE from "three";
 import { CommentBubble } from "./art";
-import { CAST, Human3D, Post3D, Settings3D } from "./burro3d";
-import { Bot3D, Copier3D, Copy3D, Desk3D, Exam3D, Lens3D, Lever3D, leverTip, Pencil3D, Scope3D } from "./clase3d";
+import { Toggle3D } from "./agents3d";
+import { Chat3D } from "./blocks3d";
+import { CAST, Human3D } from "./burro3d";
 import { useShake } from "./components";
-import { EuPose, idlePose } from "./europa3d";
-import { News3D } from "./faces3d";
+import { EuPose, Flag3D, idlePose } from "./europa3d";
 import { Embers, lerp, MetalText, sceneF, Sfx, Shockwave, Slam, Sparks, SpeedLines, TEAR, WhiteFlash } from "./fx";
 import { C, clamp, EASE_MOVE, FONT_BODY, FONT_HEAD, msToF, popSpring, seg, wordF } from "./lib";
-import { Flip3D } from "./loop3d";
+import { Magnifier3D } from "./limit3d";
 import { Glow3D, V3 } from "./models3d";
 import { FixedLine, GtaFx, HookBadge, MidPoll, NewsBar, SceneDef, SceneProps } from "./news";
+import { Arms, Ban3D, Belt3D, Cali3D, Cam3D, Gate3D, Knife3D, KnifeBlock3D, Mic3D, Plush3D, REST, Ten3D } from "./peluche3d";
 import { AiImageNote, Glint, UhdPhoto } from "./photo";
-import { Cam, projectCam, Reflect3D, World3D } from "./print3d";
-import { BrandLogo3D, Pointer3D } from "./props3d";
-import { Mobile3D } from "./trade3d";
+import { Cam, projectCam, Reflect3D, Text3D, World3D } from "./print3d";
+import { Barrier3D, BrandLogo3D, Confetti3D, Crown3D, Gift3D, Pedestal3D } from "./props3d";
 import { makeEnter, TRANS_SFX } from "./transitions";
 
-const IMG = "2026-12-31-ia"; // ./img.sh stories/2026-12-31-ia (aula, taquillas, copisteria, laboratorio)
+const IMG = "2027-01-01-ia"; // ./img.sh stories/2027-01-01-ia (jugueteria, salon, cocina, fabrica)
 const PI = Math.PI;
 
 // ---------- colores ----------
 const BLUE = "#1F7BFF";
 const BLUE_L = "#8FC4FF";
 const BLUE_XL = "#E1F0FF";
-const CORAL = "#E8703F"; // Claude
-const CORAL_L = "#FFC2A3";
 const RED = "#F02A3C";
 const RED_L = "#FFB0A8";
 const GOLD = "#F7B733";
@@ -45,21 +44,21 @@ const FLOOR = "#040A1C";
 const WARM = "#FFE2B4";
 const COOL = "#7FA6FF";
 const EMB: [string, string, string] = ["#F2F8FF", "#A9D2FF", "#4D9BFF"]; // chispas azules
-const EMC: [string, string, string] = ["#FFF6F0", CORAL_L, CORAL]; // chispas coral
 
 // ---------- tiempos (fotogramas dentro de cada escena) ----------
 const st = (id: string) => (id === "hook" ? 0 : seg(id).startMs - 160);
 const W = (id: string, q: string, n = 0) => wordF(id, q, st(id), n);
 const len = (a: string, b: string) => msToF(st(b)) - msToF(st(a));
 
-const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={6} label="NOTICIA IA" date="31 DIC" />;
+const Bar: React.FC<{ active: number }> = ({ active }) => <NewsBar active={active} total={6} label="NOTICIA IA" date="1 ENE" />;
 
 // ---------- transiciones ----------
-const Open = makeEnter("copy", 1, BLUE, BLUE_L, -14);
-const pageIn = makeEnter("page", 1, "#E0506A", "#FFFFFF");
-const copyIn = makeEnter("copy", 1, BLUE, "#CFE6FF");
-const pageBack = makeEnter("page", -1, "#E0506A", "#FFFFFF");
-const copyBack = makeEnter("copy", -1, BLUE, "#CFE6FF");
+const Open = makeEnter("zip", 1, "#2653C7", "#BFD8FF", -6);
+const giftIn = makeEnter("wrap", 1, "#C4203C", GOLD_L);
+const zipIn = makeEnter("zip", 1, "#A81E2E", "#FFD0C6");
+const tapeIn = makeEnter("tape", 1, "#F5B81C", "#FFF3C4");
+const zipUp = makeEnter("zip", -1, "#2653C7", "#BFD8FF");
+const giftBack = makeEnter("wrap", -1, "#1D5FD0", GOLD_L);
 
 /** Altura a la que debe mirar la cámara para que el punto `p` caiga en la línea `py` de la pantalla. */
 const aim = (cam: V3, p: V3, py: number, fov = 34): V3 => {
@@ -107,14 +106,13 @@ const Pill: React.FC<{ children: React.ReactNode; at: number; style?: React.CSSP
     </div>
   );
 };
-type Tone = "blue" | "gold" | "red" | "white" | "green" | "coral";
+type Tone = "blue" | "gold" | "red" | "white" | "green";
 const TONES: Record<Tone, [string, string, string, string]> = {
   blue: ["#F2F9FF", BLUE_L, "#1F7BFF", BLUE],
   gold: ["#FFFBEA", GOLD_L, "#E08A1E", GOLD],
   red: ["#FFF1EF", "#FF9C93", "#F0302B", RED],
   white: ["#FFFFFF", "#EAF3FF", "#A9BEDF", "rgba(31,123,255,0.7)"],
   green: ["#F4FFF8", "#9CF0BD", "#1FB765", YES],
-  coral: ["#FFF8F3", "#FFC9AE", "#EE7440", CORAL],
 };
 /** Titular metálico centrado que cae en `at` y (si se pide) sale en `out`. */
 const Title: React.FC<{ text: string; at: number; size: number; top: number; out?: number; tone?: Tone; shine?: number }> = ({ text, at, size, top, out = 1e6, tone = "white", shine }) => {
@@ -170,19 +168,12 @@ const Ripple: React.FC<{ at: number; x?: number; z?: number; r?: number; color?:
 };
 
 // ---------- poses ----------
-const sadPose = (t: number): EuPose => ({ hands: [[-0.36, 0.62, 0.12], [0.36, 0.62 + 0.01 * Math.sin(t / 8), 0.12]], squat: 0.14, lean: 0.1 });
-const gaspPose = (t: number): EuPose => ({ hands: [[-0.34, 1.5 + 0.02 * Math.sin(t / 2), 0.36], [0.34, 1.5 + 0.02 * Math.sin(t / 2 + 1), 0.36]], squat: 0.08, elbows: [1, -0.5, -0.1] });
 const joyPose = (t: number, k = 1): EuPose => ({ hands: [[-0.6, 1.82 + 0.05 * Math.sin(t / 3), 0.1], [0.6, 1.82 + 0.05 * Math.sin(t / 3 + 0.8), 0.1]], squat: 0.04, hop: 0.12 * k * Math.abs(Math.sin(t / 4.2)), elbows: [1, -0.3, -0.2] });
 const mix = (a: EuPose, b: EuPose, k0: number): EuPose => {
   const k = Math.max(0, Math.min(1, k0));
   const l = (p: V3, q: V3): V3 => [lerpN(p[0], q[0], k), lerpN(p[1], q[1], k), lerpN(p[2], q[2], k)];
   return { hands: [l(a.hands[0], b.hands[0]), l(a.hands[1], b.hands[1])], squat: lerpN(a.squat ?? 0, b.squat ?? 0, k), lean: lerpN(a.lean ?? 0, b.lean ?? 0, k), hop: lerpN(a.hop ?? 0, b.hop ?? 0, k), elbows: k < 0.5 ? a.elbows : b.elbows };
 };
-/** Pose de escribir sobre el pupitre: las manos apoyadas y la derecha moviéndose. */
-const writePose = (t: number, k = 1): EuPose => ({ hands: [[-0.3, 0.98, 0.46], [0.24 + 0.05 * k * Math.sin(t * 0.9), 1.0 + 0.02 * k * Math.sin(t * 1.7), 0.48]], squat: 0.02, lean: 0.1, elbows: [0.9, -0.7, -0.3] });
-/** Pose de chitón: una mano en la boca. */
-const shhPose = (t: number): EuPose => ({ hands: [[-0.3, 0.98, 0.44], [0.06, 1.36 + 0.01 * Math.sin(t / 3), 0.46]], squat: 0.05, lean: 0.04, elbows: [1, -0.6, -0.1] });
-const phonePose = (t: number): EuPose => ({ hands: [[-0.15, 1.08 + 0.01 * Math.sin(t / 5), 0.46], [0.15, 1.08 + 0.02 * Math.sin(t / 2.3), 0.46]], squat: 0.03, elbows: [1, -0.7, -0.2] });
 /** Letrero del nombre bajo un robot (2D, encima del mundo). */
 const NameTag: React.FC<{ x: number; y: number; at: number; text: string; bg: string; color?: string; size?: number }> = ({ x, y, at, text, bg, color = "#fff", size = 44 }) => {
   const f = useCurrentFrame();
@@ -196,573 +187,524 @@ const NameTag: React.FC<{ x: number; y: number; at: number; text: string; bg: st
 };
 
 // =====================================================================
-// 1. GANCHO — en clase, el robot de Grok estira el cuello y las respuestas del examen de Claude vuelan al suyo; cae el periódico
+// 1. GANCHO — el panda con IA habla de cuchillos, cae California y la señal de prohibido lo apaga
 // =====================================================================
-const HK = { ia: W("hook", "ia"), elon: W("hook", "elon"), cop: W("hook", "copio"), sec: W("hook", "secreto"), cla: W("hook", "claude"), lo: W("hook", "lo"), nyt: W("hook", "new"), end: len("hook", "util") };
-const HX = 0.96; // separación de los pupitres
-const HSC = 0.95;
-const FULL = HK.cla + 3; // los dos exámenes, iguales
-const PAPER = HK.nyt - 3; // se planta el periódico
-const LAUNCH = [0, 1, 2, 3, 4].map((i) => Math.round(lerpN(HK.elon - 7, FULL - 12, i / 4)));
-const STRIPS = LAUNCH.flatMap((t, i) => [0, 3, 6].map((d, k) => ({ t: t + d, i, k }))); // tres tiras por respuesta
-const hookCam = (f: number): Cam => orbit(keys(f, [-8, HK.cop, FULL, HK.end + 8], [0.2, 0.02, -0.06, 0.12], SINE), keys(f, [-8, HK.cop, HK.cop + 7, FULL, FULL + 6, HK.end + 8], [12.4, 11.7, 11.3, 11.6, 11.2, 11.9]), 2.25, 1210);
-const claudeRow = (i: number): V3 => [-HX * HSC + 0.03, 0.66 + (0.27 - i * 0.142) * 0.86, 1.0];
-const grokRow = (i: number): V3 => [HX * HSC + 0.03, 0.66 + (0.27 - i * 0.142) * 0.86, 1.0];
+const HK = { ia: W("hook", "ia"), exp: W("hook", "explico"), don: W("hook", "donde"), cuc: W("hook", "cuchillos"), des: W("hook", "desde"), hoy: W("hook", "hoy"), pro: W("hook", "prohibido"), cal: W("hook", "california"), end: len("hook", "util") };
+const KNIV = HK.cuc - 3; // saltan los cuchillos
+const LAND = HK.hoy + 2; // cae California
+const BANG = Math.max(HK.pro + 2, LAND + 6); // cae la señal
+const PX = -0.68;
+const hookCam = (f: number): Cam => orbit(keys(f, [0, HK.cuc, BANG, HK.end + 8], [-0.17, 0.05, 0.02, -0.1], SINE), keys(f, [0, 10, HK.exp, KNIV, KNIV + 6, BANG - 2, BANG + 5, HK.end + 8], [12.6, 11.8, 11.5, 11.4, 10.9, 11.2, 10.8, 10.6]), 1.7, 1204);
 const HookWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const peek = lerp(f, 2, 10, 0.35, 1) - 0.75 * (lerp(f, HK.sec - 3, HK.sec + 2, 0, 1) - lerp(f, HK.cla - 3, HK.cla + 2, 0, 1));
-  const shh = lerp(f, HK.sec - 3, HK.sec + 3, 0, 1) * (1 - lerp(f, HK.cla - 2, HK.cla + 5, 0, 1));
-  const see = lerp(f, FULL, FULL + 5, 0, 1); // Claude se da cuenta
-  const landed = LAUNCH.reduce((n, t) => n + lerp(f, t + 7, t + 9, 0, 1), 1);
-  const mine = lerp(f, -10, FULL - 10, 0.34, 1, Easing.linear);
-  const drop = lerp(f, PAPER - 9, PAPER, 0, 1, Easing.linear);
-  const t = f - PAPER;
-  const lg = kick(f, HK.cla + 1, 8);
-  const gg = kick(f, HK.elon + 1, 8);
+  const red = f >= KNIV - 1;
+  const dead = lerp(f, BANG, BANG + 6, 0, 1);
+  const talk = lerp(f, HK.exp - 3, HK.exp + 3, 0.25, 1) * (1 - dead);
+  const out = lerp(f, HK.des - 3, HK.des + 8, 0, 1, Easing.in(Easing.cubic));
+  const cali = lerp(f, LAND - 7, LAND, 0, 1, Easing.in(Easing.quad));
+  const ban = lerp(f, BANG - 6, BANG, 0, 1, Easing.in(Easing.quad));
+  const aimArm = lerp(f, HK.don - 4, HK.don + 4, 0, 1) * (1 - lerp(f, HK.des, HK.des + 6, 0, 1));
+  const bub = popSpring(f, 30, HK.exp - 2) * (1 - lerp(f, KNIV - 2, KNIV + 2, 0, 1));
+  const arms: Arms = [[0.35 + 0.25 * talk * Math.max(0, Math.sin(f / 4)), -0.5], [lerpN(0.35, 1.5, aimArm), lerpN(-0.5, -0.35, aimArm)]];
   return (
-    <World3D {...hookCam(f)} warm={WARM} cool={COOL} env={0.68} sunK={1.65} sun={[2.5, 6, 6]} bloom={0.66}>
-      <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
+    <World3D {...hookCam(f)} warm={WARM} cool={COOL} env={0.66} sunK={1.5} sun={[2.5, 6, 6]} bloom={0.66}>
+      <Reflect3D y={0} strength={0.24} size={13} color={FLOOR}>
         {() => (
           <>
-            {/* Claude, escribiendo */}
-            <group position={[-HX, 0, -0.12]} rotation={[0, 0.1, 0]} scale={HSC}>
-              <Bot3D t={f + 12} brand="claude" pose={mix(writePose(f), gaspPose(f), see)} mood={see > 0.4 ? "wide" : "on"} look={[0.62 * see, 0.24 * (1 - see)]} glow={0.35 + 0.8 * lg} />
+            <group position={[PX, 0.03 * kick(f, HK.ia, 6), 0.1]} rotation={[0, 0.16 + 0.05 * Math.sin(f / 15), 0]} scale={0.99 * (1 + 0.05 * kick(f, HK.ia, 6))}>
+              <Plush3D t={f} eyes={(0.85 + 0.5 * kick(f, HK.ia, 7)) * (1 - dead)} eye={red ? "#FF2A1E" : "#38B6FF"} talk={talk} bad={lerp(f, KNIV - 1, KNIV + 3, 0, 1) * (1 - dead)} arms={arms} look={[0.34 * aimArm - 0.08, 0.22 * dead]} />
             </group>
-            {/* Grok, copiando */}
-            <group position={[HX - 0.1 * peek, 0, -0.12]} rotation={[0, -0.1, 0.17 * peek]} scale={HSC}>
-              <Bot3D t={f} seed={3} brand="grok" pose={mix(writePose(f * 1.3), shhPose(f), shh)} mood={shh > 0.4 ? "wide" : see > 0.5 ? "happy" : "on"} look={[-0.92 * peek + 0.12 * shh, 0.1 * peek]} glow={0.35 + 0.9 * gg} />
-            </group>
-            {[-1, 1].map((s) => (
-              <React.Fragment key={s}>
-                <group position={[s * HX, 0, 0.42]} scale={HSC}>
-                  <Desk3D />
-                </group>
-                <group position={[s * HX * HSC, 0.66 + 0.01 * Math.sin(f / 9 + s), 0.96]} rotation={[-0.1, -s * 0.05, s * 0.02]} scale={0.86 * (1 + 0.05 * kick(f, FULL, 6))}>
-                  <Exam3D slug={s < 0 ? "claude" : "grok"} ink={CORAL} p={s < 0 ? mine : landed / 6} />
-                </group>
-              </React.Fragment>
-            ))}
-            {/* periódico */}
-            {f >= PAPER - 9 ? (
-              <group position={[0, 1.0 + 3.6 * (1 - drop * drop) + (t >= 0 ? 0.02 * Math.sin(f / 8) : 0), 1.75]} rotation={[-0.06, (1 - drop) * 5.2 + 0.06 * Math.sin(f / 12), t >= 0 ? -0.05 + 0.13 * Math.exp(-t / 7) * Math.sin(t / 1.8) : 0.3]} scale={0.7}>
-                <News3D title="THE NEW YORK TIMES">
-                  <group position={[-0.25, 0, 0.02]}>
-                    <BrandLogo3D slug="grok" size={0.4} depth={0.03} color="#FFFFFF" metal={0.05} rough={0.5} glow={0.3} />
-                  </group>
-                  <group position={[0.27, 0, 0.02]}>
-                    <BrandLogo3D slug="claude" size={0.4} depth={0.03} metal={0.05} rough={0.5} glow={0.3} />
-                  </group>
-                </News3D>
+            {out < 1 ? (
+              <group position={[1.06 + 2.6 * out, 0, 0.35]} rotation={[0, -0.24, -0.1 * out]} scale={1.02}>
+                <KnifeBlock3D out={[0, 1, 2, 3, 4].map((i) => lerp(f, KNIV + i * 2, KNIV + i * 2 + 7, 0, 1, Easing.out(Easing.back(2.2))))} glow={0.25 + 0.9 * kick(f, KNIV + 6, 9)} />
+              </group>
+            ) : null}
+            {cali > 0 ? (
+              <group position={[1.02, lerpN(4.8, 1.06, cali), -0.1]} rotation={[0, -0.2 + 0.12 * Math.sin(f / 14), 0.05 * kick(f, LAND, 7) * Math.sin(f)]} scale={[0.86, 0.86 * (1 - 0.12 * kick(f, LAND, 4)), 0.86]}>
+                <Cali3D on={0.35 + 0.9 * kick(f, LAND, 8) + 0.5 * kick(f, HK.cal, 8)} />
               </group>
             ) : null}
           </>
         )}
       </Reflect3D>
-      {/* respuestas que vuelan de un examen al otro */}
-      {STRIPS.map(({ t: t0, i, k: lane }) => {
-        const q = lerp(f, t0, t0 + 11, 0, 1, Easing.bezier(0.45, 0, 0.4, 1));
-        if (f < t0 || q >= 1) return null;
-        const a = claudeRow(i + 1);
-        const b = grokRow(i + 1);
-        const arc = Math.sin(PI * q);
-        const up = 0.34 + 0.34 * lane;
-        return (
-          <group key={`${i}-${lane}`} position={[lerpN(a[0], b[0], q), lerpN(a[1], b[1], q) + up * arc, 1.05 + 0.5 * arc]} rotation={[0, 0, up * 1.3 * Math.cos(PI * q)]}>
-            {[0, 1, 2].map((k) => (
-              <mesh key={k} position={[-0.17 * k, -0.02 * k, -0.02 * k]} scale={[0.5 - 0.1 * k, 0.062, 0.02]}>
-                <boxGeometry args={[1, 1, 1]} />
-                <meshBasicMaterial color={k ? CORAL : "#FFE3D2"} transparent opacity={k === 2 ? 0.45 : 0.95} toneMapped={false} />
-              </mesh>
-            ))}
+      {bub > 0.01 ? (
+        <group position={[0.84, 1.86 + 0.03 * Math.sin(f / 6), 0.5]} rotation={[0, -0.12, 0.03 * Math.sin(f / 7)]} scale={0.66 * bub}>
+          <Chat3D color={BLUE} dots={BLUE} />
+          <group position={[-0.16, 0, 0.26]} rotation={[0, 0, -PI / 2 + 0.16]} scale={0.96}>
+            <Knife3D glow={0.9} />
           </group>
-        );
-      })}
-      <Ripple at={FULL} x={HX} z={0.6} r={2.2} color={RED_L} />
-      <Ripple at={PAPER} z={1.6} r={2.6} />
-      <Glow3D color={CORAL} size={4.6} position={[-1.2, 1.3, -1.9]} opacity={0.5} />
-      <Glow3D color={BLUE} size={4.8} position={[1.2, 1.4, -1.9]} opacity={0.5} />
+        </group>
+      ) : null}
+      {ban > 0 ? (
+        <group position={[PX + 0.03, 0.98, 1.3]} rotation={[0, 0.06 * Math.sin(f / 13), 0.9 * (1 - ban)]} scale={lerpN(3.2, 0.87, ban)}>
+          <Ban3D glow={0.2 + 1.1 * kick(f, BANG, 9)} />
+        </group>
+      ) : null}
+      <Ripple at={KNIV} x={1.06} z={0.3} r={1.8} color={RED_L} />
+      <Ripple at={LAND} x={1} r={2.2} color={GOLD_L} />
+      <Ripple at={BANG} x={PX} z={0.4} r={2.8} color={RED_L} />
+      <Glow3D color={red ? RED : BLUE} size={5.2} position={[PX, 1.3, -1.9]} opacity={0.5} />
+      <Glow3D color={GOLD} size={4.6} position={[1.1, 1.3, -1.9]} opacity={0.45 * cali + 0.1} />
     </World3D>
   );
 };
 const Hook: React.FC<SceneProps> = ({ dur }) => {
   const f = useCurrentFrame();
-  const a = useShake(FULL, 10, 12);
-  const b = useShake(PAPER, 9, 10);
-  const g = projectCam([HX, 0.75, 1], hookCam(FULL));
-  const p = projectCam([0, 0.9, 1.75], hookCam(PAPER));
-  const h = projectCam([HX - 0.2, 2.25, 0], hookCam(HK.sec));
+  const a = useShake(BANG, 12, 13);
+  const b = useShake(LAND, 7, 8);
+  const k = projectCam([1.06, 1.5, 0.4], hookCam(KNIV));
+  const l = projectCam([1.02, 0.3, 0], hookCam(LAND));
+  const p = projectCam([PX, 0.98, 1.3], hookCam(BANG));
+  const n = projectCam([1.02, 0.02, 0.1], hookCam(f));
   return (
     <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x}px ${a.y + b.y}px` }}>
       <Open>
         <AbsoluteFill style={{ background: NIGHT }}>
-          <UhdPhoto dir={IMG} name="aula" dur={dur} zoom={[1.24, 1.08]} base={[0, 0]} par={[-22, 24]} dim={0.06} tint={BLUE} />
+          <UhdPhoto dir={IMG} name="jugueteria" dur={dur} zoom={[1.24, 1.08]} base={[0, 0]} par={[-22, 24]} dim={0.06} tint={f < BANG ? BLUE : RED} />
           {vignette(0.74)}
           <HookWorld />
           {capShade(0.6)}
-          <Embers n={20} seed="hk" size={0.7} speed={1.1} opacity={0.6} palette={EMC} />
+          <Embers n={20} seed="hk" size={0.7} speed={1.1} opacity={0.6} palette={EMB} />
         </AbsoluteFill>
       </Open>
-      <Shockwave at={FULL} x={g.x} y={g.y} color={RED_L} max={720} width={24} />
-      <Sparks at={FULL} x={g.x} y={g.y} seed="fl" n={46} speed={30} colors={["#fff", CORAL_L, CORAL]} />
-      <WhiteFlash at={FULL} peak={0.2} dur={6} />
-      <Shockwave at={PAPER} x={p.x} y={p.y} color={BLUE_L} max={820} width={26} />
-      <Sparks at={PAPER} x={p.x} y={p.y} seed="ny" n={40} speed={28} colors={["#fff", BLUE_L, BLUE]} />
-      {f >= HK.sec - 2 && f < HK.cla + 3 ? <NameTag x={h.x + 10} y={586} at={HK.sec - 2} text="¡CHSSS…!" bg="#101624" size={58} /> : null}
-      <HookBadge label="ÚLTIMA HORA" date="31 DIC 2026" />
+      <Sparks at={KNIV + 3} x={k.x} y={k.y} seed="kn" n={34} speed={24} colors={["#fff", "#DCEBFF", RED_L]} />
+      <Shockwave at={LAND} x={l.x} y={l.y} color={GOLD_L} max={560} width={20} />
+      {f >= BANG - 5 && f < BANG + 5 ? <SpeedLines cx={p.x} cy={p.y} opacity={0.55} /> : null}
+      <Shockwave at={BANG} x={p.x} y={p.y} color={RED_L} max={880} width={28} />
+      <Sparks at={BANG} x={p.x} y={p.y} seed="bn" n={54} speed={34} colors={["#fff", RED_L, RED]} />
+      <WhiteFlash at={BANG} peak={0.22} dur={6} />
+      <HookBadge label="ÚLTIMA HORA" date="1 ENE 2027" />
       <Note top={106} />
-      <Title text="LA IA DE ELON MUSK" at={-16} size={124} top={192} tone="white" shine={3} />
-      <Title text="COPIÓ A CLAUDE" at={-16} size={156} top={310} tone="coral" shine={HK.cop + 3} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 488, display: "flex", justifyContent: "center", scale: String(1 + 0.07 * kick(f, HK.sec, 7) + 0.09 * kick(f, PAPER, 7)) }}>
-        <div style={{ fontFamily: FONT_HEAD, fontSize: 48, lineHeight: 1.18, color: "#fff", background: `linear-gradient(180deg, #4C93FF, ${BLUE} 55%, #0647BE)`, padding: "1px 28px 6px", borderRadius: 14, rotate: "-1.5deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 46px ${BLUE}99`, whiteSpace: "nowrap" }}>
-          EN SECRETO, SEGÚN THE NEW YORK TIMES
+      <Title text="UN JUGUETE CON IA EXPLICÓ" at={-16} size={91} top={200} tone="white" shine={3} />
+      <Title text="DÓNDE HAY CUCHILLOS" at={-16} size={114} top={302} tone="red" shine={KNIV} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 444, display: "flex", justifyContent: "center", scale: String(1 + 0.07 * kick(f, LAND, 7) + 0.1 * kick(f, BANG, 7)) }}>
+        <div style={{ fontFamily: FONT_HEAD, fontSize: 56, lineHeight: 1.18, color: "#fff", background: `linear-gradient(180deg, #4C93FF, ${BLUE} 55%, #0647BE)`, padding: "1px 26px 6px", borderRadius: 14, rotate: "-1.5deg", boxShadow: `0 10px 0 ${C.ink}, 0 0 46px ${BLUE}99`, whiteSpace: "nowrap" }}>
+          PROHIBIDO DESDE HOY EN CALIFORNIA
         </div>
       </div>
+      <NameTag x={n.x} y={n.y - 44} at={LAND + 1} text="CALIFORNIA" bg={`linear-gradient(180deg, ${GOLD_L}, ${GOLD})`} color="#2B1700" size={46} />
+      {f >= BANG + 7 ? (
+        <Pill at={BANG + 7} size={31} style={{ position: "absolute", left: 0, right: 0, top: 544 }}>
+          Solo los que llevan chatbot · 4 años
+        </Pill>
+      ) : null}
       <FixedLine />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 2. LO ÚTIL — tus publicaciones en X acaban en los apuntes de Grok; con el ajuste se cierra el grifo
+// 2. LO ÚTIL — un regalo de Reyes se abre: micrófono, cámara e interruptor; en España siguen permitidos
 // =====================================================================
-const UT = { pub: W("util", "publicas"), x: W("util", "x"), grok: W("util", "grok"), tam: W("util", "tambien"), apr: W("util", "aprender"), ti: W("util", "ti"), lo: W("util", "lo"), apa: W("util", "apaga"), aju: W("util", "ajustes"), pri: W("util", "privacidad"), seg: W("util", "seguridad"), utl: W("util", "util"), end: len("util", "copias") };
-const PHONE = UT.lo + 2; // entra el móvil con los ajustes
-const STEPS = [UT.apa + 2, UT.aju + 7, UT.pri + 8];
-const utCam = (f: number): Cam => orbit(keys(f, [0, UT.ti, PHONE, UT.end + 8], [-0.22, 0.05, 0.04, -0.12], SINE), keys(f, [0, 12, UT.ti, PHONE, PHONE + 10, UT.end + 8], [13.0, 12.0, 11.7, 12.2, 11.9, 11.5]), 2.0, 1206);
-const NP = 11;
-const T0 = UT.pub; // las publicaciones empiezan a salir
+const UT = { ant: W("util", "antes"), rey: W("util", "reyes"), mir: W("util", "mira"), jug: W("util", "juguete"), mic: W("util", "microfono"), cam: W("util", "camara"), se: W("util", "se"), apa: W("util", "apagan"), esp: W("util", "espana"), sig: W("util", "siguen"), per: W("util", "permitidos"), end: len("util", "prueba") };
+const OFF = UT.apa + 2; // los interruptores se apagan
+const FX1 = 7; // misión de Reyes (efecto GTA)
+const utCam = (f: number): Cam => orbit(keys(f, [0, UT.mic, OFF, UT.end + 8], [0.2, -0.05, 0.04, -0.14], SINE), keys(f, [0, 12, UT.mir, UT.mic, OFF, OFF + 6, UT.end + 8], [13.0, 12.1, 11.9, 11.7, 11.9, 11.5, 11.3]), 1.95, 1204);
+const SX = 1.24;
 const UtWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const away = lerp(f, PHONE - 2, PHONE + 12, 0, 1);
-  const rise = lerp(f, PHONE, PHONE + 11, 0, 1, Easing.out(Easing.back(1.25)));
-  const step = STEPS.reduce((n, t) => n + lerp(f, t, t + 5, 0, 1, Easing.linear), 0);
-  const row = Math.min(2, STEPS.filter((t) => f >= t - 8).length - 1);
-  const rowY = keys(f, [STEPS[0], STEPS[1] - 7, STEPS[1] - 1, STEPS[2] - 7, STEPS[2] - 1], [0, 0, 1, 1, 2]);
-  const notes = lerp(f, UT.grok - 4, UT.ti + 8, 0.02, 1, Easing.linear);
-  const off = lerp(f, STEPS[2], STEPS[2] + 8, 0, 1);
-  const xi = popSpring(f, 30, UT.x - 3) * (1 - lerp(f, UT.lo - 4, UT.lo + 4, 0, 1, Easing.in(Easing.quad)));
+  const open = lerp(f, UT.mir - 7, UT.mir + 2, 0, 1);
+  const box = 1 - lerp(f, UT.mir + 2, UT.mir + 9, 0, 1, Easing.in(Easing.quad));
+  const bear = popSpring(f, 30, UT.mir + 1);
+  const off = lerp(f, OFF, OFF + 5, 0, 1);
+  const side = lerp(f, UT.esp - 6, UT.esp + 4, 0, 1, Easing.in(Easing.quad));
+  const fl = lerp(f, UT.esp - 4, UT.esp + 8, 0, 1, Easing.out(Easing.back(1.3)));
+  const cr = 1 - lerp(f, UT.mir - 2, UT.mir + 5, 0, 1);
+  const joy = lerp(f, UT.esp, UT.esp + 8, 0, 1);
+  const mx = keys(f, [UT.jug - 9, UT.jug, UT.mic - 3, UT.mic + 3, UT.cam - 2, UT.cam + 3, UT.cam + 12], [2.9, 0.12, -SX, -SX, SX, SX, 3.2]);
+  const my = keys(f, [UT.jug - 9, UT.jug, UT.mic - 3, UT.cam - 2, UT.cam + 12], [1.7, 1.0, 1.58, 1.58, 1.9]);
+  const wob = 0.05 * Math.sin(f * 0.9) * (1 - open) * (f > UT.rey ? 1.4 : 0.6);
   return (
     <World3D {...utCam(f)} warm={WARM} cool={COOL} env={0.68} sunK={1.55} sun={[2.5, 6, 6]} bloom={0.66}>
       <Reflect3D y={0} strength={0.24} size={13} color={FLOOR}>
         {() => (
           <>
-            <group position={[-1.18 - 0.3 * away, 0, 0.5 - 0.5 * away]} rotation={[0, 0.42, 0]} scale={0.84}>
-              <Human3D t={f} seed={2} who={CAST[0]} pose={mix(phonePose(f), joyPose(f, 0.5), off)} mood={f < UT.ti - 2 ? "ok" : off > 0.5 ? "happy" : f < PHONE + 6 ? "shock" : "ok"} look={[f < UT.grok ? 0.05 : 0.34, f < UT.grok ? 0.24 : -0.04]} />
-              {off < 0.3 ? (
-                <group position={[0, 1.18, 0.56]} rotation={[-0.5, 0, 0]} scale={0.23}>
-                  <Mobile3D />
-                </group>
-              ) : null}
-            </group>
-            <group position={[0.98 + 0.5 * away, 0, -0.1 - 0.5 * away]} rotation={[0, -0.16, 0]} scale={HSC}>
-              <Bot3D t={f} seed={5} brand="grok" pose={mix(writePose(f * 1.5, 1 - off), sadPose(f), off)} mood={off > 0.5 ? "off" : f < UT.ti ? "on" : "happy"} look={[-0.42 * (1 - off), 0.12 * (1 - off)]} glow={0.35 + 0.8 * kick(f, UT.grok + 1, 8)} />
-            </group>
-            <group position={[0.98 + 0.5 * away, 0, 0.44 - 0.5 * away]} scale={HSC}>
-              <Desk3D />
-            </group>
-            <group position={[0.94 + 0.54 * away, 0.66, 0.98 - 0.5 * away]} rotation={[-0.1, -0.06, 0.02]} scale={0.86}>
-              <Exam3D title="APUNTES" slug="grok" ink={BLUE} p={notes} />
-            </group>
-            {xi > 0.01 ? (
-              <group position={[-0.1, 1.98 + 0.03 * Math.sin(f / 8), -0.5]} rotation={[0, 0.5 * Math.sin(f / 13), 0]} scale={xi}>
-                <BrandLogo3D slug="x" size={0.72} depth={0.16} color="#F4F7FD" metal={0.4} rough={0.22} glow={0.2} />
+            {box > 0.01 ? (
+              <group rotation={[0, 0.5 + 0.1 * Math.sin(f / 9), wob]} scale={0.86 * box}>
+                <Gift3D open={open} color="#C4203C" ribbon="#FFD66B" />
               </group>
             ) : null}
-            {f > PHONE - 1 ? (
-              <group position={[lerpN(-3.6, -0.05, rise), 1.02 + 0.02 * Math.sin(f / 9), 1.5]} rotation={[-0.03, 0.08 - 0.06 * Math.sin(f / 16) - 2.6 * (1 - rise), -0.25 * (1 - rise)]} scale={0.64}>
-                <Settings3D
-                  step={step}
-                  title="AJUSTES"
-                  head={["#0B0E16", "#1B2436"]}
-                  slug="x"
-                  accent="#0A4FD0"
-                  rows={[
-                    { a: "CONFIGURACIÓN", b: "Y PRIVACIDAD" },
-                    { a: "PRIVACIDAD", b: "Y SEGURIDAD" },
-                    { a: "USO COMPARTIDO", b: "DE DATOS > GROK" },
-                  ]}
-                />
-                {row >= 0 ? (
-                  <group position={[0.62, 0.52 - rowY * 0.66, 0.55]}>
-                    <Pointer3D size={0.42} press={STEPS.reduce((n, t) => n + kick(f, t, 4), 0)} />
+            {cr > 0.01
+              ? [-1, 0, 1].map((i) => (
+                  <group key={i} position={[i * 1.18 * (1 + 0.5 * (1 - cr)), (i === 0 ? 1.72 : 0.72) + 0.07 * Math.sin(f / 7 + i * 1.7) + 0.9 * (1 - cr), i === 0 ? 0 : 0.5]} rotation={[0.16, f / 26 + i, 0]} scale={0.56 * cr * popSpring(f, 30, 1 + (i + 1) * 3)}>
+                    <Crown3D gems={[["#2ECC71", "#FF4D5E"], ["#FF4D5E", "#38B6FF"], ["#38B6FF", "#B36BFF"]][i + 1]} glow={0.5} />
                   </group>
-                ) : null}
+                ))
+              : null}
+            {bear > 0.01 ? (
+              <group position={[0, 0.05 * joy * Math.abs(Math.sin(f / 4)), 0.1]} rotation={[0, 0.1 * Math.sin(f / 16), 0]} scale={0.94 * bear}>
+                <Plush3D
+                  t={f}
+                  kind="oso"
+                  seed={2}
+                  eyes={1 - off}
+                  talk={0.7 * (1 - off) * lerp(f, UT.jug, UT.jug + 5, 0, 1)}
+                  arms={[[lerpN(0.35, 2.3 + 0.2 * Math.sin(f / 3), joy), -0.5 * (1 - joy)], [lerpN(0.35, 2.3 + 0.2 * Math.sin(f / 3 + 1), joy), -0.5 * (1 - joy)]]}
+                  look={[f < UT.mic - 4 || off > 0 ? 0 : f < UT.cam - 4 ? -0.3 : 0.3, 0.16 * off * (1 - joy)]}
+                  hat={
+                    <group position={[0, -0.06, 0]} rotation={[-0.06, f / 40, 0]} scale={0.5 * popSpring(f, 30, UT.mir + 6)}>
+                      <Crown3D gems={["#FF4D5E", "#38B6FF"]} glow={0.4} />
+                    </group>
+                  }
+                />
               </group>
             ) : null}
+            {side < 1
+              ? [-1, 1].map((d, i) => (
+                  <group key={d} position={[d * (SX + 2.6 * side), 0, 0.5]} rotation={[0, -d * 0.16, 0]}>
+                    <group position={[0, 1.5 + 0.03 * Math.sin(f / 8 + i), 0]} scale={1.46 * popSpring(f, 30, (i ? UT.cam : UT.mic) - 3) * (1 + 0.1 * kick(f, OFF, 5))}>
+                      {i ? <Cam3D on={1 - off} /> : <Mic3D on={1 - off} />}
+                    </group>
+                    <group position={[0, 0.5, 0.15]} scale={0.325 * popSpring(f, 30, UT.cam + 5 + i * 3) * (1 + 0.14 * kick(f, OFF + i * 2, 5))}>
+                      <Toggle3D p={lerp(f, OFF + i * 2, OFF + i * 2 + 4, 0, 1)} />
+                    </group>
+                  </group>
+                ))
+              : null}
+            {fl > 0
+              ? [-1, 1].map((d) => (
+                  <group key={d} position={[d * lerpN(3.8, 0.5, fl), 0, -0.8]}>
+                    <Flag3D kind="es" w={1.35} pole={2.28} left={d < 0} seed={d} />
+                  </group>
+                ))
+              : null}
           </>
         )}
       </Reflect3D>
-      {/* tus publicaciones, de tu móvil a los apuntes de Grok */}
-      {Array.from({ length: NP }, (_, i) => {
-        const t0 = T0 + i * 5;
-        const q = lerp(f, t0, t0 + 26, 0, 1, Easing.bezier(0.4, 0, 0.6, 1));
-        if (f < t0 || q >= 1 || f > PHONE + 10) return null;
-        const arc = Math.sin(PI * q);
-        const lane = ((i % 3) - 1) * 0.34;
-        return (
-          <group key={i} position={[lerpN(-0.95, 0.94, q), lerpN(1.05, 0.72, q) + (0.62 + lane) * arc, lerpN(0.95, 1.05, q) + 0.5 * arc]} rotation={[0.1 * Math.sin(f / 7 + i), 0.5 * Math.sin(f / 9 + i), 0.5 * (0.5 - q) + 0.2 * Math.sin(i * 2.1)]} scale={0.46 * Math.min(1, q * 5) * Math.min(1, (1 - q) * 4) * (1 - away)}>
-            <Post3D kind={i} />
-          </group>
-        );
-      })}
-      <Ripple at={UT.x} x={-0.1} r={1.8} />
-      <Ripple at={STEPS[2]} z={1} r={2.8} color={YES_L} />
-      <Glow3D color={off > 0.5 ? YES : BLUE} size={5.6} position={[0.2, 1.4, -2]} opacity={0.5} />
+      {f > UT.jug - 9 && f < UT.cam + 12 ? (
+        <group position={[mx, my, 1.35]} rotation={[0, 0, -0.5]} scale={0.84}>
+          <Magnifier3D />
+        </group>
+      ) : null}
+      <Confetti3D at={UT.mir} n={46} origin={[0, 1.1, 0.3]} colors={["#FFD66B", "#FF4D5E", "#38B6FF", "#FFFFFF"]} seed="ut" power={0.8} />
+      <Confetti3D at={UT.per - 1} n={40} origin={[0, 1.7, 0.2]} colors={["#F7C61E", "#D9202E", "#FFFFFF"]} seed="es" power={0.8} />
+      <Ripple at={UT.mir + 1} r={2.4} color={GOLD_L} />
+      <Ripple at={OFF} r={2.8} color={RED_L} />
+      <Glow3D color={joy > 0.5 ? GOLD : BLUE} size={5.6} position={[0, 1.4, -2]} opacity={0.5} />
     </World3D>
   );
 };
 const Util: React.FC<SceneProps> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const a = useShake(STEPS[2], 9, 11);
-  const x = projectCam([-0.1, 1.98, -0.5], utCam(UT.x));
-  const c = projectCam([0, 0.55, 1.6], utCam(STEPS[2]));
+  const a = useShake(OFF, 8, 10);
+  const m = projectCam([-SX, 1.5, 0.5], utCam(UT.mic));
+  const c = projectCam([SX, 1.5, 0.5], utCam(UT.cam));
+  const t = [-1, 1].map((d) => projectCam([d * SX, 0.5, 0.65], utCam(OFF)));
   return (
     <AbsoluteFill style={{ background: NIGHT, translate: `${a.x}px ${a.y}px` }}>
-      <UhdPhoto dir={IMG} name="taquillas" dur={dur} zoom={[1.06, 1.26]} base={[0, 0]} par={[-26, 26]} dim={0.08} tint={BLUE} />
+      <UhdPhoto dir={IMG} name="salon" dur={dur} zoom={[1.06, 1.24]} base={[0, 0]} par={[-26, 26]} dim={0.08} tint={BLUE} />
       {vignette(0.72)}
       <UtWorld />
       {capShade(0.62)}
       <Embers n={22} seed="ut" size={0.8} speed={1.2} opacity={0.6} palette={EMB} />
-      <Shockwave at={UT.x} x={x.x} y={x.y} color={BLUE_L} max={420} width={18} />
-      <Shockwave at={STEPS[2]} x={c.x} y={c.y} color={YES_L} max={880} width={28} />
-      <Sparks at={STEPS[2]} x={c.x} y={c.y} seed="ng" n={56} speed={34} colors={["#fff", YES_L, YES, BLUE_L]} />
+      <Shockwave at={UT.mic - 1} x={m.x} y={m.y} color={BLUE_L} max={340} width={16} />
+      <Shockwave at={UT.cam - 1} x={c.x} y={c.y} color={BLUE_L} max={340} width={16} />
+      {t.map((q, i) => (
+        <Sparks key={i} at={OFF + i * 2} x={q.x} y={q.y} seed={`tg${i}`} n={22} speed={20} colors={["#fff", RED_L, RED]} />
+      ))}
       <Bar active={2} />
       <Note />
-      <Title text="¿PUBLICAS EN X?" at={-1} size={136} top={202} out={UT.lo - 3} tone="white" shine={UT.x + 3} />
-      <Title text="GROK APRENDE DE TI" at={UT.grok - 3} size={118} top={336} out={UT.lo - 3} tone="gold" shine={UT.ti + 2} />
-      <Pill at={UT.lo - 2} size={46} bg={BLUE} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 192, rotate: "-2deg" }}>
+      <Pill at={-4} size={44} bg={BLUE} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 184, rotate: "-2deg" }}>
         📌 LO ÚTIL
       </Pill>
-      <Title text="SE APAGA EN AJUSTES" at={UT.lo + 9} size={116} top={284} tone="white" shine={UT.aju + 4} />
-      {f >= STEPS[1] - 2 ? (
-        <Tag at={STEPS[1] - 2} top={418} size={52} bg={`linear-gradient(180deg, #D9FFE8, ${YES_L} 60%, ${YES})`} color="#06301A">
-          DESMARCA LA CASILLA DE GROK
-        </Tag>
-      ) : null}
+      <GtaFx name="ia01-mision" from={FX1} durationInFrames={Math.max(30, UT.mic - 3 - FX1)} style={{ translate: "0px -102px" }} />
+      <Title text="¿LLEVA MICRÓFONO" at={UT.mic - 3} size={124} top={270} out={UT.se - 3} tone="white" shine={UT.mic + 4} />
+      <Title text="O CÁMARA?" at={UT.cam - 3} size={140} top={392} out={UT.se - 3} tone="gold" shine={UT.cam + 4} />
+      <Title text="¿SE PUEDEN" at={UT.se - 1} size={112} top={276} out={UT.esp - 4} tone="white" shine={UT.apa} />
+      <Title text="APAGAR?" at={UT.apa - 3} size={156} top={384} out={UT.esp - 4} tone="red" shine={OFF + 3} />
+      <Title text="EN ESPAÑA" at={UT.esp - 2} size={124} top={270} tone="white" shine={UT.esp + 6} />
+      <Title text="SIGUEN PERMITIDOS" at={UT.sig - 2} size={118} top={394} tone="gold" shine={UT.per + 4} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 3. MÁS DE UN AÑO — la fotocopiadora de Grok no para y el contador de meses corre; entra Claude y aprieta el STOP
+// 3. LA PRUEBA — el panda da diez pistas (tapadas) y Amazon y Walmart lo retiran
 // =====================================================================
-const CO = { hab: W("copias", "habria"), dur: W("copias", "durado"), mas: W("copias", "mas"), ano: W("copias", "ano"), has: W("copias", "hasta"), ant: W("copias", "anthropic"), se: W("copias", "se"), que: W("copias", "quejo"), end: len("copias", "musk") };
-const STOP = CO.ant - 5; // Claude aprieta el botón
-const MONTHS = ["1", "2", "4", "6", "8", "10", "11", "+12"];
-const coCam = (f: number): Cam => orbit(keys(f, [0, CO.ano, STOP, CO.end + 8], [-0.2, 0.0, 0.06, 0.18], SINE), keys(f, [0, 12, CO.ano, STOP, STOP + 5, CO.end + 8], [13.2, 12.2, 11.9, 12.1, 11.5, 11.3]), 2.3, 1112);
-const CPX = -0.12; // sitio de la fotocopiadora
-const NC = 16;
-const CopyWorld: React.FC = () => {
+const PR = { pru: W("prueba", "prueba"), pan: W("prueba", "panda"), dio: W("prueba", "dio"), die: W("prueba", "diez"), pis: W("prueba", "pistas"), par: W("prueba", "para"), cuc: W("prueba", "cuchillos"), ama: W("prueba", "amazon"), wal: W("prueba", "walmart"), ret: W("prueba", "retirado"), end: len("prueba", "industria") };
+const SWAP = PR.ama - 5; // se va la pantalla de pistas y entran las tiendas
+const GONE = PR.ret + 1; // se llevan el panda
+const FX2 = PR.ama - 2; // ficha con el sello «Retirado» (efecto GTA): el sello golpea 17 fotogramas después, con «Walmart»
+const prCam = (f: number): Cam => orbit(keys(f, [0, PR.cuc, SWAP, PR.end + 8], [-0.2, 0.04, 0.0, 0.14], SINE), keys(f, [0, 12, PR.die, PR.cuc, SWAP, PR.end + 8], [13.4, 12.5, 12.1, 11.9, 12.2, 11.7]), 1.95, 1112);
+const count = (f: number) => lerp(f, PR.dio, Math.max(PR.pis + 7, PR.dio + 16), 0, 10, Easing.linear);
+const PrWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const run = 1 - lerp(f, STOP, STOP + 3, 0, 1);
-  const fs = Math.min(f, STOP);
-  const scan = 0.5 - 0.5 * Math.cos((fs / 5.2) * PI);
-  const v = lerp(f, 1, CO.ano - 1, 0, MONTHS.length - 1, Easing.linear);
-  const come = lerp(f, CO.has - 5, STOP - 3, 0, 1, Easing.out(Easing.cubic));
-  const press = lerp(f, STOP - 5, STOP, 0, 1);
-  const caught = lerp(f, STOP, STOP + 5, 0, 1);
-  const shiver = run * 0.012 * Math.sin(f * 2.3);
+  const white = useMemo(() => new THREE.MeshBasicMaterial({ color: "#FFFFFF", toneMapped: false }), []);
+  const n = count(f);
+  const swap = lerp(f, SWAP, SWAP + 9, 0, 1, Easing.in(Easing.quad));
+  const gone = lerp(f, GONE, GONE + 11, 0, 1, Easing.in(Easing.cubic));
+  const talk = lerp(f, PR.dio - 3, PR.dio + 2, 0.2, 1) * (1 - lerp(f, PR.ama - 2, PR.ama + 4, 0, 1));
+  const point = lerp(f, PR.dio - 3, PR.dio + 4, 0, 1) * (1 - swap);
+  const tap = 0.14 * Math.abs(Math.sin(n * PI)) * (n < 10 ? 1 : 0);
   return (
-    <World3D {...coCam(f)} warm={WARM} cool={COOL} env={0.68} sunK={1.6} sun={[2.5, 6, 6]} bloom={0.66}>
-      <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
+    <World3D {...prCam(f)} warm={WARM} cool={COOL} env={0.66} sunK={1.5} sun={[2.5, 6, 6]} bloom={0.66}>
+      <Reflect3D y={0} strength={0.24} size={13} color={FLOOR}>
         {() => (
           <>
-            <group position={[CPX + shiver, 0, 0.1]} rotation={[0, 0.1, 0]} scale={0.9}>
-              <Copier3D scan={scan} led={caught > 0.5 ? "#FF3B30" : YES} press={press * (1 - lerp(f, STOP + 4, STOP + 9, 0, 1))} slug="grok" lid={1.12 - 0.25 * caught}>
-                <group scale={0.78}>
-                  <Copy3D slug="claude" color={CORAL} />
+            <group position={[-0.98, 0, 0.1]}>
+              <mesh position={[0, 0.06, 0]}>
+                <cylinderGeometry args={[0.72, 0.8, 0.12, 60]} />
+                <meshPhysicalMaterial color="#5A3317" roughness={0.5} clearcoat={0.6} />
+              </mesh>
+              {gone < 1 ? (
+                <group position={[-2.6 * gone, 0.12 + 0.5 * gone, 0]} rotation={[0, 0.24 - 0.2 * swap, 0.5 * gone]} scale={0.9}>
+                  <Plush3D t={f} eyes={1 - lerp(f, GONE - 6, GONE, 0, 1)} eye="#FF2A1E" bad={0.9 * (1 - swap)} talk={talk} arms={[[0.35, -0.5], [lerpN(0.35, 1.45 + tap, point), lerpN(-0.5, -0.4, point)]]} look={[0.36 * point, 0.2 * lerp(f, PR.wal, PR.wal + 8, 0, 1)]} />
                 </group>
-              </Copier3D>
+              ) : null}
             </group>
-            <group position={[-1.38, 0, 0.32]} rotation={[0, 0.5 - 0.42 * caught, 0]} scale={0.86}>
-              <Bot3D
-                t={f}
-                seed={4}
-                brand="grok"
-                pose={mix({ hands: [[0.02, 1.02 + 0.05 * Math.sin(fs / 1.7), 0.52], [0.56, 1.24 + 0.07 * Math.sin(fs / 1.7 + 1.4), 0.4]], squat: 0.05, lean: 0.06, elbows: [1, -0.6, -0.2] }, gaspPose(f), caught)}
-                mood={caught > 0.4 ? "wide" : "happy"}
-                look={[0.3 + 0.22 * caught, 0.1 - 0.06 * caught]}
-                glow={0.35}
-              />
-            </group>
-            {f >= CO.has - 6 ? (
-              <group position={[lerpN(3.3, 1.34, come), 0, 0.42]} rotation={[0, -0.62 + 0.1 * caught, 0]} scale={0.86}>
-                <Bot3D t={f} seed={7} brand="claude" pose={mix(idlePose(f * 2), { hands: [[-0.66, 1.16, 0.44], [0.46, 0.78, 0.12]], squat: 0.03, lean: 0.1, elbows: [0.6, -0.7, -0.2] }, press)} mood={caught > 0.5 ? "effort" : "wide"} look={[-0.36, 0.08]} glow={0.35 + 0.7 * kick(f, STOP, 9)} />
+            {swap < 1 ? (
+              <group position={[0.92 + 3 * swap, 1.02, 0.1]} rotation={[0, -0.17 + 0.03 * Math.sin(f / 13), 0]} scale={0.96 * popSpring(f, 30, 3)}>
+                <Ten3D n={n} beat={kick(f, PR.die, 8)} />
               </group>
             ) : null}
-            <group position={[0.5, 2.24 + 0.02 * Math.sin(f / 9), -0.75]} rotation={[0.04, -0.1 + 0.05 * Math.sin(f / 14), 0]} scale={0.54 * (1 + 0.14 * kick(f, CO.ano - 1, 7)) * Math.max(0.001, 1 - lerp(f, CO.se - 8, CO.se - 2, 0, 1, Easing.in(Easing.back(1.6))))}>
-              <group position={[0, -0.98, 0]}>
-                <Flip3D vals={MONTHS} v={v} unit="MESES" color="#1F5FD6" hot="#8FC4FF" lit={0.5 + 0.5 * Math.sin(f / 2)} />
+            {f >= PR.ama - 3 ? (
+              <group position={[0.94, 1.4 + 0.02 * Math.sin(f / 9), 0]} rotation={[0, -0.16 + 0.14 * Math.sin(f / 15), 0]} scale={popSpring(f, 30, PR.ama - 3)}>
+                <BrandLogo3D slug="amazon" size={1.1} depth={0.2} color="#FF9F1C" metal={0.25} rough={0.28} glow={0.4} />
               </group>
-            </group>
+            ) : null}
+            {f >= PR.wal - 3 ? (
+              <group position={[0.94, 0.42, 0.25]} rotation={[0, -0.14, 0]} scale={popSpring(f, 30, PR.wal - 3)}>
+                <mesh>
+                  <boxGeometry args={[1.56, 0.46, 0.12]} />
+                  <meshPhysicalMaterial color="#0B4FC4" roughness={0.3} clearcoat={0.9} emissive="#0B4FC4" emissiveIntensity={0.35} />
+                </mesh>
+                <Text3D text="WALMART" material={white} mode="none" size={0.3} depth={0.04} bevel={0.006} position={[0, 0, 0.09]} />
+              </group>
+            ) : null}
           </>
         )}
       </Reflect3D>
-      {/* copias que salen volando de la máquina */}
-      {Array.from({ length: NC }, (_, i) => {
-        const t0 = -14 + i * 4;
-        if (f < t0 || t0 > STOP - 3) return null;
-        const q = lerp(f, t0, t0 + 34, 0, 1, Easing.linear);
-        if (q >= 1) return null;
-        const s = i % 2 ? 1 : -1;
-        const a = i * 1.7;
-        const x = CPX + 0.2 + (1.5 + 0.5 * Math.sin(a)) * q * (s > 0 ? 1 : -1.15);
-        const y = 1.18 + (2.3 + 0.35 * Math.cos(a)) * q - 3.1 * q * q;
-        return (
-          <group key={i} position={[x, Math.max(0.05, y), 0.55 + 1.15 * q + 0.2 * Math.sin(a)]} rotation={[-0.4 + 1.5 * q * s, 0.9 * Math.sin(f / 6 + a), s * (0.3 + 2.1 * q)]} scale={0.7 * Math.min(1, q * 7) * Math.min(1, (1 - q) * 5)}>
-            <Copy3D slug="claude" color={CORAL} />
-          </group>
-        );
-      })}
-      <Ripple at={STOP} x={0.5} z={0.4} r={2.8} color={RED_L} />
-      <Glow3D color={caught > 0.5 ? RED : BLUE} size={5.6} position={[0, 1.4, -2]} opacity={0.5} />
+      <Ripple at={PR.die} x={0.9} r={2} color={RED_L} />
+      <Ripple at={GONE} x={-0.98} r={2.4} color={BLUE_L} />
+      <Glow3D color={swap > 0.5 ? BLUE : RED} size={5.6} position={[-0.6, 1.4, -2]} opacity={0.5} />
     </World3D>
   );
 };
-const Copias: React.FC<SceneProps> = ({ dur }) => {
-  const a = useShake(STOP, 11, 12);
-  const s = projectCam([0.52, 1.1, 0.6], coCam(STOP));
-  const k = projectCam([0.5, 2.24, -0.75], coCam(CO.ano));
+const Prueba: React.FC<SceneProps> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const a = useShake(PR.die, 8, 10);
+  const b = useShake(FX2 + 17, 9, 10);
+  const t = projectCam([0.92, 1.5, 0.1], prCam(PR.die));
+  const g = projectCam([-0.98, 0.8, 0.1], prCam(GONE));
   return (
-    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x}px ${a.y}px` }}>
-      <UhdPhoto dir={IMG} name="copisteria" dur={dur} zoom={[1.08, 1.26]} base={[0, 0]} par={[24, -24]} dim={0.1} tint={BLUE} />
+    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x}px ${a.y + b.y}px` }}>
+      <UhdPhoto dir={IMG} name="cocina" dur={dur} zoom={[1.24, 1.08]} base={[0, 0]} par={[24, -22]} dim={0.08} tint={f < SWAP ? RED : BLUE} />
       {vignette(0.72)}
-      <CopyWorld />
+      <PrWorld />
       {capShade(0.62)}
-      <Embers n={20} seed="co" size={0.7} speed={1.3} opacity={0.55} palette={EMB} />
-      <Sparks at={CO.ano - 1} x={k.x} y={k.y} seed="an" n={34} speed={24} colors={["#fff", GOLD_L, BLUE_L]} />
-      <Shockwave at={STOP} x={s.x} y={s.y} color={RED_L} max={900} width={28} />
-      <Sparks at={STOP} x={s.x} y={s.y} seed="sp" n={56} speed={34} colors={["#fff", RED_L, RED, GOLD_L]} />
-      <WhiteFlash at={STOP} peak={0.2} dur={6} />
+      <Embers n={20} seed="pr" size={0.8} speed={1.2} opacity={0.6} palette={EMB} />
+      <Shockwave at={PR.die} x={t.x} y={t.y} color={RED_L} max={620} width={22} />
+      <Sparks at={PR.die} x={t.x} y={t.y} seed="di" n={36} speed={26} colors={["#fff", RED_L, RED]} />
+      {f >= GONE && f < GONE + 10 ? <SpeedLines cx={g.x} cy={g.y} opacity={0.5} /> : null}
       <Bar active={3} />
       <Note />
-      <Title text="MÁS DE UN AÑO" at={-1} size={146} top={202} out={CO.has - 3} tone="gold" shine={CO.ano + 2} />
-      <Title text="HASTA QUE ANTHROPIC" at={CO.has - 2} size={108} top={204} tone="white" shine={STOP + 6} />
-      <Title text="SE QUEJÓ" at={CO.se - 2} size={130} top={318} tone="red" shine={CO.que + 5} />
-      <GtaFx name="ia31-pillados" from={STOP - 3} durationInFrames={60} style={{ translate: "0px -14px" }} />
-      <MidPoll at={CO.dur + 6} question="¿ES TRAMPA?" color={BLUE} light={BLUE_L} />
+      <Pill at={-4} size={36} style={{ position: "absolute", left: 0, right: 0, top: 186, opacity: f < SWAP + 3 ? 1 : 0 }}>
+        Prueba del grupo de consumidores PIRG
+      </Pill>
+      <Title text="UN PANDA CON IA" at={-1} size={104} top={258} out={SWAP} tone="white" shine={PR.pan + 3} />
+      <Title text="DIO 10 PISTAS" at={PR.die - 3} size={150} top={362} out={SWAP} tone="red" shine={PR.pis + 3} />
+      {f >= PR.par - 3 && f < SWAP + 2 ? (
+        <Tag at={PR.par - 3} top={520} size={46} rot={-1}>
+          PARA ENCONTRAR CUCHILLOS
+        </Tag>
+      ) : null}
+      <GtaFx name="ia01-retirado" from={FX2} durationInFrames={Math.max(40, PR.end + 14 - FX2)} style={{ translate: "0px -733px", scale: "0.84" }} />
+      <MidPoll at={PR.ama + 6} question="¿LOS PROHIBIRÍAS AQUÍ?" size={54} color={BLUE} light={BLUE_L} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 4. MUSK RESPONDE — el microscopio busca el puntito de Claude entre los datos; después, el robot de Grok baja la palanca del acceso
+// 4. LA INDUSTRIA — peluches por el escáner; la señal de prohibido sale despedida
 // =====================================================================
-const MU = { mus: W("musk", "musk"), res: W("musk", "responde"), can: W("musk", "cantidad"), mic: W("musk", "microscopica"), y: W("musk", "y"), fue: W("musk", "fue", 1), qui: W("musk", "quien"), cor: W("musk", "corto"), acc: W("musk", "acceso"), end: len("musk", "opinion") };
-const TURN = MU.y - 1; // del microscopio a la palanca
-const PULL = MU.cor + 5; // la palanca llega abajo
-const COUNT = MU.res + 2; // entra el contador de tokens
-const LVX = -0.62;
-const LVZ = 0.35;
-const muCam = (f: number): Cam => orbit(keys(f, [0, MU.mic, TURN, TURN + 8, PULL, MU.end + 8], [0.2, 0.06, 0.02, -0.12, 0.02, 0.14], SINE), keys(f, [0, 12, MU.mic, TURN, TURN + 8, PULL, PULL + 6, MU.end + 8], [13.0, 12.1, 11.6, 11.9, 12.5, 12.1, 11.5, 11.3]), 2.0, 1112);
-const MuskWorld: React.FC = () => {
+const IN = { ind: W("industria", "industria"), pid: W("industria", "pide"), est: W("industria", "estudiarlos"), no: W("industria", "no"), pro: W("industria", "prohibirlos"), end: len("industria", "opinion") };
+const SLAP = IN.no - 2; // cae la señal
+const FLING = Math.max(IN.pro + 4, SLAP + 9); // y sale despedida
+const inCam = (f: number): Cam => orbit(keys(f, [0, IN.est, FLING, IN.end + 10], [0.22, 0.02, -0.04, -0.18], SINE), keys(f, [0, 12, IN.est, FLING, IN.end + 10], [13.4, 12.4, 12.1, 12.2, 11.7]), 1.95, 1112);
+const KINDS3 = ["oso", "panda", "conejo", "panda"] as const;
+const InWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const away = lerp(f, TURN - 3, TURN + 6, 0, 1, Easing.in(Easing.quad));
-  const inn = lerp(f, TURN - 1, TURN + 9, 0, 1, Easing.out(Easing.back(1.1)));
-  const lens = lerp(f, MU.can - 3, MU.can + 7, 0, 1, Easing.out(Easing.back(1.3)));
-  const zoom = lerp(f, MU.mic, MU.mic + 9, 0, 1, Easing.out(Easing.back(1.5)));
-  const on = 1 - lerp(f, PULL - 6, PULL, 0, 1, Easing.in(Easing.quad));
-  const tip = leverTip(on);
-  const LS = 1.02;
-  const gx = LVX + tip[0] * LS;
-  const gy = 1.02 + tip[1] * LS;
-  const gz = LVZ + tip[2] * LS;
-  const BX = 0.62;
-  const BSC = 0.92;
-  const grab = lerp(f, MU.fue - 4, PULL - 7, 0, 1);
-  // la mano derecha del robot (su x negativa, girado hacia la palanca) sigue el mango
-  const hand: V3 = [(gx + 0.16 - BX) / BSC, gy / BSC, (gz + 0.1 - 0.3) / BSC];
+  const run = f * 0.03;
+  const scan = lerp(f, IN.est - 8, IN.est, 0.35, 1);
+  const p = 0.5 - 0.5 * Math.cos(f / 6.5);
+  const slap = lerp(f, SLAP - 6, SLAP, 0, 1, Easing.in(Easing.quad));
+  const t = Math.max(0, f - FLING);
+  const mx = keys(f, [IN.est - 6, IN.est + 4, SLAP - 4, SLAP + 4], [2.8, 0.5, -0.3, -3]);
   return (
-    <World3D {...muCam(f)} warm={WARM} cool={COOL} env={0.68} sunK={1.6} sun={[2.5, 6, 6]} bloom={0.68}>
-      <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
+    <World3D {...inCam(f)} warm={WARM} cool={COOL} env={0.68} sunK={1.6} sun={[2.5, 6, 6]} bloom={0.66}>
+      <Reflect3D y={0} strength={0.24} size={13} color={FLOOR}>
         {() => (
           <>
-            {f < TURN + 7 ? (
-              <group position={[0.98 + 3.6 * away, 0, -0.2]} rotation={[0, -0.75 + 0.12 * Math.sin(f / 15), 0]} scale={0.98}>
-                <Scope3D on={1} beat={0.5 + 0.5 * Math.sin(f / 3)} />
-              </group>
-            ) : null}
-            {f >= TURN - 2 ? (
-              <>
-                <group position={[LVX - 3.4 * (1 - inn), 1.02, LVZ]} rotation={[0, 0.16 * (1 - inn), 0]} scale={LS}>
-                  <Lever3D on={on} label="CLAUDE" />
+            <Belt3D run={run} />
+            {KINDS3.map((k, i) => {
+              const L = 5.6;
+              const x = ((((i * 1.4 + run) % L) + L) % L) - L / 2;
+              const edge = Math.min(1, (L / 2 - Math.abs(x)) * 4);
+              const near = Math.max(0, 1 - Math.abs(x) / 0.6);
+              return (
+                <group key={i} position={[x, 0.49, 0]} scale={0.62 * edge}>
+                  <Plush3D t={f} kind={k} seed={i * 3} eyes={1} eye={near > 0.3 ? "#35E0C0" : "#38B6FF"} talk={0.4 * near} arms={REST} look={[0, 0.05]} />
                 </group>
-                <group position={[BX + 3.2 * (1 - inn), 0, 0.3]} rotation={[0, 0, 0]} scale={BSC}>
-                  <Bot3D
-                    t={f}
-                    seed={8}
-                    brand="grok"
-                    pose={mix(idlePose(f), { hands: [hand, [0.56, 0.8, 0.14]], squat: 0.05 + 0.22 * (1 - on), lean: 0.06, elbows: [0.7, -0.6, -0.2] }, grab)}
-                    mood={on < 0.5 ? "happy" : grab > 0.3 ? "effort" : "on"}
-                    look={[-0.4 * grab * on - 0.05, on < 0.5 ? 0 : -0.04]}
-                    glow={0.35 + 0.8 * kick(f, PULL, 10)}
-                  />
-                </group>
-              </>
-            ) : null}
+              );
+            })}
+            <group position={[0, 0, 0.78]} scale={0.88}>
+              <Gate3D on={scan} p={p} />
+            </group>
           </>
         )}
       </Reflect3D>
-      {lens > 0.01 && f < TURN + 7 ? (
-        <group position={[0.9 + 3.6 * away, 1.5 + 0.02 * Math.sin(f / 7), 1.0]} rotation={[0, -0.12, 0.04 * Math.sin(f / 11)]} scale={0.92 * lens * (1 + 0.06 * kick(f, MU.mic + 5, 7))}>
-          <Lens3D zoom={zoom} beat={kick(f, MU.can + 8, 9)} slug="claude" />
+      {f > IN.est - 6 && f < SLAP + 4 ? (
+        <group position={[mx, 1.12 + 0.1 * Math.sin(f / 5), 1.5]} rotation={[0, 0, -0.5]} scale={0.8}>
+          <Magnifier3D color="#8FF0DD" />
         </group>
       ) : null}
-      <Ripple at={PULL} x={-0.4} z={0.6} r={2.8} color={RED_L} />
-      <Glow3D color={f >= PULL ? RED : BLUE} size={5.4} position={[f < TURN ? 0.8 : 0, 1.4, -2]} opacity={0.5} />
+      {slap > 0 && t < 26 ? (
+        <group position={[0.02 + 0.17 * t, 1.12 + 0.15 * t - 0.004 * t * t, 1.5 + 0.05 * t]} rotation={[0.12 * t, 0.16 * t, 0.8 * (1 - slap) - 0.3 * t]} scale={lerpN(3, 0.84, slap)}>
+          <Ban3D glow={0.2 + kick(f, SLAP, 8)} />
+        </group>
+      ) : null}
+      <Ripple at={SLAP} z={0.6} r={2.4} color={RED_L} />
+      <Ripple at={FLING} z={0.6} r={2.8} color={YES_L} />
+      <Glow3D color={f < SLAP ? "#35E0C0" : f < FLING ? RED : YES} size={5.8} position={[0, 1.4, -2]} opacity={0.45} />
     </World3D>
   );
 };
-const Musk: React.FC<SceneProps> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const a = useShake(PULL, 11, 12);
-  const l = projectCam([0.9, 1.5, 1.0], muCam(MU.mic + 5));
-  const tp = leverTip(0);
-  const g = projectCam([LVX, 1.02 + tp[1], LVZ + tp[2]], muCam(PULL));
-  const shade = lerp(f, COUNT - 4, COUNT + 6, 0, 1) * (1 - lerp(f, TURN - 4, TURN + 5, 0, 1));
+const Industria: React.FC<SceneProps> = ({ dur }) => {
+  const a = useShake(SLAP, 7, 7);
+  const b = useShake(FLING, 10, 11);
+  const c = projectCam([0, 1.12, 1.5], inCam(FLING));
   return (
-    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x}px ${a.y}px` }}>
-      <UhdPhoto dir={IMG} name="laboratorio" dur={dur} zoom={[1.26, 1.08]} base={[0, 0]} par={[-22, 22]} dim={0.1} tint={BLUE} />
+    <AbsoluteFill style={{ background: NIGHT, translate: `${a.x + b.x}px ${a.y + b.y}px` }}>
+      <UhdPhoto dir={IMG} name="fabrica" dur={dur} zoom={[1.08, 1.24]} base={[0, 0]} par={[-24, 24]} dim={0.1} tint={BLUE} />
       {vignette(0.72)}
-      <AbsoluteFill style={{ opacity: shade, background: "linear-gradient(90deg, rgba(3,8,24,0.86) 0%, rgba(3,8,24,0.74) 38%, rgba(3,8,24,0) 62%)", maskImage: "linear-gradient(180deg, transparent 395px, #000 500px, #000 960px, transparent 1120px)", WebkitMaskImage: "linear-gradient(180deg, transparent 395px, #000 500px, #000 960px, transparent 1120px)" }} />
-      <MuskWorld />
+      <InWorld />
       {capShade(0.62)}
-      <Embers n={20} seed="mu" size={0.7} speed={1} opacity={0.55} palette={EMB} />
-      <Shockwave at={MU.mic + 4} x={l.x} y={l.y} color={CORAL_L} max={620} width={20} />
-      <Sparks at={MU.mic + 4} x={l.x} y={l.y} seed="mi" n={34} speed={24} colors={["#fff", CORAL_L, CORAL]} />
-      <SpeedLines cx={g.x} cy={g.y} opacity={0.5 * lerp(f, PULL - 6, PULL, 0, 1) * (1 - lerp(f, PULL + 2, PULL + 10, 0, 1))} />
-      <Shockwave at={PULL} x={g.x} y={g.y} color={RED_L} max={900} width={28} />
-      <Sparks at={PULL} x={g.x} y={g.y} seed="pl" n={70} speed={38} colors={["#fff", GOLD_L, GOLD, RED_L]} />
-      <WhiteFlash at={PULL} peak={0.24} dur={7} />
+      <Embers n={20} seed="in" size={0.8} speed={1.2} opacity={0.6} palette={EMB} />
+      <Shockwave at={SLAP} x={c.x} y={c.y} color={RED_L} max={520} width={20} />
+      <Shockwave at={FLING} x={c.x} y={c.y} color={YES_L} max={860} width={26} />
+      <Sparks at={FLING} x={c.x} y={c.y} seed="fl" n={50} speed={34} colors={["#fff", YES_L, RED_L, RED]} />
       <Bar active={4} />
       <Note />
-      <Title text="MUSK RESPONDE:" at={-1} size={96} top={196} out={TURN - 1} tone="white" shine={MU.res + 3} />
-      <Title text="CANTIDAD MICROSCÓPICA" at={MU.can - 4} size={102} top={300} out={TURN - 1} tone="gold" shine={MU.mic + 5} />
-      <GtaFx name="ia31-tokens" from={COUNT} durationInFrames={Math.min(91, TURN + 4 - COUNT)} style={{ translate: "0px -80px" }} />
-      <Title text="Y DICE QUE EL ACCESO" at={TURN + 1} size={104} top={204} tone="white" shine={MU.qui + 2} />
-      <Title text="LO CORTÓ ÉL" at={MU.cor - 3} size={150} top={312} tone="red" shine={PULL + 5} />
-      <MidPoll at={-40} question="¿ES TRAMPA?" color={BLUE} light={BLUE_L} />
+      <Pill at={-4} size={38} style={{ position: "absolute", left: 0, right: 0, top: 188 }}>
+        La patronal juguetera de EE. UU. pide
+      </Pill>
+      <Title text="ESTUDIARLOS," at={IN.est - 4} size={146} top={270} tone="blue" shine={IN.est + 6} />
+      <Title text="NO PROHIBIRLOS" at={IN.no - 1} size={138} top={404} tone="white" shine={FLING + 3} />
+      <MidPoll at={-40} question="¿LOS PROHIBIRÍAS AQUÍ?" size={54} color={BLUE} light={BLUE_L} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 5. OPINIÓN — el examen copiado: el 10 se tacha y se queda en un 0
+// 5. OPINIÓN — primero el escáner; la barrera baja entre el panda y el niño
 // =====================================================================
-const OP = { op: W("opinion", "opinion"), cop: W("opinion", "copiar"), esc: W("opinion", "escondidas"), riv: W("opinion", "rival"), no: W("opinion", "no"), com: W("opinion", "competir"), end: len("opinion", "cierre") };
-const STRIKE = OP.riv - 3; // el lápiz tacha el 10
-const ZERO = OP.no + 2; // cae el 0
-const EX: V3 = [0.62, 1.3, 0.35];
-const ES = 1.54;
-const opCam = (f: number): Cam => orbit(keys(f, [0, OP.riv, ZERO, OP.end + 10], [-0.22, 0.0, 0.06, 0.2], SINE), keys(f, [0, 12, OP.riv, ZERO, ZERO + 6, OP.end + 10], [13.0, 12.1, 12.0, 12.2, 11.5, 11.2]), 1.9, 1204);
+const OP = { op: W("opinion", "opinion"), pru: W("opinion", "prueba"), ant: W("opinion", "antes"), no: W("opinion", "no"), con: W("opinion", "con"), hij: W("opinion", "hijo"), end: len("opinion", "cierre") };
+const FAIL = OP.ant + 1; // el escáner se pone rojo
+const DOWN = OP.no + 3; // baja la barrera
+const opCam = (f: number): Cam => orbit(keys(f, [0, OP.ant, DOWN, OP.end + 10], [-0.2, -0.03, 0.05, 0.18], SINE), keys(f, [0, 12, OP.ant, DOWN, DOWN + 6, OP.end + 10], [13.6, 12.7, 12.5, 12.6, 12.0, 11.8]), 1.9, 1204);
 const OpWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const strike = lerp(f, STRIKE, STRIKE + 7, 0, 1, Easing.inOut(Easing.quad));
-  const zero = f >= ZERO;
-  const pen = lerp(f, STRIKE - 9, STRIKE, 0, 1) * (1 - lerp(f, STRIKE + 8, STRIKE + 15, 0, 1));
-  const sad = lerp(f, ZERO, ZERO + 6, 0, 1);
-  const gp = zero ? 1.9 - 0.75 * lerp(f, ZERO, ZERO + 5, 0, 1, Easing.out(Easing.quad)) : lerp(f, 2, 9, 0, 1, Easing.out(Easing.back(1.8)));
-  const peek = lerp(f, OP.esc - 6, OP.esc + 4, 0, 1) * (1 - lerp(f, OP.riv - 4, OP.riv + 4, 0, 1));
+  const bad = f >= FAIL;
+  const down = f < DOWN ? lerp(f, DOWN - 7, DOWN, 0, 1, Easing.in(Easing.quad)) : 1 - 0.07 * kick(f, DOWN, 5) * Math.abs(Math.sin((f - DOWN) * 0.8));
+  const walk = lerp(f, 2, DOWN - 5, 0, 1, Easing.out(Easing.quad));
+  const back = lerp(f, DOWN - 3, DOWN + 6, 0, 1);
   return (
     <World3D {...opCam(f)} warm={WARM} cool={COOL} env={0.68} sunK={1.6} sun={[2.5, 6, 6]} bloom={0.66}>
       <Reflect3D y={0} strength={0.24} size={13} color={FLOOR}>
         {() => (
           <>
-            <group position={EX} rotation={[-0.04, -0.12 + 0.04 * Math.sin(f / 13), -0.05 + 0.05 * kick(f, ZERO, 8) * Math.sin(f * 1.1)]} scale={ES * (1 + 0.05 * kick(f, ZERO, 7))}>
-              <Exam3D slug="grok" ink={CORAL} p={1} grade={zero ? "0" : "10"} good={!zero} gp={gp} strike={zero ? 0 : strike} />
-            </group>
-            {pen > 0.01 ? (
-              <group position={[EX[0] + ES * lerpN(-0.03, 0.51, strike) + 1.7 * (1 - pen), EX[1] + ES * lerpN(-0.547, -0.253, strike) + 0.35 * (1 - pen), EX[2] + 0.24]} rotation={[0.4, 0.1, -0.62]} scale={1.15}>
-                <Pencil3D />
+            <group position={[-0.92, 0, 0]} rotation={[0, 0.14, 0]}>
+              <group position={[0, 0, -0.15]} scale={0.88}>
+                <Plush3D t={f} eyes={1} eye={bad ? "#FF2A1E" : "#38B6FF"} bad={bad ? 0.9 : 0} talk={bad ? 1 : 0.4} arms={bad ? [[1.1, -0.9], [1.1, -0.9]] : REST} look={[0.2, 0]} />
               </group>
-            ) : null}
-            <group position={[-1.08, 0, 0.45]} rotation={[0, 0.34, 0]} scale={0.9}>
-              <Bot3D t={f} seed={9} brand="grok" pose={mix(mix(idlePose(f), shhPose(f), peek), sadPose(f), sad)} mood={sad > 0.4 ? "off" : peek > 0.4 ? "wide" : "happy"} look={[0.36 - 0.1 * peek, sad > 0.4 ? 0.3 : -0.05]} glow={0.35} />
+              <group position={[0, 0, 0.55]} scale={0.9}>
+                <Gate3D on={1} p={0.5 - 0.5 * Math.cos(f / 6)} color={bad ? "#FF3B4E" : "#35E0C0"} />
+              </group>
+            </group>
+            <group position={[lerpN(2.1, 1.14, walk) + 0.16 * back, 0, 0]} rotation={[0, -0.36, 0]} scale={0.76}>
+              <Human3D t={f} seed={4} who={CAST[1]} pose={mix(joyPose(f, 1), idlePose(f), back)} mood={f < DOWN - 4 ? "happy" : "ok"} look={[-0.3, 0.02]} />
+            </group>
+            <group position={[0.3, 0, 0.85]} scale={0.82}>
+              <Barrier3D down={down} len={2.15} blink={f >= DOWN - 8 && Math.floor(f / 4) % 2 === 0} />
             </group>
           </>
         )}
       </Reflect3D>
-      <Ripple at={ZERO} x={0.6} z={0.5} r={2.8} color={RED_L} />
-      <Glow3D color={zero ? RED : BLUE} size={5.8} position={[0.5, 1.5, -1.9]} opacity={0.5} />
+      <Ripple at={FAIL} x={-0.96} z={0.3} r={2.2} color={RED_L} />
+      <Ripple at={DOWN} x={1} z={0.8} r={2.6} color={GOLD_L} />
+      <Glow3D color={bad ? RED : "#35E0C0"} size={5.4} position={[-1, 1.4, -1.9]} opacity={0.5} />
+      <Glow3D color={BLUE} size={4.6} position={[1.2, 1.2, -1.9]} opacity={0.4} />
     </World3D>
   );
 };
 const Opinion: React.FC<SceneProps> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const a = useShake(ZERO, 11, 12);
-  const z = projectCam([EX[0] + 0.36, EX[1] - 0.62, EX[2]], opCam(ZERO));
+  const a = useShake(DOWN, 11, 12);
+  const z = projectCam([1.2, 0.85, 1], opCam(DOWN));
+  const s = projectCam([-0.96, 1.1, 0.4], opCam(FAIL));
   return (
     <AbsoluteFill style={{ background: NIGHT, translate: `${a.x}px ${a.y}px` }}>
-      <UhdPhoto dir={IMG} name="aula" dur={dur} zoom={[1.3, 1.12]} base={[0, 0]} par={[24, -20]} dim={0.14} blur={1} tint={f < ZERO ? BLUE : RED} />
+      <UhdPhoto dir={IMG} name="salon" dur={dur} zoom={[1.3, 1.12]} base={[0, 0]} par={[24, -20]} dim={0.14} blur={1} tint={BLUE} />
       {vignette(0.72)}
       <OpWorld />
       {capShade(0.6)}
       <Embers n={22} seed="op" size={0.8} speed={1.3} opacity={0.6} palette={EMB} />
-      <Shockwave at={ZERO} x={z.x} y={z.y} color={RED_L} max={860} width={28} />
-      <Sparks at={ZERO} x={z.x} y={z.y} seed="ze" n={60} speed={36} colors={["#fff", RED_L, RED]} />
-      <WhiteFlash at={ZERO} peak={0.2} dur={6} />
+      <Shockwave at={FAIL} x={s.x} y={s.y} color={RED_L} max={480} width={18} />
+      <Shockwave at={DOWN} x={z.x} y={z.y} color={GOLD_L} max={820} width={26} />
+      <Sparks at={DOWN} x={z.x} y={z.y} seed="ba" n={50} speed={32} colors={["#fff", GOLD_L, GOLD]} />
+      <WhiteFlash at={DOWN} peak={0.16} dur={5} />
       <Bar active={5} />
       <Note />
-      <Pill at={OP.op - 4} size={42} bg={BLUE} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 198, rotate: "-2deg" }}>
+      <Pill at={OP.op - 4} size={42} bg={BLUE} border="#fff" style={{ position: "absolute", left: 0, right: 0, top: 190, rotate: "-2deg" }}>
         <svg width={38} height={36} viewBox="0 0 38 36">
           <path d="M 6 3 H 32 a 4 4 0 0 1 4 4 V 22 a 4 4 0 0 1 -4 4 H 18 L 9 34 V 26 H 6 a 4 4 0 0 1 -4 -4 V 7 a 4 4 0 0 1 4 -4 Z" fill="#fff" />
           <path d="M 9 11 H 29 M 9 18 H 23" stroke={BLUE} strokeWidth={3.4} strokeLinecap="round" />
         </svg>
         MI OPINIÓN
       </Pill>
-      <Title text="COPIAR A ESCONDIDAS" at={OP.cop - 3} size={110} top={286} tone="white" shine={OP.esc + 4} />
-      <Title text="NO ES COMPETIR" at={OP.no - 3} size={140} top={398} tone="red" shine={ZERO + 4} />
+      <Title text="ESTO SE PRUEBA ANTES" at={OP.pru - 4} size={110} top={280} tone="white" shine={OP.ant + 4} />
+      <Title text="NO CON TU HIJO" at={OP.no - 2} size={142} top={388} tone="red" shine={DOWN + 4} />
     </AbsoluteFill>
   );
 };
 
 // =====================================================================
-// 6. CIERRE — ¿es trampa? Con el SÍ, un 0 en el examen; con el NO, un 10
+// 6. CIERRE — ¿los prohibirías aquí? Con el SÍ cae la señal; con el NO el panda baila
 // =====================================================================
-const CI = { par: W("cierre", "para"), tra: W("cierre", "trampa"), te: W("cierre", "te"), com: W("cierre", "comentarios") };
-const TAPS = [CI.tra + 4, CI.tra + 17];
-const ciCam = (f: number): Cam => orbit(keys(f, [0, 110], [-0.14, 0.14], SINE), keys(f, [0, 16, 110], [13.6, 12.4, 11.7]), 1.75, 956);
+const CI = { pro: W("cierre", "prohibirias"), aqu: W("cierre", "aqui"), tam: W("cierre", "tambien"), te: W("cierre", "te"), com: W("cierre", "comentarios") };
+const TAPS = [CI.aqu + 2, CI.aqu + 17];
+const ciCam = (f: number): Cam => orbit(keys(f, [0, 110], [-0.16, 0.14], SINE), keys(f, [0, 16, 110], [13.4, 12.2, 11.5]), 1.75, 956);
 const CiWorld: React.FC = () => {
   const f = useCurrentFrame();
-  const both = lerp(f, CI.com - 4, CI.com + 6, 0, 1);
-  const y = lerp(f, TAPS[0], TAPS[0] + 5, 0, 1) - lerp(f, TAPS[1] - 3, TAPS[1] + 3, 0, 1);
-  const n = lerp(f, TAPS[1], TAPS[1] + 6, 0, 1) * (1 - both);
-  const last = f >= TAPS[1] ? TAPS[1] : TAPS[0];
-  const grade = f < TAPS[0] ? "?" : f < TAPS[1] ? "0" : f < CI.com - 1 ? "10" : "?";
-  const turn = lerp(f, TAPS[1] - 4, TAPS[1] + 3, 0, 1, EASE_MOVE);
-  const pop = 1 + 0.45 * kick(f, last, 5) + 0.3 * kick(f, CI.com - 1, 5);
-  const foot = (c: string, k: boolean) => (
-    <mesh position={[0, 0.07, 0]}>
-      <cylinderGeometry args={[0.56, 0.66, 0.14, 48]} />
-      <meshPhysicalMaterial color={k ? c : "#26304A"} roughness={0.4} clearcoat={0.8} />
-    </mesh>
-  );
+  const y = lerp(f, TAPS[0], TAPS[0] + 5, 0, 1, Easing.in(Easing.quad));
+  const t = Math.max(0, f - TAPS[1] - 1);
+  const n = lerp(f, TAPS[1], TAPS[1] + 6, 0, 1);
+  const off = y * (1 - n);
+  const sw = Math.sin(f / 4.2);
   return (
     <World3D {...ciCam(f)} warm={WARM} cool={COOL} env={0.66} sunK={1.55} sun={[2, 6, 6]} bloom={0.66}>
       <Reflect3D y={0} strength={0.24} size={12} color={FLOOR}>
         {() => (
           <>
-            <group position={[-1.2, 0, 0.1 + 0.25 * y]}>
-              {foot("#1A9A50", y > 0.4)}
-              <group position={[0, 0.14, 0]} rotation={[0, 0.3, 0]} scale={0.72}>
-                <Bot3D t={f} seed={2} brand="claude" pose={mix(idlePose(f), joyPose(f, 1), y)} mood={y > 0.3 ? "happy" : n > 0.3 ? "wide" : "on"} look={[0.24, 0]} />
+            <Pedestal3D h={0.16} r={0.86} color={n > 0.5 ? YES : y > 0.5 ? RED : BLUE} body="#DCE6F6" on={0.8} />
+            <group position={[0, 0.16 + 0.07 * n * Math.abs(sw), 0]} rotation={[0, 0.12 * Math.sin(f / 15) + 0.2 * n * sw, 0.06 * n * sw]} scale={0.765}>
+              <Plush3D t={f} eyes={1 - off} talk={0.35 + 0.65 * n - 0.35 * off} arms={[[lerpN(0.35, 2.25 + 0.3 * sw, n), -0.5 * (1 - n)], [lerpN(0.35, 2.25 - 0.3 * sw, n), -0.5 * (1 - n)]]} look={[0, 0.24 * off]} />
+            </group>
+            {[-1, 1].map((d) => (
+              <group key={d} position={[d * 1.42, 0, -0.5]} rotation={[0, -d * 0.3, 0]} scale={0.6}>
+                <Plush3D t={f + 9 * d} kind={d < 0 ? "oso" : "conejo"} seed={d + 3} eyes={1 - off} talk={0} arms={[[lerpN(0.35, 2.2 + 0.3 * sw, n), -0.5 * (1 - n)], [lerpN(0.35, 2.2 - 0.3 * sw, n), -0.5 * (1 - n)]]} look={[-d * 0.2, 0.2 * off]} />
               </group>
-            </group>
-            <group position={[1.2, 0, 0.1 + 0.25 * n]}>
-              {foot("#D9361E", n > 0.4)}
-              <group position={[0, 0.14, 0]} rotation={[0, -0.3, 0]} scale={0.72}>
-                <Bot3D t={f + 9} seed={6} brand="grok" pose={mix(mix(idlePose(f), sadPose(f), y), joyPose(f, 1), n)} mood={y > 0.3 ? "off" : n > 0.3 ? "happy" : "on"} look={[-0.24, 0.2 * Math.max(0, y)]} />
-              </group>
-            </group>
-            <group position={[0, 1.02 + 0.02 * Math.sin(f / 9), 0.55]} rotation={[-0.04, PI * 2 * turn + 0.05 * Math.sin(f / 12), 0.03 * Math.sin(f / 15)]} scale={1.18}>
-              <Exam3D slug="grok" ink={CORAL} p={1} grade={grade} good={grade === "10"} gp={pop * 1.12} />
-            </group>
+            ))}
           </>
         )}
       </Reflect3D>
-      <Ripple at={TAPS[0] + 2} x={-1.2} r={1.9} color={YES_L} />
-      <Ripple at={TAPS[1] + 2} x={1.2} r={1.9} color={RED_L} />
-      <Glow3D color={y > 0.4 ? YES : n > 0.4 ? RED : BLUE} size={5.4} position={[0, 1, -1.9]} opacity={0.45} />
+      {f >= TAPS[0] - 2 && t < 24 ? (
+        <group position={[0.15 * t, 0.92 + 0.15 * t - 0.004 * t * t, 1.35 + 0.04 * t]} rotation={[0.1 * t, 0.14 * t, 0.7 * (1 - y) - 0.28 * t]} scale={lerpN(2.6, 0.74, y)}>
+          <Ban3D glow={0.2 + kick(f, TAPS[0] + 5, 8)} />
+        </group>
+      ) : null}
+      <Confetti3D at={TAPS[1] + 2} n={44} origin={[0, 1.5, 0.4]} colors={["#FFD66B", "#38B6FF", "#FFFFFF", "#9CF0BD"]} seed="ci" power={0.8} />
+      <Ripple at={TAPS[0] + 5} r={2.3} color={RED_L} />
+      <Ripple at={TAPS[1] + 2} r={2.3} color={YES_L} />
+      <Glow3D color={n > 0.4 ? YES : y > 0.4 ? RED : BLUE} size={5.4} position={[0, 1, -1.9]} opacity={0.45} />
     </World3D>
   );
 };
@@ -778,22 +720,21 @@ const Cierre: React.FC<SceneProps> = ({ dur }) => {
     { t: "SÍ", c: "#1D9C55", l: YES_L },
     { t: "NO", c: "#D9361E", l: "#FF9C7C" },
   ];
-  const c = projectCam([0.28, 0.62, 0.6], ciCam(TAPS[0] + 4));
-  const d = projectCam([0.28, 0.62, 0.6], ciCam(TAPS[1] + 4));
+  const c = projectCam([0, 0.92, 1.2], ciCam(TAPS[0] + 5));
   return (
     <AbsoluteFill style={{ background: NIGHT }}>
-      <UhdPhoto dir={IMG} name="taquillas" dur={dur} zoom={[1.24, 1.08]} par={[24, -24]} dim={0.12} tint={BLUE} />
+      <UhdPhoto dir={IMG} name="jugueteria" dur={dur} zoom={[1.24, 1.08]} par={[24, -24]} dim={0.12} tint={BLUE} />
       {vignette(0.72)}
       <CiWorld />
       {capShade(0.62)}
       <Embers n={22} seed="ci" size={0.7} speed={0.9} opacity={0.6} palette={EMB} />
-      <Shockwave at={TAPS[0] + 2} x={c.x} y={c.y} color={RED_L} max={520} width={20} />
-      <Sparks at={TAPS[0] + 2} x={c.x} y={c.y} seed="ci1" n={34} speed={25} colors={["#fff", RED_L, RED]} />
-      <Shockwave at={TAPS[1] + 2} x={d.x} y={d.y} color={YES_L} max={520} width={20} />
-      <Sparks at={TAPS[1] + 2} x={d.x} y={d.y} seed="ci2" n={34} speed={25} colors={["#fff", YES_L, YES]} />
+      <Shockwave at={TAPS[0] + 5} x={c.x} y={c.y} color={RED_L} max={520} width={20} />
+      <Sparks at={TAPS[0] + 5} x={c.x} y={c.y} seed="ci1" n={34} speed={25} colors={["#fff", RED_L, RED]} />
+      <Shockwave at={TAPS[1] + 2} x={c.x} y={c.y} color={YES_L} max={520} width={20} />
       <Bar active={6} />
       <Note />
-      <Title text="¿ES TRAMPA?" at={-1} size={186} top={216} tone="gold" shine={CI.tra + 4} />
+      <Title text="¿LOS PROHIBIRÍAS" at={-1} size={124} top={196} tone="white" shine={CI.pro + 4} />
+      <Title text="AQUÍ TAMBIÉN?" at={CI.aqu - 4} size={146} top={312} tone="gold" shine={CI.tam + 4} />
       {B.map((p, i) => (
         <div key={p.t} style={{ position: "absolute", left: bx[i] - 200, width: 400, top: tapY - 56, height: 112, borderRadius: 28, background: `linear-gradient(180deg, ${p.l}, ${p.c} 45%)`, color: "#fff", border: "4px solid rgba(255,255,255,0.65)", fontFamily: FONT_HEAD, fontSize: 84, lineHeight: "102px", textAlign: "center", textShadow: "0 5px 0 rgba(0,0,0,0.35)", boxShadow: `0 10px 0 ${C.ink}, 0 0 40px ${p.c}aa`, scale: String(popSpring(f, fps, 2 + i * 3) * press(TAPS[i])) }}>
           {p.t}
@@ -822,7 +763,7 @@ const Cierre: React.FC<SceneProps> = ({ dur }) => {
         TE LEO EN COMENTARIOS
       </Tag>
       <div style={{ position: "absolute", left: 40, right: 40, top: 1246, textAlign: "center", whiteSpace: "nowrap", fontFamily: FONT_BODY, fontWeight: 800, fontSize: 22, lineHeight: 1.3, color: "#fff", opacity: lerp(f, 6, 16, 0, 0.85), textShadow: "0 2px 6px #000" }}>
-        Fuentes: The New York Times · Reuters · Forbes · Infobae · elDiario.es
+        Fuentes: Senado de California · PIRG · CBS News · The Toy Association · AEPD
       </div>
     </AbsoluteFill>
   );
@@ -832,61 +773,43 @@ const Cierre: React.FC<SceneProps> = ({ dur }) => {
 // MINIATURA (portada 1080×1920; zona clave y 240-1680)
 // =====================================================================
 const ThumbWorld: React.FC = () => (
-  <World3D {...orbit(-0.1, 10.4, 2.2, 1090, 0.02)} warm={WARM} cool={COOL} env={0.74} sunK={1.8} sun={[2.5, 6, 6]} bloom={0.66}>
+  <World3D {...orbit(-0.06, 10.4, 1.9, 1092, 0.02)} warm={WARM} cool={COOL} env={0.74} sunK={1.75} sun={[2.5, 6, 6]} bloom={0.66}>
     <Reflect3D y={0} strength={0.26} size={12} color={FLOOR}>
       {() => (
         <>
-          <group position={[-0.92, 0, -0.1]} rotation={[0, 0.16, 0]} scale={0.98}>
-            <Bot3D t={20} brand="claude" pose={writePose(3)} mood="wide" look={[0.5, 0.05]} glow={0.7} />
+          <group position={[-0.44, 0, 0.1]} rotation={[0, 0.12, 0]} scale={1.16}>
+            <Plush3D t={20} eyes={1} eye="#FF2A1E" bad={0.9} talk={1} arms={[[0.5, -0.5], [1.35, -0.5]]} look={[0.1, 0]} />
           </group>
-          <group position={[0.78, 0, -0.1]} rotation={[0, -0.12, 0.16]} scale={1.02}>
-            <Bot3D t={20} brand="grok" pose={shhPose(4)} mood="wide" look={[-0.55, 0.12]} glow={0.8} />
-          </group>
-          <group position={[-0.92, 0, 0.46]} scale={0.96}>
-            <Desk3D />
-          </group>
-          <group position={[0.92, 0, 0.46]} scale={0.96}>
-            <Desk3D />
-          </group>
-          <group position={[-0.86, 0.68, 1.02]} rotation={[-0.08, 0.06, -0.03]} scale={0.96}>
-            <Exam3D slug="claude" ink={CORAL} p={1} />
-          </group>
-          <group position={[0.9, 0.68, 1.02]} rotation={[-0.08, -0.06, 0.03]} scale={0.96}>
-            <Exam3D slug="grok" ink={CORAL} p={1} />
+          <group position={[1.2, 0, 0.4]} rotation={[0, -0.24, 0]} scale={0.9}>
+            <KnifeBlock3D out={[1, 1, 1, 1, 1]} glow={0.5} />
           </group>
         </>
       )}
     </Reflect3D>
-    <group position={[-1.27, 2.42, -0.2]} rotation={[0, 0.25, 0.1]}>
-      <BrandLogo3D slug="claude" size={0.62} depth={0.16} metal={0.12} rough={0.3} glow={0.4} />
+    <group position={[-0.98, 0.5, 1.3]} rotation={[0, 0.1, 0]} scale={0.47}>
+      <Ban3D glow={0.3} />
     </group>
-    <group position={[1.27, 2.42, -0.2]} rotation={[0, -0.25, -0.06]}>
-      <BrandLogo3D slug="grok" size={0.62} depth={0.16} color="#FFFFFF" metal={0.2} rough={0.25} glow={0.35} />
-    </group>
-    <Glow3D color={CORAL} size={5} position={[-1.2, 1.4, -2]} opacity={0.6} />
-    <Glow3D color={BLUE} size={5.4} position={[1.2, 1.5, -2]} opacity={0.7} />
+    <Glow3D color={RED} size={5.6} position={[-0.6, 1.4, -2]} opacity={0.7} />
+    <Glow3D color={BLUE} size={5.2} position={[1.3, 1.5, -2]} opacity={0.6} />
   </World3D>
 );
 export const Thumbnail: React.FC = () => (
   <AbsoluteFill style={{ background: NIGHT }}>
-    <UhdPhoto dir={IMG} name="aula" dur={1} zoom={[1.1, 1.1]} par={[0, 0]} dim={0} tint={BLUE} />
+    <UhdPhoto dir={IMG} name="jugueteria" dur={1} zoom={[1.1, 1.1]} par={[0, 0]} dim={0} tint={BLUE} />
     {vignette(0.5)}
     <ThumbWorld />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(3,8,24,0) 54%, rgba(3,8,24,0.9) 64%, rgba(3,8,24,0.985) 100%)" }} />
-    <svg width={262} height={150} viewBox="-12 -12 262 150" style={{ position: "absolute", left: 416, top: 880, filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.7))" }}>
-      <path d="M 0 40 H 142 V 6 L 232 63 L 142 120 V 86 H 0 Z" fill={CORAL} stroke="#fff" strokeWidth={11} strokeLinejoin="round" />
-    </svg>
     <div style={{ position: "absolute", left: 0, right: 0, top: 236, display: "flex", justifyContent: "center" }}>
       <div style={{ fontFamily: FONT_BODY, fontWeight: 900, fontSize: 46, color: "#fff", background: C.red, padding: "10px 28px", borderRadius: 10, letterSpacing: "0.08em", boxShadow: `0 0 40px ${C.red}` }}>● ÚLTIMA HORA</div>
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1130, display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <MetalText text="LA IA DE MUSK" size={158} top="#FFFFFF" mid="#EAF3FF" bot="#A9BEDF" shineAt={-100} glow="rgba(31,95,240,0.8)" />
-      <div style={{ marginTop: 16 }}>
-        <MetalText text="COPIÓ A CLAUDE" size={156} top="#FFF8F3" mid="#FFC9AE" bot="#EE7440" shineAt={-100} glow={CORAL} />
+      <MetalText text="JUGUETES CON IA" size={148} top="#FFFFFF" mid="#EAF3FF" bot="#A9BEDF" shineAt={-100} glow="rgba(31,95,240,0.8)" />
+      <div style={{ marginTop: 14 }}>
+        <MetalText text="PROHIBIDOS" size={206} top="#FFF1EF" mid="#FF9C93" bot="#F0302B" shineAt={-100} glow={RED} />
       </div>
     </div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1512, display: "flex", justifyContent: "center" }}>
-      <div style={{ fontFamily: FONT_HEAD, fontSize: 74, lineHeight: 1.14, color: "#fff", background: `linear-gradient(180deg, #4C93FF, ${BLUE} 55%, #0647BE)`, padding: "0 32px 5px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 60px ${BLUE}88`, whiteSpace: "nowrap" }}>EN SECRETO, SEGÚN EL NYT</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1532, display: "flex", justifyContent: "center" }}>
+      <div style={{ fontFamily: FONT_HEAD, fontSize: 76, lineHeight: 1.14, color: "#fff", background: `linear-gradient(180deg, #4C93FF, ${BLUE} 55%, #0647BE)`, padding: "0 32px 5px", borderRadius: 16, rotate: "-2deg", boxShadow: `0 12px 0 ${C.ink}, 0 0 60px ${BLUE}88`, whiteSpace: "nowrap" }}>EN CALIFORNIA, DESDE HOY</div>
     </div>
     <AiImageNote top={1700} text="FONDO GENERADO CON IA" />
   </AbsoluteFill>
@@ -894,19 +817,19 @@ export const Thumbnail: React.FC = () => (
 
 export const SCENES: SceneDef[] = [
   { key: "hook", firstSeg: "hook", C: Hook },
-  { key: "util", firstSeg: "util", C: Util, Enter: pageIn, overlap: TEAR, sfx: null },
-  { key: "copias", firstSeg: "copias", C: Copias, Enter: copyIn, overlap: TEAR, sfx: null },
-  { key: "musk", firstSeg: "musk", C: Musk, Enter: pageBack, overlap: TEAR, sfx: null },
-  { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: copyBack, overlap: TEAR, sfx: null },
-  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: pageIn, overlap: TEAR, sfx: null },
+  { key: "util", firstSeg: "util", C: Util, Enter: giftIn, overlap: TEAR, sfx: null },
+  { key: "prueba", firstSeg: "prueba", C: Prueba, Enter: zipIn, overlap: TEAR, sfx: null },
+  { key: "industria", firstSeg: "industria", C: Industria, Enter: tapeIn, overlap: TEAR, sfx: null },
+  { key: "opinion", firstSeg: "opinion", C: Opinion, Enter: zipUp, overlap: TEAR, sfx: null },
+  { key: "cierre", firstSeg: "cierre", C: Cierre, Enter: giftBack, overlap: TEAR, sfx: null },
 ];
 
 const CUTS: [string, string, number][] = [
-  ["util", TRANS_SFX.page, 0.5],
-  ["copias", TRANS_SFX.copy, 0.46],
-  ["musk", TRANS_SFX.page, 0.5],
-  ["opinion", TRANS_SFX.copy, 0.46],
-  ["cierre", TRANS_SFX.page, 0.5],
+  ["util", TRANS_SFX.wrap, 0.48],
+  ["prueba", TRANS_SFX.zip, 0.5],
+  ["industria", TRANS_SFX.tape, 0.42],
+  ["opinion", TRANS_SFX.zip, 0.5],
+  ["cierre", TRANS_SFX.wrap, 0.48],
 ];
 export const SfxCues: React.FC = () => {
   const g = (id: string, f: number) => (id === "hook" ? 0 : sceneF(id)) + f;
@@ -916,54 +839,60 @@ export const SfxCues: React.FC = () => {
       {CUTS.map(([id, src, v]) => (
         <Sfx key={id} at={sceneF(id) - 1} src={src} volume={v} />
       ))}
-      {/* cortes: la hoja corta el aire y la fotocopiadora termina con un golpe de luz */}
-      {["util", "musk", "cierre"].map((id) => cue(id, 5, "whoosh", 0.32))}
-      {["copias", "opinion"].map((id) => cue(id, 9, "shimmer", 0.22))}
-      {/* gancho: las respuestas vuelan una a una, examen igual, chitón y periódico */}
-      {cue("hook", 0, "scan", 0.4)}
+      {/* cortes: el papel se rasga y la cremallera acaba con un golpe de aire */}
+      {["util", "cierre"].map((id) => cue(id, 4, "flutter", 0.3))}
+      {["prueba", "opinion"].map((id) => cue(id, 5, "whoosh", 0.34))}
+      {/* gancho: cremallera, ojos, bocadillo, cuchillos, California y la señal */}
+      {cue("hook", 0, "printing", 0.46)}
       {cue("hook", 0, "boom", 0.32)}
-      {LAUNCH.map((t) => cue("hook", t, "flutter", 0.2))}
-      {LAUNCH.slice(1).map((t) => cue("hook", t + 8, "tick", 0.3))}
-      {cue("hook", HK.sec - 2, "pop", 0.34)}
-      {cue("hook", FULL, "impact", 0.46)}
-      {cue("hook", FULL, "stamp", 0.4)}
-      {cue("hook", PAPER - 8, "whoosh_down", 0.3)}
-      {cue("hook", PAPER, "impact", 0.42)}
-      {/* útil: el logo de X, publicaciones, el móvil y tres casillas */}
-      {cue("util", UT.x - 2, "pop", 0.36)}
-      {[UT.grok - 2, UT.tam + 6, UT.ti].map((t) => cue("util", t, "flutter", 0.24))}
-      {cue("util", UT.lo - 1, "pop", 0.34)}
-      {cue("util", PHONE + 1, "whoosh", 0.34)}
-      {STEPS.map((t) => cue("util", t, "pop", 0.38))}
-      {cue("util", STEPS[2] + 3, "ding", 0.38)}
-      {cue("util", STEPS[2], "impact", 0.32)}
-      {/* copias: contador de meses, riser y STOP */}
-      {[2, 8, 14, 20, 26].filter((t) => t < CO.ano - 3).map((t) => cue("copias", t, "tick", 0.3))}
-      {cue("copias", 3, "printing", 0.3)}
-      {cue("copias", CO.ano - 1, "ding", 0.36)}
-      {cue("copias", CO.has - 4, "whoosh", 0.28)}
-      {cue("copias", STOP, "impact", 0.48)}
-      {cue("copias", STOP, "stamp", 0.42)}
-      {cue("copias", STOP + 3, "collapse", 0.2)}
-      {/* musk: contador, lupa y palanca */}
-      {cue("musk", COUNT, "bars", 0.26)}
-      {cue("musk", MU.can - 2, "whoosh", 0.26)}
-      {cue("musk", MU.mic + 4, "shimmer", 0.36)}
-      {cue("musk", TURN, "whoosh", 0.34)}
-      {cue("musk", PULL - 8, "riser", 0.2)}
-      {cue("musk", PULL, "impact", 0.5)}
-      {cue("musk", PULL + 1, "glitch", 0.3)}
-      {/* opinión: tachón y cero */}
+      {cue("hook", HK.ia - 1, "chirp", 0.3)}
+      {cue("hook", HK.exp - 2, "pop", 0.38)}
+      {[0, 2, 4].map((i) => cue("hook", KNIV + i * 2 + 1, "snap", 0.3))}
+      {cue("hook", KNIV + 4, "shimmer", 0.34)}
+      {cue("hook", HK.des - 1, "whoosh", 0.3)}
+      {cue("hook", LAND - 7, "whoosh_down", 0.28)}
+      {cue("hook", LAND, "impact", 0.4)}
+      {cue("hook", BANG, "stamp", 0.5)}
+      {cue("hook", BANG, "impact", 0.46)}
+      {/* útil: coronas, regalo, lupa, micrófono, cámara, interruptores y banderas */}
+      {[1, 4, 7].map((t) => cue("util", t, "tick", 0.3))}
+      {cue("util", UT.ant - 1, "crown", 0.28)}
+      {cue("util", UT.mir, "pop", 0.42)}
+      {cue("util", UT.mir + 2, "magic", 0.28)}
+      {cue("util", UT.jug - 6, "whoosh", 0.24)}
+      {cue("util", UT.mic - 2, "pop", 0.4)}
+      {cue("util", UT.cam - 2, "shutter", 0.42)}
+      {cue("util", OFF, "lock", 0.44)}
+      {cue("util", OFF + 2, "whoosh_down", 0.28)}
+      {cue("util", UT.esp - 3, "flutter", 0.34)}
+      {cue("util", UT.per - 1, "ding", 0.38)}
+      {/* prueba: diez casillas, tiendas y retirada */}
+      {[0, 2, 4, 6, 8].map((k) => cue("prueba", Math.round(PR.dio + ((Math.max(PR.pis + 7, PR.dio + 16) - PR.dio) * (k + 0.6)) / 10), "blip", 0.26))}
+      {cue("prueba", PR.die, "stamp", 0.4)}
+      {cue("prueba", SWAP, "whoosh", 0.3)}
+      {cue("prueba", PR.ama - 2, "pop", 0.38)}
+      {cue("prueba", PR.wal - 2, "pop", 0.34)}
+      {cue("prueba", PR.ama + 6, "blip", 0.28)}
+      {cue("prueba", FX2 + 17, "stamp", 0.46)}
+      {cue("prueba", GONE + 1, "whoosh", 0.34)}
+      {/* industria: escáner, señal y golpe */}
+      {cue("industria", 2, "barrier", 0.2)}
+      {cue("industria", IN.est - 4, "scan", 0.36)}
+      {cue("industria", SLAP, "impact", 0.34)}
+      {cue("industria", FLING, "slash", 0.3)}
+      {cue("industria", FLING, "impact", 0.44)}
+      {/* opinión: escáner rojo y barrera */}
       {cue("opinion", OP.op - 3, "pop", 0.28)}
-      {cue("opinion", STRIKE + 1, "slash", 0.3)}
-      {cue("opinion", ZERO, "stamp", 0.48)}
-      {cue("opinion", ZERO, "impact", 0.4)}
+      {cue("opinion", OP.pru - 3, "scan", 0.3)}
+      {cue("opinion", FAIL, "glitch", 0.32)}
+      {cue("opinion", DOWN - 7, "barrier", 0.34)}
+      {cue("opinion", DOWN, "impact", 0.46)}
       {/* cierre */}
-      {cue("cierre", CI.tra, "stamp", 0.3)}
+      {cue("cierre", CI.aqu - 3, "stamp", 0.28)}
       {TAPS.map((t) => cue("cierre", t, "pop", 0.42))}
-      {cue("cierre", TAPS[0] + 3, "whoosh_down", 0.3)}
-      {cue("cierre", TAPS[1] + 3, "ding", 0.36)}
-      {cue("cierre", CI.te - 2, "impact", 0.32)}
+      {cue("cierre", TAPS[0] + 5, "impact", 0.36)}
+      {cue("cierre", TAPS[1] + 2, "ding", 0.38)}
+      {cue("cierre", CI.te - 2, "impact", 0.3)}
       {cue("cierre", CI.com, "pop", 0.4)}
     </>
   );
