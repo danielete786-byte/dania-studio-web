@@ -1,0 +1,30 @@
+{
+  "display": [
+    {
+      "spoken": "onláin",
+      "display": "online"
+    }
+  ],
+  "musica": {
+    "hook": "intro",
+    "util": "drop",
+    "italia": "oscuro",
+    "otra": "groove",
+    "opinion": "camino",
+    "cierre": "final"
+  },
+  "imagenes": {
+    "banco": "a monumental old stone bank building at night seen from the front at street level, tall classical columns and a huge closed bronze door in the center, wet empty cobblestone square reflecting cold blue light, two warm street lamps on the sides, light fog, deep blue sky, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers, no letters",
+    "sala": "an empty dark cyber security operations room at night seen from the center, a large round black glass table in the middle, curved dark walls with soft blue light strips, rows of empty desks on both sides, glossy dark floor with reflections, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers, no letters, no screens with writing",
+    "cajero": "an empty old italian arcade street at night seen from the center, stone arches and columns on both sides, closed metal roller shutters on the shops, warm lanterns hanging from the vault, wet cobblestone floor with reflections, deep blue night at the far end, light fog, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers, no letters",
+    "camara": "inside a huge bank vault at night seen from the center, walls of small steel safe deposit boxes on both sides, a massive round steel vault door open far away with warm golden light behind it, polished dark floor with reflections, cold blue light on the walls, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers, no letters"
+  },
+  "segments": [
+    { "id": "hook", "tempo": 1.09, "gap": 0.16, "text": "Dieciocho bancos europeos cortan servicios onláin por miedo a ataques con IA." },
+    { "id": "util", "tempo": 1.1, "gap": 0.16, "text": "Lo útil: España no está en la lista, pero el BCE aconseja guardar algo de efectivo." },
+    { "id": "italia", "tempo": 1.1, "gap": 0.16, "text": "En Italia, cinco millones de clientes siguen sin app hasta el lunes. Las tarjetas sí funcionan." },
+    { "id": "otra", "tempo": 1.09, "gap": 0.16, "text": "Su proveedor culpa a agentes de IA y niega robos." },
+    { "id": "opinion", "tempo": 1.06, "gap": 0.16, "text": "Mi opinión: cerrar asusta, pero es mejor que perder tu dinero." },
+    { "id": "cierre", "tempo": 1.06, "gap": 0.0, "text": "¿Te fías de la app de tu banco? Te leo en comentarios." }
+  ]
+}

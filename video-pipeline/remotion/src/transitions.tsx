@@ -42,6 +42,7 @@
  *   Copias, plagios, imitaciones, documentos  "copy"    la barra de luz de una fotocopiadora recorre la pantalla: la escena nueva sale en blanco y negro y coge color (dir -1: de dcha a izda)  Copier3D (clase3d)  scan
  *   Exámenes, colegio, notas, informes        "page"    la escena llega como una hoja de examen que cae girando con otras dos y se queda a pantalla completa (dir: lado por el que entra)  Exam3D (clase3d)  flutter
  *   Peluches, ropa, cosas escondidas dentro    "zip"     una cremallera enorme se abre y la escena nueva está dentro (dir -1: se abre hacia arriba)  Plush3D (peluche3d)  printing
+ *   Cierres, cortes de servicio, tiendas, bancos "roller" una persiana metálica baja de golpe y, al subir, detrás está la escena nueva (dir -1: sube desde abajo y se va hacia abajo)  Roller3D (banco3d)  barrier
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
@@ -51,9 +52,9 @@ import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remo
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "stars" | "plate" | "audio" | "cut" | "grid" | "copy" | "page" | "zip" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "stars" | "plate" | "audio" | "cut" | "grid" | "copy" | "page" | "zip" | "roller" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", stars: "shimmer", plate: "whoosh", audio: "bars", cut: "snap", grid: "pop", copy: "scan", page: "flutter", zip: "printing", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", stars: "shimmer", plate: "whoosh", audio: "bars", cut: "snap", grid: "pop", copy: "scan", page: "flutter", zip: "printing", roller: "barrier", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -1696,7 +1697,50 @@ const ZipEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
   );
 };
 
-const KINDS = { zip: ZipEnter, copy: CopyEnter, page: PageEnter, grid: GridEnter, audio: AudioEnter, cut: CutEnter, stars: StarsEnter, plate: PlateEnter, glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
+// ---------------------------------------------------------------- cierres y bancos: una persiana metálica baja de golpe y, al subir, detrás está la escena nueva
+const RollerEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const SHUT = 5; // fotograma en el que toca el suelo
+  const down = interpolate(f, [0, SHUT], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+  const up = interpolate(f, [SHUT + 1, DONE], [0, 1], { ...clamp, easing: Easing.bezier(0.5, 0, 0.9, 0.75) });
+  const B = 2040; // alto de la persiana con su barra
+  const y = -B + down * (H + 20) - up * (H + 120) + (f > SHUT && f <= SHUT + 1 ? -16 : 0);
+  const ty = dir === 1 ? y : H - y - B;
+  const slat = 74;
+  return (
+    <AbsoluteFill>
+      {f >= SHUT ? (
+        <AbsoluteFill>
+          <AbsoluteFill style={{ scale: String(lerp(f, SHUT, DONE, 1.08, 1)) }}>{children}</AbsoluteFill>
+        </AbsoluteFill>
+      ) : null}
+      <div style={{ position: "absolute", left: -10, top: 0, width: W + 20, height: B, translate: `0 ${ty.toFixed(1)}px`, scale: `1 ${dir}`, boxShadow: "0 50px 90px rgba(0,0,0,0.75)", background: `linear-gradient(90deg, rgba(2,8,24,0.5) 0%, rgba(2,8,24,0) 14%, rgba(255,255,255,0.16) 36%, rgba(255,255,255,0) 54%, rgba(2,8,24,0.42) 100%), repeating-linear-gradient(180deg, #46536F 0px, #8D9CBA 7px, #DCE5F5 20px, #B4C1DA 34px, #7685A4 56px, #37435D ${slat - 6}px, #1C2438 ${slat - 2}px, #1C2438 ${slat}px)` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 92, background: "linear-gradient(180deg, #55627F, #2A3450 40%, #161D30)", borderTop: "5px solid #0E1424" }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 22, height: 26, background: `repeating-linear-gradient(115deg, ${color} 0 44px, #10182B 44px 88px)` }} />
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 9, background: light, boxShadow: `0 0 34px ${light}` }} />
+        </div>
+        {[0.24, 0.76].map((x) => (
+          <div key={x} style={{ position: "absolute", left: `${x * 100}%`, bottom: 132, width: 170, height: 40, marginLeft: -85, borderRadius: 20, background: "linear-gradient(180deg, #2B3653, #10172A)", boxShadow: "0 8px 12px rgba(0,0,0,0.45), inset 0 4px 0 rgba(255,255,255,0.25)" }} />
+        ))}
+      </div>
+      {f >= SHUT && f < SHUT + 5 ? <AbsoluteFill style={{ background: light, opacity: interpolate(f, [SHUT, SHUT + 4], [0.3, 0], clamp) }} /> : null}
+      <svg width={W} height={H} style={{ position: "absolute" }}>
+        {Array.from({ length: 22 }, (_, i) => {
+          const t = f - SHUT;
+          if (t < 0) return null;
+          const x = random(`rx${i}`) * W;
+          const v = 26 + 40 * random(`rv${i}`);
+          const gy = dir === 1 ? H - 8 : 8;
+          return <circle key={i} cx={x + (random(`rd${i}`) - 0.5) * 26 * t} cy={gy - dir * (v * t - 3.2 * t * t)} r={(5 + 7 * random(`rr${i}`)) * Math.max(0, 1 - t / 7)} fill={i % 3 ? light : "#FFFFFF"} />;
+        })}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+const KINDS = { roller: RollerEnter, zip: ZipEnter, copy: CopyEnter, page: PageEnter, grid: GridEnter, audio: AudioEnter, cut: CutEnter, stars: StarsEnter, plate: PlateEnter, glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).
