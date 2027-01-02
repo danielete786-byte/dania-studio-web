@@ -1,0 +1,30 @@
+{
+  "display": [
+    { "spoken": "Grok cinco", "display": "Grok 5" },
+    { "spoken": "Chat yi pi ti", "display": "ChatGPT" },
+    { "spoken": "Clod", "display": "Claude" },
+    { "spoken": "Mask", "display": "Musk" }
+  ],
+  "musica": {
+    "hook": "intro",
+    "util": "drop",
+    "ranking": "groove",
+    "examen": "oscuro",
+    "opinion": "camino",
+    "cierre": "final"
+  },
+  "imagenes": {
+    "plataforma": "an empty rocket launch complex at night seen from ground level in the center, two tall steel lattice launch towers on the far left and far right, powerful white and blue floodlights, thick low fog rolling over a wet concrete pad with reflections, deep dark blue starry sky, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no rocket, no text, no logos, no numbers, no letters, no flags",
+    "pasarela": "an empty futuristic white spacecraft boarding corridor seen from the center, long enclosed walkway with curved white panels and soft blue light strips on both sides, glass windows showing a dark night sky, a closed round metal hatch far away in the center, glossy dark floor with reflections, light haze, symmetrical, large empty dark space in the center, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers, no letters",
+    "orbita": "the curved horizon of planet Earth at night seen from orbit, thin bright blue atmosphere line low in the frame, golden city lights scattered on the dark surface at the bottom, countless sharp stars above, a faint milky way, symmetrical, very large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no spacecraft, no people, no text, no logos, no numbers",
+    "control": "an empty dark mission control room at night seen from the center aisle, curved rows of empty desks on both sides, a huge blank dark wall screen far away glowing faint blue, warm small desk lamps, glossy dark floor with reflections, light haze, symmetrical, large empty dark space in the center and top, cinematic, photorealistic, ultra detailed, no people, no text, no logos, no numbers, no letters, no screens with writing"
+  },
+  "segments": [
+    { "id": "hook", "tempo": 1.04, "gap": 0.16, "text": "El nuevo Grok cinco casi iguala a Chat yi pi ti gastando un tercio." },
+    { "id": "util", "tempo": 1.05, "gap": 0.16, "text": "Lo útil: aún no es para todos. Pide plaza en la web de Grok y no pagues Ultra solo por esto." },
+    { "id": "ranking", "tempo": 1.05, "gap": 0.16, "text": "Un ranking independiente lo pone cuarto, detrás de Clod y Chat yi pi ti." },
+    { "id": "examen", "tempo": 1.05, "gap": 0.16, "text": "Mask dice que gana en ingeniería, pero con exámenes de sus propias empresas." },
+    { "id": "opinion", "tempo": 1.03, "gap": 0.16, "text": "Mi opinión: lo importante no es la nota, sino que gaste menos." },
+    { "id": "cierre", "tempo": 1.03, "gap": 0.0, "text": "¿Cambiarías Chat yi pi ti por Grok? Te leo en comentarios." }
+  ]
+}

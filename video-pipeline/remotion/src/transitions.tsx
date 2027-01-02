@@ -43,18 +43,20 @@
  *   Exámenes, colegio, notas, informes        "page"    la escena llega como una hoja de examen que cae girando con otras dos y se queda a pantalla completa (dir: lado por el que entra)  Exam3D (clase3d)  flutter
  *   Peluches, ropa, cosas escondidas dentro    "zip"     una cremallera enorme se abre y la escena nueva está dentro (dir -1: se abre hacia arriba)  Plush3D (peluche3d)  printing
  *   Cierres, cortes de servicio, tiendas, bancos "roller" una persiana metálica baja de golpe y, al subir, detrás está la escena nueva (dir -1: sube desde abajo y se va hacia abajo)  Roller3D (banco3d)  barrier
+ *   Lanzamientos, estrenos, carreras, SpaceX   "rocket"  un cohete cruza la pantalla y su humo la tapa; al abrirse, aparece la escena nueva (dir -1: de arriba abajo)  Nave3D (cohete3d)  rocket
  *   Acción, monstruos, terror, peleas          "slash"   = makeSlashEnter de fx.tsx          SlashMark                    slash
  * Se pueden combinar dos familias si la noticia mezcla temas (p. ej. IA + bolsa: apertura "glitch", cortes "bars"),
  * pero cada vídeo con una sola familia principal.
  */
-import React, { useId } from "react";
+import React, { useId, useLayoutEffect, useRef } from "react";
 import { AbsoluteFill, Easing, interpolate, random, useCurrentFrame } from "remotion";
 import { EASE_BACK, lerp, makeSlashEnter, SpeedLines, TEAR } from "./fx";
+import { puff } from "./humo";
 import { C, clamp } from "./lib";
 
-export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "stars" | "plate" | "audio" | "cut" | "grid" | "copy" | "page" | "zip" | "roller" | "slash";
+export type TransKind = "glitch" | "bars" | "pixel" | "scan" | "iris" | "warp" | "print" | "portal" | "tape" | "curtain" | "bricks" | "level" | "wrap" | "sign" | "magnet" | "clock" | "tiles" | "mask" | "cipher" | "vault" | "feather" | "cage" | "door" | "card" | "stars" | "plate" | "audio" | "cut" | "grid" | "copy" | "page" | "zip" | "roller" | "rocket" | "slash";
 /** Sonido del corte de cada familia (archivos de public/sfx). */
-export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", stars: "shimmer", plate: "whoosh", audio: "bars", cut: "snap", grid: "pop", copy: "scan", page: "flutter", zip: "printing", roller: "barrier", slash: "slash" };
+export const TRANS_SFX: Record<TransKind, string> = { glitch: "glitch", bars: "bars", pixel: "blip", scan: "scan", iris: "shutter", warp: "warp", print: "print", portal: "warp", tape: "barrier", curtain: "whoosh", bricks: "snap", level: "whoosh", wrap: "whoosh", sign: "slash", magnet: "lock", clock: "tick", tiles: "pop", mask: "whoosh", cipher: "scan", vault: "lock", feather: "whoosh", cage: "lock", door: "lock", card: "scan", stars: "shimmer", plate: "whoosh", audio: "bars", cut: "snap", grid: "pop", copy: "scan", page: "flutter", zip: "printing", roller: "barrier", rocket: "roar", slash: "slash" };
 
 const CYAN = "#00F0FF";
 const MAGENTA = "#FF2BD6";
@@ -1740,7 +1742,96 @@ const RollerEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
   );
 };
 
-const KINDS = { roller: RollerEnter, zip: ZipEnter, copy: CopyEnter, page: PageEnter, grid: GridEnter, audio: AudioEnter, cut: CutEnter, stars: StarsEnter, plate: PlateEnter, glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
+// ---------------------------------------------------------------- lanzamientos: un cohete cruza y su humo tapa la pantalla
+/** Nubes de la estela: columna, fila, tamaño y desfase fijos (las mismas en todos los fotogramas). */
+const RK = Array.from({ length: 54 }, (_, i) => {
+  const row = Math.floor(i / 6);
+  const col = (i % 6) - 2.5;
+  return { x: 540 + col * 205 + (random(`kx${i}`) - 0.5) * 120, y: H + 60 - row * 250 + (random(`ky${i}`) - 0.5) * 120, r: 250 + 130 * random(`kr${i}`), b: row * 0.42 + Math.abs(col) * 0.34, v: random(`kv${i}`), s: col < 0 ? -1 : 1 };
+});
+/** El humo del cohete, en un solo lienzo: nubes con volumen (humo.ts) que nacen calientes, lo tapan todo y se abren hacia los lados. */
+const RocketSmoke: React.FC<{ f: number; dir: 1 | -1; open: number; warm: boolean }> = ({ f, dir, open, warm }) => {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const c = ref.current!.getContext("2d")!;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, W / 2, H / 2);
+    RK.forEach((p, i) => {
+      const t = f - p.b;
+      if (t <= 0) return;
+      const g = interpolate(t, [0, 3.2], [0.25, 1], { ...clamp, easing: Easing.out(Easing.quad) });
+      const o = 1 - Math.max(0, Math.min(1, open * 1.55 - 0.55 * p.v));
+      if (o <= 0) return;
+      const hot = interpolate(t, [0.4, 3.6], [1, 0], clamp);
+      const r = p.r * 1.6 * g * (1 + 0.45 * open);
+      const x = p.x + p.s * 660 * open * (0.5 + p.v);
+      const y = (dir > 0 ? p.y : H - p.y) - 240 * open * p.v;
+      c.setTransform(0.5, 0, 0, 0.5, x / 2, y / 2);
+      c.rotate((p.v - 0.5) * 0.9);
+      c.globalAlpha = o;
+      c.drawImage(puff(i % 5), -r, -r, r * 2, r * 2);
+      if (hot > 0.02) {
+        c.globalAlpha = o * hot;
+        c.drawImage(puff(i % 5, warm ? "calido" : "azul"), -r, -r, r * 2, r * 2);
+      }
+    });
+  });
+  return <canvas ref={ref} width={W / 2} height={H / 2} style={{ position: "absolute", inset: 0, width: W, height: H }} />;
+};
+const RocketEnter: React.FC<EP> = ({ children, dir, color, light, start }) => {
+  const f = useCurrentFrame() - start;
+  const id = useSvgId("rkt");
+  if (f < 0) return null;
+  if (f >= DONE) return <AbsoluteFill>{children}</AbsoluteFill>;
+  const FULL = 5; // fotograma en el que el humo lo tapa todo
+  const nose = interpolate(f, [0, 7], [H + 40, -1560], { ...clamp, easing: Easing.bezier(0.35, 0, 0.75, 0.7) });
+  const open = interpolate(f, [FULL + 1, DONE], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0, 0.7, 1) });
+  const veil = interpolate(f, [FULL - 2, FULL, FULL + 1, FULL + 4], [0, 1, 1, 0], clamp);
+  const fl = 1 + 0.16 * random(`rkf${f}`);
+  return (
+    <AbsoluteFill>
+      {f >= FULL ? <AbsoluteFill style={{ scale: String(lerp(f, FULL, DONE, 1.1, 1)) }}>{children}</AbsoluteFill> : null}
+      <AbsoluteFill style={{ opacity: veil, background: `radial-gradient(ellipse 70% 52% at 50% 50%, ${light} 0%, #C6D3EC 40%, #8FA2C8 76%, #6A7EA8 100%)` }} />
+      <RocketSmoke f={f} dir={dir} open={open} warm={dir < 0} />
+      {f < 8 ? (
+        <AbsoluteFill style={{ scale: `1 ${dir}` }}>
+          <svg width={W} height={H} style={{ position: "absolute", overflow: "visible" }}>
+            <defs>
+              <linearGradient id={`${id}h`} x1="0" x2="1">
+                <stop offset="0" stopColor="#5E6C8C" />
+                <stop offset="0.3" stopColor="#F6FAFF" />
+                <stop offset="0.56" stopColor="#C3CFE4" />
+                <stop offset="1" stopColor="#4B5876" />
+              </linearGradient>
+              <linearGradient id={`${id}f`} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="#FFFFFF" />
+                <stop offset="0.3" stopColor={light} />
+                <stop offset="1" stopColor={color} stopOpacity="0" />
+              </linearGradient>
+              <radialGradient id={`${id}w`} cx="0.36" cy="0.3" r="0.8">
+                <stop offset="0" stopColor="#E9F7FF" />
+                <stop offset="0.34" stopColor="#6FC0FF" />
+                <stop offset="1" stopColor="#0B2A5E" />
+              </radialGradient>
+            </defs>
+            <g transform={`translate(540 ${nose.toFixed(1)})`}>
+              <path d={`M -116 800 Q -150 1040 0 ${(800 + 760 * fl).toFixed(0)} Q 150 1040 116 800 Z`} fill={`url(#${id}f)`} />
+              <path d={`M -62 800 Q -74 950 0 ${(800 + 430 * fl).toFixed(0)} Q 74 950 62 800 Z`} fill="#FFFFFF" />
+              <path d="M -140 520 C -180 600 -268 660 -276 806 L -214 806 L -140 744 Z M 140 520 C 180 600 268 660 276 806 L 214 806 L 140 744 Z" fill="#1B2233" stroke="#06080F" strokeWidth={6} strokeLinejoin="round" />
+              <path d="M 0 0 C 92 96 142 220 142 330 V 800 H -142 V 330 C -142 220 -92 96 0 0 Z" fill={`url(#${id}h)`} stroke="#1A2338" strokeWidth={6} />
+              <path d="M -142 360 H 142 M -142 690 H 142" stroke="#5E6C8C" strokeWidth={8} />
+              <circle cx={0} cy={480} r={92} fill={`url(#${id}w)`} stroke="#2A3550" strokeWidth={24} />
+              <circle cx={0} cy={480} r={97} fill="none" stroke="#E6EEFC" strokeWidth={10} />
+              <path d="M -74 800 h 148 l 20 46 h -188 Z" fill="#2A3348" />
+            </g>
+          </svg>
+        </AbsoluteFill>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+const KINDS = { rocket: RocketEnter, roller: RollerEnter, zip: ZipEnter, copy: CopyEnter, page: PageEnter, grid: GridEnter, audio: AudioEnter, cut: CutEnter, stars: StarsEnter, plate: PlateEnter, glitch: GlitchEnter, bars: BarsEnter, pixel: PixelEnter, scan: ScanEnter, iris: IrisEnter, warp: WarpEnter, print: PrintEnter, portal: PortalEnter, tape: TapeEnter, curtain: CurtainEnter, bricks: BricksEnter, level: LevelEnter, wrap: WrapEnter, sign: SignEnter, magnet: MagnetEnter, clock: ClockEnter, tiles: TilesEnter, mask: MaskEnter, cipher: CipherEnter, vault: VaultEnter, feather: FeatherEnter, cage: CageEnter, door: DoorEnter, card: CardEnter };
 
 /**
  * Envoltorio de entrada para SceneDef.Enter (o para la apertura del gancho con `start` negativo, p. ej. -3).

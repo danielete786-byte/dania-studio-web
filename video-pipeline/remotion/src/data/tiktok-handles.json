@@ -116,6 +116,14 @@
   "handle": "@skytg24",
   "fuente": "enlazada en su canal oficial de YouTube (youtube.com/@SkyTG24, con tg24.sky.it), 2 ene. 2027"
  },
+ "grok": {
+  "handle": "@askgrok",
+  "fuente": "enlazada en su canal oficial de YouTube (youtube.com/@grok, junto a grok.com y x.ai), 2 ene. 2027"
+ },
+ "9to5mac": {
+  "handle": "@9to5mac.com",
+  "fuente": "enlazada en su canal oficial de YouTube (youtube.com/@9to5mac), 2 ene. 2027"
+ },
  "_no_mencionar": {
   "thehill": "sin comprobar: thehill.com no se pudo abrir desde aquí (13 dic. 2026)",
   "time": "sin comprobar: time.com no se pudo abrir desde aquí (13 dic. 2026)",
@@ -187,7 +195,7 @@
   "sabotagestudio": "la ficha de su canal oficial de YouTube no publica enlaces (24 dic. 2026)",
   "arkane": "la ficha de su canal oficial de YouTube no publica enlaces (25 dic. 2026); vale también para Arkane Lyon",
   "fbi": "su canal oficial de YouTube (youtube.com/@fbi) no enlaza ninguna cuenta de TikTok (27 dic. 2026)",
-  "xai": "sin comprobar: su canal de YouTube no muestra enlaces (27 dic. 2026); vale también para Grok",
+  "xai": "ahora SpaceXSI; su canal de YouTube no muestra enlaces (27 dic. 2026 y 2 ene. 2027). Grok sí tiene cuenta confirmada: @askgrok",
   "whatsapp": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)",
   "9to5google": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)",
   "googledeepmind": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (28 dic. 2026)",
@@ -196,6 +204,10 @@
   "domyn": "su canal de YouTube (youtube.com/@domyn) no publica enlaces y su web no se pudo abrir desde aquí (30 dic. 2026)",
   "cbsnews": "su canal oficial de YouTube (youtube.com/@CBSNews) no enlaza ninguna cuenta de TikTok (1 ene. 2027)",
   "ansa": "su canal oficial de YouTube (youtube.com/@ansa, con ansa.it) no enlaza ninguna cuenta de TikTok (2 ene. 2027)",
-  "bce": "el canal oficial del Banco Central Europeo (youtube.com/@ecbeuro) no enlaza ninguna cuenta de TikTok (2 ene. 2027)"
+  "bce": "el canal oficial del Banco Central Europeo (youtube.com/@ecbeuro) no enlaza ninguna cuenta de TikTok (2 ene. 2027)",
+  "spacex": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (2 ene. 2027)",
+  "artificialanalysis": "sin comprobar: artificialanalysis.ai no se pudo abrir desde aquí (2 ene. 2027)",
+  "datacamp": "su canal oficial de YouTube no enlaza ninguna cuenta de TikTok (2 ene. 2027)",
+  "thedecoder": "sin comprobar: no se pudo abrir su canal de YouTube desde aquí (2 ene. 2027)"
  }
 }
